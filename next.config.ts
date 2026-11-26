@@ -62,6 +62,7 @@ const nextConfig: NextConfig = {
       { protocol: "http", hostname: "localhost", port: "8000" },
       { protocol: "https", hostname: "res.cloudinary.com" },
       { protocol: "https", hostname: "cdn.sugu.pro" },
+      { protocol: "https", hostname: "cdn.feredia.com" },
     ],
   },
 
