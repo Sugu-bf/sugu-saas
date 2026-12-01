@@ -10,6 +10,17 @@ function run(path: string, cookie?: string) {
 }
 
 describe("proxy — public paths", () => {
+  it("redirects old portal links before signing in and keeps query parameters", () => {
+    const request = new NextRequest("http://localhost:3000/vendor/orders?page=2&tab=active", {
+      method: "HEAD", headers: { host: "pro.sugu.pro" },
+    });
+    const response = proxy(request);
+    expect(response.status).toBe(301);
+    expect(response.headers.get("location")).toBe("https://pro.feredia.com/vendor/orders?page=2&tab=active");
+    expect(proxy(new NextRequest("https://pro.sugu.pro/api/proxy/auth/login", { method: "POST" })).headers.get("location")).toBeNull();
+    expect(proxy(new NextRequest("https://pro-zk47m.sugu.pro/")).headers.get("location")).toBeNull();
+  });
+
   it("lets the first-access link through without a session", () => {
     expect(isPublicPath("/reset-password/abc123")).toBe(true);
     const res = run("/reset-password/abc123?email=a%40b.test");

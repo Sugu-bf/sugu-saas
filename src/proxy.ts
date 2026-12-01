@@ -44,6 +44,18 @@ export function isPublicPath(pathname: string): boolean {
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const host = (request.headers.get("host") ?? request.nextUrl.host).split(":")[0].toLowerCase();
+  if (
+    host === "pro.sugu.pro" &&
+    (request.method === "GET" || request.method === "HEAD") &&
+    !/^\/(?:api|_next|\.well-known)(?:\/|$)/.test(pathname)
+  ) {
+    const target = new URL(request.url);
+    target.protocol = "https:";
+    target.hostname = "pro.feredia.com";
+    target.port = "";
+    return NextResponse.redirect(target, 301);
+  }
 
   // Allow public paths, public prefixes, and API routes
   if (isPublicPath(pathname)) {
@@ -78,10 +90,10 @@ export const config = {
      * Match all request paths except:
      * - _next/static (static files)
      * - _next/image (image optimization)
-     * - favicon.ico, sitemap.xml, robots.txt
+     * - favicon.ico
      */
     // /api/* is excluded: those routes authenticate themselves, and a matched
     // request has its body buffered (and capped) — uploads must stream.
-    "/((?!api/|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)",
+    "/((?!api/|_next/static|_next/image|favicon.ico).*)",
   ],
 };
