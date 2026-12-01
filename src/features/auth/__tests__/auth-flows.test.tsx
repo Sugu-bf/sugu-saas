@@ -191,8 +191,8 @@ describe("login", () => {
 
   it("announces an expired session", async () => {
     mockBff({});
-    window.history.replaceState({}, "", "/login?reason=expired");
-    renderWithClient(<LoginForm />);
+    const { default: LoginPage } = await import("@/app/(auth)/login/page");
+    renderWithClient(await LoginPage({ searchParams: Promise.resolve({ reason: "expired" }) }));
     expect(await screen.findByText("Votre session a expiré")).toBeInTheDocument();
   });
 });
