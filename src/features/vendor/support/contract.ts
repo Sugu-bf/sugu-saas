@@ -38,7 +38,7 @@ export const TICKET_CATEGORIES = [
 
 /** What a ticket is about: the topic of a request to the programme, or its category. */
 export const ticketKindLabel = (ticket: { category: string | null; topic: { label: string } | null }): string =>
-  ticket.topic ? (ticket.category === "lanaya" ? `Programme Lanaya – ${ticket.topic.label}` : ticket.topic.label) : ticket.category === "lanaya" ? "Programme Lanaya" : categoryLabel(ticket.category);
+  ticket.topic ? (ticket.category === "lanaya" ? `Programme LanayaFere – ${ticket.topic.label}` : ticket.topic.label) : ticket.category === "lanaya" ? "Programme LanayaFere" : categoryLabel(ticket.category);
 
 const CATEGORY_LABEL: Record<string, string> = Object.fromEntries(TICKET_CATEGORIES.map((category) => [category.value, category.label]));
 export const categoryLabel = (code: string | null): string => (code ? (CATEGORY_LABEL[code] ?? "Autre") : "Non renseignée");

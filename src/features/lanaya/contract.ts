@@ -393,8 +393,8 @@ export async function declineInvitation(token: string): Promise<void> {
 
 /** The fixed SUGU text of an invitation, completed by the personal note (no link, no phone: the server removes them). */
 export function invitationShareText(companyName: string, link: string, note?: string | null): string {
-  const lines = [`Bonjour, je vous présente SUGU pour ${companyName}.`];
+  const lines = [`Bonjour, je vous présente Feredia pour ${companyName}.`];
   if (note) lines.push(note);
-  lines.push(`Ouvrez l'invitation officielle de SUGU : ${link}`);
+  lines.push(`Ouvrez l'invitation officielle de Feredia : ${link}`);
   return lines.join("\n\n");
 }

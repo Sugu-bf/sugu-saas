@@ -10,15 +10,15 @@ import { useLanayaMe } from "@/features/lanaya/hooks";
 
 /** What a Lanabaga may and may not do (cahier §1.4 « hors périmètre V1 », §13): said plainly, once. */
 const RULES_DO = [
-  "Présenter SUGU aux vendeurs que vous connaissez, avec leur accord.",
-  "Utiliser l'invitation officielle de SUGU, sans en changer le texte.",
+  "Présenter Feredia aux vendeurs que vous connaissez, avec leur accord.",
+  "Utiliser l'invitation officielle de Feredia, sans en changer le texte.",
   "Déclarer tout lien familial ou financier avec un vendeur.",
 ];
 const RULES_DONT = [
-  "Encaisser de l'argent, en espèces ou autrement, au nom de SUGU ou d'un vendeur.",
+  "Encaisser de l'argent, en espèces ou autrement, au nom de Feredia ou d'un vendeur.",
   "Modifier le bénéficiaire d'un paiement ou débloquer des fonds.",
   "Arbitrer un litige, ou vous présenter comme agent bancaire ou assureur.",
-  "Promettre une garantie, des ventes ou une visibilité que SUGU n'offre pas.",
+  "Promettre une garantie, des ventes ou une visibilité que Feredia n'offre pas.",
 ];
 
 export function ComplianceContent() {
@@ -106,7 +106,7 @@ export function ComplianceContent() {
           ) : (
             <p className="text-body text-foreground-muted">
               {profile.application_status.value === "approved"
-                ? "Aucune convention en vigueur : l'équipe SUGU vous la remet après votre admission."
+                ? "Aucune convention en vigueur : l'équipe Feredia vous la remet après votre admission."
                 : "La convention vient après l'admission de votre candidature."}
             </p>
           )}

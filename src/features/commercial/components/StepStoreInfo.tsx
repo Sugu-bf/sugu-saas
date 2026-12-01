@@ -63,7 +63,7 @@ export default function StepStoreInfo({ data, onChange, categories, errors }: St
         <PillInput
           value={data.store_name}
           onChange={(v) => onChange("store_name", v)}
-          placeholder="Ex: Sugu Superette"
+          placeholder="Ex: Feredia Superette"
           prefix={<Store className="h-4 w-4" />}
           className={errors.store_name ? "border-red-300 focus:border-red-500" : ""}
         />

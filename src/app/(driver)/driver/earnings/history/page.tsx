@@ -4,7 +4,7 @@ import { FinanceHistory } from "@/features/finance/components/history";
 import { FinanceLoading } from "@/features/finance/components/loading";
 
 export const metadata: Metadata = {
-  title: "Historique | SUGUPro Coursier",
+  title: "Historique · Espace coursier",
   description: "Toutes les opérations de vos gains.",
 };
 

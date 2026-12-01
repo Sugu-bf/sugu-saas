@@ -67,7 +67,7 @@ export function SuguBoxReceptions() {
     <BoxPage aria-busy={isFetching || undefined}>
       <PageHeader
         title="Réceptions"
-        description="Suivez les marchandises que l'entrepôt Sugu Box reçoit de votre boutique."
+        description="Suivez les marchandises que l'entrepôt Feredia Box reçoit de votre boutique."
         breadcrumbs={[BOX_CRUMB, { label: "Réceptions" }]}
       />
 
@@ -131,7 +131,7 @@ export function SuguBoxReceptions() {
             empty={
               narrowed
                 ? { icon: PackageSearch, title: "Aucune réception ne correspond", description: "Modifiez la recherche, le statut ou les dates.", action: <Button onClick={reset}>Tout afficher</Button> }
-                : { icon: PackageOpen, title: "Aucune réception", description: "Quand vous déposez des produits à l'entrepôt Sugu, la réception apparaît ici avec son contrôle." }
+                : { icon: PackageOpen, title: "Aucune réception", description: "Quand vous déposez des produits à l'entrepôt Feredia, la réception apparaît ici avec son contrôle." }
             }
             pagination={
               data && data.total > 0

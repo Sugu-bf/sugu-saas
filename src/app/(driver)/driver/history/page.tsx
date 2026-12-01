@@ -4,7 +4,7 @@ import { HistoryContent } from "./history-content";
 import HistoryLoading from "./loading";
 
 export const metadata: Metadata = {
-  title: "Historique des missions | SUGUPro Coursier",
+  title: "Historique des missions · Espace coursier",
   description: "Vos missions terminées : livrées ou en échec.",
 };
 

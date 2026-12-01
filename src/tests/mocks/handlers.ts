@@ -15,7 +15,7 @@ export const handlers = [
         data: {
           user: {
             id: 1,
-            name: "Vendeur SUGU",
+            name: "Vendeur Feredia",
             email: "vendor@sugu.com",
             role: "vendor",
             avatar_url: null,
@@ -57,7 +57,7 @@ export const handlers = [
     return HttpResponse.json({
       data: {
         id: 1,
-        name: "Vendeur SUGU",
+        name: "Vendeur Feredia",
         email: "vendor@sugu.com",
         role: "vendor",
         avatar_url: null,

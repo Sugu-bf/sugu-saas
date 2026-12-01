@@ -16,12 +16,12 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 # Build args for env vars needed at build time
-ARG NEXT_PUBLIC_API_BASE_URL=https://api.mysugu.com/api/v1
-ARG NEXT_PUBLIC_APP_NAME="SUGU Pro"
-ARG NEXT_PUBLIC_APP_URL=https://pro.sugu.pro
-ARG NEXT_PUBLIC_MARKETPLACE_URL=https://sugu.pro
+ARG NEXT_PUBLIC_API_BASE_URL=https://api.myferedia.com/api/v1
+ARG NEXT_PUBLIC_APP_NAME="Feredia Partenaires"
+ARG NEXT_PUBLIC_APP_URL=https://pro.feredia.com
+ARG NEXT_PUBLIC_MARKETPLACE_URL=https://feredia.com
 ARG NEXT_PUBLIC_REVERB_APP_KEY=sugu-reverb-key
-ARG NEXT_PUBLIC_REVERB_HOST=ws.mysugu.com
+ARG NEXT_PUBLIC_REVERB_HOST=ws.myferedia.com
 ARG NEXT_PUBLIC_REVERB_PORT=443
 ARG NEXT_PUBLIC_REVERB_SCHEME=https
 

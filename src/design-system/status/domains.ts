@@ -276,7 +276,7 @@ export const payoutStatus = defineStatusRegistry({
 export const payoutMethodStatus = defineStatusRegistry({
   domain: "payout-method",
   statuses: {
-    pending: { label: "En vérification", tone: "warning", icon: FileSearch, description: "Un opérateur SUGU doit vérifier ce compte avant tout retrait." },
+    pending: { label: "En vérification", tone: "warning", icon: FileSearch, description: "Un opérateur Feredia doit vérifier ce compte avant tout retrait." },
     verified: { label: "Vérifiée", tone: "success", icon: ShieldCheck },
     paused: { label: "Suspendue", tone: "neutral", icon: CircleDashed },
     disabled: { label: "Désactivée", tone: "danger", icon: Ban },
@@ -428,10 +428,10 @@ export const groupBuyStatus = defineStatusRegistry({
 export const ticketStatus = defineStatusRegistry({
   domain: "ticket",
   statuses: {
-    open: { label: "Ouvert", tone: "warning", icon: CircleDot, description: "Votre demande est enregistrée auprès de l'équipe SUGU." },
-    pending_customer: { label: "Réponse attendue", tone: "warning", icon: MessageSquareWarning, description: "L'équipe SUGU attend votre réponse." },
-    pending_internal: { label: "En cours", tone: "info", icon: Loader, description: "L'équipe SUGU traite votre demande." },
-    escalated: { label: "En cours", tone: "info", icon: Loader, description: "L'équipe SUGU traite votre demande." },
+    open: { label: "Ouvert", tone: "warning", icon: CircleDot, description: "Votre demande est enregistrée auprès de l'équipe Feredia." },
+    pending_customer: { label: "Réponse attendue", tone: "warning", icon: MessageSquareWarning, description: "L'équipe Feredia attend votre réponse." },
+    pending_internal: { label: "En cours", tone: "info", icon: Loader, description: "L'équipe Feredia traite votre demande." },
+    escalated: { label: "En cours", tone: "info", icon: Loader, description: "L'équipe Feredia traite votre demande." },
     resolved: { label: "Résolu", tone: "success", icon: CheckCircle2, description: "Demande traitée. Une réponse de votre part la rouvre." },
     closed: { label: "Fermé", tone: "neutral", icon: Archive, description: "Ce ticket ne reçoit plus de réponse." },
   },

@@ -121,7 +121,7 @@ export function withoutForeignPictures(html: string): { html: string; removed: n
   return removed > 0 ? { html: body.innerHTML, removed } : { html, removed: 0 };
 }
 
-/** "sugu.pro/boutique" → "https://sugu.pro/boutique"; null when it is not an address a link may carry. */
+/** "sugu.pro/boutique" → "https://feredia.com/boutique"; null when it is not an address a link may carry. */
 export function linkAddress(input: string): string | null {
   const value = input.trim();
   if (!value) return null;
@@ -342,7 +342,7 @@ export function RichTextEditor({ value, onChange, id, label, describedBy, invali
     if (!editor || !linkDraft) return;
     const href = linkAddress(linkDraft.value);
     if (!href) {
-      setLinkDraft({ ...linkDraft, error: "Saisissez une adresse complète, par exemple https://sugu.pro." });
+      setLinkDraft({ ...linkDraft, error: "Saisissez une adresse complète, par exemple https://feredia.com." });
       return;
     }
     const chain = editor.chain().extendMarkRange("link");

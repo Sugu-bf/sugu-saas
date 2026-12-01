@@ -189,7 +189,6 @@ export function ProductsContent() {
     // The URL changed from outside (back, forward, a link): follow it.
     if (urlQuery === writtenQuery.current) return;
     writtenQuery.current = urlQuery;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the URL is the external system being followed
     setListState(readListState(new URLSearchParams(urlQuery)));
   }, [urlQuery]);
 

@@ -33,14 +33,14 @@ describe("mapSuguErrorMessage", () => {
     );
   });
 
-  it("strips the prefix of an UNKNOWN SUGU code and shows the backend text", () => {
+  it("strips the prefix of an UNKNOWN Feredia code and shows the backend text", () => {
     const err = apiError("SUGU-SOMETHING-NEW: Le message lisible du backend.");
     const result = mapSuguErrorMessage(err);
     expect(result).toBe("Le message lisible du backend.");
     expect(result).not.toContain("SUGU-");
   });
 
-  it("falls back generically when an unknown SUGU code has empty text", () => {
+  it("falls back generically when an unknown Feredia code has empty text", () => {
     const err = apiError("SUGU-EMPTY-CODE:   ");
     expect(mapSuguErrorMessage(err)).toBe(GENERIC);
   });
@@ -59,7 +59,7 @@ describe("mapSuguErrorMessage", () => {
     );
   });
 
-  it("does not treat a mid-string SUGU mention as a prefix", () => {
+  it("does not treat a mid-string Feredia mention as a prefix", () => {
     const err = apiError("Erreur interne liée à SUGU-COD-MIXTE-FEES-UNPAID survenue.");
     // No leading prefix → returned verbatim (still user-readable, no stripping).
     expect(mapSuguErrorMessage(err)).toBe(
@@ -75,7 +75,7 @@ describe("mapSuguErrorMessage", () => {
     expect(mapSuguErrorMessage(new Error("Boom"))).toBe("Boom");
   });
 
-  it("handles a raw string with a known SUGU prefix", () => {
+  it("handles a raw string with a known Feredia prefix", () => {
     expect(
       mapSuguErrorMessage("SUGU-COD-MIXTE-FEES-UNPAID: brut"),
     ).toBe(SUGU_MESSAGES["SUGU-COD-MIXTE-FEES-UNPAID"]);

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/env", () => ({
   env: {
     NEXT_PUBLIC_API_BASE_URL: "https://api.test/api/v1",
-    NEXT_PUBLIC_APP_NAME: "SUGU",
+    NEXT_PUBLIC_APP_NAME: "Feredia",
     NEXT_PUBLIC_APP_URL: "http://localhost:3000",
     NEXT_PUBLIC_MARKETPLACE_URL: "https://sugu.pro",
     NEXT_PUBLIC_ENABLE_MSW: false,
@@ -106,7 +106,7 @@ describe("failures", () => {
   it("shows the sentence of a bare code, never the code", () => {
     const failure = describeAgencyFailure(new ApiError({ message: "SUGU-AGENCY-NOT-ACCEPTED", status: 422 }));
     expect(failure.message).toBe("Acceptez d'abord cette livraison : elle ne peut être ni assignée ni modifiée avant.");
-    expect(describeAgencyFailure(new ApiError({ message: "SUGU-ADDED-LATER", status: 422 })).message).not.toContain("SUGU");
+    expect(describeAgencyFailure(new ApiError({ message: "SUGU-ADDED-LATER", status: 422 })).message).not.toContain("Feredia");
   });
 
   it("words what the backend does not word for the agency", () => {
@@ -144,7 +144,7 @@ describe("failures", () => {
 
   it("turns the reason of a bulk refusal into a sentence", () => {
     expect(describeRejection("SUGU-STATUS-TRANSITION-INVALID")).toBe("Ce changement de statut n'est pas possible depuis l'état actuel de la livraison.");
-    expect(describeRejection("SUGU-SOMETHING-NEW")).not.toContain("SUGU");
+    expect(describeRejection("SUGU-SOMETHING-NEW")).not.toContain("Feredia");
   });
 });
 

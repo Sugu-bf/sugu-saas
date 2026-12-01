@@ -4,8 +4,8 @@ import { SupportLoading, SupportScreen } from "@/features/vendor/support/compone
 import { LANABAGA_DESK, SupportDeskProvider } from "@/features/vendor/support/desk";
 
 export const metadata: Metadata = {
-  title: "Mes demandes | SUGUPro Lanabaga",
-  description: "Vos demandes à l'équipe Lanaya de SUGU : candidature, pièces, convention, boutiques confiées.",
+  title: "Mes demandes · Espace Lanabaga",
+  description: "Vos demandes à l'équipe LanayaFere de Feredia : candidature, pièces, convention, boutiques confiées.",
 };
 
 /** The support screen of the sellers, talking to the programme's desk (DEC-35). */

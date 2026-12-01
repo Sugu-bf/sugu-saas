@@ -4,7 +4,7 @@ import { SettingsPageLoading } from "@/features/settings/loading";
 import { AgencySettingsScreen } from "@/features/agency/settings/screen";
 
 export const metadata: Metadata = {
-  title: "Paramètres | SUGUPro Agence",
+  title: "Paramètres · Espace agence",
   description: "L'agence, votre compte, la flotte, les zones et tarifs, les paiements et la sécurité.",
 };
 

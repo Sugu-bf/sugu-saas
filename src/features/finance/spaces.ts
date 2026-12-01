@@ -64,7 +64,7 @@ export const FINANCE_SPACES: Record<FinanceProfile, FinanceSpace> = {
     historyTitle: "Historique",
     kinds: ["sale", "withdrawal", "withdrawal_released", "dispute", "adjustment"],
     holdsCash: false,
-    site: "SUGUPro Vendeur",
+    site: "Feredia Partenaires Vendeur",
   },
   agency: {
     profile: "agency",
@@ -81,7 +81,7 @@ export const FINANCE_SPACES: Record<FinanceProfile, FinanceSpace> = {
     historyTitle: "Historique financier",
     kinds: ["delivery", "withdrawal", "withdrawal_released", "dispute", "adjustment"],
     holdsCash: true,
-    site: "SUGUPro Agence",
+    site: "Feredia Partenaires Agence",
   },
   courier: {
     profile: "courier",
@@ -98,7 +98,7 @@ export const FINANCE_SPACES: Record<FinanceProfile, FinanceSpace> = {
     historyTitle: "Historique des gains",
     kinds: ["delivery", "withdrawal", "withdrawal_released", "dispute", "adjustment"],
     holdsCash: true,
-    site: "SUGUPro Coursier",
+    site: "Feredia Partenaires Coursier",
   },
 };
 

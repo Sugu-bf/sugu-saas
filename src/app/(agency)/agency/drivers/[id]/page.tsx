@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CourierProfileContent } from "./courier-profile-content";
 
 export const metadata: Metadata = {
-  title: "Livreur | SUGUPro Agence",
+  title: "Livreur · Espace agence",
   description: "La fiche d'un livreur : sa course en main, sa position, son véhicule, ses gains et ses pièces.",
 };
 

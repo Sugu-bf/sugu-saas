@@ -44,7 +44,7 @@ export function InvitationLanding({ token: raw }: { token: string }) {
 
   if (isLoading || isSeller || !preview.data) {
     return (
-      <AuthCard title="Invitation au programme Lanaya">
+      <AuthCard title="Invitation au programme LanayaFere">
         <p role="status" className="sr-only">
           Ouverture de l&apos;invitation…
         </p>
@@ -58,7 +58,7 @@ export function InvitationLanding({ token: raw }: { token: string }) {
   const loginHref = `/login?redirect=${encodeURIComponent(answerPath)}`;
 
   return (
-    <AuthCard wide title="Invitation au programme Lanaya" description={`${name} vous invite à rejoindre SUGU pour ${data.company_name}.`}>
+    <AuthCard wide title="Invitation au programme LanayaFere" description={`${name} vous invite à rejoindre Feredia pour ${data.company_name}.`}>
       <div className="flex flex-col gap-4">
         <LanabagaCard card={data.lanabaga} />
         {data.message && (
@@ -68,7 +68,7 @@ export function InvitationLanding({ token: raw }: { token: string }) {
           </blockquote>
         )}
         <p className="text-body text-foreground-muted">
-          Un Lanabaga est un partenaire indépendant admis par SUGU. Accepter cette invitation enregistre qu&apos;il vous a présenté SUGU ; ce n&apos;est ni une garantie de ventes, ni une assurance. Invitation valable jusqu&apos;au {formatDate(data.expires_at)}.
+          Un Lanabaga est un partenaire indépendant admis par Feredia. Accepter cette invitation enregistre qu&apos;il vous a présenté Feredia ; ce n&apos;est ni une garantie de ventes, ni une assurance. Invitation valable jusqu&apos;au {formatDate(data.expires_at)}.
         </p>
         {user ? (
           <Alert tone="info" title="Cette invitation s'adresse à un compte vendeur">
@@ -80,7 +80,7 @@ export function InvitationLanding({ token: raw }: { token: string }) {
           </Button>
         )}
         <p className="text-label font-normal text-foreground-muted">
-          Pas encore de compte vendeur ? Le Lanabaga qui vous invite ou l&apos;équipe SUGU vous aide à ouvrir votre boutique ; rouvrez ensuite ce lien.
+          Pas encore de compte vendeur ? Le Lanabaga qui vous invite ou l&apos;équipe Feredia vous aide à ouvrir votre boutique ; rouvrez ensuite ce lien.
         </p>
       </div>
     </AuthCard>

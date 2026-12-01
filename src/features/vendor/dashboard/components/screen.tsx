@@ -134,7 +134,7 @@ export function DashboardScreen() {
         <div className="min-w-0">
           <h1 className="text-page-title text-foreground">
             {state === "new" ? (
-              "Bienvenue sur SUGU PRO !"
+              "Bienvenue sur Feredia Partenaires !"
             ) : (
               <>
                 Bonjour{data.store ? `, ${data.store.name}` : ""} <span aria-hidden="true">👋</span>

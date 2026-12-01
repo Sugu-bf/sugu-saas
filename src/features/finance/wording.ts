@@ -67,7 +67,7 @@ export function entryExplanation(entry: Pick<WalletEntry, "kind">, profile: Fina
     case "dispute":
       return "Mouvement lié à un litige sur une commande.";
     case "adjustment":
-      return "Correction enregistrée par SUGU sur ce portefeuille.";
+      return "Correction enregistrée par Feredia sur ce portefeuille.";
     default:
       return "Mouvement enregistré sur ce portefeuille.";
   }

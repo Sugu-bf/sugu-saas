@@ -11,11 +11,11 @@ describe("moderationInfoSchema", () => {
       notePublic: null,
       reviewedAt: "2026-06-03T00:00:00.000000Z",
       submittedAt: null,
-      reviewer: { name: "Sugu" },
+      reviewer: { name: "Feredia" },
       submitter: { id: "01knytp3f8y2r5xk50gxxcn2ec", name: "Watson Simpore" },
       logs: [],
     });
 
-    expect(parsed.reviewer).toEqual({ name: "Sugu" });
+    expect(parsed.reviewer).toEqual({ name: "Feredia" });
   });
 });

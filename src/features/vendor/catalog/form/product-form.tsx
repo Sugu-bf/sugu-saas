@@ -113,8 +113,8 @@ const SERVER_FIELD: Record<string, string> = {
 /** What saving changes for a product that is not waiting for the seller. */
 const STATUS_NOTE: Record<string, { title: string; body: string }> = {
   active: { title: "Ce produit est en ligne", body: "Vos modifications sont visibles par les acheteurs dès l'enregistrement." },
-  submitted: { title: "En cours de validation", body: "Vous pouvez encore corriger ce produit : l'équipe SUGU verra la version enregistrée." },
-  suspended: { title: "Ce produit est suspendu", body: "Vous pouvez le corriger, mais seule l'équipe SUGU peut le remettre en vente." },
+  submitted: { title: "En cours de validation", body: "Vous pouvez encore corriger ce produit : l'équipe Feredia verra la version enregistrée." },
+  suspended: { title: "Ce produit est suspendu", body: "Vous pouvez le corriger, mais seule l'équipe Feredia peut le remettre en vente." },
   archived: { title: "Ce produit est archivé", body: "Il n'est plus proposé aux acheteurs. Vos modifications sont enregistrées sans le remettre en vente." },
 };
 
@@ -980,7 +980,7 @@ function StepReview({
             <p className="text-meta text-foreground-muted">
               <span className="font-medium text-foreground">{saveLabel}</span>{" "}
               {isDraft ? "garde le produit pour vous seul." : "garde vos corrections sans les envoyer."}{" "}
-              <span className="font-medium text-foreground">Soumettre à validation</span> l&apos;envoie à l&apos;équipe SUGU, qui le vérifie avant sa mise en ligne.
+              <span className="font-medium text-foreground">Soumettre à validation</span> l&apos;envoie à l&apos;équipe Feredia, qui le vérifie avant sa mise en ligne.
             </p>
           </Section>
         </Card>

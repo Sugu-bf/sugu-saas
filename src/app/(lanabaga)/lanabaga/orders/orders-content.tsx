@@ -36,7 +36,7 @@ export function OrdersContent() {
 
   return (
     <LanayaPage>
-      <PageHeader title="Commandes suivies" description="Les commandes des boutiques que vous accompagnez, dont SUGU vous a confié le suivi." hideDescriptionOnPhone />
+      <PageHeader title="Commandes suivies" description="Les commandes des boutiques que vous accompagnez, dont Feredia vous a confié le suivi." hideDescriptionOnPhone />
       <Alert tone="info" title="Suivre n'est pas encaisser">
         Vous voyez où en est chaque commande, sans montant ni données de l&apos;acheteur. Aucune commission n&apos;est calculée pendant cette phase du programme.
       </Alert>
@@ -49,7 +49,7 @@ export function OrdersContent() {
         state={loadStateOf(orders)}
         refreshing={orders.isFetching && orders.isSuccess}
         error={{ title: "Les commandes n'ont pas pu être chargées", description: describeLanayaFailure(orders.error).message, onRetry: () => orders.refetch(), retrying: orders.isFetching }}
-        empty={{ icon: PackageSearch, title: "Aucune commande suivie pour l'instant", description: "SUGU vous attribue le suivi d'une commande d'une boutique que vous accompagnez." }}
+        empty={{ icon: PackageSearch, title: "Aucune commande suivie pour l'instant", description: "Feredia vous attribue le suivi d'une commande d'une boutique que vous accompagnez." }}
         pagination={meta && meta.total > PAGE_SIZE ? { page: meta.current_page, pageSize: PAGE_SIZE, total: meta.total, onPageChange: setPage, itemLabel: "commandes" } : undefined}
       />
     </LanayaPage>

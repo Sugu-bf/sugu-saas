@@ -104,7 +104,7 @@ export function SuguBoxExpeditions() {
     <BoxPage aria-busy={isFetching || undefined}>
       <PageHeader
         title="Expéditions"
-        description="Suivez les commandes que l'entrepôt Sugu Box prépare et expédie pour vous."
+        description="Suivez les commandes que l'entrepôt Feredia Box prépare et expédie pour vous."
         breadcrumbs={[BOX_CRUMB, { label: "Expéditions" }]}
       />
 
@@ -161,7 +161,7 @@ export function SuguBoxExpeditions() {
             empty={
               narrowed
                 ? { icon: PackageSearch, title: "Aucune expédition ne correspond", description: "Modifiez la recherche, le statut, la destination ou les dates.", action: <Button onClick={reset}>Tout afficher</Button> }
-                : { icon: Truck, title: "Aucune expédition", description: "Dès qu'une commande contient un produit stocké chez Sugu, l'entrepôt la prépare et elle apparaît ici." }
+                : { icon: Truck, title: "Aucune expédition", description: "Dès qu'une commande contient un produit stocké chez Feredia, l'entrepôt la prépare et elle apparaît ici." }
             }
             pagination={
               data && data.total > 0

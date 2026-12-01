@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DeliveryDetailContent } from "./delivery-detail-content";
 
 export const metadata: Metadata = {
-  title: "Livraison | SUGUPro Agence",
+  title: "Livraison · Espace agence",
   description: "Avancement, destinataire, livreur, paiement et notes d'une livraison.",
 };
 

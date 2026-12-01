@@ -154,7 +154,7 @@ describe("AppShell — one frame, three roles", () => {
   it("folds a collapsible section, but never the one holding the current page", async () => {
     signIn("vendor", "/vendor/orders");
     const { unmount } = render(<AppShell role="vendor">x</AppShell>);
-    const heading = sidebar().getByRole("button", { name: "Sugu Box" });
+    const heading = sidebar().getByRole("button", { name: "Feredia Box" });
     expect(heading).toHaveAttribute("aria-expanded", "true");
     await userEvent.click(heading);
     expect(heading).toHaveAttribute("aria-expanded", "false");
@@ -163,7 +163,7 @@ describe("AppShell — one frame, three roles", () => {
 
     signIn("vendor", "/vendor/sugubox/stock");
     render(<AppShell role="vendor">x</AppShell>);
-    await userEvent.click(sidebar().getByRole("button", { name: "Sugu Box" }));
+    await userEvent.click(sidebar().getByRole("button", { name: "Feredia Box" }));
     expect(sidebar().getByRole("link", { name: "Mon stock" })).toBeInTheDocument();
   });
 });
@@ -210,15 +210,15 @@ describe("AppShell — phone tab bar and menus", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
-  it("shows the Lanaya programme only to a seller linked to it (DEC-38)", () => {
+  it("shows the LanayaFere programme only to a seller linked to it (DEC-38)", () => {
     signIn("vendor", "/vendor/dashboard");
     const { unmount } = render(<AppShell role="vendor">x</AppShell>);
-    expect(sidebar().queryByRole("link", { name: "Lanaya" })).toBeNull();
+    expect(sidebar().queryByRole("link", { name: "LanayaFere" })).toBeNull();
     unmount();
 
     signIn("vendor", "/vendor/lanaya", { lanaya_seller: true });
     render(<AppShell role="vendor">x</AppShell>);
-    expect(sidebar().getByRole("link", { name: "Lanaya" })).toHaveAttribute("aria-current", "page");
+    expect(sidebar().getByRole("link", { name: "LanayaFere" })).toHaveAttribute("aria-current", "page");
   });
 
   it("closes the menu with its close button and when a link is followed", async () => {
@@ -428,7 +428,7 @@ describe("AppShell — the main action of a space", () => {
 const LANAYA_ADMITTED = { profile_id: "p1", public_code: "LNB-AB12CD", application_status: "approved", account_status: "active", can_work: true };
 const LANAYA_CANDIDATE = { ...LANAYA_ADMITTED, application_status: "submitted", account_status: "none", can_work: false };
 
-describe("SUGU Lanaya — spaces, candidate and admitted Lanabaga", () => {
+describe("LanayaFere — spaces, candidate and admitted Lanabaga", () => {
   it("a seller who is also a Lanabaga is offered the other space, at its right door", async () => {
     for (const [lanaya, href] of [
       [LANAYA_ADMITTED, "/lanabaga/dashboard"],

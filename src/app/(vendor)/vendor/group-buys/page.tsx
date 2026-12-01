@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { GroupBuysLoading, GroupBuysScreen } from "@/features/vendor/group-buys/components/screen";
 
 export const metadata: Metadata = {
-  title: "Achats groupés | SUGUPro Vendeur",
+  title: "Achats groupés · Espace vendeur",
   description: "Les groupes de clients qui achètent vos produits ensemble, au prix de vos paliers.",
 };
 

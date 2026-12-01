@@ -393,7 +393,7 @@ export function AgencyPaymentsSection() {
           <FormField label="Fréquence de versement" hint="Vous demandez chaque retrait depuis les finances de l'agence.">
             <ReadOnlyValue value="À la demande" locked />
           </FormField>
-          <FormField label="Montant minimum" hint="Fixé par SUGU pour chaque retrait.">
+          <FormField label="Montant minimum" hint="Fixé par Feredia pour chaque retrait.">
             {summary.isPending ? <Skeleton className="h-control w-full" /> : <ReadOnlyValue value={summary.data ? formatMoneyFromCents(summary.data.limits.min) : null} placeholder="Indisponible pour le moment" locked />}
           </FormField>
         </div>
@@ -414,12 +414,12 @@ export function AgencyPaymentsSection() {
 /** What the platform tells an agency, and how. Nothing here can be turned off: no preference is read. */
 export function AgencyNotificationsSection() {
   return (
-    <SettingsPanel primary title="Notifications" description="Ce que SUGU vous envoie, et par quel moyen.">
+    <SettingsPanel primary title="Notifications" description="Ce que Feredia vous envoie, et par quel moyen.">
       <div className="divide-y divide-border">
         <ToggleRow
           icon={Package}
           title="Nouvelle demande de livraison"
-          description="Une boutique vous confie un colis : notification dans l'application SUGU Pro et dans votre espace."
+          description="Une boutique vous confie un colis : notification dans l'application Feredia Partenaires et dans votre espace."
           checked
           lockedNote="Indispensable au traitement des livraisons."
         />
@@ -432,7 +432,7 @@ export function AgencyNotificationsSection() {
         />
       </div>
       <Alert tone="info" title="Pas d'envoi par e-mail, SMS ou WhatsApp">
-        Les notifications d&apos;agence passent par l&apos;application SUGU Pro et par votre espace. Aucun autre canal n&apos;est utilisé, il n&apos;y a donc rien à régler ici pour le moment.
+        Les notifications d&apos;agence passent par l&apos;application Feredia Partenaires et par votre espace. Aucun autre canal n&apos;est utilisé, il n&apos;y a donc rien à régler ici pour le moment.
       </Alert>
     </SettingsPanel>
   );
@@ -465,14 +465,14 @@ export function AgencySecuritySection() {
 
 export function AgencySubscriptionSection() {
   return (
-    <SettingsPanel primary title="Mon abonnement" description="L'offre SUGU Pro de votre agence.">
+    <SettingsPanel primary title="Mon abonnement" description="L'offre Feredia Partenaires de votre agence.">
       <div className="flex flex-wrap items-center gap-3 rounded-panel border border-border p-4">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-surface-subtle text-foreground-muted">
           <Crown className="size-5" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-body font-semibold text-foreground">Offre standard</p>
-          <p className="text-meta text-foreground-muted">Toutes les fonctions de l&apos;espace agence sont incluses. SUGU prélève sa commission sur chaque livraison.</p>
+          <p className="text-meta text-foreground-muted">Toutes les fonctions de l&apos;espace agence sont incluses. Feredia prélève sa commission sur chaque livraison.</p>
         </div>
         <Badge tone="success">Active</Badge>
       </div>

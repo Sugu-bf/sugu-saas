@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Messages | SUGUPro Vendeur",
+  title: "Messages · Espace vendeur",
   description: "Vos conversations avec les clients de votre boutique.",
 };
 

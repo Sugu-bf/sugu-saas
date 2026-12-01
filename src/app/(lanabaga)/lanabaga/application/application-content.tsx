@@ -28,7 +28,7 @@ const STEPS: StepDefinition[] = [
   { id: "agreement", label: "Convention" },
 ];
 
-const DESCRIPTION = "Complétez votre candidature pour rejoindre le programme Lanaya comme partenaire indépendant de SUGU.";
+const DESCRIPTION = "Complétez votre candidature pour rejoindre le programme LanayaFere comme partenaire indépendant de Feredia.";
 
 interface ProfileDraft {
   country_code: string;
@@ -133,10 +133,10 @@ function AccountFields() {
   const { data: user } = useSession();
   return (
     <>
-      <FormField label="Nom complet" hint="Celui de votre compte SUGU.">
+      <FormField label="Nom complet" hint="Celui de votre compte Feredia.">
         <Input value={user?.name ?? ""} readOnly disabled />
       </FormField>
-      <FormField label="E-mail" hint="Celui de votre compte SUGU.">
+      <FormField label="E-mail" hint="Celui de votre compte Feredia.">
         <Input value={user?.email ?? ""} readOnly disabled />
       </FormField>
     </>
@@ -166,7 +166,7 @@ function ProfileFields({ draft, set, errors, countries, countryLocked, countryNa
       <FormField label="Nom de votre structure" error={errors.structure_name} hint="Facultatif, si vous travaillez au sein d'une entreprise.">
         <Input value={draft.structure_name} onChange={(e) => set("structure_name", e.target.value)} maxLength={150} />
       </FormField>
-      <FormField label="Liens à déclarer" error={errors.conflicts_declared} hint="Facultatif. Un lien familial ou financier avec un vendeur ou un employé de SUGU." className="md:col-span-2">
+      <FormField label="Liens à déclarer" error={errors.conflicts_declared} hint="Facultatif. Un lien familial ou financier avec un vendeur ou un employé de Feredia." className="md:col-span-2">
         <Textarea value={draft.conflicts_declared} onChange={(e) => set("conflicts_declared", e.target.value)} maxLength={1000} rows={3} />
       </FormField>
     </div>
@@ -179,7 +179,7 @@ function AgreementCard() {
       <FileSignature className="size-6 shrink-0 text-foreground-subtle" aria-hidden="true" />
       <div className="min-w-0 flex-1 basis-64">
         <h2 className="text-section-title text-foreground">Convention Lanabaga</h2>
-        <p className="mt-0.5 text-body text-foreground-muted">Une fois votre candidature admise, l&apos;équipe SUGU vous remet la convention à signer. Votre compte s&apos;ouvre quand elle est signée et contrôlée.</p>
+        <p className="mt-0.5 text-body text-foreground-muted">Une fois votre candidature admise, l&apos;équipe Feredia vous remet la convention à signer. Votre compte s&apos;ouvre quand elle est signée et contrôlée.</p>
       </div>
       <Badge tone="neutral" icon={Clock}>
         Signature après validation
@@ -220,7 +220,7 @@ function StartApplication({ me }: { me: LanayaMe }) {
         </Alert>
       ) : (
         <>
-          <Panel title="Informations professionnelles" description="Renseignez votre activité pour que SUGU puisse examiner votre candidature.">
+          <Panel title="Informations professionnelles" description="Renseignez votre activité pour que Feredia puisse examiner votre candidature.">
             <ProfileFields draft={draft} set={set} errors={errors} countries={me.countries} countryLocked={false} />
           </Panel>
           <AgreementCard />
@@ -332,7 +332,7 @@ function ApplicationWizard({ me }: { me: LanayaMe }) {
     if (!(await persist())) return;
     try {
       await submitApplication.mutateAsync(Object.fromEntries(me.consents.map((consent) => [consent.key, true])));
-      toast.success("Candidature soumise : SUGU va l'examiner.");
+      toast.success("Candidature soumise : Feredia va l'examiner.");
     } catch (error) {
       toast.error(describeLanayaFailure(error).message);
     }
@@ -350,7 +350,7 @@ function ApplicationWizard({ me }: { me: LanayaMe }) {
       />
 
       {infoRequested && (
-        <Alert tone="warning" title="SUGU vous demande un complément">
+        <Alert tone="warning" title="Feredia vous demande un complément">
           {profile.decision_note ?? "Complétez votre dossier puis soumettez-le de nouveau."}
         </Alert>
       )}
@@ -367,7 +367,7 @@ function ApplicationWizard({ me }: { me: LanayaMe }) {
       />
 
       {step === 0 && (
-        <Panel title="Informations professionnelles" description="Renseignez votre activité pour que SUGU puisse examiner votre candidature.">
+        <Panel title="Informations professionnelles" description="Renseignez votre activité pour que Feredia puisse examiner votre candidature.">
           <ProfileFields draft={draft} set={set} errors={errors} countries={[]} countryLocked countryName={countryName(profile.country_code)} />
         </Panel>
       )}
@@ -380,7 +380,7 @@ function ApplicationWizard({ me }: { me: LanayaMe }) {
       )}
 
       {step === 2 && (
-        <Panel title="Références" description={`Les coordonnées de ${requiredReferences > 1 ? `${requiredReferences} personnes` : "une personne"} qui peuvent attester de votre sérieux. SUGU peut les appeler.`}>
+        <Panel title="Références" description={`Les coordonnées de ${requiredReferences > 1 ? `${requiredReferences} personnes` : "une personne"} qui peuvent attester de votre sérieux. Feredia peut les appeler.`}>
           {requiredReferences === 0 && references.length === 0 ? (
             <p className="text-body text-foreground-muted">Aucune référence n&apos;est demandée pour votre pays.</p>
           ) : (
@@ -418,7 +418,7 @@ function ApplicationWizard({ me }: { me: LanayaMe }) {
 
       {step === 3 && (
         <div className="grid items-start gap-4 xl:grid-cols-2">
-          <Panel title="Récapitulatif" description="Ce que SUGU recevra.">
+          <Panel title="Récapitulatif" description="Ce que Feredia recevra.">
             <ul className="flex flex-col gap-2 text-body">
               <RecapRow done={Object.keys(profileErrors(draft, false)).length === 0} label="Informations professionnelles" onEdit={() => setStep(0)} />
               <RecapRow done={documents.done === documents.total} label={`Pièces déposées : ${documents.done} sur ${documents.total}`} onEdit={() => setStep(1)} />
@@ -522,7 +522,7 @@ function ApplicationStatusView({ me }: { me: LanayaMe }) {
         open={confirming}
         onOpenChange={setConfirming}
         title="Retirer votre candidature ?"
-        description="SUGU arrêtera son examen. Vos pièces sont conservées le temps prévu par la politique de conservation, puis supprimées."
+        description="Feredia arrêtera son examen. Vos pièces sont conservées le temps prévu par la politique de conservation, puis supprimées."
         confirmLabel="Retirer ma candidature"
         confirmIcon={Undo2}
         tone="danger"
@@ -539,7 +539,7 @@ function StatusAlert({ me }: { me: LanayaMe }) {
     case "in_review":
       return (
         <Alert tone="info" title="Votre candidature est en cours d'examen">
-          L&apos;équipe SUGU vérifie votre identité et vos références. Vous serez prévenu de sa décision ; vous ne pouvez plus modifier le dossier pendant l&apos;examen.
+          L&apos;équipe Feredia vérifie votre identité et vos références. Vous serez prévenu de sa décision ; vous ne pouvez plus modifier le dossier pendant l&apos;examen.
         </Alert>
       );
     case "approved":
@@ -557,23 +557,23 @@ function StatusAlert({ me }: { me: LanayaMe }) {
         </Alert>
       ) : profile.account_status.value === "suspended" ? (
         <Alert tone="danger" title="Votre compte Lanabaga est suspendu">
-          Vous ne pouvez plus inviter de vendeurs pour l&apos;instant. Contactez l&apos;équipe SUGU pour en connaître la raison.
+          Vous ne pouvez plus inviter de vendeurs pour l&apos;instant. Contactez l&apos;équipe Feredia pour en connaître la raison.
         </Alert>
       ) : (
         <Alert tone="success" title="Votre candidature est admise">
-          Dernière étape : l&apos;équipe SUGU vous remet la convention Lanabaga. Votre compte s&apos;ouvre dès qu&apos;elle est signée et contrôlée.
+          Dernière étape : l&apos;équipe Feredia vous remet la convention Lanabaga. Votre compte s&apos;ouvre dès qu&apos;elle est signée et contrôlée.
         </Alert>
       );
     case "rejected":
       return (
         <Alert tone="danger" title="Votre candidature n'a pas été retenue">
-          {profile.decision_note ?? "Contactez l'équipe SUGU pour en savoir plus."}
+          {profile.decision_note ?? "Contactez l'équipe Feredia pour en savoir plus."}
         </Alert>
       );
     case "withdrawn":
       return (
         <Alert tone="info" title="Vous avez retiré votre candidature">
-          Pour candidater de nouveau, contactez l&apos;équipe SUGU.
+          Pour candidater de nouveau, contactez l&apos;équipe Feredia.
         </Alert>
       );
     default:

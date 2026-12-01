@@ -109,7 +109,7 @@ export function SuguBoxStock() {
     <BoxPage aria-busy={isFetching || undefined}>
       <PageHeader
         title="Mon stock"
-        description="Consultez le stock de vos produits dans les entrepôts Sugu Box."
+        description="Consultez le stock de vos produits dans les entrepôts Feredia Box."
         breadcrumbs={[BOX_CRUMB, { label: "Mon stock" }]}
         secondaryActions={[{ label: "Exporter CSV", icon: Download, onSelect: download, loading: exporting, disabled: !data || data.total === 0 }]}
       />
@@ -141,7 +141,7 @@ export function SuguBoxStock() {
           </Card>
 
           <DataTable
-            caption="Stock en entrepôt Sugu Box"
+            caption="Stock en entrepôt Feredia Box"
             columns={columns}
             rows={data?.rows ?? []}
             getRowId={(row) => row.id}
@@ -164,7 +164,7 @@ export function SuguBoxStock() {
             empty={
               narrowed
                 ? { icon: PackageSearch, title: "Aucun article ne correspond", description: "Modifiez la recherche ou les filtres.", action: <Button onClick={() => address.reset(["etat", "entrepot", "tri"])}>Tout afficher</Button> }
-                : { icon: Boxes, title: "Aucun stock en entrepôt", description: "Dès que l'entrepôt Sugu reçoit vos produits, ils apparaissent ici avec leur casier." }
+                : { icon: Boxes, title: "Aucun stock en entrepôt", description: "Dès que l'entrepôt Feredia reçoit vos produits, ils apparaissent ici avec leur casier." }
             }
             pagination={
               data && data.total > 0

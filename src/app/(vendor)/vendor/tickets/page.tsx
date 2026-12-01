@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { SupportLoading, SupportScreen } from "@/features/vendor/support/components/screen";
 
 export const metadata: Metadata = {
-  title: "Support | SUGUPro Vendeur",
-  description: "Vos demandes d'assistance auprès de l'équipe SUGU : suivi, réponses et pièces jointes.",
+  title: "Support · Espace vendeur",
+  description: "Vos demandes d'assistance auprès de l'équipe Feredia : suivi, réponses et pièces jointes.",
 };
 
 export default function VendorTicketsPage() {

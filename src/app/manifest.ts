@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "SUGU — Plateforme SaaS",
-    short_name: "SUGU",
-    description: "Plateforme SaaS multi-vendeur et logistique SUGU.",
+    name: "Feredia Partenaires",
+    short_name: "Partenaires",
+    description: "L’espace Feredia pour les vendeurs, agences et coursiers.",
     start_url: "/",
     scope: "/",
     display: "standalone",

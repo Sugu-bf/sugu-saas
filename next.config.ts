@@ -25,7 +25,7 @@ const securityHeaders = [
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: blob: https: http: https://res.cloudinary.com",
       [
-        "connect-src 'self' http://localhost:8000 https://api.mysugu.com https://*.mysugu.com https://pro.sugu.pro https://*.sugu.pro https://res.cloudinary.com https://*.cloudinary.com",
+        "connect-src 'self' http://localhost:8000 https://api.mysugu.com https://*.mysugu.com https://pro.sugu.pro https://*.sugu.pro https://api.myferedia.com https://api-zk47m.myferedia.com https://res.cloudinary.com https://*.cloudinary.com",
         reverbSource,
       ]
         .filter(Boolean)
@@ -59,6 +59,8 @@ const nextConfig: NextConfig = {
     unoptimized: true,
     remotePatterns: [
       { protocol: "https", hostname: "api.mysugu.com" },
+      { protocol: "https", hostname: "api.myferedia.com" },
+      { protocol: "https", hostname: "api-zk47m.myferedia.com" },
       { protocol: "http", hostname: "localhost", port: "8000" },
       { protocol: "https", hostname: "res.cloudinary.com" },
       { protocol: "https", hostname: "cdn.sugu.pro" },
@@ -80,6 +82,11 @@ const nextConfig: NextConfig = {
         source,
         headers: privateNoIndexHeaders,
       })),
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "pro-zk47m\\.(?:feredia\\.com|sugu\\.pro)" }],
+        headers: privateNoIndexHeaders,
+      },
     ];
   },
 

@@ -278,7 +278,7 @@ export function ProfileSection({ model }: { model: VendorSettingsModel }) {
 
       <div className="border-t border-border pt-6">
         <div className="grid min-w-0 gap-8 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-          <SettingsGroup title="Adresse de la boutique sur SUGU" description="Le lien de votre page publique. Le changer rend l'ancien lien inutilisable.">
+          <SettingsGroup title="Adresse de la boutique sur Feredia" description="Le lien de votre page publique. Le changer rend l'ancien lien inutilisable.">
             <FormField label="Identifiant" error={errors.slug}>
               <Input value={values.slug} onChange={(event) => set("slug", event.target.value.toLowerCase())} maxLength={255} spellCheck={false} autoCapitalize="none" />
             </FormField>

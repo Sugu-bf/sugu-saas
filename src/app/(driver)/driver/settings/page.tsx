@@ -4,7 +4,7 @@ import { SettingsPageLoading } from "@/features/settings/loading";
 import { DriverSettingsScreen } from "@/features/driver/settings/screen";
 
 export const metadata: Metadata = {
-  title: "Paramètres | SUGUPro Coursier",
+  title: "Paramètres · Espace coursier",
   description: "Votre profil, votre véhicule, vos notifications et la sécurité de votre compte.",
 };
 

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DashboardContent } from "./dashboard-content";
 
 export const metadata: Metadata = {
-  title: "Tableau de bord | SUGUPro Lanabaga",
+  title: "Tableau de bord · Espace Lanabaga",
   description: "Votre espace Lanabaga : vendeurs présentés, invitations en attente, actions à suivre et statut de votre compte.",
 };
 

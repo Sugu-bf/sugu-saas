@@ -11,7 +11,7 @@ export const ADJUSTMENT_REASONS: { value: string; label: string; operation: Stoc
   { value: "customer_return", label: "Retour d'un client", operation: "add" },
   { value: "inventory_count", label: "Correction après inventaire", operation: "add" },
   { value: "damaged", label: "Casse ou perte", operation: "remove" },
-  { value: "offline_sale", label: "Vente hors SUGU", operation: "remove" },
+  { value: "offline_sale", label: "Vente hors Feredia", operation: "remove" },
   { value: "inventory_count", label: "Correction après inventaire", operation: "remove" },
 ];
 

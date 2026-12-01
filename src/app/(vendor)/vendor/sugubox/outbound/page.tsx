@@ -4,8 +4,8 @@ import { SuguBoxExpeditions } from "@/features/vendor/sugubox/components/expedit
 import { SuguBoxLoading } from "@/features/vendor/sugubox/components/loading";
 
 export const metadata: Metadata = {
-  title: "Expéditions Sugu Box | SUGUPro Vendeur",
-  description: "Les commandes que l'entrepôt Sugu Box prépare et expédie pour vous.",
+  title: "Expéditions Feredia Box · Espace vendeur",
+  description: "Les commandes que l'entrepôt Feredia Box prépare et expédie pour vous.",
 };
 
 export default function Page() {

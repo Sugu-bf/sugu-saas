@@ -32,7 +32,7 @@ const INLINE_PICTURE = /^data:image\/(png|jpe?g|gif|webp);base64,[a-z0-9+/=]+$/i
 function safeHref(href: string | null): string | null {
   if (!href) return null;
   try {
-    const url = new URL(href, "https://sugu.pro");
+    const url = new URL(href, "https://feredia.com");
     return url.protocol === "https:" || url.protocol === "http:" || url.protocol === "mailto:" ? url.href : null;
   } catch {
     return null;

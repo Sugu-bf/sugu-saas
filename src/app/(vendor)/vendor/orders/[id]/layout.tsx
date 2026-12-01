@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Détail commande | SUGUPro Vendeur",
+  title: "Détail commande · Espace vendeur",
   description:
     "Détails de la commande : articles, client, livraison, paiement et timeline.",
 };

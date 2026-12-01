@@ -63,7 +63,7 @@ describe("design tokens — WCAG AA contrast", () => {
 });
 
 describe("design tokens — structure", () => {
-  it("keeps the SUGU orange as the brand colour", () => {
+  it("keeps the Feredia orange as the brand colour", () => {
     expect(token("color-brand").toLowerCase()).toBe("#f15412");
   });
 

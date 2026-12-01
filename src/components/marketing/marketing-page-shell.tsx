@@ -1,9 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, Maximize2 } from "lucide-react";
 import type { MarketingPageContent } from "@/lib/marketing-pages";
 import { publicPageJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
+
+const sellerDashboardPreview = "/images/landing/tableau-de-bord-vendeur-feredia.webp";
 
 const publicLinks = [
   { href: "/vendeurs", label: "Vendeurs" },
@@ -27,10 +29,10 @@ export function MarketingPageShell({ page }: { page: MarketingPageContent }) {
       />
 
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#07111f]/95 text-white backdrop-blur-xl">
-        <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8" aria-label="Navigation Sugu Pro">
-          <Link href="/" className="flex items-baseline gap-0.5" aria-label="Sugu Pro — Accueil">
-            <span className="text-2xl font-black tracking-[-0.04em]">SUGU</span>
-            <span className="text-xs font-black text-[#f15412]">Pro</span>
+        <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8" aria-label="Navigation Feredia Partenaires">
+          <Link href="/" className="flex items-baseline gap-0.5" aria-label="Feredia Partenaires — Accueil">
+            <span className="text-2xl font-black tracking-[-0.04em]">Feredia</span>
+            <span className="text-xs font-black text-[#f15412]">Partenaires</span>
           </Link>
           <div className="hidden items-center gap-5 text-sm font-bold text-white/70 lg:flex">
             {publicLinks.map((link) => (
@@ -48,10 +50,10 @@ export function MarketingPageShell({ page }: { page: MarketingPageContent }) {
       <main>
         <section className="relative overflow-hidden bg-[#07111f] text-white">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_10%,rgba(241,84,18,.32),transparent_32rem)]" />
-          <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.05fr_.95fr] lg:px-8 lg:py-28">
+          <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] lg:px-8 lg:py-28">
             <div className="self-center">
               <nav className="mb-8 text-sm font-bold text-white/50" aria-label="Fil d’Ariane">
-                <Link href="/" className="hover:text-white">Sugu Pro</Link>
+                <Link href="/" className="hover:text-white">Feredia Partenaires</Link>
                 <span aria-hidden="true"> / </span>
                 <span className="text-white/80">{page.eyebrow}</span>
               </nav>
@@ -67,24 +69,36 @@ export function MarketingPageShell({ page }: { page: MarketingPageContent }) {
                   {page.ctaLabel}
                   <ArrowRight className="h-5 w-5" aria-hidden="true" />
                 </Link>
-                <a href="https://sugu.pro/" className="inline-flex items-center rounded-full border border-white/20 px-7 py-4 font-black text-white transition hover:bg-white/10">
-                  Acheter sur Sugu
+                <a href="https://feredia.com/" className="inline-flex items-center rounded-full border border-white/20 px-7 py-4 font-black text-white transition hover:bg-white/10">
+                  Acheter sur Feredia
                 </a>
               </div>
             </div>
 
-            <div className="relative self-center overflow-hidden rounded-[2rem] border border-white/12 bg-white/8 p-3 shadow-2xl backdrop-blur">
-              <Image
-                src="/images/landing/dashboard-mockup.jpg"
-                alt="Aperçu du tableau de bord professionnel Sugu Pro"
-                // The file is 640x640; declaring 1200x800 reserved the wrong
-                // aspect ratio and shifted layout on load.
-                width={640}
-                height={640}
-                priority
-                className="h-auto w-full rounded-[1.4rem]"
-              />
-            </div>
+            <figure className="relative min-w-0 self-center">
+              <div className="rounded-2xl border border-white/15 bg-white/8 p-1.5 shadow-2xl sm:p-2">
+                <Image
+                  src={sellerDashboardPreview}
+                  alt="Tableau de bord vendeur de Feredia Partenaires avec l’alerte de stock, les commandes et la courbe des ventes sur sept jours."
+                  width={1816}
+                  height={866}
+                  priority
+                  className="block h-auto w-full rounded-lg"
+                />
+              </div>
+              <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-x-4 px-1 text-xs text-white/75">
+                <span>Espace vendeur · Données de démonstration</span>
+                <a
+                  href={sellerDashboardPreview}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-9 items-center gap-1.5 font-semibold text-white after:absolute after:inset-0 after:cursor-zoom-in hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                  <Maximize2 className="size-3.5" aria-hidden="true" />
+                  Agrandir<span className="sr-only"> le tableau de bord vendeur (nouvel onglet)</span>
+                </a>
+              </figcaption>
+            </figure>
           </div>
         </section>
 
@@ -156,12 +170,12 @@ export function MarketingPageShell({ page }: { page: MarketingPageContent }) {
         <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
             <Link href="/" className="flex items-baseline gap-0.5 text-white">
-              <span className="text-2xl font-black">SUGU</span><span className="text-xs font-black text-[#f15412]">Pro</span>
+              <span className="text-2xl font-black">Feredia</span><span className="text-xs font-black text-[#f15412]">Partenaires</span>
             </Link>
-            <p className="mt-3 max-w-xl text-sm font-semibold">Le système professionnel de l’écosystème Sugu pour les ventes et la livraison.</p>
+            <p className="mt-3 max-w-xl text-sm font-semibold">Le système professionnel de l’écosystème Feredia pour les ventes et la livraison. Édité par SCYENS SARL.</p>
           </div>
-          <nav className="flex flex-wrap gap-x-5 gap-y-3 text-sm font-bold" aria-label="Écosystème Sugu">
-            <a href="https://sugu.pro/" className="hover:text-white">Marketplace Sugu</a>
+          <nav className="flex flex-wrap gap-x-5 gap-y-3 text-sm font-bold" aria-label="Écosystème Feredia">
+            <a href="https://feredia.com/" className="hover:text-white">Marketplace Feredia</a>
             <a href="https://sugupay.net/" className="hover:text-white">SuguPay</a>
             <Link href="/faq" className="hover:text-white">FAQ</Link>
           </nav>

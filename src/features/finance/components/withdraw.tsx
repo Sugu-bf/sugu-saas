@@ -204,7 +204,7 @@ function Wizard({ profile, summary, onAgain }: { profile: FinanceProfile; summar
           </section>
 
           <Alert tone="info" title="Le montant quitte votre solde dès la confirmation.">
-            Il est réservé le temps qu&apos;un opérateur SUGU vérifie la demande, puis transféré sur ce compte. Si la demande est refusée, il vous est restitué.
+            Il est réservé le temps qu&apos;un opérateur Feredia vérifie la demande, puis transféré sur ce compte. Si la demande est refusée, il vous est restitué.
           </Alert>
 
           {outcome?.type === "refused" && <Alert tone="danger" title={outcome.message} />}
@@ -367,7 +367,7 @@ function MethodChoice({
       <EmptyState
         icon={CreditCard}
         title={waiting.length > 0 ? "Aucune méthode vérifiée pour l'instant" : "Aucune méthode de paiement"}
-        description={waiting.length > 0 ? "Votre compte est en cours de vérification par SUGU. Un retrait sera possible dès qu'il sera vérifié." : "Ajoutez un compte mobile money ou bancaire pour recevoir vos retraits."}
+        description={waiting.length > 0 ? "Votre compte est en cours de vérification par Feredia. Un retrait sera possible dès qu'il sera vérifié." : "Ajoutez un compte mobile money ou bancaire pour recevoir vos retraits."}
         action={
           <Button asChild variant="primary" icon={waiting.length > 0 ? CreditCard : Plus}>
             <Link href={methodsHref}>{waiting.length > 0 ? "Voir mes méthodes" : "Ajouter une méthode"}</Link>
@@ -396,7 +396,7 @@ function MethodChoice({
       {waiting.length > 0 && (
         <p className="flex items-start gap-2 text-label font-normal text-foreground-muted">
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          {waiting.length === 1 ? "Une autre méthode attend" : `${waiting.length} autres méthodes attendent`} la vérification de SUGU et ne peu{waiting.length === 1 ? "t" : "vent"} pas encore recevoir de retrait.
+          {waiting.length === 1 ? "Une autre méthode attend" : `${waiting.length} autres méthodes attendent`} la vérification de Feredia et ne peu{waiting.length === 1 ? "t" : "vent"} pas encore recevoir de retrait.
         </p>
       )}
 

@@ -223,7 +223,7 @@ export function withdrawalItems(withdrawal: Withdrawal): DescriptionItem[] {
 export function withdrawalNote(withdrawal: Withdrawal): { tone: "info" | "success" | "warning" | "danger"; text: string } | null {
   switch (withdrawal.status) {
     case "pending":
-      return { tone: "info", text: `Votre demande est enregistrée. Un opérateur SUGU la vérifie${withdrawal.delay ? ` : comptez ${withdrawal.delay}` : ""}. Le montant est réservé et n'est plus dans votre solde.` };
+      return { tone: "info", text: `Votre demande est enregistrée. Un opérateur Feredia la vérifie${withdrawal.delay ? ` : comptez ${withdrawal.delay}` : ""}. Le montant est réservé et n'est plus dans votre solde.` };
     case "approved":
       return { tone: "info", text: "Votre demande est approuvée. Le transfert n'est pas encore parti." };
     case "processing":
@@ -231,7 +231,7 @@ export function withdrawalNote(withdrawal: Withdrawal): { tone: "info" | "succes
     case "paid":
       return { tone: "success", text: "Le transfert a été confirmé." };
     case "failed":
-      return { tone: "warning", text: "Le transfert a échoué. Le montant reste réservé : un opérateur SUGU le relance ou vous le restitue." };
+      return { tone: "warning", text: "Le transfert a échoué. Le montant reste réservé : un opérateur Feredia le relance ou vous le restitue." };
     case "rejected":
       return { tone: "danger", text: "La demande a été refusée. Le montant a été restitué à votre solde." };
     case "canceled":

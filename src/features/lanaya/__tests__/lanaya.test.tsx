@@ -27,7 +27,7 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/lib/env", () => ({
   env: {
     NEXT_PUBLIC_API_BASE_URL: "https://api.test/api/v1",
-    NEXT_PUBLIC_APP_NAME: "SUGU",
+    NEXT_PUBLIC_APP_NAME: "Feredia",
     NEXT_PUBLIC_APP_URL: "http://localhost:3000",
     NEXT_PUBLIC_MARKETPLACE_URL: "https://sugu.pro",
     NEXT_PUBLIC_ENABLE_MSW: false,
@@ -80,7 +80,7 @@ const preview = (patch: Partial<InvitationPreview> = {}): InvitationPreview => (
   signed_in: true,
   stores: [{ id: "01HSTORE0000000000000000AA", name: "Boutique Diallo", city: "Ouagadougou" }],
   self: false,
-  consent: { key: "seller_introduction", version: "pilote-2026-10-provisoire", text: "J'accepte que ce Lanabaga soit enregistré comme m'ayant présenté SUGU." },
+  consent: { key: "seller_introduction", version: "pilote-2026-12-feredia-provisoire", text: "J'accepte que ce Lanabaga soit enregistré comme m'ayant présenté Feredia." },
   ...patch,
 });
 const noStores: SellerLanaya = { stores: [{ id: "s1", name: "Boutique Diallo", city: "Ouagadougou", introduced_by: null, assignment: null, proposal: null }] };
@@ -112,7 +112,7 @@ const assignmentOf = (id: string, value: "proposed" | "active", lanabaga = card)
   cancelled_at: null,
   ended_at: null,
 });
-const consent = { key: "seller_assignment", version: "pilote-2026-10-provisoire", text: "J'accepte que ce Lanabaga devienne le Lanabaga principal de ma boutique." };
+const consent = { key: "seller_assignment", version: "pilote-2026-12-feredia-provisoire", text: "J'accepte que ce Lanabaga devienne le Lanabaga principal de ma boutique." };
 
 describe("contract", () => {
   it("keeps the server's labels and refuses a badge before it exists", () => {
@@ -135,12 +135,12 @@ describe("contract", () => {
     expect(contract.publicCardSchema.parse({ ...card, badge: { level: "gold" } }).badge).toBeNull();
   });
 
-  it("the invitation text is SUGU's, the personal note under it, the link last", () => {
+  it("the invitation text is Feredia's, the personal note under it, the link last", () => {
     const text = contract.invitationShareText("Boutique Diallo", "https://pro.sugu.test/invitation/abc", "Je vous accompagne.");
     expect(text.split("\n\n")).toEqual([
-      "Bonjour, je vous présente SUGU pour Boutique Diallo.",
+      "Bonjour, je vous présente Feredia pour Boutique Diallo.",
       "Je vous accompagne.",
-      "Ouvrez l'invitation officielle de SUGU : https://pro.sugu.test/invitation/abc",
+      "Ouvrez l'invitation officielle de Feredia : https://pro.sugu.test/invitation/abc",
     ]);
     expect(contract.invitationShareText("X", "https://l").split("\n\n")).toHaveLength(2);
   });
@@ -195,11 +195,11 @@ describe("relative dates", () => {
   });
 });
 
-describe("Programme Lanaya — the seller's side", () => {
+describe("Programme LanayaFere — the seller's side", () => {
   it("without an invitation: who introduced each shop, or an honest empty state; no promise, no badge", () => {
     render(<SellerLanayaScreen />);
-    expect(screen.getByRole("heading", { name: "Programme Lanaya" })).toBeInTheDocument();
-    expect(screen.getByText(/Aucun Lanabaga ne vous a présenté SUGU/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Programme LanayaFere" })).toBeInTheDocument();
+    expect(screen.getByText(/Aucun Lanabaga ne vous a présenté Feredia/)).toBeInTheDocument();
     expect(screen.queryByText(/visibilité pour vos produits/i)).toBeNull();
     expect(screen.queryByText(/^Vérifié$/)).toBeNull();
     expect(screen.getByText(/ni une garantie de ventes, ni une assurance/)).toBeInTheDocument();
@@ -209,7 +209,7 @@ describe("Programme Lanaya — the seller's side", () => {
     server.seller = ok({ stores: [{ id: "s1", name: "Boutique Diallo", city: "Ouagadougou", introduced_by: { ...card, accepted_at: "2026-10-21T10:24:00Z" }, assignment: null, proposal: null }] });
     render(<SellerLanayaScreen />);
     expect(screen.getByText("Kalifa Traoré")).toBeInTheDocument();
-    expect(screen.getByText(/Lanabaga admis par SUGU ·/)).toBeInTheDocument();
+    expect(screen.getByText(/Lanabaga admis par Feredia ·/)).toBeInTheDocument();
     // The code stays on one line: it is what the seller checks with SUGU.
     expect(screen.getByText("Code LNB-AB12CD")).toHaveClass("whitespace-nowrap");
     expect(screen.getByText("Mise en relation acceptée")).toBeInTheDocument();
@@ -221,7 +221,7 @@ describe("Programme Lanaya — the seller's side", () => {
     server.preview = ok(preview());
     render(<SellerLanayaScreen />);
 
-    const box = screen.getByRole("checkbox", { name: /enregistré comme m'ayant présenté SUGU/ });
+    const box = screen.getByRole("checkbox", { name: /enregistré comme m'ayant présenté Feredia/ });
     expect(box).not.toBeChecked();
     const acceptButton = screen.getByRole("button", { name: "Accepter la mise en relation" });
     await userEvent.click(acceptButton);
@@ -274,7 +274,7 @@ describe("Programme Lanaya — the seller's side", () => {
     expect(screen.getByRole("heading", { name: "Rejoindre le programme" })).toBeInTheDocument();
   });
 
-  it("a proposal of SUGU: the consent is never ticked in advance; nothing is sent without it", async () => {
+  it("a proposal of Feredia: the consent is never ticked in advance; nothing is sent without it", async () => {
     server.seller = ok({ stores: [{ id: store.id, name: store.name, city: store.city, introduced_by: null, assignment: null, proposal: { ...assignmentOf("A1", "proposed"), consent } }] });
     render(<SellerLanayaScreen />);
 

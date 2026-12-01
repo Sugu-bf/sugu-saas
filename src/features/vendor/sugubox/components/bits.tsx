@@ -21,7 +21,7 @@ export const BOX = {
   movements: "/vendor/sugubox/movements",
 } as const;
 
-export const BOX_CRUMB = { label: "Sugu Box", href: BOX.overview } as const;
+export const BOX_CRUMB = { label: "Feredia Box", href: BOX.overview } as const;
 
 /** Frame of a Sugu Box page: the Foundation scope, and the width its tables need. */
 export function BoxPage({ children, ...props }: { children: ReactNode; "aria-busy"?: boolean }) {
@@ -75,11 +75,11 @@ export const plural = (count: number, one: string, other: string) => `${formatUn
 export function describeFailure(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.status === 0) return "La connexion a été interrompue. Vérifiez votre réseau, puis réessayez.";
-    if (error.status === 403) return "Votre compte n'a pas de boutique : Sugu Box est réservé aux vendeurs.";
+    if (error.status === 403) return "Votre compte n'a pas de boutique : Feredia Box est réservé aux vendeurs.";
     if (error.status === 429) return "Trop de demandes en peu de temps. Patientez une minute, puis réessayez.";
-    if (error.status >= 500) return "Le service Sugu Box ne répond pas pour le moment. Réessayez dans un instant.";
+    if (error.status >= 500) return "Le service Feredia Box ne répond pas pour le moment. Réessayez dans un instant.";
   }
-  return "Les données Sugu Box n'ont pas pu être chargées. Réessayez.";
+  return "Les données Feredia Box n'ont pas pu être chargées. Réessayez.";
 }
 
 export const isNotFound = (error: unknown) => error instanceof ApiError && error.status === 404;

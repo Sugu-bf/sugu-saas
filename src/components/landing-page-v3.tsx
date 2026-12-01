@@ -758,9 +758,9 @@ export function LandingPageV3() {
       {/* Header */}
       <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-night/72 backdrop-blur-xl">
         <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8" aria-label="Navigation principale">
-          <a href="#top" className="flex items-baseline gap-0.5" aria-label="SUGUPro">
-            <span className="text-2xl font-black tracking-[-0.04em]">SUGU</span>
-            <span className="text-xs font-black text-clay">Pro</span>
+          <a href="#top" className="flex items-baseline gap-0.5" aria-label="Feredia Partenaires">
+            <span className="text-2xl font-black tracking-[-0.04em]">Feredia</span>
+            <span className="text-xs font-black text-clay">Partenaires</span>
           </a>
 
           <div className="hidden items-center gap-7 text-sm font-bold text-white/72 lg:flex">
@@ -801,7 +801,7 @@ export function LandingPageV3() {
                   onClick={() => setIsSellerModalOpen(true)}
                   className="rounded-full bg-white px-5 py-2.5 text-sm font-black text-night transition hover:bg-mint cursor-pointer"
                 >
-                  Ouvrir SUGUPro
+                  Ouvrir Feredia Partenaires
                 </button>
               </>
             )}
@@ -864,7 +864,7 @@ export function LandingPageV3() {
                     setIsSellerModalOpen(true);
                   }}
                 >
-                  Ouvrir SUGUPro
+                  Ouvrir Feredia Partenaires
                 </button>
               </>
             )}
@@ -886,7 +886,7 @@ export function LandingPageV3() {
                 Chaque commande doit avancer.
               </h1>
               <p className="reveal mt-6 max-w-2xl text-lg font-semibold leading-8 text-white/82 sm:text-2xl sm:leading-9">
-                SUGUPro relie boutique, livraison, paiement et revenus. Un seul fil. Zéro flou.
+                Feredia Partenaires relie boutique, livraison, paiement et revenus. Un seul fil. Zéro flou.
               </p>
               
               <div className="reveal mt-8 flex flex-col gap-3 sm:flex-row">
@@ -996,7 +996,7 @@ export function LandingPageV3() {
                 <div className="rounded-[1.55rem] bg-[#F7F0E7] p-4 text-[#101828] sm:p-6">
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">SUGU / live</p>
+                      <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Feredia / live</p>
                       <h3 className="mt-2 text-3xl font-black tracking-[-0.04em]">
                         {flowData[currentFlow].title}
                       </h3>
@@ -1055,7 +1055,7 @@ export function LandingPageV3() {
 
               <div className="rounded-[2rem] bg-white p-3 shadow-deep">
                 <div className="rounded-[1.4rem] border border-black/10 p-3">
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="tablist" aria-label="Modules SUGUPro">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="tablist" aria-label="Modules Feredia Partenaires">
                     <button
                       className={`dash-tab ${activeTab === "orders" ? "is-active" : ""} rounded-xl px-4 py-3 text-sm font-black cursor-pointer text-[#101828] hover:bg-slate-100/80 transition-colors`}
                       onClick={() => setActiveTab("orders")}
@@ -1210,12 +1210,12 @@ export function LandingPageV3() {
                   Acheteurs : Est-ce que je peux vérifier mon colis avant de payer le livreur ? <span className="text-clay group-open:rotate-45 transition-transform duration-200">+</span>
                 </summary>
                 <p className="mt-4 max-w-2xl text-lg font-semibold leading-8 text-slate-600">
-                  {"Oui, absolument. Avec SUGU, vous examinez votre produit devant le livreur pour vous assurer qu'il correspond à votre commande. Si tout est conforme, vous payez et donnez le code de validation reçu sur votre téléphone au livreur pour terminer la course."}
+                  {"Oui, absolument. Avec Feredia, vous examinez votre produit devant le livreur pour vous assurer qu'il correspond à votre commande. Si tout est conforme, vous payez et donnez le code de validation reçu sur votre téléphone au livreur pour terminer la course."}
                 </p>
               </details>
               <details className="group p-6">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-xl font-black text-slate-900 outline-none">
-                  {"Vendeurs : Combien coûte l'utilisation de SUGUPro et comment retirer mon argent ?"} <span className="text-clay group-open:rotate-45 transition-transform duration-200">+</span>
+                  {"Vendeurs : Combien coûte l'utilisation de Feredia Partenaires et comment retirer mon argent ?"} <span className="text-clay group-open:rotate-45 transition-transform duration-200">+</span>
                 </summary>
                 <p className="mt-4 max-w-2xl text-lg font-semibold leading-8 text-slate-600">
                   {"L'inscription et l'ouverture de votre boutique sont entièrement gratuites. Nous prenons seulement une commission fixe de 5 % sur les ventes réussies. Pour récupérer vos gains, vous pouvez faire une demande de retrait gratuite (0 % de frais) par Orange Money, Moov Money, Wave ou virement bancaire dès 5 000 FCFA. L'argent arrive directement sur votre téléphone."}
@@ -1231,7 +1231,7 @@ export function LandingPageV3() {
               </details>
               <details className="group p-6">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-xl font-black text-slate-900 outline-none">
-                  {"Agences : Comment SUGUPro nous aide à trouver plus de courses et à gérer nos livreurs ?"} <span className="text-clay group-open:rotate-45 transition-transform duration-200">+</span>
+                  {"Agences : Comment Feredia Partenaires nous aide à trouver plus de courses et à gérer nos livreurs ?"} <span className="text-clay group-open:rotate-45 transition-transform duration-200">+</span>
                 </summary>
                 <p className="mt-4 max-w-2xl text-lg font-semibold leading-8 text-slate-600">
                   En connectant votre agence de livraison à la plateforme, les boutiques locales peuvent vous déléguer leurs commandes en un clic. Depuis votre espace agence, vous suivez le trajet de vos livreurs sur la carte en temps réel, optimisez leurs tournées et gérez les encaissements en toute simplicité.
@@ -1258,12 +1258,12 @@ export function LandingPageV3() {
                 La prochaine commande ne doit plus se perdre.
               </h2>
               <p className="reveal mt-6 max-w-2xl text-xl font-semibold leading-9 text-white/68">
-                Ouvrez SUGUPro. Donnez un fil à vos ventes.
+                Ouvrez Feredia Partenaires. Donnez un fil à vos ventes.
               </p>
             </div>
 
             <div className="reveal self-end rounded-[1.7rem] border border-white/12 bg-white/8 p-6 backdrop-blur-xl text-center sm:text-left">
-              <h3 className="text-2xl font-black mb-3">Rejoignez SUGUPro</h3>
+              <h3 className="text-2xl font-black mb-3">Rejoignez Feredia Partenaires</h3>
               <p className="text-sm font-semibold text-white/64 mb-6 leading-relaxed">
                 Prêt à numériser votre activité et à suivre chaque commande en temps réel ?
               </p>
@@ -1294,19 +1294,19 @@ export function LandingPageV3() {
       <footer className="border-t border-white/10 bg-night px-4 py-8 text-white/50 sm:px-6 lg:px-8">
         <div className="mx-auto grid max-w-7xl gap-5 lg:grid-cols-[auto_1fr_auto] lg:items-center">
           <a href="#top" className="flex items-baseline gap-0.5 text-white">
-            <span className="text-2xl font-black tracking-[-0.04em]">SUGU</span>
-            <span className="text-xs font-black text-clay">Pro</span>
+            <span className="text-2xl font-black tracking-[-0.04em]">Feredia</span>
+            <span className="text-xs font-black text-clay">Partenaires</span>
           </a>
-          <nav className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold lg:justify-center" aria-label="Liens publics Sugu Pro">
+          <nav className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold lg:justify-center" aria-label="Liens publics Feredia Partenaires">
             <Link href="/vendeurs" className="hover:text-white">Vendeurs</Link>
             <Link href="/agences-de-livraison" className="hover:text-white">Agences</Link>
             <Link href="/coursiers" className="hover:text-white">Coursiers</Link>
             <Link href="/fonctionnalites" className="hover:text-white">Fonctionnalités</Link>
             <Link href="/tarifs" className="hover:text-white">Tarifs</Link>
-            <a href="https://sugu.pro/" className="hover:text-white">Marketplace Sugu</a>
+            <a href="https://feredia.com/" className="hover:text-white">Marketplace Feredia</a>
             <a href="https://sugupay.net/" className="hover:text-white">SuguPay</a>
           </nav>
-          <p className="text-sm font-semibold">© 2026 SUGU.</p>
+          <p className="text-sm font-semibold">© 2026 SCYENS SARL.</p>
         </div>
       </footer>
 
@@ -1328,7 +1328,7 @@ export function LandingPageV3() {
               <div className="modalHeroIllustration">
                 <Image
                   src="https://cdn.sugu.pro/p/seller-hero.png"
-                  alt="Sugu Seller Illustration"
+                  alt="Feredia Seller Illustration"
                   width={180}
                   height={180}
                   className="modalHeroImg"

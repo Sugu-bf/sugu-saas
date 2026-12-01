@@ -136,7 +136,7 @@ export function ReportDialog({ scope, conversationId, message, onClose }: { scop
       { messageId: message.id, reason, note },
       {
         onSuccess: () => {
-          toast.success("Message signalé à l'équipe SUGU.");
+          toast.success("Message signalé à l'équipe Feredia.");
           close();
         },
         onError: (failure) => setError(describeMessagingFailure(failure).message),
@@ -151,7 +151,7 @@ export function ReportDialog({ scope, conversationId, message, onClose }: { scop
     <Dialog open={message !== null} onOpenChange={(open) => !open && close()}>
       <DialogContent
         title="Signaler un message"
-        description="Le message est transmis à l'équipe SUGU, qui décide de la suite. Votre correspondant n'est pas prévenu."
+        description="Le message est transmis à l'équipe Feredia, qui décide de la suite. Votre correspondant n'est pas prévenu."
         footer={
           <>
             <Button onClick={close}>Annuler</Button>

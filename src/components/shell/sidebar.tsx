@@ -61,7 +61,7 @@ const vendorSections: SideNavSection[] = [
     ],
   },
   {
-    title: "SUGU BOX",
+    title: "Feredia Box",
     items: [
       { label: "Vue d'ensemble", href: "/vendor/sugubox", icon: <Boxes className="h-5 w-5" /> },
       { label: "Mon stock", href: "/vendor/sugubox/stock", icon: <Package className="h-5 w-5" /> },

@@ -95,7 +95,7 @@ export function FinanceOverview({ profile }: { profile: FinanceProfile }) {
 
       {!data.wallet.active && (
         <Alert tone="danger" title="Portefeuille suspendu">
-          Aucune opération n&apos;est possible sur ce portefeuille pour le moment. Contactez le support SUGU.
+          Aucune opération n&apos;est possible sur ce portefeuille pour le moment. Contactez le support Feredia.
         </Alert>
       )}
 

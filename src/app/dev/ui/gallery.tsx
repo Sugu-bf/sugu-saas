@@ -115,10 +115,10 @@ const STATUS_DOMAINS: Array<{ domain: StatusDomain; title: string }> = [
   { domain: "kycDocument", title: "KYC · document" },
   { domain: "kycRequest", title: "KYC · demande" },
   { domain: "courier", title: "Compte coursier" },
-  { domain: "suguBoxInbound", title: "Sugu Box · réception" },
-  { domain: "suguBoxOutbound", title: "Sugu Box · expédition" },
-  { domain: "suguBoxListing", title: "Sugu Box · annonce" },
-  { domain: "suguBoxMovement", title: "Sugu Box · mouvement" },
+  { domain: "suguBoxInbound", title: "Feredia Box · réception" },
+  { domain: "suguBoxOutbound", title: "Feredia Box · expédition" },
+  { domain: "suguBoxListing", title: "Feredia Box · annonce" },
+  { domain: "suguBoxMovement", title: "Feredia Box · mouvement" },
 ];
 
 const NAV = [
@@ -145,7 +145,7 @@ export function Gallery() {
       <main className="mx-auto flex max-w-6xl flex-col gap-10 px-page py-page">
         <PageHeader
           breadcrumbs={[{ label: "Développement", href: "/dev/ui" }, { label: "Design system" }]}
-          title="Design system SUGU Pro"
+          title="Design system Feredia Partenaires"
           description="Galerie de développement : tokens, primitives et états. Données synthétiques, aucune requête métier."
           titleAddon={<Badge tone="info">Phase A</Badge>}
           primaryAction={{ label: "Nouvelle vente", icon: Plus, onSelect: () => demoOnly("Nouvelle vente") }}

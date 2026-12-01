@@ -103,7 +103,7 @@ export function SuguBoxMovements() {
     <BoxPage aria-busy={isFetching || undefined}>
       <PageHeader
         title="Mouvements"
-        description="Consultez tous les mouvements de stock de vos produits dans Sugu Box."
+        description="Consultez tous les mouvements de stock de vos produits dans Feredia Box."
         breadcrumbs={[BOX_CRUMB, { label: "Mouvements" }]}
         secondaryActions={[{ label: "Exporter", icon: Download, onSelect: download, loading: exporting, disabled: !data || data.total === 0 }]}
       />

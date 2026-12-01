@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { InvitationLanding } from "./invitation-landing";
 
 export const metadata: Metadata = {
-  title: "Invitation Lanaya | SUGU Pro",
-  description: "Une invitation au programme Lanaya de SUGU.",
+  title: "Invitation LanayaFere",
+  description: "Une invitation au programme LanayaFere de Feredia.",
   // The link is a secret given to one person: never indexed.
   robots: { index: false, follow: false },
 };

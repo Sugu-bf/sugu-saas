@@ -53,7 +53,7 @@ const MODERATION: Record<string, { tone: "info" | "warning" | "danger"; title: s
   submitted: {
     tone: "info",
     title: "En cours de validation",
-    body: "Ce produit a été soumis à l'équipe SUGU. Il sera mis en ligne une fois approuvé.",
+    body: "Ce produit a été soumis à l'équipe Feredia. Il sera mis en ligne une fois approuvé.",
   },
   changes_requested: {
     tone: "warning",
@@ -68,7 +68,7 @@ const MODERATION: Record<string, { tone: "info" | "warning" | "danger"; title: s
   suspended: {
     tone: "danger",
     title: "Ce produit est suspendu",
-    body: "Il a été retiré de la vente par l'équipe SUGU.",
+    body: "Il a été retiré de la vente par l'équipe Feredia.",
   },
   unpublished: {
     tone: "info",
@@ -319,7 +319,7 @@ export function ProductDetailContent({ product }: { product: ProductDetail }) {
         open={confirmSubmit}
         onOpenChange={setConfirmSubmit}
         title="Soumettre ce produit à validation ?"
-        description="L'équipe SUGU vérifie le produit. Il est mis en ligne une fois approuvé ; vous êtes prévenu s'il faut le corriger."
+        description="L'équipe Feredia vérifie le produit. Il est mis en ligne une fois approuvé ; vous êtes prévenu s'il faut le corriger."
         confirmLabel="Soumettre à validation"
         confirmIcon={Send}
         onConfirm={submitProduct}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { MissionStepsContent } from "./mission-steps-content";
 
 export const metadata: Metadata = {
-  title: "Mettre à jour la mission | SUGUPro Coursier",
+  title: "Mettre à jour la mission · Espace coursier",
   description: "Les étapes d'une mission : collecte, transit, arrivée, remise.",
 };
 

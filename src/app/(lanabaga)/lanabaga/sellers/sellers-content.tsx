@@ -111,13 +111,13 @@ export function SellersContent() {
   return (
     <LanayaPage>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-        <PageHeader className="min-w-0 flex-1" title="Mes vendeurs" description="Les boutiques dont le propriétaire a accepté votre mise en relation avec SUGU." hideDescriptionOnPhone />
+        <PageHeader className="min-w-0 flex-1" title="Mes vendeurs" description="Les boutiques dont le propriétaire a accepté votre mise en relation avec Feredia." hideDescriptionOnPhone />
         <NetworkTabs current="sellers" />
       </div>
 
       <DataTable
         caption="Boutiques confiées"
-        header={{ title: "Boutiques confiées", description: "Les boutiques dont SUGU vous a fait le Lanabaga principal, avec l'accord de leur vendeur." }}
+        header={{ title: "Boutiques confiées", description: "Les boutiques dont Feredia vous a fait le Lanabaga principal, avec l'accord de leur vendeur." }}
         columns={ASSIGNED_COLUMNS}
         rows={assignments.data?.items ?? []}
         rowActions={(assignment) => <WriteToSeller assignment={assignment} />}
@@ -132,7 +132,7 @@ export function SellersContent() {
         empty={{
           icon: Store,
           title: "Aucune boutique ne vous est confiée pour l'instant",
-          description: "SUGU vous confie une boutique quand son vendeur accepte de vous avoir comme Lanabaga principal.",
+          description: "Feredia vous confie une boutique quand son vendeur accepte de vous avoir comme Lanabaga principal.",
         }}
         mobileRowActions="footer"
       />
@@ -144,7 +144,7 @@ export function SellersContent() {
       )}
 
       <Alert tone="info" title="Une boutique présentée n'est pas forcément confiée">
-        Présenter une boutique enregistre seulement que vous l&apos;avez fait connaître à SUGU. Aucune commission n&apos;est calculée pour l&apos;instant.
+        Présenter une boutique enregistre seulement que vous l&apos;avez fait connaître à Feredia. Aucune commission n&apos;est calculée pour l&apos;instant.
       </Alert>
 
       <DataTable

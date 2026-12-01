@@ -189,7 +189,7 @@ export function DeliveryDetailContent({ id }: { id: string }) {
         </span>
       ),
     },
-    { label: "Origine", value: delivery.manual ? "Saisie par votre agence" : "Marketplace SUGU" },
+    { label: "Origine", value: delivery.manual ? "Saisie par votre agence" : "Marketplace Feredia" },
     ...(delivery.pickup?.name ? [{ label: "Expéditeur", value: delivery.pickup.name }] : []),
     ...(delivery.items.length > 0 ? [{ label: "Contenu", value: delivery.items.map((item) => (item.quantity > 1 ? `${item.quantity} × ${item.name}` : item.name)).join(", ") }] : []),
     { label: "Quantité", value: `${formatCount(delivery.itemsCount)} article${delivery.itemsCount > 1 ? "s" : ""}` },

@@ -4,7 +4,7 @@ import { DriversContent } from "./drivers-content";
 import DriversLoading from "./loading";
 
 export const metadata: Metadata = {
-  title: "Livreurs | SUGUPro Agence",
+  title: "Livreurs · Espace agence",
   description: "Votre flotte de livreurs : disponibilité, performance, alertes et recrutement.",
 };
 

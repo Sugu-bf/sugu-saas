@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { AddDocumentContent } from "./add-document-content";
 
 export const metadata: Metadata = {
-  title: "Ajouter un document | SUGUPro Coursier",
+  title: "Ajouter un document · Espace coursier",
   description: "Transmettre ou remplacer une pièce de votre dossier.",
 };
 

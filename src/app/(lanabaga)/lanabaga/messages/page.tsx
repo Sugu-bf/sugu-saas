@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Messages | SUGUPro Lanabaga",
+  title: "Messages · Espace Lanabaga",
   description: "Vos échanges avec les vendeurs des boutiques que vous accompagnez.",
 };
 

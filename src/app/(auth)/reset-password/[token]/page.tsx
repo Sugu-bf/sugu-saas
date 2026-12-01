@@ -3,8 +3,8 @@ import { AuthCard } from "@/features/auth/components/auth-frame";
 import { SetPasswordForm } from "@/features/auth/set-password-form";
 
 export const metadata: Metadata = {
-  title: "Définir votre mot de passe — SUGU Pro",
-  description: "Définissez votre mot de passe pour accéder à votre espace SUGU Pro.",
+  title: "Définir votre mot de passe",
+  description: "Définissez votre mot de passe pour accéder à votre espace Feredia Partenaires.",
 };
 
 interface Props {

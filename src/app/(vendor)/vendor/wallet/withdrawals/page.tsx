@@ -4,7 +4,7 @@ import { FinanceWithdrawals } from "@/features/finance/components/withdrawals";
 import { FinanceLoading } from "@/features/finance/components/loading";
 
 export const metadata: Metadata = {
-  title: "Demandes de retrait | SUGUPro Vendeur",
+  title: "Demandes de retrait · Espace vendeur",
   description: "Vos demandes de retrait et leur suivi.",
 };
 

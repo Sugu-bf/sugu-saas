@@ -4,7 +4,7 @@ import MissionsLoading from "./loading";
 import { MissionsContent } from "./missions-content";
 
 export const metadata: Metadata = {
-  title: "Missions | SUGUPro Coursier",
+  title: "Missions · Espace coursier",
   description: "Vos missions disponibles, en cours et terminées.",
 };
 

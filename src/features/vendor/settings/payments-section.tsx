@@ -106,7 +106,7 @@ export function PaymentsSection() {
           <FormField label="Fréquence de versement" hint="Vous demandez chaque retrait depuis votre portefeuille.">
             <ReadOnlyValue value="À la demande" locked />
           </FormField>
-          <FormField label="Montant minimum" hint="Fixé par SUGU pour chaque retrait.">
+          <FormField label="Montant minimum" hint="Fixé par Feredia pour chaque retrait.">
             {summary.isPending ? (
               <Skeleton className="h-control w-full" />
             ) : summary.data ? (
@@ -121,7 +121,7 @@ export function PaymentsSection() {
           <Link href={paths.withdraw} className="font-medium underline underline-offset-2">
             votre portefeuille
           </Link>
-          ; SUGU le verse sur votre méthode principale vérifiée. Aucun virement automatique n&apos;est programmé.
+          ; Feredia le verse sur votre méthode principale vérifiée. Aucun virement automatique n&apos;est programmé.
         </Alert>
       </SettingsPanel>
 

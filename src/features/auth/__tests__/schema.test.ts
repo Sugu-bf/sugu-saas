@@ -16,7 +16,7 @@ const seller = {
 
 describe("userSchema", () => {
   // Zod drops the keys it does not declare: the flag never reached the menu.
-  it("keeps the Lanaya link of a seller through /api/auth/me", () => {
+  it("keeps the LanayaFere link of a seller through /api/auth/me", () => {
     const user = meResponseSchema.parse({ data: { ...seller, lanaya_seller: true } }).data;
 
     expect(user.lanaya_seller).toBe(true);

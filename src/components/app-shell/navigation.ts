@@ -136,12 +136,12 @@ const vendor: WorkspaceNavigation = {
         { id: "vendor-messages", label: "Messages", href: "/vendor/messages", icon: MessagesSquare, badge: "messages" },
         // SUGU Lanaya (maquette 4) : qui a présenté chaque boutique, invitations reçues.
         // Only to a seller linked to the programme (DEC-38); an invitation opens the page by its link.
-        { id: "vendor-lanaya", label: "Lanaya", href: "/vendor/lanaya", icon: HeartHandshake, visible: sellerSeesLanaya },
+        { id: "vendor-lanaya", label: "LanayaFere", href: "/vendor/lanaya", icon: HeartHandshake, visible: sellerSeesLanaya },
       ],
     },
     {
       id: "vendor-sugubox",
-      label: "Sugu Box",
+      label: "Feredia Box",
       collapsible: true,
       items: [
         { id: "vendor-sugubox-overview", label: "Vue d'ensemble", href: "/vendor/sugubox", icon: Warehouse },

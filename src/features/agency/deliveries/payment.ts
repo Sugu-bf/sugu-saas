@@ -58,7 +58,7 @@ const METHOD_LABEL: Record<string, string> = {
   wave: "Wave",
   card: "Carte bancaire",
   bank_transfer: "Virement",
-  wallet: "Portefeuille SUGU",
+  wallet: "Portefeuille Feredia",
 };
 
 export function paymentMethodLabel(method: string | null): string | null {

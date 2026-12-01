@@ -311,7 +311,7 @@ describe("les coordonnées masquées", () => {
   it("le dit avant l'envoi là où le serveur masque, et nulle part ailleurs", async () => {
     show(VENDOR, conversation({ contactPolicy: { masked: ["phone", "email", "link"] } }));
     await screen.findByText("Bonjour, est-ce disponible ?");
-    expect(screen.getByText("Pour votre sécurité, les numéros de téléphone, e-mails et liens externes ne sont pas transmis : l'échange reste sur SUGU.")).toBeInTheDocument();
+    expect(screen.getByText("Pour votre sécurité, les numéros de téléphone, e-mails et liens externes ne sont pas transmis : l'échange reste sur Feredia.")).toBeInTheDocument();
   });
 
   it("ne dit rien dans une conversation de livraison, et marque le message masqué de son auteur", async () => {

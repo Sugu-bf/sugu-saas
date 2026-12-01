@@ -27,7 +27,7 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/lib/env", () => ({
   env: {
     NEXT_PUBLIC_API_BASE_URL: "https://api.test/api/v1",
-    NEXT_PUBLIC_APP_NAME: "SUGU",
+    NEXT_PUBLIC_APP_NAME: "Feredia",
     NEXT_PUBLIC_APP_URL: "http://localhost:3000",
     NEXT_PUBLIC_MARKETPLACE_URL: "https://sugu.pro",
     NEXT_PUBLIC_ENABLE_MSW: false,
@@ -300,7 +300,7 @@ describe("asking for a withdrawal", () => {
     expect(within(choice).getAllByRole("radio")).toHaveLength(1);
     expect(within(choice).getByRole("radio")).toBeChecked();
     expect(within(choice).queryByText("Moov Money")).toBeNull();
-    expect(within(choice).getByText(/Une autre méthode attend la vérification de SUGU/)).toBeInTheDocument();
+    expect(within(choice).getByText(/Une autre méthode attend la vérification de Feredia/)).toBeInTheDocument();
   });
 
   it("leads to the methods when none can be paid, and tells an outage from an absence", async () => {

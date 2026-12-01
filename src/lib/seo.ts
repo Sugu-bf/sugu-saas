@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 
-export const SUGU_PRO_URL = "https://pro.sugu.pro";
-export const SUGU_PRO_NAME = "Sugu Pro";
-export const SUGU_ORGANIZATION_ID = "https://sugu.pro/#organization";
+const configuredPortal = (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/+$/, "");
+export const IS_STAGING = ["https://pro-zk47m.sugu.pro", "https://pro-zk47m.feredia.com"].includes(configuredPortal);
+export const SUGU_PRO_URL = IS_STAGING ? "https://pro-zk47m.feredia.com" : "https://pro.feredia.com";
+export const SUGU_PRO_NAME = "Feredia Partenaires";
+export const PUBLISHER = { name: "SCYENS SARL", url: "https://scyens.com/" } as const;
+export const SUGU_ORGANIZATION_ID = `${PUBLISHER.url}#organization`;
 /**
  * Purpose-built 1200x630 social card. The dashboard mockup it used to point at
  * is a 640x640 square — it was declared as 1200x630 and cropped badly by every
  * `summary_large_image` consumer.
  */
-export const SUGU_PRO_OG_IMAGE = `${SUGU_PRO_URL}/images/og-sugu-pro.png`;
+export const SUGU_PRO_OG_IMAGE = `${SUGU_PRO_URL}/feredia-partenaires-apercu.png`;
 
 export function createPublicMetadata({
   title,
@@ -20,13 +23,14 @@ export function createPublicMetadata({
   path: string;
 }): Metadata {
   const url = `${SUGU_PRO_URL}${path}`;
+  const pageTitle = `${title} | ${SUGU_PRO_NAME}`;
 
   return {
-    title,
+    title: path === "/" ? { absolute: pageTitle } : title,
     description,
     alternates: { canonical: url },
     openGraph: {
-      title: `${title} | ${SUGU_PRO_NAME}`,
+      title: pageTitle,
       description,
       url,
       siteName: SUGU_PRO_NAME,
@@ -37,22 +41,22 @@ export function createPublicMetadata({
           url: SUGU_PRO_OG_IMAGE,
           width: 1200,
           height: 630,
-          alt: "Tableau de bord Sugu Pro pour vendeurs et équipes de livraison",
+          alt: "Feredia Partenaires — espace vendeur, agence et coursier",
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | ${SUGU_PRO_NAME}`,
+      title: pageTitle,
       description,
       images: [SUGU_PRO_OG_IMAGE],
     },
     robots: {
-      index: true,
-      follow: true,
+      index: !IS_STAGING,
+      follow: !IS_STAGING,
       googleBot: {
-        index: true,
-        follow: true,
+        index: !IS_STAGING,
+        follow: !IS_STAGING,
         "max-image-preview": "large",
         "max-snippet": -1,
         "max-video-preview": -1,
@@ -65,12 +69,8 @@ export function suguOrganizationJsonLd() {
   return {
     "@type": "Organization",
     "@id": SUGU_ORGANIZATION_ID,
-    name: "Sugu",
-    url: "https://sugu.pro/",
-    logo: {
-      "@type": "ImageObject",
-      url: "https://cdn.sugu.pro/p/sugu_logo.png",
-    },
+    name: PUBLISHER.name,
+    url: PUBLISHER.url,
   };
 }
 
@@ -79,7 +79,7 @@ export function suguProWebSiteJsonLd() {
     "@type": "WebSite",
     "@id": `${SUGU_PRO_URL}/#website`,
     name: SUGU_PRO_NAME,
-    alternateName: ["SUGUPro", "pro.sugu.pro"],
+    alternateName: "pro.feredia.com",
     url: `${SUGU_PRO_URL}/`,
     inLanguage: "fr-BF",
     publisher: { "@id": SUGU_ORGANIZATION_ID },
@@ -96,7 +96,7 @@ export function suguProServiceJsonLd() {
     operatingSystem: "Web",
     serviceType: "Gestion des ventes, commandes et livraisons",
     description:
-      "Sugu Pro relie catalogue, commandes, livraison, paiement et revenus dans un espace professionnel unique.",
+      "Feredia Partenaires relie catalogue, commandes, livraison, paiement et revenus dans un espace professionnel unique.",
     provider: { "@id": SUGU_ORGANIZATION_ID },
     areaServed: { "@type": "Place", name: "Afrique de l’Ouest" },
   };
@@ -153,7 +153,7 @@ export function publicPageJsonLd({
           {
             "@type": "ListItem",
             position: 1,
-            name: "Sugu Pro",
+            name: "Feredia Partenaires",
             item: `${SUGU_PRO_URL}/`,
           },
           { "@type": "ListItem", position: 2, name, item: url },

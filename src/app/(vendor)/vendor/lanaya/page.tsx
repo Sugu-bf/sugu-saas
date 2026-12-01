@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { SellerLanayaLoading, SellerLanayaScreen } from "@/features/lanaya/components/seller-screen";
 
 export const metadata: Metadata = {
-  title: "Programme Lanaya | SUGUPro Vendeur",
-  description: "Le Lanabaga qui vous a présenté SUGU, et votre réponse à une invitation du programme Lanaya.",
+  title: "Programme LanayaFere · Espace vendeur",
+  description: "Le Lanabaga qui vous a présenté Feredia, et votre réponse à une invitation du programme LanayaFere.",
 };
 
 export default function Page() {

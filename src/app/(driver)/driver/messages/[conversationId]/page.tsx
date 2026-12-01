@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Conversation | SUGUPro Coursier",
+  title: "Conversation · Espace coursier",
   description: "Conversation avec le client ou la boutique d'une mission.",
 };
 

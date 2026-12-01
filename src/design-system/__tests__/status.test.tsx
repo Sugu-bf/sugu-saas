@@ -34,10 +34,10 @@ const BACKEND_ENUMS = [
   ["KycDocumentStatus", kycDocumentStatus, ["pending", "approved", "rejected"]],
   ["VerificationRequestStatus", kycRequestStatus, ["pending", "approved", "rejected", "needs_more_info"]],
   ["CourierStatus", courierStatus, ["active", "suspended", "inactive", "pending_kyc"]],
-  ["SuguBox InboundStatus", suguBoxInboundStatus, ["pending", "in_progress", "completed", "cancelled"]],
-  ["SuguBox OutboundStatus", suguBoxOutboundStatus, ["pending", "picking", "packed", "shipped", "cancelled"]],
-  ["SuguBox ListingStatus", suguBoxListingStatus, ["draft", "published", "unpublished", "out_of_stock"]],
-  ["SuguBox MovementType", suguBoxMovementType, ["inbound", "outbound", "transfer", "adjustment"]],
+  ["Feredia Box InboundStatus", suguBoxInboundStatus, ["pending", "in_progress", "completed", "cancelled"]],
+  ["Feredia Box OutboundStatus", suguBoxOutboundStatus, ["pending", "picking", "packed", "shipped", "cancelled"]],
+  ["Feredia Box ListingStatus", suguBoxListingStatus, ["draft", "published", "unpublished", "out_of_stock"]],
+  ["Feredia Box MovementType", suguBoxMovementType, ["inbound", "outbound", "transfer", "adjustment"]],
   ["GroupBuyStatus", groupBuyStatus, ["open", "confirming", "locked", "failed", "finished", "cancelled"]],
 ] as const;
 

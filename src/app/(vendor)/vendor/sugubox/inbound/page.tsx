@@ -4,8 +4,8 @@ import { SuguBoxReceptions } from "@/features/vendor/sugubox/components/receptio
 import { SuguBoxLoading } from "@/features/vendor/sugubox/components/loading";
 
 export const metadata: Metadata = {
-  title: "Réceptions Sugu Box | SUGUPro Vendeur",
-  description: "Les marchandises que l'entrepôt Sugu Box reçoit de votre boutique.",
+  title: "Réceptions Feredia Box · Espace vendeur",
+  description: "Les marchandises que l'entrepôt Feredia Box reçoit de votre boutique.",
 };
 
 export default function Page() {

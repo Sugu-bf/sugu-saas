@@ -140,7 +140,7 @@ function SellersCard({ data, loading }: { data?: LanayaOverview; loading: boolea
       caption="Mes vendeurs"
       header={{
         title: "Mes vendeurs",
-        description: "Les boutiques que SUGU vous confie, et celles que vous avez présentées.",
+        description: "Les boutiques que Feredia vous confie, et celles que vous avez présentées.",
         actions: (
           <Button asChild size="compact" variant="outline" trailingIcon={ArrowRight}>
             <Link href="/lanabaga/sellers">Voir tous les vendeurs</Link>
@@ -156,7 +156,7 @@ function SellersCard({ data, loading }: { data?: LanayaOverview; loading: boolea
       empty={{
         icon: Store,
         title: "Aucun vendeur pour l'instant",
-        description: "Une boutique apparaît ici quand son propriétaire accepte votre invitation, ou quand SUGU vous la confie.",
+        description: "Une boutique apparaît ici quand son propriétaire accepte votre invitation, ou quand Feredia vous la confie.",
         action: (
           <Button asChild size="compact" variant="outline" icon={UserPlus}>
             <Link href="/lanabaga/prospects">Ajouter un prospect</Link>
@@ -268,13 +268,13 @@ function RecentLeadsCard({ data, loading }: { data?: LanayaOverview; loading: bo
 function StatusCard({ data, loading }: { data?: LanayaOverview; loading: boolean }) {
   const agreement = data?.profile.agreement;
   return (
-    <Panel title="Statut Lanaya" description="État de votre compte et de votre conformité.">
+    <Panel title="Statut LanayaFere" description="État de votre compte et de votre conformité.">
       {loading || !data ? (
         <Skeleton className="h-28 rounded-control" />
       ) : (
         <ul className="flex flex-col gap-2">
           <StatusRow icon={FileSignature} ok={!!agreement?.in_force} title={agreement?.in_force ? "Convention valide" : "Convention à régulariser"} body={agreement ? `Signée le ${formatDate(agreement.signed_at)}${agreement.valid_until ? `, jusqu'au ${formatDate(agreement.valid_until)}` : ""}` : "Aucune convention en vigueur"} />
-          <StatusRow icon={ShieldCheck} ok={data.profile.identity_status.value === "verified"} title={`Identité : ${data.profile.identity_status.label}`} body="Vérifiée par l'équipe Risk & Compliance de SUGU" />
+          <StatusRow icon={ShieldCheck} ok={data.profile.identity_status.value === "verified"} title={`Identité : ${data.profile.identity_status.label}`} body="Vérifiée par l'équipe Risk & Compliance de Feredia" />
           {/* Pas de badge avant qu'il ne soit gagné (cahier §16-17) : un niveau, sans score. */}
           <StatusRow icon={Users} ok title={`Niveau : ${data.level.label}`} body="Aucun badge n'est attribué pendant le pilote : il se mérite par des commandes réellement accompagnées." />
         </ul>
@@ -298,7 +298,7 @@ function StatusRow({ icon: Icon, ok, title, body }: { icon: typeof Clock; ok: bo
 /** Required by the specification (§21.1, mission §26): shown, and honestly empty. */
 function CommissionsCard() {
   return (
-    <Panel title="Commissions et honoraires" description="Votre rémunération Lanaya.">
+    <Panel title="Commissions et honoraires" description="Votre rémunération LanayaFere.">
       <div className="flex items-start gap-3">
         <HandCoins className="mt-0.5 size-5 shrink-0 text-foreground-subtle" aria-hidden="true" />
         <p className="text-body text-foreground-muted">

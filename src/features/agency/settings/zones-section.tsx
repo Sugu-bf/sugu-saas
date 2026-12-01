@@ -45,7 +45,7 @@ import { createZone, fetchAgencyZones, fetchZoneCatalog, removeZone, updateZone,
 const DELAYS = ["Le jour même", "24 h", "1–2 jours", "2–3 jours", "3–5 jours"];
 
 function statusOf(zone: AgencyZone): { label: string; tone: "success" | "neutral" | "warning" } {
-  if (!zone.zoneActive) return { label: "Fermée par SUGU", tone: "warning" };
+  if (!zone.zoneActive) return { label: "Fermée par Feredia", tone: "warning" };
   return zone.enabled ? { label: "Actif", tone: "success" } : { label: "En pause", tone: "neutral" };
 }
 

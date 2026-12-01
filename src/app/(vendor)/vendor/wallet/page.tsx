@@ -4,7 +4,7 @@ import { FinanceOverview } from "@/features/finance/components/overview";
 import { FinanceLoading } from "@/features/finance/components/loading";
 
 export const metadata: Metadata = {
-  title: "Portefeuille | SUGUPro Vendeur",
+  title: "Portefeuille · Espace vendeur",
   description: "Solde disponible, retraits en cours et dernières opérations.",
 };
 

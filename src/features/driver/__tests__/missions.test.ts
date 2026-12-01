@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/env", () => ({
   env: {
     NEXT_PUBLIC_API_BASE_URL: "https://api.test/api/v1",
-    NEXT_PUBLIC_APP_NAME: "SUGU",
+    NEXT_PUBLIC_APP_NAME: "Feredia",
     NEXT_PUBLIC_APP_URL: "http://localhost:3000",
     NEXT_PUBLIC_MARKETPLACE_URL: "https://sugu.pro",
     NEXT_PUBLIC_ENABLE_MSW: false,

@@ -63,8 +63,8 @@ export function SuguBoxOverview() {
   return (
     <BoxPage aria-busy={isFetching || undefined}>
       <PageHeader
-        title="Vue d'ensemble Sugu Box"
-        description="Un aperçu complet de votre logistique Sugu Box : stock, réceptions, expéditions et alertes."
+        title="Vue d'ensemble Feredia Box"
+        description="Un aperçu complet de votre logistique Feredia Box : stock, réceptions, expéditions et alertes."
         breadcrumbs={[BOX_CRUMB, { label: "Vue d'ensemble" }]}
       />
 
@@ -72,11 +72,11 @@ export function SuguBoxOverview() {
         <PageFailure error={error} onRetry={() => refetch()} retrying={isFetching} />
       ) : (
         <>
-          <KpiGrid label="Chiffres clés de Sugu Box" columns={5}>
+          <KpiGrid label="Chiffres clés de Feredia Box" columns={5}>
             <FigureCard icon={Box} label="Stock total" value={data?.stockUnits} unit="articles en entrepôt" link={{ label: "Voir le stock", href: BOX.stock }} loading={loading} />
             <FigureCard icon={ArrowDownToLine} label="Réceptions du jour" value={data?.receivedToday} unit="articles réceptionnés" link={{ label: "Voir les réceptions", href: BOX.receptions }} loading={loading} />
             <FigureCard icon={ArrowUpFromLine} label="Expéditions en attente" value={data?.toPrepare} unit="commandes à préparer" link={{ label: "Voir les expéditions", href: `${BOX.expeditions}?statut=a-preparer` }} loading={loading} />
-            <FigureCard icon={ClipboardList} label="Commandes Sugu Box" value={data?.ordersThisMonth} unit="ce mois-ci" link={{ label: "Voir les commandes", href: "/vendor/orders" }} loading={loading} />
+            <FigureCard icon={ClipboardList} label="Commandes Feredia Box" value={data?.ordersThisMonth} unit="ce mois-ci" link={{ label: "Voir les commandes", href: "/vendor/orders" }} loading={loading} />
             <FigureCard icon={TriangleAlert} label="Alertes" value={data?.alerts} unit="produits en alerte" link={{ label: "Voir les alertes", href: `${BOX.stock}?etat=alertes` }} loading={loading} />
           </KpiGrid>
 
@@ -92,7 +92,7 @@ export function SuguBoxOverview() {
               loadingRowCount={5}
               tableFrom="narrow"
               density="compact"
-              empty={{ icon: PackageOpen, title: "Aucune réception", description: "Les dépôts que l'entrepôt Sugu reçoit de votre boutique apparaîtront ici." }}
+              empty={{ icon: PackageOpen, title: "Aucune réception", description: "Les dépôts que l'entrepôt Feredia reçoit de votre boutique apparaîtront ici." }}
             />
             <DataTable
               caption="Expéditions récentes"

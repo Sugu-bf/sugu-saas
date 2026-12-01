@@ -4,7 +4,7 @@ import { FinanceWithdraw } from "@/features/finance/components/withdraw";
 import { FinanceLoading } from "@/features/finance/components/loading";
 
 export const metadata: Metadata = {
-  title: "Demander un retrait | SUGUPro Coursier",
+  title: "Demander un retrait · Espace coursier",
   description: "Retirez vos fonds vers un compte mobile money ou bancaire.",
 };
 

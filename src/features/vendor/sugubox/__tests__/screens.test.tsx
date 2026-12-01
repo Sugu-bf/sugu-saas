@@ -26,7 +26,7 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/lib/env", () => ({
   env: {
     NEXT_PUBLIC_API_BASE_URL: "https://api.test/api/v1",
-    NEXT_PUBLIC_APP_NAME: "SUGU",
+    NEXT_PUBLIC_APP_NAME: "Feredia",
     NEXT_PUBLIC_APP_URL: "http://localhost:3000",
     NEXT_PUBLIC_MARKETPLACE_URL: "https://sugu.pro",
     NEXT_PUBLIC_ENABLE_MSW: false,
@@ -56,7 +56,7 @@ const server = vi.hoisted(() => ({
 vi.mock("../hooks", async (original) => ({
   ...(await original<typeof import("../hooks")>()),
   useSummary: () => server.summary,
-  useBoardFilters: () => ({ data: { warehouses: [{ id: "w1", name: "Sugu Ouaga Centre", code: "OUA" }], users: [{ id: "u1", name: "Aminata S." }], cities: ["Koudougou"] } }),
+  useBoardFilters: () => ({ data: { warehouses: [{ id: "w1", name: "Feredia Ouaga Centre", code: "OUA" }], users: [{ id: "u1", name: "Aminata S." }], cities: ["Koudougou"] } }),
   useStock: (query: unknown) => ((server.stockQuery = query), server.stock),
   useReceptions: (query: unknown) => ((server.receptionsQuery = query), server.receptions),
   useReception: () => server.reception,
@@ -74,12 +74,12 @@ const pageOf = <Row,>(rows: Row[], extra: object = {}) => ({ rows, page: 1, page
 
 const item = (fields: Partial<StockItem> = {}): StockItem => ({
   id: "v1", productId: "p1", name: "Baskets urbaines", variant: "Taille 42", sku: "SKU001", imageUrl: null, fulfilledBySugu: true,
-  total: 52, reserved: 12, available: 40, threshold: 10, state: "in_stock", bins: [{ code: "A-01-03", warehouse: "Sugu Ouaga Centre", qty: 52 }],
+  total: 52, reserved: 12, available: 40, threshold: 10, state: "in_stock", bins: [{ code: "A-01-03", warehouse: "Feredia Ouaga Centre", qty: 52 }],
   lastMovement: { type: "outbound", label: "Sortie", at: "2026-10-03T15:00:00Z" }, ...fields,
 });
 
 const reception = (fields: Partial<Reception> = {}): Reception => ({
-  id: "r1", reference: "REC-2026-00121", status: "completed", warehouse: { id: "w1", name: "Sugu Ouaga Centre", code: "OUA" },
+  id: "r1", reference: "REC-2026-00121", status: "completed", warehouse: { id: "w1", name: "Feredia Ouaga Centre", code: "OUA" },
   expectedAt: "2026-09-22", receivedAt: null, lines: 3, unitsExpected: 152, unitsReceived: 150, createdAt: "2026-09-21T09:00:00Z", ...fields,
 });
 
@@ -102,7 +102,7 @@ describe("overview", () => {
   it("shows the figures of the server, each with the list behind it", () => {
     server.summary = ok(summary);
     render(<SuguBoxOverview />);
-    const figures = screen.getByRole("region", { name: "Chiffres clés de Sugu Box" });
+    const figures = screen.getByRole("region", { name: "Chiffres clés de Feredia Box" });
     for (const value of ["371", "12", "2", "7", "3"]) expect(within(figures).getByText(value)).toBeInTheDocument();
     expect(within(figures).getByRole("link", { name: /Voir les alertes/ })).toHaveAttribute("href", "/vendor/sugubox/stock?etat=alertes");
     expect(within(figures).getByRole("link", { name: /Voir les expéditions/ })).toHaveAttribute("href", "/vendor/sugubox/outbound?statut=a-preparer");
@@ -115,7 +115,7 @@ describe("overview", () => {
     const query = failed<Summary>(new ApiError({ message: "Server Error", status: 500 }));
     server.summary = query;
     render(<SuguBoxOverview />);
-    expect(screen.getByRole("alert")).toHaveTextContent("Le service Sugu Box ne répond pas");
+    expect(screen.getByRole("alert")).toHaveTextContent("Le service Feredia Box ne répond pas");
     expect(screen.queryByText("371")).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Réessayer" }));
     expect(query.refetch).toHaveBeenCalled();
@@ -162,7 +162,7 @@ describe("stock", () => {
   it("shows a state it does not know as unknown, never as in stock", () => {
     server.stock = ok(pageOf([item({ state: "quarantined" })]));
     render(<SuguBoxStock />);
-    const table = screen.getByRole("table", { name: "Stock en entrepôt Sugu Box" });
+    const table = screen.getByRole("table", { name: "Stock en entrepôt Feredia Box" });
     expect(within(table).getByText("Statut inconnu")).toBeInTheDocument();
     expect(within(table).queryByText("En stock")).not.toBeInTheDocument();
   });
@@ -231,7 +231,7 @@ describe("the page of a reception", () => {
     timeline: { createdAt: "2026-09-21T09:00:00Z", firstReceivedAt: "2026-09-22T10:00:00Z", completedAt: "2026-09-22T10:40:00Z", cancelledAt: null },
     items: [
       { id: "l1", name: "Sac en toile", variant: null, sku: "SKU005", imageUrl: null, expected: 20, received: 18, bin: "C-03-02" },
-      { id: "l2", name: "Mug Sugu", variant: null, sku: "SKU006", imageUrl: null, expected: 120, received: 120, bin: "C-03-06" },
+      { id: "l2", name: "Mug Feredia", variant: null, sku: "SKU006", imageUrl: null, expected: 120, received: 120, bin: "C-03-06" },
     ],
     ...fields,
   });
@@ -267,12 +267,12 @@ describe("the page of a reception", () => {
 
 describe("the page of an expedition", () => {
   const detail = (fields: Partial<ExpeditionDetail> = {}): ExpeditionDetail => ({
-    id: "o1", reference: "EXP-2026-00085", status: "packed", warehouse: { id: "w1", name: "Sugu Ouaga Centre", code: "OUA" },
+    id: "o1", reference: "EXP-2026-00085", status: "packed", warehouse: { id: "w1", name: "Feredia Ouaga Centre", code: "OUA" },
     order: { id: "ord85", number: "SU-2026-004585", placedAt: "2026-10-11T10:54:00Z", customer: "Mamadou Diop" }, destination: { city: "Ouagadougou", zone: "Ouaga 2000" },
     lines: 1, unitsRequested: 2, unitsPicked: 2, thumbnails: [], packedAt: "2026-10-11T17:00:00Z", shippedAt: null, createdAt: "2026-10-11T11:00:00Z",
     recipient: { name: "Mamadou Diop", city: "Ouagadougou", zone: "Ouaga 2000" },
     timeline: { createdAt: "2026-10-11T11:00:00Z", pickingStartedAt: "2026-10-11T15:00:00Z", packedAt: "2026-10-11T17:00:00Z", shippedAt: null, cancelledAt: null },
-    items: [{ id: "l1", name: "Mug Sugu", variant: null, sku: "SKU006", imageUrl: null, requested: 2, picked: 2, bin: "C-03-06" }],
+    items: [{ id: "l1", name: "Mug Feredia", variant: null, sku: "SKU006", imageUrl: null, requested: 2, picked: 2, bin: "C-03-06" }],
     ...fields,
   });
 

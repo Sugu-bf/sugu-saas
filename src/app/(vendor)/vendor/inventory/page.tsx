@@ -4,7 +4,7 @@ import { InventoryContent } from "./inventory-content";
 import VendorInventoryLoading from "./loading";
 
 export const metadata: Metadata = {
-  title: "Inventaire | SUGUPro Vendeur",
+  title: "Inventaire · Espace vendeur",
   description: "Le stock de vos produits et de leurs variantes.",
 };
 

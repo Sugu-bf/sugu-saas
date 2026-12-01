@@ -4,7 +4,7 @@ import { DeliveriesContent } from "./deliveries-content";
 import DeliveriesLoading from "./loading";
 
 export const metadata: Metadata = {
-  title: "Livraisons | SUGUPro Agence",
+  title: "Livraisons · Espace agence",
   description: "Suivez, filtrez et assignez les courses de votre agence.",
 };
 

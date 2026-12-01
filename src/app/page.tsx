@@ -11,7 +11,7 @@ import {
 // ============================================================
 // SEO Metadata
 // ============================================================
-const description = "Sugu Pro relie boutique, commandes, livraison, paiement et revenus dans un seul système pour les vendeurs et équipes de livraison.";
+const description = "Feredia Partenaires relie boutique, commandes, livraison, paiement et revenus dans un seul système pour les vendeurs et équipes de livraison.";
 
 export const metadata: Metadata = createPublicMetadata({
   title: "Le système derrière chaque commande",

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ClientsLoading, ClientsScreen } from "@/features/vendor/clients/components/screen";
 
 export const metadata: Metadata = {
-  title: "Mes clients | SUGUPro Vendeur",
+  title: "Mes clients · Espace vendeur",
   description: "Les clients de votre boutique : recherche, statuts, commandes et montants dépensés.",
 };
 

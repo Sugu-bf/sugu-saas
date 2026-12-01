@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { StatisticsLoading, StatisticsScreen } from "@/features/vendor/statistics/components/screen";
 
 export const metadata: Metadata = {
-  title: "Statistiques | SUGUPro Vendeur",
+  title: "Statistiques · Espace vendeur",
   description: "Les ventes de votre boutique sur la période de votre choix.",
 };
 

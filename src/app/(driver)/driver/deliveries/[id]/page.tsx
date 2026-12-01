@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { MissionDetailContent } from "./mission-detail-content";
 
 export const metadata: Metadata = {
-  title: "Mission | SUGUPro Coursier",
+  title: "Mission · Espace coursier",
   description: "Avancement, collecte, livraison et paiement d'une mission.",
 };
 

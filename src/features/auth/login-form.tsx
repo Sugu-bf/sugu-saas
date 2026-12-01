@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, Lock, LogIn, Mail, ShieldCheck } from "lucide-react";
 import { Alert, Button, FormField, Input, PasswordInput } from "@/design-system";
@@ -14,21 +14,13 @@ const LINK = "rounded-compact font-medium text-primary underline underline-offse
  * Login form component.
  * Zero business logic — delegates to useLogin() / useVerifyOtp().
  */
-export function LoginForm() {
+export function LoginForm({ initialReason }: { initialReason?: string }) {
   const loginMutation = useLogin();
   const verifyOtpMutation = useVerifyOtp();
   const [errors, setErrors] = useState<Partial<Record<keyof LoginPayload, string>>>({});
   const [serverError, setServerError] = useState<string | null>(null);
-  const [sessionExpired, setSessionExpired] = useState(false);
-  const [accountClosed, setAccountClosed] = useState(false);
-
-  // Arriving from an expired session (see lib/auth/session-expiry), or from
-  // closing the account in the settings.
-  useEffect(() => {
-    const reason = new URLSearchParams(window.location.search).get("reason");
-    if (reason === "expired") setSessionExpired(true);
-    if (reason === "account_closed") setAccountClosed(true);
-  }, []);
+  const [sessionExpired, setSessionExpired] = useState(initialReason === "expired");
+  const accountClosed = initialReason === "account_closed";
 
   // 2FA state
   const [is2FA, setIs2FA] = useState(false);
@@ -118,7 +110,7 @@ export function LoginForm() {
         </Alert>
         {accountClosed && !serverError && (
         <Alert tone="info" title="Votre compte a été fermé">
-          Vous avez été déconnecté. Votre historique reste conservé par SUGU.
+          Vous avez été déconnecté. Votre historique reste conservé par Feredia.
         </Alert>
       )}
       {serverError && <Alert tone="danger" title={serverError} />}

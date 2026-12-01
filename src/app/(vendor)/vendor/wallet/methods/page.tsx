@@ -4,7 +4,7 @@ import { FinanceMethods } from "@/features/finance/components/methods";
 import { FinanceLoading } from "@/features/finance/components/loading";
 
 export const metadata: Metadata = {
-  title: "Méthodes de paiement | SUGUPro Vendeur",
+  title: "Méthodes de paiement · Espace vendeur",
   description: "Les comptes sur lesquels vous recevez vos retraits.",
 };
 

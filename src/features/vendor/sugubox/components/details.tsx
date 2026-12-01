@@ -164,10 +164,10 @@ function PanelTitleText({ icon: Icon, children }: { icon: typeof Box; children: 
 // ── Expedition ──────────────────────────────────────────────
 
 const EXPEDITION_WORDS: Record<string, string> = {
-  pending: "L'entrepôt Sugu a reçu la demande. La préparation n'a pas encore commencé.",
+  pending: "L'entrepôt Feredia a reçu la demande. La préparation n'a pas encore commencé.",
   picking: "L'entrepôt prélève vos articles dans leurs casiers.",
   packed: "Les articles sont préparés et emballés. Le colis attend son départ de l'entrepôt.",
-  shipped: "Le colis a quitté l'entrepôt Sugu.",
+  shipped: "Le colis a quitté l'entrepôt Feredia.",
   cancelled: "Cette expédition a été annulée. Les articles déjà prélevés ont été remis en casier.",
 };
 
@@ -185,7 +185,7 @@ function expeditionSteps(expedition: ExpeditionDetail): Array<JourneyStep & { se
     { label: "Créée", sentence: expedition.order ? "L'expédition a été créée automatiquement depuis la commande." : "L'expédition a été créée par l'entrepôt.", at: formatDayShortTime(timeline.createdAt), state: rank === 0 ? "current" : "done" },
     step(1, "Préparation", timeline.pickingStartedAt, "Les articles sont prélevés dans leurs casiers."),
     step(2, "Prête", timeline.packedAt, "Tous les articles sont préparés et emballés."),
-    step(3, "Expédiée", timeline.shippedAt, "Le colis a quitté l'entrepôt Sugu."),
+    step(3, "Expédiée", timeline.shippedAt, "Le colis a quitté l'entrepôt Feredia."),
   ];
 }
 

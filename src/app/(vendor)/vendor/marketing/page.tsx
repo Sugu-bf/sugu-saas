@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { MarketingLoading, MarketingScreen } from "@/features/vendor/marketing/components/screen";
 
 export const metadata: Metadata = {
-  title: "Marketing | SUGUPro Vendeur",
+  title: "Marketing · Espace vendeur",
   description: "Les codes promotionnels et les promotions produits de votre boutique.",
 };
 

@@ -312,7 +312,7 @@ describe("Achat groupé : le réglage de la boutique", () => {
   });
 
   it("demande confirmation avant de désactiver, puis arrête les groupes par le serveur", async () => {
-    const sent = serveSetting();
+    const sent = serveSetting({ enabled: true });
     wrap(<GroupBuyingSection />);
 
     await userEvent.click(await screen.findByRole("switch", { name: "Autoriser l'achat groupé" }));

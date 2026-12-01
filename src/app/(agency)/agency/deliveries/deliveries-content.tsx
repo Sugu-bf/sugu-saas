@@ -241,7 +241,11 @@ export function DeliveriesContent() {
   }, [urlQuery]);
 
   const [searchInput, setSearchInput] = useState(state.search);
-  useEffect(() => setSearchInput(state.search), [state.search]);
+  const [appliedSearch, setAppliedSearch] = useState(state.search);
+  if (appliedSearch !== state.search) {
+    setAppliedSearch(state.search);
+    setSearchInput(state.search);
+  }
 
   const filters = useMemo(() => filtersOf(state), [state]);
   const deliveries = useDeliveries({ ...filters, page: state.page, pageSize: state.pageSize });

@@ -132,7 +132,7 @@ export function DeliverySection({ model }: { model: VendorSettingsModel }) {
 
 const CHANNELS: { key: Exclude<VendorChannel, "app">; label: string; reachable: (r: VendorSettingsModel["notifications"]["reachable"]) => boolean; off: string }[] = [
   { key: "email", label: "E-mail", reachable: (r) => r.email, off: "Aucune adresse e-mail sur votre compte." },
-  { key: "push", label: "Application", reachable: (r) => r.push, off: "Installez l'application SUGU Pro et connectez-vous pour recevoir ces alertes." },
+  { key: "push", label: "Application", reachable: (r) => r.push, off: "Installez l'application Feredia Partenaires et connectez-vous pour recevoir ces alertes." },
   { key: "whatsapp", label: "WhatsApp", reachable: (r) => r.whatsapp, off: "WhatsApp n'est pas encore activé pour votre numéro." },
 ];
 
@@ -176,7 +176,7 @@ export function NotificationsSection({ model }: { model: VendorSettingsModel }) 
   return (
     <SettingsForm
       title="Notifications"
-      description="Choisissez comment vous êtes prévenu. Seuls les événements et canaux réellement envoyés par SUGU sont listés."
+      description="Choisissez comment vous êtes prévenu. Seuls les événements et canaux réellement envoyés par Feredia sont listés."
       dirty={draft.dirty}
       saving={saving}
       onSubmit={submit}
@@ -194,7 +194,7 @@ export function NotificationsSection({ model }: { model: VendorSettingsModel }) 
             </li>
           ))}
         </ul>
-        <p className="text-meta text-foreground-muted">Aucune alerte n&apos;est envoyée par SMS. Les messages promotionnels de SUGU ne passent pas par ces réglages.</p>
+        <p className="text-meta text-foreground-muted">Aucune alerte n&apos;est envoyée par SMS. Les messages promotionnels de Feredia ne passent pas par ces réglages.</p>
       </SettingsGroup>
 
       <SettingsGroup title="Événements">
@@ -379,7 +379,7 @@ export function DisplaySection({ model }: { model: VendorSettingsModel }) {
 
 export function SubscriptionSection() {
   return (
-    <SettingsPanel primary title="Mon abonnement" description="Votre offre SUGU Pro.">
+    <SettingsPanel primary title="Mon abonnement" description="Votre offre Feredia Partenaires.">
       <div className="flex flex-wrap items-center gap-3 rounded-panel border border-border p-4">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-surface-subtle text-foreground-muted">
           <Crown className="size-5" aria-hidden="true" />
@@ -391,7 +391,7 @@ export function SubscriptionSection() {
         <Badge tone="success">Active</Badge>
       </div>
       <Alert tone="info" title="Pas d'abonnement payant pour le moment">
-        SUGU ne propose pas encore d&apos;offre payante : aucun renouvellement, aucune facture d&apos;abonnement. Vous serez informé avant toute nouvelle offre.
+        Feredia ne propose pas encore d&apos;offre payante : aucun renouvellement, aucune facture d&apos;abonnement. Vous serez informé avant toute nouvelle offre.
       </Alert>
     </SettingsPanel>
   );
@@ -475,10 +475,10 @@ export function LegalSection({ model }: { model: VendorSettingsModel }) {
             </FormField>
           )}
         </div>
-        <p className="text-meta text-foreground-muted">Ces informations sont celles que vous déclarez ; SUGU ne les vérifie pas et ne les complète pas. Laissez vide ce qui ne vous concerne pas.</p>
+        <p className="text-meta text-foreground-muted">Ces informations sont celles que vous déclarez ; Feredia ne les vérifie pas et ne les complète pas. Laissez vide ce qui ne vous concerne pas.</p>
       </SettingsForm>
 
-      <SettingsPanel title="Textes de la plateforme" description="Les règles de SUGU qui s'appliquent à votre activité.">
+      <SettingsPanel title="Textes de la plateforme" description="Les règles de Feredia qui s'appliquent à votre activité.">
         <ul className="divide-y divide-border overflow-hidden rounded-panel border border-border">
           {PLATFORM_TEXTS.map((text) => (
             <li key={text.path}>
@@ -502,7 +502,7 @@ export function CloseVendorAccount() {
       checkPath={VENDOR_DELETION_CHECK}
       submit={deleteVendorAccount}
       consequences={[
-        "Votre boutique et vos produits sont retirés de SUGU.",
+        "Votre boutique et vos produits sont retirés de Feredia.",
         "Vous ne pourrez plus vous connecter avec ce compte.",
         "Vos commandes, factures et mouvements d'argent passés sont conservés, comme la loi l'exige.",
       ]}

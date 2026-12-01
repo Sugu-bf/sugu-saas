@@ -66,7 +66,7 @@ export function InstallPrompt() {
         <Download className="h-5 w-5 text-white" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-foreground">Installer SUGU</p>
+        <p className="text-sm font-semibold text-foreground">Installer Feredia Partenaires</p>
         <p className="text-xs text-muted-foreground">Accédez à l&apos;application depuis votre écran d&apos;accueil.</p>
       </div>
       <button

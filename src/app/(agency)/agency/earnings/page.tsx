@@ -4,7 +4,7 @@ import { FinanceOverview } from "@/features/finance/components/overview";
 import { FinanceLoading } from "@/features/finance/components/loading";
 
 export const metadata: Metadata = {
-  title: "Finances de l'agence | SUGUPro Agence",
+  title: "Finances de l'agence · Espace agence",
   description: "Solde disponible, retraits en cours et dernières opérations.",
 };
 

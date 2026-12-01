@@ -4,7 +4,7 @@ import { SettingsPageLoading } from "@/features/settings/loading";
 import { VendorSettingsScreen } from "@/features/vendor/settings/screen";
 
 export const metadata: Metadata = {
-  title: "Paramètres | SUGUPro Vendeur",
+  title: "Paramètres · Espace vendeur",
   description: "Le profil, les paiements, la livraison, les notifications et la sécurité de votre boutique.",
 };
 

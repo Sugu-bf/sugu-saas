@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ProspectsContent } from "./prospects-content";
 
 export const metadata: Metadata = {
-  title: "Prospects | SUGUPro Lanabaga",
+  title: "Prospects · Espace Lanabaga",
   description: "Vos prospects : suivi, invitations et capacité.",
 };
 

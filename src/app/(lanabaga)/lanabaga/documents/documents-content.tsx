@@ -10,7 +10,7 @@ import { useLanayaMe } from "@/features/lanaya/hooks";
 
 export function DocumentsContent() {
   const me = useLanayaMe();
-  const header = <PageHeader title="Documents" description="Les pièces de votre dossier Lanabaga et leur examen par SUGU." hideDescriptionOnPhone />;
+  const header = <PageHeader title="Documents" description="Les pièces de votre dossier Lanabaga et leur examen par Feredia." hideDescriptionOnPhone />;
 
   if (me.isError) {
     return (
@@ -58,10 +58,10 @@ export function DocumentsContent() {
       {header}
       {!profile.editable && (
         <Alert tone="info" title="Vos pièces ne se modifient plus depuis cet espace">
-          Votre dossier est en cours d&apos;examen ou déjà décidé. Pour remplacer une pièce, contactez l&apos;équipe Risk &amp; Compliance de SUGU.
+          Votre dossier est en cours d&apos;examen ou déjà décidé. Pour remplacer une pièce, contactez l&apos;équipe Risk &amp; Compliance de Feredia.
         </Alert>
       )}
-      <DocumentsPanel me={me.data} editable={profile.editable} title="Vos pièces" description="Chaque pièce est examinée par l'équipe Risk & Compliance de SUGU." />
+      <DocumentsPanel me={me.data} editable={profile.editable} title="Vos pièces" description="Chaque pièce est examinée par l'équipe Risk & Compliance de Feredia." />
     </LanayaPage>
   );
 }

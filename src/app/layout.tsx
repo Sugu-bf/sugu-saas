@@ -4,7 +4,7 @@ import { Providers } from "@/components/providers";
 import { Toaster } from "sonner";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
-import { SUGU_PRO_NAME, SUGU_PRO_OG_IMAGE, SUGU_PRO_URL } from "@/lib/seo";
+import { IS_STAGING, PUBLISHER, SUGU_PRO_NAME, SUGU_PRO_OG_IMAGE, SUGU_PRO_URL } from "@/lib/seo";
 import "./globals.css";
 
 // Served by the portal, not fetched from Google at build: Google may answer
@@ -21,15 +21,15 @@ const plusJakartaSans = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: "Sugu Pro — Le système derrière chaque commande",
+    default: "Feredia Partenaires — Le système derrière chaque commande",
     template: `%s | ${SUGU_PRO_NAME}`,
   },
-  description: "Sugu Pro relie catalogue, commandes, livraison, paiement et revenus pour les vendeurs et équipes de livraison.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || SUGU_PRO_URL),
+  description: "Feredia Partenaires relie catalogue, commandes, livraison, paiement et revenus pour les vendeurs et équipes de livraison.",
+  metadataBase: new URL(SUGU_PRO_URL),
   applicationName: SUGU_PRO_NAME,
-  authors: [{ name: "Sugu", url: "https://sugu.pro/" }],
-  creator: "Sugu",
-  publisher: "Sugu",
+  authors: [PUBLISHER],
+  creator: PUBLISHER.name,
+  publisher: PUBLISHER.name,
   formatDetection: { telephone: false, email: false, address: false },
   openGraph: {
     siteName: SUGU_PRO_NAME,
@@ -39,9 +39,9 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image", images: [SUGU_PRO_OG_IMAGE] },
   robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+    index: !IS_STAGING,
+    follow: !IS_STAGING,
+    googleBot: { index: !IS_STAGING, follow: !IS_STAGING, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
   },
   manifest: "/manifest.webmanifest",
   icons: {

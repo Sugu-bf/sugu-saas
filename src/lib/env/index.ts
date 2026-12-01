@@ -6,9 +6,9 @@ import { z } from "zod";
  */
 const envSchema = z.object({
   NEXT_PUBLIC_API_BASE_URL: z.string().url(),
-  NEXT_PUBLIC_APP_NAME: z.string().min(1).default("SUGU"),
+  NEXT_PUBLIC_APP_NAME: z.string().min(1).default("Feredia"),
   NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),
-  NEXT_PUBLIC_MARKETPLACE_URL: z.string().url().default("https://sugu.pro"),
+  NEXT_PUBLIC_MARKETPLACE_URL: z.string().url().default("https://feredia.com"),
   NEXT_PUBLIC_ENABLE_MSW: z
     .string()
     .transform((v) => v === "true")

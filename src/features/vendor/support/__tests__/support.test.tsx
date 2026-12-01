@@ -97,7 +97,7 @@ describe("ce que le serveur répond", () => {
     const page = parseReplyPage({
       messages: [
         { id: "r1", client_message_id: null, sender_type: "customer", sender_name: "Awa Traoré", is_own: true, body: "Bonjour", attachments: [{ id: 4, name: "capture.png", path: "sellers/support/tickets/t1/messages/r1/attachments/4", url: "https://cdn.example/x.png", size: 1024, mime: "image/png" }], created_at: "2026-10-12T08:24:00Z" },
-        { id: "r2", sender_type: "admin", sender_name: "Support SUGU", is_own: false, body: "Nous vérifions.", attachments: [], created_at: "2026-10-12T09:10:00Z" },
+        { id: "r2", sender_type: "admin", sender_name: "Support Feredia", is_own: false, body: "Nous vérifions.", attachments: [], created_at: "2026-10-12T09:10:00Z" },
         { illisible: true },
       ],
       has_more: true,
@@ -105,7 +105,7 @@ describe("ce que le serveur répond", () => {
     expect(page.hasMore).toBe(true);
     expect(page.replies).toHaveLength(2);
     expect(page.replies[0].attachments[0]).toEqual({ id: "4", kind: "image", path: "sellers/support/tickets/t1/messages/r1/attachments/4", name: "capture.png", size: 1024, mime: "image/png" });
-    expect(page.replies[1]).toMatchObject({ senderName: "Support SUGU", own: false });
+    expect(page.replies[1]).toMatchObject({ senderName: "Support Feredia", own: false });
     expect(JSON.stringify(page)).not.toContain("cdn.example");
   });
 
@@ -243,15 +243,15 @@ describe("l'écran", () => {
   });
 });
 
-describe("le guichet du programme Lanaya", () => {
+describe("le guichet du programme LanayaFere", () => {
   it("demande un sujet au Lanabaga, et dit au vendeur ce qu'il écrit au programme", () => {
     expect(kindFields(LANABAGA_DESK, "documents")).toEqual({ topic: "documents" });
     expect(kindFields(SELLER_DESK, "lanaya:conduct")).toEqual({ category: "lanaya", topic: "conduct" });
     expect(kindFields(SELLER_DESK, "payment")).toEqual({ category: "payment" });
     expect(validateNewTicket({ subject: "Sujet", category: "", description: "Texte" }, LANABAGA_TOPICS)).toEqual({ category: "Choisissez le thème de votre demande." });
     expect(validateNewTicket({ subject: "Sujet", category: "agreement", description: "Texte" }, LANABAGA_TOPICS)).toEqual({});
-    expect(ticketKindLabel({ category: "lanaya", topic: { label: "Convention" } })).toBe("Programme Lanaya – Convention");
-    expect(ticketKindLabel({ category: "lanaya", topic: null })).toBe("Programme Lanaya");
+    expect(ticketKindLabel({ category: "lanaya", topic: { label: "Convention" } })).toBe("Programme LanayaFere – Convention");
+    expect(ticketKindLabel({ category: "lanaya", topic: null })).toBe("Programme LanayaFere");
     expect(parseTicket({ ticket: { ...row, category: "lanaya", topic: { value: "conduct", label: "Signaler un comportement" }, store: null, store_id: null } }).topic).toEqual({ value: "conduct", label: "Signaler un comportement" });
   });
 

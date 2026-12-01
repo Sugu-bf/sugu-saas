@@ -50,7 +50,7 @@ function contactNotice(conversation: Conversation): string | null {
   if (masked.length === 0) return null;
   const words = [masked.includes("phone") && "numéros de téléphone", masked.includes("email") && "e-mails", masked.includes("link") && "liens externes"].filter(Boolean) as string[];
   const list = words.length > 1 ? `${words.slice(0, -1).join(", ")} et ${words.at(-1)}` : words[0];
-  return `Pour votre sécurité, les ${list} ne sont pas transmis : l'échange reste sur SUGU.`;
+  return `Pour votre sécurité, les ${list} ne sont pas transmis : l'échange reste sur Feredia.`;
 }
 
 const NEAR_BOTTOM_PX = 80;

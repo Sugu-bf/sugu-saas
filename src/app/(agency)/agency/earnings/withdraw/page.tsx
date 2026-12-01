@@ -4,7 +4,7 @@ import { FinanceWithdraw } from "@/features/finance/components/withdraw";
 import { FinanceLoading } from "@/features/finance/components/loading";
 
 export const metadata: Metadata = {
-  title: "Demander un retrait | SUGUPro Agence",
+  title: "Demander un retrait · Espace agence",
   description: "Retirez vos fonds vers un compte mobile money ou bancaire.",
 };
 

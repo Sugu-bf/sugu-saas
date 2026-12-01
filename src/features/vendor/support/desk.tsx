@@ -38,19 +38,19 @@ export interface SupportDesk {
 
 /** `LanayaTicketTopic::forSeller()`, in the same list as the categories (DEC-35). */
 const SELLER_PROGRAMME_KINDS: SupportKind[] = [
-  { value: "lanaya:my_lanabaga", label: "Programme Lanaya – mon Lanabaga" },
-  { value: "lanaya:conduct", label: "Programme Lanaya – signaler un comportement" },
+  { value: "lanaya:my_lanabaga", label: "Programme LanayaFere – mon Lanabaga" },
+  { value: "lanaya:conduct", label: "Programme LanayaFere – signaler un comportement" },
 ];
 
 export const SELLER_DESK: SupportDesk = {
   id: "seller",
   apiBase: "sellers/support/tickets",
   route: "/vendor/tickets",
-  team: "l'équipe SUGU",
+  team: "l'équipe Feredia",
   kindLabel: "Catégorie",
   kinds: [...TICKET_CATEGORIES, ...SELLER_PROGRAMME_KINDS],
   needsStore: true,
-  empty: "Une question, un problème de paiement ou de livraison ? Écrivez à l'équipe SUGU.",
+  empty: "Une question, un problème de paiement ou de livraison ? Écrivez à l'équipe Feredia.",
   formNotice: null,
 };
 
@@ -70,12 +70,12 @@ export const LANABAGA_DESK: SupportDesk = {
   id: "lanabaga",
   apiBase: "lanaya/me/tickets",
   route: "/lanabaga/support",
-  team: "l'équipe Lanaya",
+  team: "l'équipe LanayaFere",
   // « Sujet » is the title of the request: the list is its theme.
   kindLabel: "Thème",
   kinds: LANABAGA_TOPICS,
   needsStore: false,
-  empty: "Une question sur votre candidature, vos pièces, votre convention ou une boutique confiée ? Écrivez à l'équipe Lanaya.",
+  empty: "Une question sur votre candidature, vos pièces, votre convention ou une boutique confiée ? Écrivez à l'équipe LanayaFere.",
   formNotice: "N'envoyez jamais votre pièce d'identité ici : déposez-la dans « Documents », où elle est protégée. Un signalement de comportement est lu en priorité.",
 };
 

@@ -60,7 +60,7 @@ function ShopSuggestions({ typed, onChoose }: { typed: string; onChoose: (shop: 
   return (
     <div className="-mt-2">
       <p id="delivery-shop-suggestions" className="text-meta text-foreground-muted">
-        Boutiques SUGU à ce nom
+        Boutiques Feredia à ce nom
       </p>
       <ul aria-labelledby="delivery-shop-suggestions" className="mt-1.5 flex flex-col gap-1.5">
         {shops.map((shop) => (
@@ -85,10 +85,10 @@ function ShopSuggestions({ typed, onChoose }: { typed: string; onChoose: (shop: 
 
 /** What choosing a shop filled in for the pickup, said once it is chosen. */
 function takenFrom(shop: ShopSuggestion): string {
-  if (shop.address && shop.phone) return "Boutique SUGU : son adresse et son téléphone sont repris pour la collecte. Vous pourrez les corriger à l'étape suivante.";
-  if (shop.address) return "Boutique SUGU : son adresse est reprise pour la collecte. Vous pourrez la corriger à l'étape suivante.";
-  if (shop.phone) return "Boutique SUGU : son téléphone est repris pour la collecte. Sa fiche ne donne pas d'adresse : vous la saisirez à l'étape suivante.";
-  return "Boutique SUGU : sa fiche ne donne ni adresse ni téléphone. Vous les saisirez à l'étape suivante.";
+  if (shop.address && shop.phone) return "Boutique Feredia : son adresse et son téléphone sont repris pour la collecte. Vous pourrez les corriger à l'étape suivante.";
+  if (shop.address) return "Boutique Feredia : son adresse est reprise pour la collecte. Vous pourrez la corriger à l'étape suivante.";
+  if (shop.phone) return "Boutique Feredia : son téléphone est repris pour la collecte. Sa fiche ne donne pas d'adresse : vous la saisirez à l'étape suivante.";
+  return "Boutique Feredia : sa fiche ne donne ni adresse ni téléphone. Vous les saisirez à l'étape suivante.";
 }
 
 export function CreateDeliveryForm() {
@@ -215,7 +215,7 @@ export function CreateDeliveryForm() {
         {step.id === "parcel" && (
           <Panel title="Le colis" icon={Package} description="Ce que le livreur va transporter, et qui l'envoie.">
             <div className="flex flex-col gap-4">
-              <FormField {...field("vendorName")} required hint="Boutique, entreprise ou particulier qui confie le colis. Une boutique SUGU se retrouve par son nom.">
+              <FormField {...field("vendorName")} required hint="Boutique, entreprise ou particulier qui confie le colis. Une boutique Feredia se retrouve par son nom.">
                 <Input value={form.vendorName} onChange={(event) => changeSender(event.target.value)} maxLength={255} autoComplete="off" />
               </FormField>
               {shopNote ? (

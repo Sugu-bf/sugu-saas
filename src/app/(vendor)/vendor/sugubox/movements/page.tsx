@@ -4,8 +4,8 @@ import { SuguBoxMovements } from "@/features/vendor/sugubox/components/movements
 import { SuguBoxLoading } from "@/features/vendor/sugubox/components/loading";
 
 export const metadata: Metadata = {
-  title: "Mouvements Sugu Box | SUGUPro Vendeur",
-  description: "Le journal des mouvements de stock de vos produits dans Sugu Box.",
+  title: "Mouvements Feredia Box · Espace vendeur",
+  description: "Le journal des mouvements de stock de vos produits dans Feredia Box.",
 };
 
 export default function Page() {

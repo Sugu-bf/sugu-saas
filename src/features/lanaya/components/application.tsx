@@ -66,7 +66,7 @@ export function DocumentsPanel({ me, editable, title = "Documents requis", descr
       </ul>
       {rows.length === 0 && <p className="text-body text-foreground-muted">Aucune pièce n&apos;est demandée pour votre pays.</p>}
       <Alert tone="info" title="Formats acceptés : PDF, JPG, PNG (5 Mo maximum par fichier)" className="mt-3">
-        Vos pièces sont conservées sur un espace privé de SUGU. Seule l&apos;équipe Risk &amp; Compliance peut les consulter.
+        Vos pièces sont conservées sur un espace privé de Feredia. Seule l&apos;équipe Risk &amp; Compliance peut les consulter.
       </Alert>
     </Panel>
   );
@@ -206,8 +206,8 @@ export function ConsentList({ consents, checked, onChange, disabled }: { consent
 const EVENT_LABELS: Record<string, string> = {
   "application.created": "Candidature commencée",
   "application.submitted": "Candidature soumise",
-  "application.review_started": "Examen commencé par SUGU",
-  "application.info_requested": "Complément demandé par SUGU",
+  "application.review_started": "Examen commencé par Feredia",
+  "application.info_requested": "Complément demandé par Feredia",
   "application.approved": "Candidature admise",
   "application.rejected": "Candidature refusée",
   "application.withdrawn": "Candidature retirée",
@@ -233,7 +233,7 @@ export function HistoryList({ history }: { history: LanayaMe["history"] }) {
           <div className="min-w-0">
             <p className="text-body font-medium text-foreground">{EVENT_LABELS[entry.event] ?? "Mise à jour du dossier"}</p>
             <p className="text-meta text-foreground-muted">
-              {formatDateTime(entry.occurred_at)} · {entry.by_sugu ? "Équipe SUGU" : "Vous"}
+              {formatDateTime(entry.occurred_at)} · {entry.by_sugu ? "Équipe Feredia" : "Vous"}
             </p>
             {entry.note && <p className="mt-1 text-label font-normal text-foreground">{entry.note}</p>}
           </div>

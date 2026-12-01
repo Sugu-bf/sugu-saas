@@ -117,7 +117,7 @@ export function FinanceMethods({ profile }: { profile: FinanceProfile }) {
         <EmptyState
           icon={CreditCard}
           title="Aucune méthode de paiement"
-          description="Ajoutez un compte mobile money ou bancaire pour recevoir vos retraits. SUGU le vérifie avant le premier retrait."
+          description="Ajoutez un compte mobile money ou bancaire pour recevoir vos retraits. Feredia le vérifie avant le premier retrait."
           action={
             <Button variant="primary" icon={Plus} onClick={() => openForm({ mode: "create" })}>
               Ajouter une méthode
@@ -159,7 +159,7 @@ export function FinanceMethods({ profile }: { profile: FinanceProfile }) {
 
       <p className="flex items-start gap-3 rounded-panel border border-border bg-surface-subtle p-4 text-label font-normal text-foreground-muted">
         <ShieldCheck className="mt-0.5 size-5 shrink-0 text-success-icon" aria-hidden="true" />
-        <span>Vos méthodes de paiement servent uniquement à vos retraits. Chaque compte est vérifié par un opérateur SUGU avant de pouvoir recevoir de l&apos;argent, et ses numéros ne sont jamais affichés en entier.</span>
+        <span>Vos méthodes de paiement servent uniquement à vos retraits. Chaque compte est vérifié par un opérateur Feredia avant de pouvoir recevoir de l&apos;argent, et ses numéros ne sont jamais affichés en entier.</span>
       </p>
 
       <Dialog open={form !== null} onOpenChange={(open) => !open && closeForm()}>
@@ -265,7 +265,7 @@ function MethodForm({
     setSending(true);
     try {
       await onSubmit(checked.draft);
-      toast.success(editing ? "Méthode mise à jour. SUGU doit la vérifier à nouveau avant un retrait." : "Méthode enregistrée. SUGU la vérifie avant votre premier retrait.");
+      toast.success(editing ? "Méthode mise à jour. Feredia doit la vérifier à nouveau avant un retrait." : "Méthode enregistrée. Feredia la vérifie avant votre premier retrait.");
       onClose();
     } catch (error) {
       const described = describeFinanceFailure(error);
@@ -281,7 +281,7 @@ function MethodForm({
   return (
     <DialogContent
       title={editing ? "Modifier la méthode" : "Ajouter une méthode de paiement"}
-      description="Le compte sur lequel SUGU vous envoie vos retraits."
+      description="Le compte sur lequel Feredia vous envoie vos retraits."
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={sending}>
@@ -305,7 +305,7 @@ function MethodForm({
 
         {editing?.payable && (
           <Alert tone="warning" title="Cette méthode est vérifiée.">
-            Si vous changez ses coordonnées, elle devra être vérifiée à nouveau par SUGU et ne pourra plus recevoir de retrait d&apos;ici là.
+            Si vous changez ses coordonnées, elle devra être vérifiée à nouveau par Feredia et ne pourra plus recevoir de retrait d&apos;ici là.
           </Alert>
         )}
 

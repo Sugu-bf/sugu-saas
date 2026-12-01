@@ -43,24 +43,24 @@ export function SellerLanayaScreen() {
 
   return (
     <LanayaPage>
-      <PageHeader title="Programme Lanaya" description="Un Lanabaga, partenaire indépendant admis par SUGU, peut vous présenter SUGU et vous accompagner dans votre activité." hideDescriptionOnPhone />
+      <PageHeader title="Programme LanayaFere" description="Un Lanabaga, partenaire indépendant admis par Feredia, peut vous présenter Feredia et vous accompagner dans votre activité." hideDescriptionOnPhone />
 
       <Card className="flex flex-col gap-3">
         <p className="text-meta font-semibold tracking-wide text-primary uppercase">Accompagnement</p>
-        <h2 className="text-section-title text-foreground md:text-[1.375rem] md:leading-snug">Un accompagnement commercial par un Lanabaga admis par SUGU.</h2>
+        <h2 className="text-section-title text-foreground md:text-[1.375rem] md:leading-snug">Un accompagnement commercial par un Lanabaga admis par Feredia.</h2>
         <p className="max-w-3xl text-body text-foreground-muted">
-          Le programme Lanaya vous met en relation avec un Lanabaga : une personne de votre région, examinée et admise par SUGU, qui connaît votre secteur et vous aide à vendre sur SUGU.
+          Le programme LanayaFere vous met en relation avec un Lanabaga : une personne de votre région, examinée et admise par Feredia, qui connaît votre secteur et vous aide à vendre sur Feredia.
         </p>
         <ul className="mt-1 grid gap-3 sm:grid-cols-2 lg:max-w-2xl">
           <Benefit icon={Users} title="Un accompagnement personnalisé" body="Par une personne de votre région" />
-          <Benefit icon={ShieldCheck} title="Un partenaire admis par SUGU" body="Son identité a été vérifiée" />
+          <Benefit icon={ShieldCheck} title="Un partenaire admis par Feredia" body="Son identité a été vérifiée" />
         </ul>
       </Card>
 
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Panel
           title="Votre Lanabaga"
-          description={token ? "Le Lanabaga qui vous invite à rejoindre le programme." : assigned.length > 0 ? "Le Lanabaga principal qui accompagne votre boutique." : "Le Lanabaga qui vous a présenté SUGU."}
+          description={token ? "Le Lanabaga qui vous invite à rejoindre le programme." : assigned.length > 0 ? "Le Lanabaga principal qui accompagne votre boutique." : "Le Lanabaga qui vous a présenté Feredia."}
         >
           {token ? (
             preview.data ? (
@@ -82,7 +82,7 @@ export function SellerLanayaScreen() {
             </div>
           ) : introduced.length === 0 ? (
             <p className="text-body text-foreground-muted">
-              Aucun Lanabaga ne vous a présenté SUGU. Si un Lanabaga vous a envoyé une invitation, ouvrez le lien qu&apos;il vous a transmis : elle s&apos;affichera ici.
+              Aucun Lanabaga ne vous a présenté Feredia. Si un Lanabaga vous a envoyé une invitation, ouvrez le lien qu&apos;il vous a transmis : elle s&apos;affichera ici.
             </p>
           ) : (
             <div className="flex flex-col gap-3">
@@ -107,19 +107,19 @@ export function SellerLanayaScreen() {
         ) : assigned.length > 0 ? (
           <Panel title="Votre accompagnement" description="Ce que votre Lanabaga principal fait, et ce qu'il ne fait pas.">
             <p className="text-body text-foreground">
-              Votre Lanabaga principal vous conseille pour vendre sur SUGU. Il n&apos;a aucun accès à votre compte, à vos commandes ni à vos paiements, et vous pouvez mettre fin à son accompagnement à tout moment.
+              Votre Lanabaga principal vous conseille pour vendre sur Feredia. Il n&apos;a aucun accès à votre compte, à vos commandes ni à vos paiements, et vous pouvez mettre fin à son accompagnement à tout moment.
             </p>
           </Panel>
         ) : introduced.length > 0 ? (
           <Panel title="Prochaine étape" description="Ce qui vient après la mise en relation.">
             <p className="text-body text-foreground">
-              SUGU peut vous proposer un Lanabaga principal pour votre boutique. La proposition s&apos;affichera ici, et rien ne sera actif sans votre accord. D&apos;ici là, rien ne change pour votre boutique ni pour vos paiements.
+              Feredia peut vous proposer un Lanabaga principal pour votre boutique. La proposition s&apos;affichera ici, et rien ne sera actif sans votre accord. D&apos;ici là, rien ne change pour votre boutique ni pour vos paiements.
             </p>
           </Panel>
         ) : (
           <Panel title="Rejoindre le programme" description="Le programme est ouvert sur invitation pendant le pilote.">
             <ol className="flex flex-col gap-3 text-body text-foreground">
-              <Step index={1}>Un Lanabaga vous envoie l&apos;invitation officielle de SUGU, avec un lien.</Step>
+              <Step index={1}>Un Lanabaga vous envoie l&apos;invitation officielle de Feredia, avec un lien.</Step>
               <Step index={2}>Vous ouvrez le lien connecté à votre compte vendeur et choisissez votre boutique.</Step>
               <Step index={3}>Vous acceptez ou refusez la mise en relation. Rien n&apos;est enregistré sans votre accord.</Step>
             </ol>
@@ -138,12 +138,12 @@ export function SellerLanayaScreen() {
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Panel title="Ce que cela change" description="Ce que le programme fait, et ce qu'il ne fait pas.">
           <ul className="grid gap-4 sm:grid-cols-2">
-            <Benefit icon={UserCheck} title="Un interlocuteur identifié" body="Il est connu de SUGU sous un code que vous pouvez vérifier." />
+            <Benefit icon={UserCheck} title="Un interlocuteur identifié" body="Il est connu de Feredia sous un code que vous pouvez vérifier." />
             <Benefit icon={HandHeart} title="Des conseils pour démarrer" body="Vous restez seul à agir sur votre compte et votre boutique." />
             <Benefit icon={Wallet} title="Vos paiements ne changent pas" body="Un Lanabaga n'encaisse rien et ne modifie jamais vos comptes de versement." />
             <Benefit icon={CircleCheck} title="Aucun frais à ce stade" body="Aucun honoraire n'est prélevé sur vos ventes pendant cette phase du programme." />
           </ul>
-          <p className="mt-4 border-t border-border pt-3 text-meta text-foreground-muted">L&apos;accompagnement Lanaya n&apos;est ni une garantie de ventes, ni une assurance.</p>
+          <p className="mt-4 border-t border-border pt-3 text-meta text-foreground-muted">L&apos;accompagnement LanayaFere n&apos;est ni une garantie de ventes, ni une assurance.</p>
         </Panel>
 
         <Panel title="Historique" description="Les étapes de votre relation avec le programme.">
@@ -154,7 +154,7 @@ export function SellerLanayaScreen() {
       <p className="text-label font-normal text-foreground-muted">
         Vous souhaitez accompagner vous-même des vendeurs ?{" "}
         <Link href={LANABAGA_FILE_PATH} className="rounded-compact font-medium text-foreground underline underline-offset-2 hover:text-primary">
-          Candidatez au programme Lanaya
+          Candidatez au programme LanayaFere
         </Link>
         . Votre propre boutique se déclare alors dans les liens à déclarer.
       </p>
@@ -210,7 +210,7 @@ function MainLanabaga({ store, several }: { store: SellerStore; several: boolean
         open={ending}
         onOpenChange={setEnding}
         title="Mettre fin à l'accompagnement ?"
-        description={`${assignment.lanabaga?.name ?? "Ce Lanabaga"} ne sera plus le Lanabaga principal de ${store.name}. Vous pourrez accepter plus tard une autre proposition de SUGU.`}
+        description={`${assignment.lanabaga?.name ?? "Ce Lanabaga"} ne sera plus le Lanabaga principal de ${store.name}. Vous pourrez accepter plus tard une autre proposition de Feredia.`}
         confirmLabel="Mettre fin"
         confirmIcon={UserMinus}
         tone="danger"
@@ -258,7 +258,7 @@ function ProposalCard({ store }: { store: SellerStore }) {
     <Panel title="Proposition d'accompagnement" description={`Pour ${store.name}, reçue le ${formatDate(proposal.proposed_at)}.`} icon={Handshake} tone="brand">
       <div className="flex flex-col gap-4">
         <p className="text-body text-foreground">
-          SUGU vous propose {name} comme Lanabaga principal de <span className="font-medium">{store.name}</span>.
+          Feredia vous propose {name} comme Lanabaga principal de <span className="font-medium">{store.name}</span>.
           {current ? ` ${name} remplacera ${current}.` : ""}
         </p>
         {proposal.lanabaga && <LanabagaCard card={proposal.lanabaga} />}
@@ -284,7 +284,7 @@ function ProposalCard({ store }: { store: SellerStore }) {
         open={declining}
         onOpenChange={setDeclining}
         title="Refuser cette proposition ?"
-        description={`${name} ne deviendra pas le Lanabaga principal de ${store.name}. SUGU pourra vous en proposer un autre.`}
+        description={`${name} ne deviendra pas le Lanabaga principal de ${store.name}. Feredia pourra vous en proposer un autre.`}
         confirmLabel="Refuser la proposition"
         confirmIcon={Undo2}
         onConfirm={refuse}
@@ -330,7 +330,7 @@ export function LanabagaCard({ card }: { card: LanabagaPublicCard }) {
             {card.city}
           </p>
           <p className="mt-1 text-meta text-foreground-muted">
-            {card.account_active ? "Lanabaga admis par SUGU" : "Ce compte Lanabaga n'est plus actif"} · <span className="whitespace-nowrap">Code {card.public_code}</span>
+            {card.account_active ? "Lanabaga admis par Feredia" : "Ce compte Lanabaga n'est plus actif"} · <span className="whitespace-nowrap">Code {card.public_code}</span>
           </p>
         </div>
       </div>
@@ -356,7 +356,7 @@ function DecisionCard({ token, preview, error, onDone }: { token: string; previe
   const [declining, setDeclining] = useState(false);
   const selected = storeId ?? (preview?.stores.length === 1 ? preview.stores[0].id : undefined);
 
-  const header = { title: "Décision du vendeur", description: "Vous êtes invité à rejoindre le programme Lanaya." };
+  const header = { title: "Décision du vendeur", description: "Vous êtes invité à rejoindre le programme LanayaFere." };
 
   if (error) {
     const gone = error instanceof ApiError && error.status === 404;
@@ -513,7 +513,7 @@ function History({ seller, preview }: { seller?: SellerLanaya; preview?: Invitat
       entries.push({ key: `assignment-${store.assignment.id}`, title: "Lanabaga principal accepté", body: `${store.assignment.lanabaga?.name ?? "Un Lanabaga"} accompagne ${store.name}.`, at: store.assignment.accepted_at });
     }
     if (store.proposal) {
-      entries.push({ key: `proposal-${store.proposal.id}`, title: "Proposition de SUGU reçue", body: `${store.proposal.lanabaga?.name ?? "Un Lanabaga"} est proposé pour ${store.name}.`, at: store.proposal.proposed_at });
+      entries.push({ key: `proposal-${store.proposal.id}`, title: "Proposition de Feredia reçue", body: `${store.proposal.lanabaga?.name ?? "Un Lanabaga"} est proposé pour ${store.name}.`, at: store.proposal.proposed_at });
     }
   }
   entries.sort((a, b) => (b.at ?? "").localeCompare(a.at ?? ""));
@@ -544,7 +544,7 @@ export function SellerLanayaLoading() {
   return (
     <LanayaPage aria-busy>
       <p role="status" className="sr-only">
-        Chargement du programme Lanaya…
+        Chargement du programme LanayaFere…
       </p>
       <Skeleton className="h-9 w-72" />
       <Skeleton className="h-44 rounded-panel" />

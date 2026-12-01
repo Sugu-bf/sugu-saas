@@ -141,7 +141,7 @@ describe("sessionMaxAge", () => {
   });
 });
 
-describe("SUGU Lanaya — one session, several spaces (ADR-03)", () => {
+describe("LanayaFere — one session, several spaces (ADR-03)", () => {
   const lanaya = { profile_id: "01HX", public_code: "LNB-AB12CD", application_status: "approved", account_status: "active", can_work: true };
 
   it("a seller with a Lanabaga profile keeps the seller space first and gains the Lanabaga one", () => {

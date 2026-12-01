@@ -75,7 +75,7 @@ export function productDetail(overrides: Overrides = {}): Record<string, unknown
       notePublic: null,
       reviewedAt: "2026-09-13T09:00:00.000000Z",
       submittedAt: "2026-09-12T10:05:00.000000Z",
-      reviewer: { id: "sugu", name: "Sugu" },
+      reviewer: { id: "sugu", name: "Feredia" },
       submitter: null,
       logs: [],
     },

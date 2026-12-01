@@ -84,7 +84,7 @@ export function CapacityCard({ capacity, loading }: { capacity?: LanayaCapacity 
         </div>
       )}
       {capacity && capacity.active === 0 && (
-        <p className="mt-3 text-meta text-foreground-muted">Un vendeur devient « actif » quand SUGU vous confie son accompagnement : cette étape n&apos;est pas encore ouverte.</p>
+        <p className="mt-3 text-meta text-foreground-muted">Un vendeur devient « actif » quand Feredia vous confie son accompagnement : cette étape n&apos;est pas encore ouverte.</p>
       )}
     </Panel>
   );
@@ -163,7 +163,7 @@ export function QuickInvitation({ lead, onLeadUsed, id }: { lead?: LanayaLead | 
   }
 
   return (
-    <Panel id={id} title="Invitation rapide" description="Invitez directement un vendeur à rejoindre SUGU." icon={Send} tone="brand">
+    <Panel id={id} title="Invitation rapide" description="Invitez directement un vendeur à rejoindre Feredia." icon={Send} tone="brand">
       {result ? (
         <InvitationResult result={result} onAnother={() => setResult(null)} />
       ) : (
@@ -182,7 +182,7 @@ export function QuickInvitation({ lead, onLeadUsed, id }: { lead?: LanayaLead | 
             error={errors.message}
             hint={
               <span className="flex justify-between gap-3">
-                <span>Ajouté sous le texte de SUGU. Les liens et numéros sont retirés.</span>
+                <span>Ajouté sous le texte de Feredia. Les liens et numéros sont retirés.</span>
                 <span className="shrink-0 tabular-nums" aria-live="polite">
                   {draft.message.length}/{MESSAGE_MAX}
                 </span>
@@ -220,7 +220,7 @@ function InvitationResult({ result, onAnother }: { result: { invitation: LanayaI
       <p className="text-body font-medium text-foreground">Invitation créée pour {invitation.company_name}.</p>
       {text ? (
         <>
-          <p className="text-label font-normal text-foreground-muted">Envoyez ce message au vendeur. Le lien ne sera plus affiché : SUGU n&apos;en garde qu&apos;une empreinte.</p>
+          <p className="text-label font-normal text-foreground-muted">Envoyez ce message au vendeur. Le lien ne sera plus affiché : Feredia n&apos;en garde qu&apos;une empreinte.</p>
           <output className="block rounded-control border border-border bg-surface-subtle p-3 text-label font-normal break-words whitespace-pre-line text-foreground select-all">{text}</output>
           <div className="flex flex-wrap gap-2">
             <Button size="compact" icon={Copy} onClick={copy}>
@@ -364,8 +364,8 @@ export function AddLeadDialog({ open, onOpenChange }: { open: boolean; onOpenCha
           <Checkbox
             checked={draft.contact_permission}
             onChange={(e) => set("contact_permission", e.target.checked)}
-            label="Cette personne accepte d'être contactée au sujet de SUGU."
-            description="Vous l'attestez. Le prospect reste visible de vous seul et de l'équipe SUGU."
+            label="Cette personne accepte d'être contactée au sujet de Feredia."
+            description="Vous l'attestez. Le prospect reste visible de vous seul et de l'équipe Feredia."
             aria-invalid={errors.contact_permission ? true : undefined}
           />
           {errors.contact_permission && <p className="text-label font-normal text-danger-fg">{errors.contact_permission}</p>}

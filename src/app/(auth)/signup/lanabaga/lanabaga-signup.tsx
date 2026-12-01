@@ -149,7 +149,7 @@ export function LanabagaSignup() {
       wide
       header={stepper}
       title="Devenir Lanabaga"
-      description="Créez votre compte SUGU, puis complétez votre candidature au programme Lanaya. SUGU examine chaque candidature avant de l'admettre."
+      description="Créez votre compte Feredia, puis complétez votre candidature au programme LanayaFere. Feredia examine chaque candidature avant de l'admettre."
     >
       <form onSubmit={register} className="flex flex-col gap-4" noValidate>
         {problem && (
@@ -189,7 +189,7 @@ export function LanabagaSignup() {
           Créer mon compte
         </Button>
         <p className="text-center text-label font-normal text-foreground-muted">
-          Vous avez déjà un compte SUGU ?{" "}
+          Vous avez déjà un compte Feredia ?{" "}
           <Link href={`/login?redirect=${encodeURIComponent(LANABAGA_FILE_PATH)}`} className="rounded-compact font-medium text-foreground underline underline-offset-2 hover:text-primary">
             Connectez-vous
           </Link>{" "}

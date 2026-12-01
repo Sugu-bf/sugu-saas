@@ -7,15 +7,15 @@ import { BrandMark } from "@/components/app-shell/brand";
 export function AuthFrame({ children }: { children: ReactNode }) {
   return (
     <div className="sugu-ui flex min-h-dvh flex-col items-center bg-background px-4 pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:pt-16">
-      <Link href="/" className="flex items-center gap-2 rounded-control" aria-label="SUGU Pro, retour au site">
+      <Link href="/" className="flex items-center gap-2 rounded-control" aria-label="Feredia Partenaires, retour au site">
         <BrandMark />
         <span className="text-section-title text-foreground">
-          SUGU <span className="font-normal text-foreground-muted">Pro</span>
+          Feredia <span className="font-normal text-foreground-muted">Partenaires</span>
         </span>
       </Link>
       <main className="mt-6 flex w-full flex-1 flex-col items-center md:mt-8">{children}</main>
       <footer className="mt-8 flex flex-wrap justify-center gap-x-4 gap-y-1 text-meta text-foreground-muted">
-        <span>Espace professionnel SUGU</span>
+        <span>Espace professionnel Feredia</span>
         <Link href="/faq" className="rounded-compact underline underline-offset-2 hover:text-foreground">
           Aide et FAQ
         </Link>
