@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PUBLIC_MARKETPLACE_URL } from "./public-domains";
 
 /**
  * Validated public environment variables.
@@ -26,7 +27,7 @@ function getEnv() {
     NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
     NEXT_PUBLIC_APP_NAME: process.env.NEXT_PUBLIC_APP_NAME,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
-    NEXT_PUBLIC_MARKETPLACE_URL: process.env.NEXT_PUBLIC_MARKETPLACE_URL,
+    NEXT_PUBLIC_MARKETPLACE_URL: PUBLIC_MARKETPLACE_URL,
     NEXT_PUBLIC_ENABLE_MSW: process.env.NEXT_PUBLIC_ENABLE_MSW,
     NEXT_PUBLIC_REVERB_APP_KEY: process.env.NEXT_PUBLIC_REVERB_APP_KEY,
     NEXT_PUBLIC_REVERB_HOST: process.env.NEXT_PUBLIC_REVERB_HOST,

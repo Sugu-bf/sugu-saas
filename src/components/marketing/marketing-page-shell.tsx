@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, Maximize2 } from "lucide-react";
 import type { MarketingPageContent } from "@/lib/marketing-pages";
 import { publicPageJsonLd } from "@/lib/seo";
+import { PUBLIC_MARKETPLACE_URL } from "@/lib/env/public-domains";
 import { JsonLd } from "@/components/seo/json-ld";
 
 const sellerDashboardPreview = "/images/landing/tableau-de-bord-vendeur-feredia.webp";
@@ -69,7 +70,7 @@ export function MarketingPageShell({ page }: { page: MarketingPageContent }) {
                   {page.ctaLabel}
                   <ArrowRight className="h-5 w-5" aria-hidden="true" />
                 </Link>
-                <a href="https://feredia.com/" className="inline-flex items-center rounded-full border border-white/20 px-7 py-4 font-black text-white transition hover:bg-white/10">
+                <a href={PUBLIC_MARKETPLACE_URL} className="inline-flex items-center rounded-full border border-white/20 px-7 py-4 font-black text-white transition hover:bg-white/10">
                   Acheter sur Feredia
                 </a>
               </div>
@@ -175,7 +176,7 @@ export function MarketingPageShell({ page }: { page: MarketingPageContent }) {
             <p className="mt-3 max-w-xl text-sm font-semibold">Le système professionnel de l’écosystème Feredia pour les ventes et la livraison. Édité par SCYENS SARL.</p>
           </div>
           <nav className="flex flex-wrap gap-x-5 gap-y-3 text-sm font-bold" aria-label="Écosystème Feredia">
-            <a href="https://feredia.com/" className="hover:text-white">Marketplace Feredia</a>
+            <a href={PUBLIC_MARKETPLACE_URL} className="hover:text-white">Marketplace Feredia</a>
             <a href="https://sugupay.net/" className="hover:text-white">SuguPay</a>
             <Link href="/faq" className="hover:text-white">FAQ</Link>
           </nav>

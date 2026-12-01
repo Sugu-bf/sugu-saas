@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useSession, useLogout } from "@/features/auth/hooks";
 import { homePathFor } from "@/lib/auth/session-user";
+import { PUBLIC_MARKETPLACE_URL } from "@/lib/env/public-domains";
 import {
   ArrowLeft,
   User,
@@ -1303,7 +1304,7 @@ export function LandingPageV3() {
             <Link href="/coursiers" className="hover:text-white">Coursiers</Link>
             <Link href="/fonctionnalites" className="hover:text-white">Fonctionnalités</Link>
             <Link href="/tarifs" className="hover:text-white">Tarifs</Link>
-            <a href="https://feredia.com/" className="hover:text-white">Marketplace Feredia</a>
+            <a href={PUBLIC_MARKETPLACE_URL} className="hover:text-white">Marketplace Feredia</a>
             <a href="https://sugupay.net/" className="hover:text-white">SuguPay</a>
           </nav>
           <p className="text-sm font-semibold">© 2026 SCYENS SARL.</p>

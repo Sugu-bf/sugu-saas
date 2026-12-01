@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import { IS_STAGING, PUBLIC_PORTAL_URL } from "./env/public-domains";
 
-const configuredPortal = (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/+$/, "");
-export const IS_STAGING = ["https://pro-zk47m.sugu.pro", "https://pro-zk47m.feredia.com"].includes(configuredPortal);
-export const SUGU_PRO_URL = IS_STAGING ? "https://pro-zk47m.feredia.com" : "https://pro.feredia.com";
+export { IS_STAGING };
+export const SUGU_PRO_URL = PUBLIC_PORTAL_URL;
 export const SUGU_PRO_NAME = "Feredia Partenaires";
 export const PUBLISHER = { name: "SCYENS SARL", url: "https://scyens.com/" } as const;
 export const SUGU_ORGANIZATION_ID = `${PUBLISHER.url}#organization`;
