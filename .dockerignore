@@ -5,7 +5,10 @@ node_modules
 .env
 .env.local
 .env*.local
-e2e
+e2e/*
+!e2e/orders/
+e2e/orders/*
+!e2e/orders/laravel-order-tracking.json
 docs
 *.md
 .prettierrc
