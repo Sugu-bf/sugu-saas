@@ -43,3 +43,9 @@ next-env.d.ts
 # playwright
 /test-results/
 /playwright-report/
+
+# Documents et captures de travail locaux (jamais versionnés)
+/docs/PRO_DASHBOARD_RECON.md
+/docs/V10_RELEASE_READINESS.md
+/docs/captures/
+/public/images/landing/feredia-partenaires-dashboard.webp
