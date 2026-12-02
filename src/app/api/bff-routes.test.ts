@@ -144,6 +144,45 @@ describe("login — the token never reaches the browser", () => {
 });
 
 // ───────────────────────────────────────────────────────────
+describe("forgot-password", () => {
+  const ask = async (headers: Record<string, string> = {}) => {
+    const { POST } = await import("./auth/forgot-password/route");
+    return POST(
+      req("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "content-type": "application/json", ...headers },
+        body: JSON.stringify({ email: "awa@example.test" }),
+      }),
+    );
+  };
+
+  it("tells Laravel who is asking: its limits count each visitor, not the portal", async () => {
+    await ask({ "x-forwarded-for": "203.0.113.7, 10.0.0.2" });
+    expect(calls[0].headers.get("x-forwarded-for")).toBe("203.0.113.7, 10.0.0.2");
+  });
+
+  it("relays the refusal and how long to wait", async () => {
+    respond = () => Response.json({ message: "Patientez." }, { status: 429, headers: { "Retry-After": "41" } });
+    const res = await ask();
+    expect(res.status).toBe(429);
+    expect(res.headers.get("retry-after")).toBe("41");
+    expect((await res.json()).message).toBe("Patientez.");
+  });
+
+  it("does not wait for ever, nor show why the API could not be reached", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    respond = () => {
+      throw new TypeError("fetch failed: 10.0.0.9:8000");
+    };
+    const res = await ask();
+    expect(res.status).toBe(502);
+    expect(await res.text()).not.toContain("10.0.0.9");
+    expect(timeout).toHaveBeenCalledWith(15_000);
+    timeout.mockRestore();
+  });
+});
+
+// ───────────────────────────────────────────────────────────
 describe("/me and logout", () => {
   it("answers 401 without calling the API when there is no cookie", async () => {
     const { GET } = await import("./auth/me/route");

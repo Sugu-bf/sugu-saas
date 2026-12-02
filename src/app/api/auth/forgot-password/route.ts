@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { apiBase } from "@/lib/bff/upstream";
+import { apiBase, clientAddressHeaders } from "@/lib/bff/upstream";
 import { checkSameOrigin, forbiddenOrigin } from "@/lib/bff/same-origin";
 
 // ============================================================
@@ -8,6 +8,9 @@ import { checkSameOrigin, forbiddenOrigin } from "@/lib/bff/same-origin";
 // ============================================================
 
 const API_BASE = apiBase();
+
+/** Longer than the client's own wait would leave the request running for nobody. */
+const UPSTREAM_TIMEOUT_MS = 15_000;
 
 export async function POST(request: NextRequest) {
   if (!checkSameOrigin(request.method, request.headers).ok) return forbiddenOrigin();
@@ -20,15 +23,26 @@ export async function POST(request: NextRequest) {
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
+        // Who is asking, for the limits Laravel keeps by address: without it
+        // every visitor of the portal shares one allowance.
+        ...clientAddressHeaders(request.headers),
       },
       body: JSON.stringify({ email: body.email }),
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
 
     const json = await laravelRes.json();
+    const retryAfter = laravelRes.headers.get("retry-after");
 
-    return NextResponse.json(json, { status: laravelRes.status });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Erreur réseau.";
-    return NextResponse.json({ success: false, message }, { status: 502 });
+    return NextResponse.json(json, {
+      status: laravelRes.status,
+      headers: retryAfter ? { "Retry-After": retryAfter } : undefined,
+    });
+  } catch {
+    // The cause (host, timeout) is not for the visitor.
+    return NextResponse.json(
+      { success: false, message: "Service momentanément indisponible. Réessayez." },
+      { status: 502 },
+    );
   }
 }
