@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { apiBase } from "@/lib/bff/upstream";
+import { apiBase, localeFromHeaders } from "@/lib/bff/upstream";
 import { checkSameOrigin, forbiddenOrigin } from "@/lib/bff/same-origin";
 import { SESSION_COOKIE } from "@/lib/auth/session-user";
 
@@ -10,7 +10,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    
+
     // The token comes from the httpOnly session cookie only — never from a
     // header the browser could set.
     const rawToken = request.cookies.get(SESSION_COOKIE)?.value;
@@ -24,6 +24,7 @@ export async function POST(request: NextRequest) {
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
+        "X-Locale": localeFromHeaders(request.headers),
         Authorization: token,
       },
       body: JSON.stringify(body),

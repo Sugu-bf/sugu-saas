@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 import { reverbConnectSource } from "./src/lib/security/reverb-csp";
 
 // The realtime socket (lib/echo.ts) — its exact origin, from the same env.
@@ -36,9 +37,7 @@ const securityHeaders = [
   },
 ];
 
-const privateNoIndexHeaders = [
-  { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
-];
+const privateNoIndexHeaders = [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }];
 
 const privateRoutePatterns = [
   "/vendor/:path*",
@@ -95,4 +94,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Langue de chaque requête : src/i18n/request.ts (cookie NEXT_LOCALE).
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+
+export default withNextIntl(nextConfig);

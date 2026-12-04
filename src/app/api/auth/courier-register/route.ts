@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { apiBase } from "@/lib/bff/upstream";
+import { applyAccountPreferencesOnLogin } from "@/lib/bff/locale";
+import { apiBase, localeFromHeaders } from "@/lib/bff/upstream";
 import { checkSameOrigin, forbiddenOrigin } from "@/lib/bff/same-origin";
 import { toSessionUser } from "@/lib/auth/session-user";
 import { setSessionCookie } from "@/lib/bff/session";
@@ -11,12 +12,13 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    
+
     const laravelRes = await fetch(`${API_BASE}/web-auth/courier/register`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
+        "X-Locale": localeFromHeaders(request.headers),
       },
       body: JSON.stringify(body),
     });
@@ -37,10 +39,7 @@ export async function POST(request: NextRequest) {
     const token = json.data?.token;
 
     if (!token || !backendUser) {
-      return NextResponse.json(
-        { message: "Réponse serveur invalide." },
-        { status: 502 },
-      );
+      return NextResponse.json({ message: "Réponse serveur invalide." }, { status: 502 });
     }
 
     // This endpoint only ever creates couriers: the type is the contract's,
@@ -63,6 +62,8 @@ export async function POST(request: NextRequest) {
     const res = NextResponse.json(responseData);
 
     setSessionCookie(res, token, json.data?.expires_at);
+    // Langue, devise et fuseau du compte : rétablis sur ce navigateur.
+    await applyAccountPreferencesOnLogin(request, res, backendUser, token);
 
     return res;
   } catch (error) {

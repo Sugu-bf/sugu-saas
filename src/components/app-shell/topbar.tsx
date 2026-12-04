@@ -8,6 +8,7 @@ import { WorkspaceBrand } from "./brand";
 import type { NavItem, ShellContext, SpaceSwitch } from "./navigation";
 import { SIDEBAR_ID } from "./sidebar";
 import { UserMenu } from "./user-menu";
+import { LanguageSwitcher } from "@/features/i18n/language-switcher";
 
 export const TOPBAR_ID = "shell-topbar";
 
@@ -50,9 +51,17 @@ export function Topbar({
   loggingOut,
 }: TopbarProps) {
   return (
-    <header id={TOPBAR_ID} className="sugu-ui z-header flex h-14 shrink-0 items-center gap-2 border-b border-border bg-surface px-3 md:px-4 lg:h-16 lg:px-6">
+    <header
+      id={TOPBAR_ID}
+      className="sugu-ui z-header flex h-14 shrink-0 items-center gap-2 border-b border-border bg-surface px-3 md:px-4 lg:h-16 lg:px-6"
+    >
       {/* Phone: no sidebar, so the bar carries the identity of the space. */}
-      <WorkspaceBrand href={home} name={name} caption={context.page ?? spaceLabel} className="md:hidden" />
+      <WorkspaceBrand
+        href={home}
+        name={name}
+        caption={context.page ?? spaceLabel}
+        className="md:hidden"
+      />
 
       <IconButton
         icon={Menu}
@@ -77,12 +86,18 @@ export function Topbar({
             {context.group && (
               <li className="hidden items-center gap-1 text-foreground-muted lg:flex">
                 <span className="truncate">{context.group}</span>
-                <ChevronRight className="size-3.5 shrink-0 text-foreground-subtle" aria-hidden="true" />
+                <ChevronRight
+                  className="size-3.5 shrink-0 text-foreground-subtle"
+                  aria-hidden="true"
+                />
               </li>
             )}
             <li className="min-w-0 truncate font-medium text-foreground">
               {context.parentHref ? (
-                <Link href={context.parentHref} className="rounded-compact underline underline-offset-2">
+                <Link
+                  href={context.parentHref}
+                  className="rounded-compact underline underline-offset-2"
+                >
                   {context.page}
                 </Link>
               ) : (
@@ -94,7 +109,16 @@ export function Topbar({
       )}
 
       <div className="ml-auto flex shrink-0 items-center gap-1">
-        {user && <UserMenu user={user} items={userMenuItems} switches={spaceSwitches} onLogout={onLogout} loggingOut={loggingOut} />}
+        <LanguageSwitcher className="mr-1 text-muted-foreground" />
+        {user && (
+          <UserMenu
+            user={user}
+            items={userMenuItems}
+            switches={spaceSwitches}
+            onLogout={onLogout}
+            loggingOut={loggingOut}
+          />
+        )}
       </div>
     </header>
   );

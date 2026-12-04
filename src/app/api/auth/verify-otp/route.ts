@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { apiBase, clientAddressHeaders } from "@/lib/bff/upstream";
+import { applyAccountPreferencesOnLogin } from "@/lib/bff/locale";
+import { apiBase, clientAddressHeaders, localeFromHeaders } from "@/lib/bff/upstream";
 import { checkSameOrigin, forbiddenOrigin } from "@/lib/bff/same-origin";
 import { toSessionUser } from "@/lib/auth/session-user";
 import { setSessionCookie } from "@/lib/bff/session";
@@ -18,6 +19,7 @@ export async function POST(request: NextRequest) {
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
+        "X-Locale": localeFromHeaders(request.headers),
         // Who is signing in, for the limits Laravel keeps by address.
         ...clientAddressHeaders(request.headers),
       },
@@ -40,10 +42,7 @@ export async function POST(request: NextRequest) {
     const token = json.data?.token;
 
     if (!token || !backendUser) {
-      return NextResponse.json(
-        { message: "Réponse serveur invalide." },
-        { status: 502 },
-      );
+      return NextResponse.json({ message: "Réponse serveur invalide." }, { status: 502 });
     }
 
     const user = toSessionUser(backendUser);
@@ -64,6 +63,8 @@ export async function POST(request: NextRequest) {
     });
 
     setSessionCookie(res, token, json.data?.expires_at);
+    // Langue, devise et fuseau du compte : rétablis sur ce navigateur.
+    await applyAccountPreferencesOnLogin(request, res, backendUser, token);
 
     return res;
   } catch (error) {

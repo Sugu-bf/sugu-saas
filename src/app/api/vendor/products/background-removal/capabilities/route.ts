@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE } from "@/lib/auth/session-user";
-import { apiBase } from "@/lib/bff/upstream";
+import { apiBase, localeFromHeaders } from "@/lib/bff/upstream";
 
 const API_BASE = apiBase();
 
@@ -23,6 +23,7 @@ export async function GET(request: NextRequest) {
       method: "GET",
       headers: {
         Accept: "application/json",
+        "X-Locale": localeFromHeaders(request.headers),
         Authorization: `Bearer ${token}`,
       },
       cache: "no-store",

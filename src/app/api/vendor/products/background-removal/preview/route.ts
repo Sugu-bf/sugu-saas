@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE } from "@/lib/auth/session-user";
-import { apiBase } from "@/lib/bff/upstream";
+import { apiBase, localeFromHeaders } from "@/lib/bff/upstream";
 import { checkSameOrigin, forbiddenOrigin } from "@/lib/bff/same-origin";
 
 const API_BASE = apiBase();
@@ -28,6 +28,7 @@ export async function POST(request: NextRequest) {
       method: "POST",
       headers: {
         Accept: "application/json",
+        "X-Locale": localeFromHeaders(request.headers),
         Authorization: `Bearer ${token}`,
       },
       body: formData,

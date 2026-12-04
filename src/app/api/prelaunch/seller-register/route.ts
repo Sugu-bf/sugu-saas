@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { localeFromHeaders } from "@/lib/bff/upstream";
 import { checkSameOrigin, forbiddenOrigin } from "@/lib/bff/same-origin";
 
 export async function POST(request: NextRequest) {
@@ -17,6 +18,7 @@ export async function POST(request: NextRequest) {
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
+        "X-Locale": localeFromHeaders(request.headers),
         "X-Forwarded-For": request.headers.get("x-forwarded-for") || "",
       },
       body: JSON.stringify(body),

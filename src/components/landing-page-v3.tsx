@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { LanguageSwitcher } from "@/features/i18n/language-switcher";
 import Link from "next/link";
 import Image from "next/image";
 import { useSession, useLogout } from "@/features/auth/hooks";
@@ -774,6 +775,7 @@ export function LandingPageV3() {
           </div>
 
           <div className="hidden items-center gap-3 lg:flex">
+            <LanguageSwitcher className="text-white" />
             {user ? (
               <>
                 <button

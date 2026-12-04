@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { apiBase } from "@/lib/bff/upstream";
+import { applyAccountPreferencesOnLogin } from "@/lib/bff/locale";
+import { apiBase, localeFromHeaders } from "@/lib/bff/upstream";
 import { checkSameOrigin, forbiddenOrigin } from "@/lib/bff/same-origin";
 import { toSessionUser } from "@/lib/auth/session-user";
 import { setSessionCookie } from "@/lib/bff/session";
@@ -23,6 +24,7 @@ export async function POST(request: NextRequest) {
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
+        "X-Locale": localeFromHeaders(request.headers),
       },
       body: JSON.stringify({
         email: body.email,
@@ -74,6 +76,8 @@ export async function POST(request: NextRequest) {
 
     // Set auth cookie for auto-login
     setSessionCookie(res, token, json.data?.expires_at);
+    // Langue, devise et fuseau du compte : rétablis sur ce navigateur.
+    await applyAccountPreferencesOnLogin(request, res, backendUser, token);
 
     return res;
   } catch (error) {

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { applyAccountPreferencesOnLogin } from "@/lib/bff/locale";
 import { apiBase } from "@/lib/bff/upstream";
 import { checkSameOrigin, forbiddenOrigin } from "@/lib/bff/same-origin";
 import { toSessionUser } from "@/lib/auth/session-user";
@@ -31,7 +32,11 @@ export async function POST(request: NextRequest) {
 
     if (!laravelRes.ok) {
       return NextResponse.json(
-        { message: json.message ?? "Erreur d'inscription.", errors: json.errors, code: json.error_code },
+        {
+          message: json.message ?? "Erreur d'inscription.",
+          errors: json.errors,
+          code: json.error_code,
+        },
         { status: laravelRes.status },
       );
     }
@@ -50,6 +55,8 @@ export async function POST(request: NextRequest) {
       message: json.message ?? "Compte créé.",
     });
     setSessionCookie(res, token, json.data?.expires_at);
+    // Langue, devise et fuseau du compte : rétablis sur ce navigateur.
+    await applyAccountPreferencesOnLogin(request, res, backendUser, token);
     return res;
   } catch (error) {
     const message = error instanceof Error ? error.message : "Erreur réseau";

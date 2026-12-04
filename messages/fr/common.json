@@ -1,0 +1,11 @@
+{
+  "language": {
+    "label": "Langue",
+    "switchTo": "Passer en {language}",
+    "current": "Langue actuelle : {language}"
+  },
+  "seo": {
+    "defaultTitle": "Feredia Partenaires — Le système derrière chaque commande",
+    "defaultDescription": "Feredia Partenaires relie catalogue, commandes, livraison, paiement et revenus pour les vendeurs et équipes de livraison."
+  }
+}

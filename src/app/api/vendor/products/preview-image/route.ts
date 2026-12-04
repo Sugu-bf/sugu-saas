@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE } from "@/lib/auth/session-user";
-import { apiBase } from "@/lib/bff/upstream";
+import { apiBase, localeFromHeaders } from "@/lib/bff/upstream";
 import { checkSameOrigin, forbiddenOrigin } from "@/lib/bff/same-origin";
 
 // ============================================================
@@ -38,6 +38,7 @@ export async function POST(request: NextRequest) {
       method: "POST",
       headers: {
         Accept: "application/json",
+        "X-Locale": localeFromHeaders(request.headers),
         Authorization: `Bearer ${token}`,
         // Do NOT set Content-Type — let fetch set it with the boundary for FormData
       },

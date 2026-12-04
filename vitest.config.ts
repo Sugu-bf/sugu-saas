@@ -11,6 +11,8 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}"],
     exclude: ["src/tests/sidebar.test.tsx"],
     css: false,
+    // next-intl importe « next/server » sans extension : Vite doit le résoudre.
+    server: { deps: { inline: ["next-intl"] } },
   },
   resolve: {
     alias: {

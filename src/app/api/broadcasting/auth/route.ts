@@ -1,7 +1,7 @@
 import { type NextRequest } from "next/server";
 import { SESSION_COOKIE } from "@/lib/auth/session-user";
 import { checkSameOrigin, forbiddenOrigin } from "@/lib/bff/same-origin";
-import { broadcastingAuthUrl } from "@/lib/bff/upstream";
+import { broadcastingAuthUrl, localeFromHeaders } from "@/lib/bff/upstream";
 
 // ============================================================
 // POST /api/broadcasting/auth — private channel authorization.
@@ -39,6 +39,7 @@ export async function POST(request: NextRequest) {
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
+        "X-Locale": localeFromHeaders(request.headers),
         Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({ socket_id: socketId, channel_name: channelName }),

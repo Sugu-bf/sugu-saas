@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, LOCALE_COOKIE, normalizeLocale, type Locale } from "@/i18n/locales";
+
 // ============================================================
 // BFF — the ONE definition of "the backend" for server routes.
 //
@@ -8,7 +10,9 @@
 /** Laravel API base, e.g. https://api.mysugu.com/api/v1 (no trailing slash). */
 export function apiBase(): string {
   const base =
-    process.env.API_BASE_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://api.mysugu.com/api/v1";
+    process.env.API_BASE_URL ??
+    process.env.NEXT_PUBLIC_API_BASE_URL ??
+    "https://api.mysugu.com/api/v1";
   return base.replace(/\/+$/, "");
 }
 
@@ -47,7 +51,8 @@ export function checkProxyPath(segments: string[] | undefined): PathCheck {
     if (/%2f|%5c|%2e%2e|%00/i.test(segment)) return { ok: false, reason: "encoded separator" };
   }
 
-  if (DENIED_PREFIXES.includes(segments[0].toLowerCase())) return { ok: false, reason: "denied prefix" };
+  if (DENIED_PREFIXES.includes(segments[0].toLowerCase()))
+    return { ok: false, reason: "denied prefix" };
 
   return { ok: true, path: segments.map(encodeURIComponent).join("/") };
 }
@@ -64,6 +69,17 @@ const FORWARDED_REQUEST_HEADERS = [
   "x-confirm-delete",
 ];
 
+/**
+ * La langue de l'écran (cookie NEXT_LOCALE), transmise au backend en
+ * X-Locale : ses messages reviennent dans cette langue, et un compte créé
+ * depuis un écran anglais reçoit ses e-mails en anglais.
+ */
+export function localeFromHeaders(incoming: Headers): Locale {
+  const cookie = incoming.get("cookie") ?? "";
+  const match = new RegExp(`(?:^|;\s*)${LOCALE_COOKIE}=([^;]+)`).exec(cookie);
+  return normalizeLocale(match ? decodeURIComponent(match[1]) : null) ?? DEFAULT_LOCALE;
+}
+
 /** Build the upstream request headers. `Authorization` only ever comes from the cookie. */
 export function upstreamHeaders(incoming: Headers, token: string | null): Headers {
   const headers = new Headers();
@@ -72,9 +88,11 @@ export function upstreamHeaders(incoming: Headers, token: string | null): Header
     if (value) headers.set(name, value);
   }
   if (!headers.has("accept")) headers.set("accept", "application/json");
+  headers.set("x-locale", localeFromHeaders(incoming));
   if (token) headers.set("authorization", `Bearer ${token}`);
 
-  for (const [name, value] of Object.entries(clientAddressHeaders(incoming))) headers.set(name, value);
+  for (const [name, value] of Object.entries(clientAddressHeaders(incoming)))
+    headers.set(name, value);
 
   return headers;
 }

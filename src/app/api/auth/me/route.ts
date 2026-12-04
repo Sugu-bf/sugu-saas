@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { apiBase } from "@/lib/bff/upstream";
+import { apiBase, localeFromHeaders } from "@/lib/bff/upstream";
 import { SESSION_COOKIE, toSessionUser } from "@/lib/auth/session-user";
 import { clearSessionCookies } from "@/lib/bff/session";
 
@@ -15,10 +15,7 @@ export async function GET(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
 
   if (!token) {
-    return NextResponse.json(
-      { message: "Non authentifié" },
-      { status: 401 },
-    );
+    return NextResponse.json({ message: "Non authentifié" }, { status: 401 });
   }
 
   try {
@@ -27,6 +24,7 @@ export async function GET(request: NextRequest) {
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
+        "X-Locale": localeFromHeaders(request.headers),
         Authorization: `Bearer ${token}`,
       },
       // Don't cache — always fresh
@@ -51,10 +49,7 @@ export async function GET(request: NextRequest) {
     const backendUser = json.data?.user ?? json.data;
 
     if (!backendUser) {
-      return NextResponse.json(
-        { message: "Réponse serveur invalide." },
-        { status: 502 },
-      );
+      return NextResponse.json({ message: "Réponse serveur invalide." }, { status: 502 });
     }
 
     const user = toSessionUser(backendUser);
@@ -63,15 +58,17 @@ export async function GET(request: NextRequest) {
     // (This used to fall back to "vendor".)
     if (!user) {
       return NextResponse.json(
-        { message: "Ce compte n'a pas accès à l'espace professionnel.", code: "UNSUPPORTED_PROFILE" },
+        {
+          message: "Ce compte n'a pas accès à l'espace professionnel.",
+          code: "UNSUPPORTED_PROFILE",
+        },
         { status: 403 },
       );
     }
 
     return NextResponse.json({ data: user });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Erreur réseau.";
+    const message = error instanceof Error ? error.message : "Erreur réseau.";
     return NextResponse.json({ message }, { status: 502 });
   }
 }

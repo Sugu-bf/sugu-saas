@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { apiBase } from "@/lib/bff/upstream";
+import { apiBase, localeFromHeaders } from "@/lib/bff/upstream";
 import { checkSameOrigin, forbiddenOrigin } from "@/lib/bff/same-origin";
 
 const API_BASE = apiBase();
@@ -9,12 +9,13 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    
+
     const laravelRes = await fetch(`${API_BASE}/web-auth/courier/validate-code`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
+        "X-Locale": localeFromHeaders(request.headers),
       },
       body: JSON.stringify(body),
     });
@@ -22,12 +23,12 @@ export async function POST(request: NextRequest) {
     const json = await laravelRes.json();
 
     if (!laravelRes.ok) {
-        return NextResponse.json(
-            { message: json.message ?? "Code invalide.", errors: json.errors },
-            { status: laravelRes.status }
-        );
+      return NextResponse.json(
+        { message: json.message ?? "Code invalide.", errors: json.errors },
+        { status: laravelRes.status },
+      );
     }
-    
+
     return NextResponse.json(json);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Erreur réseau";

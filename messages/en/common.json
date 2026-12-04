@@ -1,0 +1,11 @@
+{
+  "language": {
+    "label": "Language",
+    "switchTo": "Switch to {language}",
+    "current": "Current language: {language}"
+  },
+  "seo": {
+    "defaultTitle": "Feredia Partners — The system behind every order",
+    "defaultDescription": "Feredia Partners brings together catalogue, orders, delivery, payment and revenue for sellers and delivery teams."
+  }
+}

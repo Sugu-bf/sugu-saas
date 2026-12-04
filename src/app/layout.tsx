@@ -1,4 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
+import { LOCALE_META, LOCALES, normalizeLocale, DEFAULT_LOCALE } from "@/i18n/locales";
 import localFont from "next/font/local";
 import { Providers } from "@/components/providers";
 import { Toaster } from "sonner";
@@ -19,44 +22,55 @@ const plusJakartaSans = localFont({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Feredia Partenaires — Le système derrière chaque commande",
-    template: `%s | ${SUGU_PRO_NAME}`,
-  },
-  description: "Feredia Partenaires relie catalogue, commandes, livraison, paiement et revenus pour les vendeurs et équipes de livraison.",
-  metadataBase: new URL(SUGU_PRO_URL),
-  applicationName: SUGU_PRO_NAME,
-  authors: [PUBLISHER],
-  creator: PUBLISHER.name,
-  publisher: PUBLISHER.name,
-  formatDetection: { telephone: false, email: false, address: false },
-  openGraph: {
-    siteName: SUGU_PRO_NAME,
-    locale: "fr_BF",
-    type: "website",
-    images: [{ url: SUGU_PRO_OG_IMAGE, width: 1200, height: 630 }],
-  },
-  twitter: { card: "summary_large_image", images: [SUGU_PRO_OG_IMAGE] },
-  robots: {
-    index: !IS_STAGING,
-    follow: !IS_STAGING,
-    googleBot: { index: !IS_STAGING, follow: !IS_STAGING, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
-  },
-  manifest: "/manifest.webmanifest",
-  icons: {
-    icon: [
-      { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
-      { url: "/icons/favicon-16.png", sizes: "16x16", type: "image/png" },
-    ],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
-  },
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "default",
-    title: SUGU_PRO_NAME,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = normalizeLocale(await getLocale()) ?? DEFAULT_LOCALE;
+  const t = await getTranslations("common.seo");
+  return {
+    title: {
+      default: t("defaultTitle"),
+      template: `%s | ${SUGU_PRO_NAME}`,
+    },
+    description: t("defaultDescription"),
+    metadataBase: new URL(SUGU_PRO_URL),
+    applicationName: SUGU_PRO_NAME,
+    authors: [PUBLISHER],
+    creator: PUBLISHER.name,
+    publisher: PUBLISHER.name,
+    formatDetection: { telephone: false, email: false, address: false },
+    openGraph: {
+      siteName: SUGU_PRO_NAME,
+      locale: LOCALE_META[locale].ogLocale,
+      alternateLocale: LOCALES.filter((l) => l !== locale).map((l) => LOCALE_META[l].ogLocale),
+      type: "website",
+      images: [{ url: SUGU_PRO_OG_IMAGE, width: 1200, height: 630 }],
+    },
+    twitter: { card: "summary_large_image", images: [SUGU_PRO_OG_IMAGE] },
+    robots: {
+      index: !IS_STAGING,
+      follow: !IS_STAGING,
+      googleBot: {
+        index: !IS_STAGING,
+        follow: !IS_STAGING,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
+    manifest: "/manifest.webmanifest",
+    icons: {
+      icon: [
+        { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
+        { url: "/icons/favicon-16.png", sizes: "16x16", type: "image/png" },
+      ],
+      apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    },
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: "default",
+      title: SUGU_PRO_NAME,
+    },
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -68,19 +82,23 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Langue du cookie NEXT_LOCALE (sélecteur ou compte) — src/i18n/request.ts.
+  const locale = normalizeLocale(await getLocale()) ?? DEFAULT_LOCALE;
   return (
-    <html lang="fr" suppressHydrationWarning>
+    <html lang={locale} dir={LOCALE_META[locale].dir} suppressHydrationWarning>
       <body className={`${plusJakartaSans.className} ${plusJakartaSans.variable} antialiased`}>
-        <Providers>
-          {children}
-          <Toaster position="top-right" richColors closeButton />
-          <InstallPrompt />
-        </Providers>
+        <NextIntlClientProvider>
+          <Providers>
+            {children}
+            <Toaster position="top-right" richColors closeButton />
+            <InstallPrompt />
+          </Providers>
+        </NextIntlClientProvider>
         <ServiceWorkerRegister />
       </body>
     </html>
