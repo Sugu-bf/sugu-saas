@@ -185,6 +185,18 @@ describe("detail", () => {
     );
     expect(order.actionsSource).toBe("server");
     expect(order.actions.markDelivered).toBe(false);
+    // A backend that does not know returns yet sends no `confirmReturn`.
+    expect(order.actions.confirmReturn).toBe(false);
+  });
+
+  it("reads the confirmation of a returned parcel", () => {
+    const order = parseOrderDetail(
+      detailPayload({
+        statusCode: "shipped",
+        actions: { confirm: false, cancel: false, requestDelivery: false, markShipped: false, markDelivered: false, confirmReturn: true },
+      }),
+    );
+    expect(order.actions.confirmReturn).toBe(true);
   });
 });
 
@@ -192,12 +204,12 @@ describe("display rules without server flags", () => {
   const base = { isDirect: false, hasShipment: true, codMixte: null };
 
   it.each([
-    ["pending", { confirm: true, cancel: true, requestDelivery: false, markShipped: false, markDelivered: false }],
-    ["confirmed", { confirm: false, cancel: true, requestDelivery: true, markShipped: true, markDelivered: false }],
-    ["packed", { confirm: false, cancel: true, requestDelivery: false, markShipped: true, markDelivered: false }],
-    ["delivered", { confirm: false, cancel: false, requestDelivery: false, markShipped: false, markDelivered: false }],
-    ["canceled", { confirm: false, cancel: false, requestDelivery: false, markShipped: false, markDelivered: false }],
-    ["returned", { confirm: false, cancel: false, requestDelivery: false, markShipped: false, markDelivered: false }],
+    ["pending", { confirm: true, cancel: true, requestDelivery: false, markShipped: false, markDelivered: false, confirmReturn: false }],
+    ["confirmed", { confirm: false, cancel: true, requestDelivery: true, markShipped: true, markDelivered: false, confirmReturn: false }],
+    ["packed", { confirm: false, cancel: true, requestDelivery: false, markShipped: true, markDelivered: false, confirmReturn: false }],
+    ["delivered", { confirm: false, cancel: false, requestDelivery: false, markShipped: false, markDelivered: false, confirmReturn: false }],
+    ["canceled", { confirm: false, cancel: false, requestDelivery: false, markShipped: false, markDelivered: false, confirmReturn: false }],
+    ["returned", { confirm: false, cancel: false, requestDelivery: false, markShipped: false, markDelivered: false, confirmReturn: false }],
   ])("%s", (status, expected) => {
     expect(deriveActionsFromRules({ ...base, status })).toEqual(expected);
   });

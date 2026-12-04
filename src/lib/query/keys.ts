@@ -105,6 +105,8 @@ export const queryKeys = {
       [...queryKeys.agency.all, "portal", "courier", agencyId, id] as const,
     overview: (agencyId: string) =>
       [...queryKeys.agency.all, "portal", "overview", agencyId] as const,
+    codRemittances: (agencyId: string, query?: Record<string, unknown>) =>
+      [...queryKeys.agency.all, "portal", "cod-remittances", agencyId, query] as const,
     couriers: (filters?: Record<string, unknown>) =>
       [...queryKeys.agency.all, "couriers", filters] as const,
     drivers: (filters?: Record<string, unknown>) =>

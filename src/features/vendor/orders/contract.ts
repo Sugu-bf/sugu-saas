@@ -39,6 +39,8 @@ const actionsSchema = z.object({
   requestDelivery: z.boolean(),
   markShipped: z.boolean(),
   markDelivered: z.boolean(),
+  // A parcel refused by the customer came back: the seller confirms its receipt. Absent on an older backend.
+  confirmReturn: z.boolean().optional().default(false),
 });
 export type OrderActions = z.infer<typeof actionsSchema>;
 export type OrderActionKey = keyof OrderActions;
@@ -401,6 +403,8 @@ export function deriveActionsFromRules(order: {
     markShipped: ["confirmed", "processing", "packed"].includes(status),
     // A marketplace delivery is closed by the customer's code, not by the seller.
     markDelivered: status === "shipped" && (order.isDirect || !order.hasShipment) && feesSettled,
+    // Only the server knows a parcel is on its way back.
+    confirmReturn: false,
   };
 }
 

@@ -123,9 +123,14 @@ export function useWithdrawApplication() {
   return useMutation({ mutationFn: () => once(["lanaya withdraw"], withdrawApplication), onSettled: refresh });
 }
 
+/** Every document upload carries this key, so a screen can wait for all of them at once. */
+export const LANAYA_UPLOAD_MUTATION_KEY = ["lanaya", "upload"] as const;
+
 export function useUploadLanayaDocument() {
   const refresh = useRefresh();
   return useMutation({
+    // Shared key: the application form waits for every row's upload before « Continuer ».
+    mutationKey: LANAYA_UPLOAD_MUTATION_KEY,
     // One request for one click: the same file sent twice in a row is sent once.
     mutationFn: ({ type, file }: { type: string; file: File }) => once(["lanaya upload", type, file], () => uploadDocument(type, file)),
     onSettled: refresh,

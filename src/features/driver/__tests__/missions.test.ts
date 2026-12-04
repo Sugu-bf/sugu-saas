@@ -19,7 +19,7 @@ import { formatMoneyFromCents } from "@/design-system";
 import { courierMissionStatus } from "@/design-system";
 import { ApiError } from "@/lib/http/api-error";
 import { describeDriverFailure, isNotOperational } from "../errors";
-import { JOURNEY, MISSION_STAGES, can, collectionOf, journeyOf, missionLabel, parseMission, parseMissionDetail, parseMissionList, parseOverview } from "../missions/contract";
+import { JOURNEY, MISSION_STAGES, can, collapseRepeatedSteps, collectionOf, isMissionOver, journeyOf, missionLabel, parseMission, parseMissionDetail, parseMissionList, parseOverview } from "../missions/contract";
 import { ACTION_DONE, ACTION_LABEL, blockedReason, failureLabel } from "../missions/wording";
 import { parseHistory } from "../history/contract";
 
@@ -235,6 +235,33 @@ describe("page of a mission", () => {
     expect(detail({ delivery_code_issued: false }).deliveryCodeIssued).toBe(false);
     expect(detail().positions).toEqual({ pickup: { lat: 12.35, lng: -1.53 }, dropoff: null });
     expect(detail({ positions: undefined }).positions).toEqual({ pickup: null, dropoff: null });
+  });
+
+  it("takes the place of collection from the first boutique when the server does not name it", () => {
+    expect(detail().pickup).toEqual(expect.objectContaining({ name: expect.any(String) }));
+    const without = detail({ pickup: undefined });
+    expect(without.pickup).toEqual({ name: "Boutique Awa", address: "Secteur 16" });
+    // What the server says wins.
+    expect(detail({ pickup: { name: "Dépôt central", address: "Zone 1" } }).pickup).toEqual({ name: "Dépôt central", address: "Zone 1" });
+  });
+
+  it("prints a step repeated in a row once, the latest one", () => {
+    const step = (status: "done" | "current", timestamp: string | null) => ({ key: "stock_confirmed", label: "Stock confirmé", status, timestamp, store_id: "store-awa" });
+    const steps = [
+      { key: "order_placed", label: "Commande passée", status: "done" as const, timestamp: "2026-10-12T09:00:00+00:00", store_id: null },
+      step("done", "2026-10-12T09:10:00+00:00"),
+      step("current", null),
+    ];
+    const collapsed = collapseRepeatedSteps(steps, { "store-awa": "Boutique Awa" });
+    expect(collapsed.map((entry) => entry.label)).toEqual(["Commande passée", "Stock confirmé"]);
+    expect(collapsed[1]).toMatchObject({ status: "current", timestamp: "2026-10-12T09:10:00+00:00" });
+    // Two boutiques named apart stay two steps.
+    expect(collapseRepeatedSteps([step("done", null), { ...step("done", null), store_id: "store-ali" }], { "store-awa": "Awa", "store-ali": "Ali" })).toHaveLength(2);
+  });
+
+  it("is over once sent back to the boutique or cancelled", () => {
+    for (const stage of ["delivered", "failed", "returning", "returned", "canceled"]) expect(isMissionOver({ stage })).toBe(true);
+    expect(isMissionOver({ stage: "in_transit" })).toBe(false);
   });
 
   it("reads the timeline of the order as the server projects it, and invents no step", () => {

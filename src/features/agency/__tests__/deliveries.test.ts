@@ -73,6 +73,18 @@ describe("delivery row", () => {
   });
 });
 
+describe("closed deliveries", () => {
+  it.each(["canceled", "returned"])("offers neither a decision nor a courier on a %s delivery", (status) => {
+    const row = parseDeliveryRow(rawRow({ status, awaiting_decision: true, can_assign: true, can_reassign: true, next_statuses: ["pending"] }));
+    expect(row).toMatchObject({ awaitingDecision: false, canAssign: false, canReassign: false, nextStatuses: [] });
+    expect(displayStatusOf(row)).toBe(status);
+  });
+
+  it("asks no decision on a parcel already on its way back", () => {
+    expect(parseDeliveryRow(rawRow({ status: "returning", awaiting_decision: true })).awaitingDecision).toBe(false);
+  });
+});
+
 describe("delivery list", () => {
   const payload = { summary: {}, statusCounts: { all: 34, pending: 8 }, overview: rawOverview, zones: [{ id: "zone-centre", name: "Centre", count: 9 }], shipments: [rawRow()], pagination: { total: 34 } };
 
@@ -117,6 +129,22 @@ describe("delivery page", () => {
   it("has a schedule only when something was promised", () => {
     expect(parseDeliveryDetail(rawDetail()).schedule).toBeNull();
     expect(parseDeliveryDetail(rawDetail({ schedule: { scheduled_at: null, date: "2026-10-11", from: "14:00", to: "17:00" } })).schedule).toEqual({ date: "2026-10-11", from: "14:00", to: "17:00" });
+  });
+
+  it("reads the locked delivery code and the return to the vendor, absent on an older backend", () => {
+    const older = parseDeliveryDetail(rawDetail());
+    expect(older).toMatchObject({ deliveryCodeLocked: false, deliveryCodeAttempts: 0, canResetDeliveryCode: false, canReturnToVendor: false });
+    const locked = parseDeliveryDetail(
+      rawDetail({ status: "delivery_failed", delivery_code_locked: true, delivery_code_attempts: 3, can_reset_delivery_code: true, can_return_to_vendor: true }),
+    );
+    expect(locked).toMatchObject({ deliveryCodeLocked: true, deliveryCodeAttempts: 3, canResetDeliveryCode: true, canReturnToVendor: true });
+  });
+
+  it("keeps a journey whose state a newer backend added", () => {
+    const journey = { state: "returning", steps: [{ key: "received", status: "done", timestamp: null }, { key: "returning", status: "current", timestamp: null }] };
+    const detail = parseDeliveryDetail(rawDetail({ status: "returning", journey }));
+    expect(detail.journey?.state).toBe("in_progress");
+    expect(buildJourneyView(detail)?.headline).toBe("Retour vers le vendeur");
   });
 
   it("draws no journey on a backend that sends none", () => {

@@ -24,7 +24,19 @@ export const DELIVERY_STATUS_CODES = [
   "arrived",
   "delivery_failed",
   "delivered",
+  // A parcel refused at the door goes back to the boutique; a shipment of a cancelled order is closed.
+  "returning",
+  "returned",
+  "canceled",
 ] as const;
+
+/**
+ * Over for the agency: nothing is to be accepted or assigned any more,
+ * whatever an older backend still answers in its flags.
+ */
+const CLOSED_STATUSES: readonly string[] = ["canceled", "cancelled", "returned"];
+/** Not a request to decide on: the parcel is already coming back, or the order is gone. */
+const UNDECIDABLE_STATUSES: readonly string[] = [...CLOSED_STATUSES, "returning"];
 
 /**
  * Groups counted by `overview`; each is a `scope` of the list. `needs_action`
@@ -197,11 +209,12 @@ function courierOf(courier: NonNullable<RawRow["courier"]>): DeliveryCourier {
 export function deliveryRowOf(row: RawRow): DeliveryRow {
   const address = row.order?.shipping_address;
   const cod = row.cod_mixte?.isCodMixte ? row.cod_mixte : null;
+  const closed = CLOSED_STATUSES.includes(row.status);
   return {
     id: row.id,
     reference: row.order?.order_number ?? null,
     status: row.status,
-    awaitingDecision: Boolean(row.awaiting_decision),
+    awaitingDecision: Boolean(row.awaiting_decision) && !UNDECIDABLE_STATUSES.includes(row.status),
     late: Boolean(row.late),
     manual: row.source === "agency_manual",
     recipient: {
@@ -231,9 +244,9 @@ export function deliveryRowOf(row: RawRow): DeliveryRow {
     createdAt: row.created_at,
     pickedAt: row.picked_at,
     deliveredAt: row.delivered_at,
-    nextStatuses: row.next_statuses ?? [],
-    canAssign: Boolean(row.can_assign),
-    canReassign: Boolean(row.can_reassign),
+    nextStatuses: closed ? [] : (row.next_statuses ?? []),
+    canAssign: Boolean(row.can_assign) && !closed,
+    canReassign: Boolean(row.can_reassign) && !closed,
     priorityReason: row.priority_reason ?? null,
   };
 }
@@ -307,15 +320,20 @@ export function parseDeliveryListPage(raw: unknown, requested: { page: number; p
 
 // ── Detail ──────────────────────────────────────────────────
 
-export const JOURNEY_STEP_KEYS = ["received", "accepted", "assigned", "picked_up", "in_transit", "delivered", "delivery_failed"] as const;
+export const JOURNEY_STEP_KEYS = ["received", "accepted", "assigned", "picked_up", "in_transit", "delivered", "delivery_failed", "returning", "returned", "canceled"] as const;
 export type JourneyStepKey = (typeof JOURNEY_STEP_KEYS)[number];
 
+const JOURNEY_STATES = ["in_progress", "completed", "failed"] as const;
+
 const rawJourneySchema = z.object({
-  state: z.enum(["in_progress", "completed", "failed"]),
+  // A state added later (a return, a cancellation) must not break the page: it reads as « in progress ».
+  state: z
+    .string()
+    .transform((value): (typeof JOURNEY_STATES)[number] => ((JOURNEY_STATES as readonly string[]).includes(value) ? (value as (typeof JOURNEY_STATES)[number]) : "in_progress")),
   steps: z.array(
     z.object({
       key: z.string(),
-      status: z.enum(["done", "current", "upcoming"]),
+      status: z.enum(["done", "current", "upcoming"]).catch("upcoming"),
       timestamp: z.string().nullish(),
     }),
   ),
@@ -342,6 +360,12 @@ const rawDetailSchema = z.object({
   position: z
     .object({ lat: z.number(), lng: z.number(), recorded_at: text, distance_km: z.number().nullish() })
     .nullish(),
+  // The delivery code, locked after three wrong tries; absent on an older backend.
+  delivery_code_locked: z.boolean().nullish().catch(null),
+  delivery_code_attempts: z.number().int().nonnegative().nullish().catch(null),
+  can_reset_delivery_code: z.boolean().nullish().catch(null),
+  // A failed delivery the agency can send back to the boutique.
+  can_return_to_vendor: z.boolean().nullish().catch(null),
 });
 
 export interface DeliveryItem {
@@ -409,6 +433,14 @@ export interface DeliveryDetail extends Omit<DeliveryRow, "courier"> {
   recipientRecord: { email: string | null; deliveriesCount: number } | null;
   /** Null without a recorded position; undefined when the backend did not answer it to this user. */
   position: DeliveryPosition | null | undefined;
+  /** The courier typed a wrong delivery code too many times: the code no longer opens the delivery. */
+  deliveryCodeLocked: boolean;
+  /** Wrong codes typed so far. */
+  deliveryCodeAttempts: number;
+  /** The agency may issue a new delivery code (said by the server). */
+  canResetDeliveryCode: boolean;
+  /** The agency may send the parcel back to the boutique (said by the server). */
+  canReturnToVendor: boolean;
 }
 
 /**
@@ -470,6 +502,10 @@ export function parseDeliveryDetail(raw: unknown): DeliveryDetail {
               distanceKm: detail.position.distance_km ?? null,
             }
           : null,
+    deliveryCodeLocked: Boolean(detail.delivery_code_locked),
+    deliveryCodeAttempts: detail.delivery_code_attempts ?? 0,
+    canResetDeliveryCode: Boolean(detail.can_reset_delivery_code),
+    canReturnToVendor: Boolean(detail.can_return_to_vendor) && !CLOSED_STATUSES.includes(row.status) && row.status !== "returning",
   };
 }
 

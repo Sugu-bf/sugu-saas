@@ -13,7 +13,7 @@ import { MissionJourney, MissionStatus, Place, addressLine } from "@/features/dr
 import { MissionMap, directionsHref, nextStopOf } from "@/features/driver/components/mission-map";
 import { describeDriverFailure } from "@/features/driver/errors";
 import { useStartCourierConversation } from "@/features/messaging/hooks";
-import { can, collectionOf, missionLabel, type MissionAction, type MissionDetail } from "@/features/driver/missions/contract";
+import { can, collapseRepeatedSteps, collectionOf, isMissionOver, missionLabel, type MissionAction, type MissionDetail } from "@/features/driver/missions/contract";
 import { useMission } from "@/features/driver/missions/hooks";
 import { ACTION_LABEL, blockedReason, failureLabel } from "@/features/driver/missions/wording";
 
@@ -72,7 +72,10 @@ function MissionPage({ mission }: { mission: MissionDetail }) {
   const blocked = (Object.entries(mission.blocked) as [MissionAction, string][])[0];
   const collection = collectionOf(mission);
   const next = nextStopOf(mission);
-  const over = mission.stage === "delivered" || mission.stage === "failed";
+  const over = isMissionOver(mission);
+  const storeNames: Record<string, string> = Object.fromEntries(
+    mission.pickups.flatMap((pickup) => (pickup.storeId && pickup.name ? [[pickup.storeId, pickup.name]] : [])),
+  );
   const secondary = (["signal_delay", "mark_failed", "refuse"] as const).filter((action) => can(mission, action));
 
   return (
@@ -191,7 +194,7 @@ function MissionPage({ mission }: { mission: MissionDetail }) {
       {mission.timeline.length > 0 && (
         <Card className="flex flex-col gap-3">
           <h2 className="text-section-title text-foreground">Suivi de la commande</h2>
-          <CanonicalTimeline steps={mission.timeline} storeNames={Object.fromEntries(mission.pickups.filter((pickup) => pickup.storeId && pickup.name).map((pickup) => [pickup.storeId, pickup.name]))} />
+          <CanonicalTimeline steps={collapseRepeatedSteps(mission.timeline, storeNames)} storeNames={storeNames} />
         </Card>
       )}
 

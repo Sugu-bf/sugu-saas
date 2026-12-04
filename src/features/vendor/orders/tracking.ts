@@ -100,11 +100,12 @@ const ICON: Record<string, LucideIcon> = {
   delivered: MapPinCheck,
   delivery_failed: PackageX,
   canceled: CircleX,
+  returning: Undo2,
   returned: Undo2,
   incident: TriangleAlert,
 };
 
-const EXCEPTION_KEYS = ["canceled", "returned", "delivery_failed", "agency_refused", "incident"];
+const EXCEPTION_KEYS = ["canceled", "returning", "returned", "delivery_failed", "agency_refused", "incident"];
 
 /** A manual sale is recorded by the seller and can be handed over at the counter. */
 const MANUAL_ICON: Record<string, LucideIcon> = { placed: Receipt, delivered: HandHelping };

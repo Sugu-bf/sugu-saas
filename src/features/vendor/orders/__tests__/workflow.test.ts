@@ -3,7 +3,7 @@ import { parseOrderDetail, type OrderActions } from "../contract";
 import { TRANSITIONS, orderGuidance, primaryTransition, secondaryTransitions } from "../workflow";
 import { detailPayload } from "./fixtures";
 
-const NONE: OrderActions = { confirm: false, cancel: false, requestDelivery: false, markShipped: false, markDelivered: false };
+const NONE: OrderActions = { confirm: false, cancel: false, requestDelivery: false, markShipped: false, markDelivered: false, confirmReturn: false };
 const order = (overrides: Record<string, unknown>) => parseOrderDetail(detailPayload(overrides));
 
 describe("main button", () => {
@@ -30,6 +30,12 @@ describe("main button", () => {
     const shipped = order({ statusCode: "shipped", actions: { ...NONE, cancel: true } });
     expect(primaryTransition(shipped)).toBeNull();
     expect(secondaryTransitions(shipped)).toEqual([]);
+  });
+
+  it("is the confirmation of a returned parcel when the server asks for it", () => {
+    const returning = order({ statusCode: "shipped", actions: { ...NONE, confirmReturn: true } });
+    expect(primaryTransition(returning)).toBe("confirmReturn");
+    expect(orderGuidance(returning)?.title).toBe("Colis refusé, en retour vers votre boutique");
   });
 
   it("never proposes cancelling as the main step", () => {

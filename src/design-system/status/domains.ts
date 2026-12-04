@@ -133,12 +133,16 @@ export const deliveryStatus = defineStatusRegistry({
     arrived: { label: "Arrivé chez le client", tone: "info", icon: MapPin },
     delivery_failed: { label: "Échec de livraison", tone: "danger", icon: PackageX },
     delivered: { label: "Livrée", tone: "success", icon: PackageCheck },
+    returning: { label: "Retour vers le vendeur", tone: "danger", icon: Undo2, description: "Colis refusé : il repart vers la boutique." },
+    returned: { label: "Retourné au vendeur", tone: "neutral", icon: Undo2, description: "Le vendeur a confirmé la réception du colis retourné." },
+    canceled: { label: "Annulée", tone: "neutral", icon: Ban, description: "La commande a été annulée : plus rien n'est à livrer." },
   },
   aliases: {
     to_accept: "pending",
     pickup: "assigned",
     en_route: "in_transit",
     failed: "delivery_failed",
+    cancelled: "canceled",
   },
 });
 
@@ -164,7 +168,11 @@ export const agencyDeliveryStatus = defineStatusRegistry({
     arrived: { label: "Chez le client", tone: "info", icon: MapPin },
     delivery_failed: { label: "Échec", tone: "danger", icon: CircleAlert, description: "La tentative de livraison a échoué." },
     delivered: { label: "Livrée", tone: "success", icon: CheckCircle2 },
+    returning: { label: "Retour vers le vendeur", tone: "danger", icon: Undo2, description: "Colis refusé : il repart vers la boutique." },
+    returned: { label: "Retourné au vendeur", tone: "neutral", icon: Undo2, description: "Le vendeur a confirmé la réception du colis retourné." },
+    canceled: { label: "Annulée", tone: "neutral", icon: Ban, description: "La commande a été annulée : plus rien n'est à livrer." },
   },
+  aliases: { cancelled: "canceled" },
 });
 
 /**
@@ -190,9 +198,12 @@ export const courierMissionStatus = defineStatusRegistry({
     arrived: { label: "Arrivé", tone: "warning", icon: MapPin, description: "Vous êtes chez le client : le colis reste à remettre." },
     delivered: { label: "Terminée", tone: "success", icon: CheckCircle2 },
     failed: { label: "Échec", tone: "danger", icon: CircleAlert, description: "La tentative de livraison a échoué." },
+    returning: { label: "Retour vers le vendeur", tone: "danger", icon: Undo2, description: "Colis refusé : il repart vers la boutique." },
+    returned: { label: "Retourné au vendeur", tone: "neutral", icon: Undo2 },
+    canceled: { label: "Annulée", tone: "neutral", icon: Ban, description: "La commande a été annulée : plus rien n'est à livrer." },
   },
   // The history answers the raw status of the shipment.
-  aliases: { delivery_failed: "failed" },
+  aliases: { delivery_failed: "failed", cancelled: "canceled" },
 });
 
 /**
@@ -214,6 +225,20 @@ export const deliveryPaymentStatus = defineStatusRegistry({
     hold: { label: "En vérification", tone: "warning", icon: ShieldAlert },
     refunded: { label: "Remboursé", tone: "neutral", icon: Undo2 },
     failed: { label: "Non payé", tone: "danger", icon: XCircle },
+  },
+});
+
+/**
+ * A courier's cash handed to the agency (`CodRemittanceService::STATUS_*`):
+ * the agency verifies or disputes it, Feredia settles it.
+ */
+export const codRemittanceStatus = defineStatusRegistry({
+  domain: "cod-remittance",
+  statuses: {
+    pending: { label: "À vérifier", tone: "warning", icon: Clock, description: "Confirmez que le livreur vous a bien remis ces espèces." },
+    verified: { label: "Reçue", tone: "info", icon: CheckCircle2, description: "Réception confirmée : en attente de l'encaissement par Feredia." },
+    settled: { label: "Encaissée", tone: "success", icon: Banknote, description: "Feredia a encaissé la remise : les commandes couvertes sont réglables." },
+    disputed: { label: "Contestée", tone: "danger", icon: MessageSquareWarning, description: "Un écart a été signalé : l'équipe Feredia l'examine." },
   },
 });
 
@@ -567,6 +592,7 @@ export const statusRegistries = {
   agencyDelivery: agencyDeliveryStatus,
   courierMission: courierMissionStatus,
   deliveryPayment: deliveryPaymentStatus,
+  codRemittance: codRemittanceStatus,
   product: productStatus,
   stock: stockStatus,
   payout: payoutStatus,

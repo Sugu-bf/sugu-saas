@@ -91,6 +91,7 @@ describe("runOrderAction", () => {
     ["requestDelivery", "request-delivery"],
     ["markShipped", "mark-shipped"],
     ["markDelivered", "mark-delivered"],
+    ["confirmReturn", "confirm-return"],
   ] as const)("%s posts to %s", async (action, endpoint) => {
     postMock.mockResolvedValue({ success: true });
     await runOrderAction("o1", action);

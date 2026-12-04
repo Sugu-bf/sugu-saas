@@ -98,6 +98,20 @@ export async function addDeliveryNote(agencyId: string, id: string, memo: string
   await api.post(`${shipment(agencyId, id)}/notes`, { memo: memo.trim() });
 }
 
+/**
+ * Issues a new delivery code once the courier typed a wrong one too many
+ * times. The server generates it and notifies the customer; the page is
+ * refetched to read the new state.
+ */
+export async function resetDeliveryCode(agencyId: string, id: string): Promise<void> {
+  await api.post(`${shipment(agencyId, id)}/delivery-code/reset`);
+}
+
+/** Sends a parcel the customer refused back to the boutique, which confirms its receipt. */
+export async function returnDeliveryToVendor(agencyId: string, id: string, reason?: string): Promise<void> {
+  await api.post(`${shipment(agencyId, id)}/return-to-vendor`, { reason: reason?.trim() || undefined });
+}
+
 /** New price of the delivery, in francs. Owner or manager only; the server checks the ceiling. */
 export const changeDeliveryPrice = (agencyId: string, id: string, francs: number) =>
   // The endpoint counts in centimes.

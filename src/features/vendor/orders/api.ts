@@ -76,6 +76,7 @@ const ACTION_ENDPOINT: Record<OrderActionKey, string> = {
   requestDelivery: "request-delivery",
   markShipped: "mark-shipped",
   markDelivered: "mark-delivered",
+  confirmReturn: "confirm-return",
 };
 
 export async function runOrderAction(id: string, action: OrderActionKey): Promise<void> {

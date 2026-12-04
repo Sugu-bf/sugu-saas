@@ -1,4 +1,4 @@
-import { CheckCircle2, PackageCheck, Truck, XCircle, type LucideIcon } from "lucide-react";
+import { CheckCircle2, PackageCheck, Truck, Undo2, XCircle, type LucideIcon } from "lucide-react";
 import { codStepLabel } from "./components/order-bits";
 import type { OrderActionKey, OrderDetail } from "./contract";
 
@@ -54,6 +54,15 @@ export const TRANSITIONS: Record<OrderActionKey, TransitionCopy> = {
     done: "Commande marquée comme livrée.",
     tone: "default",
   },
+  confirmReturn: {
+    label: "Confirmer la réception du retour",
+    icon: Undo2,
+    question: "Confirmer la réception du colis retourné ?",
+    consequence:
+      "À faire lorsque le colis refusé par le client est de retour dans votre boutique. La commande passe à « Retournée » et la livraison est close.",
+    done: "Réception du retour confirmée.",
+    tone: "default",
+  },
   cancel: {
     label: "Annuler la commande",
     icon: XCircle,
@@ -64,8 +73,8 @@ export const TRANSITIONS: Record<OrderActionKey, TransitionCopy> = {
   },
 };
 
-/** Forward transitions, in the order they are tried for the main button. */
-const FORWARD: OrderActionKey[] = ["confirm", "requestDelivery", "markShipped", "markDelivered"];
+/** Forward transitions, in the order they are tried for the main button. A parcel back from the customer comes first. */
+const FORWARD: OrderActionKey[] = ["confirmReturn", "confirm", "requestDelivery", "markShipped", "markDelivered"];
 
 /**
  * The one forward step to put forward, among those the server allows.
@@ -102,6 +111,14 @@ export function orderGuidance(order: OrderDetail): Guidance | null {
 
   // Closed orders: the badges say it all.
   if (["canceled", "delivered", "returned", "failed"].includes(status)) return null;
+
+  if (actions.confirmReturn) {
+    return {
+      tone: "warning",
+      title: "Colis refusé, en retour vers votre boutique",
+      body: "Le client a refusé le colis. Confirmez sa réception dès qu'il est de retour dans votre boutique.",
+    };
+  }
 
   if (actions.confirm) {
     return {

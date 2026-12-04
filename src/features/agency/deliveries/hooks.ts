@@ -17,6 +17,8 @@ import {
   fetchDeliveries,
   fetchDelivery,
   refuseDelivery,
+  resetDeliveryCode,
+  returnDeliveryToVendor,
   searchShops,
   type DeliveryListQuery,
   type NewDeliveryRequest,
@@ -83,7 +85,9 @@ export type DeliveryAction =
   | { type: "assign"; id: string; courierUserId: string }
   | { type: "status"; id: string; status: string; memo?: string }
   | { type: "price"; id: string; francs: number }
-  | { type: "note"; id: string; memo: string };
+  | { type: "note"; id: string; memo: string }
+  | { type: "reset_code"; id: string }
+  | { type: "return_to_vendor"; id: string; reason?: string };
 
 function run(agencyId: string, action: DeliveryAction): Promise<unknown> {
   switch (action.type) {
@@ -99,6 +103,10 @@ function run(agencyId: string, action: DeliveryAction): Promise<unknown> {
       return changeDeliveryPrice(agencyId, action.id, action.francs);
     case "note":
       return addDeliveryNote(agencyId, action.id, action.memo);
+    case "reset_code":
+      return resetDeliveryCode(agencyId, action.id);
+    case "return_to_vendor":
+      return returnDeliveryToVendor(agencyId, action.id, action.reason);
   }
 }
 

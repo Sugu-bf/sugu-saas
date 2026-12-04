@@ -76,6 +76,7 @@ export { UNKNOWN_STATUS_LABEL, defineStatusRegistry } from "./status/registry";
 export type { ResolvedStatus, StatusDefinition, StatusRegistry } from "./status/registry";
 export {
   agencyDeliveryStatus,
+  codRemittanceStatus,
   courierActivity,
   courierMissionStatus,
   courierStatus,

@@ -12,8 +12,14 @@ import type { CanonicalTimelineStep } from "@/components/ui/canonical-timeline";
 // ============================================================
 
 /** `CourierDeliveryService::stageOf`. An unknown stage is kept as it is, and shown as unknown. */
-export const MISSION_STAGES = ["available", "to_accept", "awaiting_fee_payment", "to_collect", "collected", "in_transit", "arrived", "delivered", "failed"] as const;
+export const MISSION_STAGES = ["available", "to_accept", "awaiting_fee_payment", "to_collect", "collected", "in_transit", "arrived", "delivered", "failed", "returning", "returned", "canceled"] as const;
 export type MissionStage = (typeof MISSION_STAGES)[number];
+
+/** Stages after which the courier has nothing left to do on the mission from this screen. */
+export const ENDED_STAGES: readonly string[] = ["delivered", "failed", "returning", "returned", "canceled", "cancelled"];
+
+/** The mission is over for the courier: delivered, failed, sent back to the boutique, or cancelled. */
+export const isMissionOver = (mission: Pick<Mission, "stage">): boolean => ENDED_STAGES.includes(mission.stage);
 
 /** What a courier can ask of a mission. */
 export const MISSION_ACTIONS = ["accept", "refuse", "confirm_collection", "start_transit", "mark_arrived", "mark_delivered", "signal_delay", "mark_failed"] as const;
@@ -291,20 +297,29 @@ export interface MissionDetail extends Mission {
 
 export function parseMissionDetail(raw: unknown): MissionDetail {
   const data = detailSchema.parse(raw);
+  const mission = toMission(data);
+  const pickups = data.stops
+    .filter((stop) => stop.type === "pickup")
+    .map((stop) => ({
+      id: stop.id,
+      storeId: stop.store_id,
+      name: stop.name,
+      address: stop.address,
+      products: stop.products,
+      collected: stop.is_completed,
+      collectedAt: stop.collected_at,
+      codeRequired: stop.pickup_code_required,
+    }));
+  // A backend that does not say where the parcel is taken still lists the boutiques: the first one is the place.
+  const firstStop = pickups.find((stop) => stop.name || stop.address);
+  const pickup =
+    mission.pickup.name || mission.pickup.address || !firstStop
+      ? mission.pickup
+      : { name: mission.pickup.name ?? firstStop.name, address: mission.pickup.address ?? firstStop.address };
   return {
-    ...toMission(data),
-    pickups: data.stops
-      .filter((stop) => stop.type === "pickup")
-      .map((stop) => ({
-        id: stop.id,
-        storeId: stop.store_id,
-        name: stop.name,
-        address: stop.address,
-        products: stop.products,
-        collected: stop.is_completed,
-        collectedAt: stop.collected_at,
-        codeRequired: stop.pickup_code_required,
-      })),
+    ...mission,
+    pickup,
+    pickups,
     timeline: data.canonical_timeline,
     deliveryCodeIssued: data.delivery_code_issued,
     positions: data.positions,
@@ -351,13 +366,15 @@ export function journeyOf(mission: Pick<Mission, "stage" | "acceptedAt" | "picke
       case "awaiting_fee_payment":
         return 1;
       case "failed":
+      case "returning":
+      case "returned":
         // As far as it got before failing.
         return mission.pickedAt ? 2 : 1;
       default:
         return 0;
     }
   })();
-  const closed = mission.stage === "delivered" || mission.stage === "failed";
+  const closed = isMissionOver(mission);
   return JOURNEY.map((_, index) => (index < reached - 1 || (closed && index < reached) ? "done" : index === reached - 1 ? "current" : "upcoming"));
 }
 
@@ -375,4 +392,23 @@ export function collectionOf(mission: Pick<Mission, "paymentMode" | "cashToColle
   }
   if (mission.paymentMode === "cod_prepaid") return { amount: null, label: "Déjà payée : rien à encaisser" };
   return { amount: null, label: "Payée en ligne : rien à encaisser" };
+}
+
+/**
+ * The steps of the order as the courier reads them: two steps in a row that
+ * would print the same line (« Stock confirmé », « Stock confirmé ») are one.
+ * The later one is kept, for it says where the order stands now; it takes
+ * the date of the earlier one when it has none.
+ */
+export function collapseRepeatedSteps(steps: CanonicalTimelineStep[], storeNames: Record<string, string> = {}): CanonicalTimelineStep[] {
+  const shown = (step: CanonicalTimelineStep) => JSON.stringify([step.label, (step.store_id && storeNames[step.store_id]) || null]);
+  return steps.reduce<CanonicalTimelineStep[]>((kept, step) => {
+    const previous = kept[kept.length - 1];
+    if (previous && shown(previous) === shown(step)) {
+      kept[kept.length - 1] = { ...step, timestamp: step.timestamp ?? previous.timestamp };
+    } else {
+      kept.push(step);
+    }
+    return kept;
+  }, []);
 }

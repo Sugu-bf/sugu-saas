@@ -1,5 +1,6 @@
 import {
   BadgeCheck,
+  Ban,
   CircleCheckBig,
   Hourglass,
   Inbox,
@@ -7,6 +8,7 @@ import {
   PackageCheck,
   PackageX,
   Truck,
+  Undo2,
   UserCheck,
   UserPlus,
   type LucideIcon,
@@ -108,6 +110,24 @@ const HEADLINE: Record<string, { headline: string; summary: (delivery: Source) =
     icon: PackageX,
     tone: "danger",
   },
+  returning: {
+    headline: "Retour vers le vendeur",
+    summary: (delivery) => `Le colis refusé repart vers ${delivery.pickup?.name ?? "la boutique"}, qui confirmera sa réception.`,
+    icon: Undo2,
+    tone: "danger",
+  },
+  returned: {
+    headline: "Retourné au vendeur",
+    summary: () => "Le vendeur a confirmé la réception du colis retourné. La livraison est close.",
+    icon: Undo2,
+    tone: "neutral",
+  },
+  canceled: {
+    headline: "Livraison annulée",
+    summary: () => "La commande a été annulée : il n'y a plus rien à livrer.",
+    icon: Ban,
+    tone: "neutral",
+  },
 };
 
 function wording(step: JourneyStep, delivery: Source): { title: string; summary: string | null; icon: LucideIcon } {
@@ -141,6 +161,13 @@ function wording(step: JourneyStep, delivery: Source): { title: string; summary:
       return { title: "Livrée", summary: upcoming ? "En attente de la remise au client." : "Colis remis au client.", icon: CircleCheckBig };
     case "delivery_failed":
       return { title: "Livraison échouée", summary: "La tentative de livraison n'a pas abouti.", icon: PackageX };
+    case "returning":
+      return { title: "Retour vers le vendeur", summary: upcoming ? null : "Le colis repart vers la boutique.", icon: Undo2 };
+    case "returned":
+      return { title: "Retourné au vendeur", summary: upcoming ? "En attente de la confirmation du vendeur." : "Le vendeur a reçu le colis retourné.", icon: Undo2 };
+    case "canceled":
+    case "cancelled":
+      return { title: "Annulée", summary: "La commande a été annulée.", icon: Ban };
     default:
       return { title: step.key, summary: null, icon: Inbox };
   }
@@ -148,7 +175,8 @@ function wording(step: JourneyStep, delivery: Source): { title: string; summary:
 
 function toneOf(step: JourneyStep, viewTone: Tone): Tone {
   if (step.status === "upcoming") return "neutral";
-  if (step.key === "delivery_failed") return "danger";
+  if (step.key === "delivery_failed" || step.key === "returning") return "danger";
+  if (step.key === "returned" || step.key === "canceled" || step.key === "cancelled") return "neutral";
   return step.status === "current" ? viewTone : "success";
 }
 
@@ -160,7 +188,8 @@ export function buildJourneyView(delivery: Source): JourneyView | null {
   const { journey } = delivery;
   if (!journey || journey.steps.length === 0) return null;
 
-  const state = HEADLINE[displayStatusOf(delivery)] ?? HEADLINE.pending;
+  const status = displayStatusOf(delivery);
+  const state = HEADLINE[status === "cancelled" ? "canceled" : status] ?? HEADLINE.pending;
   // A delivery past its promised time is a warning, whatever its step — unless it is over.
   const tone: Tone = delivery.late && journey.state === "in_progress" ? "warning" : state.tone;
 

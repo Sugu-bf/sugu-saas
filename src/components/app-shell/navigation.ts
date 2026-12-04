@@ -1,6 +1,7 @@
 import {
   ArrowLeftRight,
   BadgePercent,
+  Banknote,
   Boxes,
   ChartColumn,
   CircleHelp,
@@ -187,6 +188,8 @@ const agency: WorkspaceNavigation = {
         // that tells an owner from a manager. The API decides (403).
         // Third tab of a phone, as its mock-up draws it (V5).
         { id: "agency-earnings", label: "Finances", href: "/agency/earnings", icon: HandCoins, mobilePriority: 3 },
+        // The cash on delivery the couriers hand over: the agency confirms or disputes it (owner or manager, the API decides).
+        { id: "agency-cod-remittances", label: "Remises COD", href: "/agency/cod-remittances", icon: Banknote },
         { id: "agency-statistics", label: "Statistiques", href: "/agency/statistics", icon: ChartColumn },
         { id: "agency-messages", label: "Messages", href: "/agency/messages", icon: MessagesSquare },
       ],

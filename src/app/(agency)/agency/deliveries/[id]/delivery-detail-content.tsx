@@ -11,6 +11,7 @@ import {
   Check,
   Clock,
   Coins,
+  KeyRound,
   Landmark,
   Map as MapIcon,
   MapPin,
@@ -26,6 +27,7 @@ import {
   StickyNote,
   Store,
   Truck,
+  Undo2,
   User,
   UserPlus,
   type LucideIcon,
@@ -35,6 +37,7 @@ import {
   Avatar,
   Badge,
   Button,
+  ConfirmDialog,
   DescriptionList,
   Dialog,
   DialogClose,
@@ -96,9 +99,12 @@ function primaryIntentOf(delivery: DeliveryDetail): { label: string; icon: Lucid
   return null;
 }
 
+/** Statuses after which the parcel is no longer on its way to the customer. */
+const ENDED_STATUSES = ["delivered", "delivery_failed", "returning", "returned", "canceled"];
+
 /** When the parcel is expected, as far as the delivery says. */
 function Expected({ delivery }: { delivery: DeliveryDetail }) {
-  const over = delivery.status === "delivered" || delivery.status === "delivery_failed";
+  const over = ENDED_STATUSES.includes(delivery.status);
   const eta = parseDate(delivery.eta);
   if (over || (!eta && !delivery.schedule)) return null;
 
@@ -130,6 +136,11 @@ export function DeliveryDetailContent({ id }: { id: string }) {
   const [noteOpen, setNoteOpen] = useState(false);
   const [note, setNote] = useState("");
   const [noteError, setNoteError] = useState<string | null>(null);
+  const codeAction = useDeliveryAction();
+  const [resetOpen, setResetOpen] = useState(false);
+  const returnAction = useDeliveryAction();
+  const [returnOpen, setReturnOpen] = useState(false);
+  const [returnReason, setReturnReason] = useState("");
 
   if (query.isError) {
     const failure = describeAgencyFailure(query.error);
@@ -157,10 +168,13 @@ export function DeliveryDetailContent({ id }: { id: string }) {
   const cod = codMixteSummaryOf(delivery);
   const address = [delivery.recipient.address, delivery.addressLine2, delivery.zone?.name, delivery.recipient.city].filter(Boolean).join(", ");
   const { courier, position } = delivery;
-  const closed = delivery.status === "delivered";
+  // Nothing is priced any more once the parcel is delivered, on its way back, or its order cancelled.
+  const closed = ["delivered", "returning", "returned", "canceled"].includes(delivery.status);
 
   const primaryStatus = primary?.intent.kind === "status" ? primary.intent.status : null;
   const secondaryActions: PageAction[] = [
+    // Beside « Relancer la livraison »: the other way out of a failed attempt.
+    ...(delivery.canReturnToVendor ? [{ label: "Retourner au vendeur", icon: Undo2, onSelect: () => setReturnOpen(true) }] : []),
     { label: "Imprimer le bon", icon: Printer, onSelect: () => window.print() },
     ...(delivery.recipient.phone ? [{ label: "Appeler le client", icon: Phone, href: telHref(delivery.recipient.phone) }] : []),
     ...(delivery.canReassign && courier ? [{ label: "Réassigner", icon: Repeat, onSelect: () => setIntent({ kind: "assign", delivery }) }] : []),
@@ -215,6 +229,29 @@ export function DeliveryDetailContent({ id }: { id: string }) {
     }
   }
 
+  async function resetCode() {
+    try {
+      await codeAction.mutateAsync({ type: "reset_code", id: delivery.id });
+      toast.success("Nouveau code de livraison envoyé au client.");
+    } catch (error) {
+      toast.error(describeAgencyFailure(error).message);
+      // Keeps the dialog open: the page is refetched by the mutation.
+      throw error;
+    }
+  }
+
+  async function submitReturn(event: React.FormEvent) {
+    event.preventDefault();
+    try {
+      await returnAction.mutateAsync({ type: "return_to_vendor", id: delivery.id, reason: returnReason.trim() || undefined });
+      toast.success(`Livraison ${name} : retour vers le vendeur lancé.`);
+      setReturnReason("");
+      setReturnOpen(false);
+    } catch (error) {
+      toast.error(describeAgencyFailure(error).message);
+    }
+  }
+
   return (
     <AgencyPage>
       <div className="flex flex-col gap-4 print:hidden">
@@ -247,6 +284,30 @@ export function DeliveryDetailContent({ id }: { id: string }) {
         {delivery.refusalReason && (
           <Alert tone="danger" title="Livraison refusée par l'agence">
             {delivery.refusalReason}
+          </Alert>
+        )}
+
+        {delivery.deliveryCodeLocked && (
+          <Alert
+            tone="warning"
+            title="Code de livraison bloqué après 3 essais"
+            actionsPlacement="end"
+            actions={
+              delivery.canResetDeliveryCode && (
+                <Button icon={KeyRound} onClick={() => setResetOpen(true)}>
+                  Réinitialiser le code
+                </Button>
+              )
+            }
+          >
+            {`Le livreur a saisi un code erroné ${delivery.deliveryCodeAttempts > 0 ? `${delivery.deliveryCodeAttempts} fois` : "trop de fois"} : la remise du colis est bloquée.`}
+            {delivery.canResetDeliveryCode ? " Après vérification auprès du client, générez un nouveau code." : " Contactez le responsable de votre agence pour générer un nouveau code."}
+          </Alert>
+        )}
+
+        {delivery.status === "returning" && (
+          <Alert tone="info" title="Retour vers le vendeur en cours">
+            Le colis repart vers la boutique. La livraison sera close dès que le vendeur aura confirmé sa réception.
           </Alert>
         )}
 
@@ -582,6 +643,46 @@ export function DeliveryDetailContent({ id }: { id: string }) {
         // A refused request is no longer one of the agency's deliveries: its page has nothing left to show.
         onDone={(done) => done.kind === "refuse" && router.push(LIST)}
       />
+
+      <ConfirmDialog
+        open={resetOpen}
+        onOpenChange={setResetOpen}
+        title={`Réinitialiser le code de la livraison ${name} ?`}
+        description="Un nouveau code de livraison est généré et envoyé au client. L'ancien code ne fonctionne plus, et le compteur d'essais repart de zéro."
+        confirmLabel="Réinitialiser le code"
+        confirmIcon={KeyRound}
+        onConfirm={resetCode}
+      />
+
+      <Dialog open={returnOpen} onOpenChange={(open) => !returnAction.isPending && setReturnOpen(open)}>
+        <DialogContent
+          size="sm"
+          title={`Retourner la livraison ${name} au vendeur ?`}
+          description="Le colis refusé repart vers la boutique. Le vendeur est prévenu et confirme sa réception : la livraison ne pourra plus être relancée."
+          footer={
+            <>
+              <DialogClose asChild>
+                <Button disabled={returnAction.isPending}>Annuler</Button>
+              </DialogClose>
+              <Button type="submit" form="delivery-return-form" variant="destructive" icon={Undo2} loading={returnAction.isPending}>
+                Retourner au vendeur
+              </Button>
+            </>
+          }
+        >
+          <form id="delivery-return-form" onSubmit={submitReturn} noValidate>
+            <FormField label="Motif du retour" hint="Facultatif. Il est transmis au vendeur.">
+              <Textarea
+                rows={3}
+                maxLength={500}
+                value={returnReason}
+                onChange={(event) => setReturnReason(event.target.value)}
+                placeholder="Colis refusé par le client, client injoignable…"
+              />
+            </FormField>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={noteOpen} onOpenChange={(open) => !noteAction.isPending && setNoteOpen(open)}>
         <DialogContent

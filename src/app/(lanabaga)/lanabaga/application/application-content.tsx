@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useIsMutating } from "@tanstack/react-query";
 import Link from "next/link";
 import { toast } from "sonner";
 import { ArrowRight, Clock, FileSignature, LayoutDashboard, Save, Send, Undo2 } from "lucide-react";
@@ -11,7 +12,7 @@ import { EXPERIENCE_BANDS, LanayaPage, Panel, REFERENCE_RELATIONS, formatDate } 
 import { PhoneInput } from "@/features/lanaya/components/network";
 import type { ApplicationInput, LanayaMe } from "@/features/lanaya/contract";
 import { describeLanayaFailure } from "@/features/lanaya/errors";
-import { useLanayaMe, useSaveApplication, useStartApplication, useSubmitApplication, useWithdrawApplication } from "@/features/lanaya/hooks";
+import { LANAYA_UPLOAD_MUTATION_KEY, useLanayaMe, useSaveApplication, useStartApplication, useSubmitApplication, useWithdrawApplication } from "@/features/lanaya/hooks";
 
 // ============================================================
 // Candidature Lanabaga (maquette 7), in the order of the mission:
@@ -242,6 +243,8 @@ function ApplicationWizard({ me }: { me: LanayaMe }) {
   const profile = me.profile!;
   const save = useSaveApplication();
   const submitApplication = useSubmitApplication();
+  // An upload still running in a document row must finish before the next step.
+  const uploading = useIsMutating({ mutationKey: LANAYA_UPLOAD_MUTATION_KEY }) > 0;
   const requiredReferences = Math.max(me.requirements.references, 0);
 
   const [draft, setDraft] = useState<ProfileDraft>({
@@ -309,6 +312,7 @@ function ApplicationWizard({ me }: { me: LanayaMe }) {
   }
 
   async function next() {
+    if (uploading) return;
     const found = stepErrors(step);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
@@ -447,8 +451,8 @@ function ApplicationWizard({ me }: { me: LanayaMe }) {
           <span className="max-sm:hidden">Enregistrer le brouillon</span>
         </Button>
         {step < 3 ? (
-          <Button variant="primary" trailingIcon={ArrowRight} onClick={next} loading={save.isPending}>
-            Continuer
+          <Button variant="primary" trailingIcon={ArrowRight} onClick={next} loading={save.isPending || uploading}>
+            {uploading ? "Envoi des pièces en cours…" : "Continuer"}
           </Button>
         ) : step === 3 ? (
           <Button variant="primary" icon={Send} onClick={submit} loading={submitApplication.isPending}>
