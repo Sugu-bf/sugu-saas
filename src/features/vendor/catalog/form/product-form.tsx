@@ -28,6 +28,7 @@ import {
   type StepDefinition,
 } from "@/design-system";
 import { ApiError } from "@/lib/http/api-error";
+import { UNCERTAIN_OUTCOME_MESSAGE, isOutcomeUnknown } from "@/lib/http/failure";
 import type { ProductCategoryOption } from "../api";
 import { ProductImage, StockLine, formatUnits } from "../components/product-bits";
 import type { ProductDetail } from "../contract";
@@ -189,6 +190,9 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
   const [step, setStep] = useState(() => Math.max(0, STEPS.findIndex((item) => item.id === initialStep)));
   const [errors, setErrors] = useState<FormErrors>({});
   const [failure, setFailure] = useState<string | null>(null);
+  // The save got no answer (timeout, network): the product may exist. Retrying
+  // blindly could create it twice, so the seller is sent to check first (UAT-003).
+  const [unsure, setUnsure] = useState(false);
   const [running, setRunning] = useState<SaveIntent | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const steps = useRef<HTMLDivElement>(null);
@@ -241,6 +245,7 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
   function refuse(found: FormErrors, message: string | null = null) {
     setErrors(found);
     setFailure(message);
+    setUnsure(false);
     const steps = Object.keys(found).map(stepOfError);
     if (steps.length > 0 && !steps.includes(step)) setStep(Math.min(...steps));
     setMoves((count) => count + 1);
@@ -262,6 +267,7 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
     }
     setErrors({});
     setFailure(null);
+    setUnsure(false);
     setStep(target);
     setMoves((count) => count + 1);
   }
@@ -289,12 +295,21 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
     setRunning(intent);
     setErrors({});
     setFailure(null);
+    setUnsure(false);
 
     let id: string;
     try {
       id = await save.mutateAsync({ body: buildProductBody(form, editing ? "update" : "create"), id: product?.id });
     } catch (error) {
       setRunning(null);
+      if (isOutcomeUnknown(error)) {
+        // Never « not saved »: the server may have finished after the wait.
+        setErrors({});
+        setFailure(null);
+        setUnsure(true);
+        setMoves((count) => count + 1);
+        return;
+      }
       const fields = serverErrors(error);
       refuse(fields, Object.keys(fields).length > 0 ? null : `Le produit n'a pas été enregistré. ${describeFailure(error).message}`);
       return;
@@ -311,7 +326,11 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
       toast.success("Produit soumis à validation.");
     } catch (error) {
       // Saved, but not queued: the product page says why and offers to retry.
-      toast.error(`Le produit est enregistré, mais n'a pas pu être soumis. ${describeFailure(error).message}`);
+      toast.error(
+        isOutcomeUnknown(error)
+          ? "Le produit est enregistré. Sa soumission à validation a peut-être abouti : vérifiez son statut avant de la relancer."
+          : `Le produit est enregistré, mais n'a pas pu être soumis. ${describeFailure(error).message}`,
+      );
     }
     router.push(`/vendor/products/${id}`);
   }
@@ -372,8 +391,17 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
         Étape {step + 1} sur {STEPS.length} : {STEPS[step].label}
       </h2>
 
-      {(failure || errorCount > 0) && (
+      {(failure || unsure || errorCount > 0) && (
         <div className="flex flex-col gap-3" role="alert">
+          {unsure && (
+            <Alert tone="warning" title="Enregistrement à vérifier">
+              {UNCERTAIN_OUTCOME_MESSAGE}{" "}
+              <Link href={product ? `/vendor/products/${product.id}` : "/vendor/products"} className="font-medium underline underline-offset-2">
+                {product ? "Voir la fiche du produit" : "Voir la liste des produits"}
+              </Link>
+              {product ? "" : " : un brouillon à ce nom y figure peut-être déjà."}
+            </Alert>
+          )}
           {failure && (
             <Alert tone="danger" title="Enregistrement impossible">
               {failure}

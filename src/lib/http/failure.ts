@@ -31,6 +31,20 @@ export interface Failure {
   message: string;
   /** Field errors of a 422, first message per field. */
   fields: Record<string, string>;
+  /**
+   * A change was sent and no answer came back (timeout, network, relay 502/504):
+   * it may have been recorded. `message` then says so, never « not saved ».
+   * Present (true) only then.
+   */
+  uncertain?: boolean;
+}
+
+/** Said when a change got no answer: it may have been recorded. Never invite a blind retry. */
+export const UNCERTAIN_OUTCOME_MESSAGE = "La réponse du serveur tarde. L'opération a peut-être abouti : vérifiez avant de réessayer.";
+
+/** True when a change failed without an answer saying what became of it (see `ApiError.isOutcomeUnknown`). */
+export function isOutcomeUnknown(error: unknown): boolean {
+  return error instanceof ApiError && error.isOutcomeUnknown;
 }
 
 const NEUTRAL: Record<FailureKind, string> = {
@@ -74,6 +88,8 @@ export function describeFailureWith(error: unknown, wording: Partial<Record<Fail
   }
 
   const backendMessage = error.message && !/^HTTP \d+/.test(error.message) ? mapSuguErrorMessage(error) : null;
+  if (error.isOutcomeUnknown) return { kind, message: UNCERTAIN_OUTCOME_MESSAGE, fields, uncertain: true };
+
   const message = BACKEND_MESSAGE_KINDS.includes(kind) && backendMessage ? backendMessage : neutral[kind];
 
   return { kind, message, fields };

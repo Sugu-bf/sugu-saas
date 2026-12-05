@@ -9,8 +9,12 @@ import { checkSameOrigin, forbiddenOrigin } from "@/lib/bff/same-origin";
 
 const API_BASE = apiBase();
 
-/** Longer than the client's own wait would leave the request running for nobody. */
-const UPSTREAM_TIMEOUT_MS = 15_000;
+/**
+ * The same budget as the authenticated relay (/api/proxy): sending the code
+ * can take longer than a read, and giving up first told the visitor the
+ * service was down while the e-mail was on its way.
+ */
+const UPSTREAM_TIMEOUT_MS = 60_000;
 
 export async function POST(request: NextRequest) {
   if (!checkSameOrigin(request.method, request.headers).ok) return forbiddenOrigin();

@@ -16,7 +16,7 @@ interface RequestOptions<TBody = unknown> {
   body?: TBody;
   headers?: Record<string, string>;
   params?: Record<string, string | number | boolean | undefined>;
-  /** Timeout in ms. Default 15 000 */
+  /** Timeout in ms. Default 15 000 for a read, 65 000 for a change (see `MUTATION_TIMEOUT_MS`). */
   timeout?: number;
   /** Number of retries for idempotent (GET) requests. Default 2 */
   retries?: number;
@@ -84,6 +84,17 @@ export function apiFetch(path: string, init: RequestInit = {}): Promise<Response
   return fetch(apiUrl(path), { ...init, headers, credentials: "same-origin" });
 }
 
+/** How long the browser waits for a read. */
+export const READ_TIMEOUT_MS = 15_000;
+
+/**
+ * How long the browser waits for a change. Longer than the relay's own budget
+ * (60 s, /api/proxy): the relay answers 504 first, and a change the API is
+ * still processing is never given up by the browser while it runs (UAT-003,
+ * UAT-010, UAT-012: 15 s here, the API done at 22 s).
+ */
+export const MUTATION_TIMEOUT_MS = 65_000;
+
 /** Sleep helper for retries */
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -100,7 +111,7 @@ export async function apiRequest<T>(
     body,
     headers: extraHeaders = {},
     params,
-    timeout = 15_000,
+    timeout = method === "GET" ? READ_TIMEOUT_MS : MUTATION_TIMEOUT_MS,
     retries = method === "GET" ? 2 : 0,
     signal,
     next: nextOpts,
@@ -161,6 +172,7 @@ export async function apiRequest<T>(
             status: response.status,
             code: "NON_JSON_RESPONSE",
             requestId: correlationId,
+            method,
           });
         }
         // For 204 No Content, etc.
@@ -177,6 +189,7 @@ export async function apiRequest<T>(
           code: json.code ?? json.error_code ?? `HTTP_${response.status}`,
           errors: json.errors,
           requestId: correlationId,
+          method,
         });
       }
 
@@ -196,6 +209,7 @@ export async function apiRequest<T>(
           status: 0,
           code: "TIMEOUT",
           requestId: correlationId,
+          method,
         });
       } else {
         lastError = new ApiError({
@@ -203,6 +217,7 @@ export async function apiRequest<T>(
           status: 0,
           code: "NETWORK_ERROR",
           requestId: correlationId,
+          method,
         });
       }
 

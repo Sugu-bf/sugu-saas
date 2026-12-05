@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { changeLanded } from "@/lib/http/outcome";
 import { queryKeys } from "@/lib/query";
 import { useAgencyId } from "../session";
 import { once } from "../single-flight";
@@ -23,6 +24,7 @@ import {
   type DeliveryListQuery,
   type NewDeliveryRequest,
 } from "./api";
+import type { DeliveryDetail } from "./contract";
 import { SHOP_SEARCH_MIN_LENGTH } from "./shops";
 
 // ── Reads ───────────────────────────────────────────────────
@@ -114,6 +116,40 @@ function useRefreshAgency() {
   const queryClient = useQueryClient();
   // The old screens of the workspace (earnings, statistics) read the same data under other keys.
   return () => queryClient.invalidateQueries({ queryKey: queryKeys.agency.all });
+}
+
+/**
+ * Whether a change shows on the delivery as read again. Used when the change
+ * got no answer (timeout, network): the server may have done it all the same
+ * (UAT-010, an assignment done while the dialog said it failed). Only what the
+ * delivery proves counts; anything else stays unknown.
+ */
+export function deliveryActionLanded(action: DeliveryAction, delivery: Pick<DeliveryDetail, "status" | "awaitingDecision" | "courier" | "feeFrancs">): boolean {
+  switch (action.type) {
+    case "assign":
+      return delivery.courier?.userId === action.courierUserId;
+    case "status":
+      return delivery.status === action.status;
+    case "accept":
+      return !delivery.awaitingDecision && delivery.status !== "canceled";
+    case "price":
+      return delivery.feeFrancs === action.francs;
+    default:
+      return false;
+  }
+}
+
+/** Reads the delivery again, from the server, and says whether the change is on it. */
+export function useCheckDeliveryAction() {
+  const agencyId = useAgencyId();
+  const queryClient = useQueryClient();
+  return async (action: DeliveryAction): Promise<boolean> => {
+    if (!agencyId) return false;
+    return changeLanded(
+      () => queryClient.fetchQuery({ queryKey: queryKeys.agency.shipment(agencyId, action.id), queryFn: () => fetchDelivery(agencyId, action.id), staleTime: 0 }),
+      (delivery) => deliveryActionLanded(action, delivery),
+    );
+  };
 }
 
 export function useDeliveryAction() {

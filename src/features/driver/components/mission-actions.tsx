@@ -3,12 +3,13 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Check, PackageCheck } from "lucide-react";
-import { Alert, Button, ConfirmDialog, Dialog, DialogContent, FormField, Input, Select, Textarea, formatMoneyFromCents } from "@/design-system";
+import { Alert, Button, ConfirmDialog, Dialog, DialogContent, FormField, Input, Select, Textarea, cn, formatMoneyFromCents } from "@/design-system";
 import { useOneAtATime } from "@/features/agency/single-flight";
 import { describeDriverFailure } from "../errors";
 import { FAILURE_CODES, type FailureCode } from "../missions/api";
-import { collectionOf, type Mission, type MissionAction, type MissionDetail, type PickupStop } from "../missions/contract";
-import { useMissionCommand, type MissionCommand } from "../missions/hooks";
+import { articleDetailOf, collectionOf, type Mission, type MissionAction, type MissionDetail, type PickupStop } from "../missions/contract";
+import { isOutcomeUnknown } from "@/lib/http/failure";
+import { useCheckMissionCommand, useMissionCommand, type MissionCommand } from "../missions/hooks";
 import { ACTION_DONE, ACTION_LABEL, FAILURE_LABEL } from "../missions/wording";
 
 // What a courier does to a mission, and the dialogs that ask what the server
@@ -36,25 +37,32 @@ export interface MissionActions {
  */
 export function useMissionActions(mission: Mission | MissionDetail, options: { onDone?: (action: MissionAction) => void } = {}): MissionActions {
   const command = useMissionCommand();
+  const check = useCheckMissionCommand();
   const [intent, setIntent] = useState<Intent>(null);
   const [busy, setBusy] = useState<MissionAction | null>(null);
-  const [refusal, setRefusal] = useState<string | null>(null);
+  const [refusal, setRefusal] = useState<Refusal | null>(null);
 
   /** Sends a command; true once the server has accepted it. */
   const send = useOneAtATime(async (request: MissionCommand): Promise<boolean> => {
     setBusy(request.type);
     setRefusal(null);
     try {
-      await command.mutateAsync(request);
+      try {
+        await command.mutateAsync(request);
+      } catch (error) {
+        // No answer is not a refusal: the mission is read again, and a command
+        // that shows on it is a success (UAT-012: delivered, told « connexion impossible »).
+        if (!(isOutcomeUnknown(error) && (await check(request)))) throw error;
+      }
       toast.success(ACTION_DONE[request.type]);
       setIntent(null);
       options.onDone?.(request.type);
       return true;
     } catch (error) {
-      const message = describeDriverFailure(error).message;
+      const failure = describeDriverFailure(error);
       // In a dialog the refusal is written where the courier is looking.
-      if (DIRECT.includes(request.type)) toast.error(message);
-      else setRefusal(message);
+      if (DIRECT.includes(request.type)) toast.error(failure.message);
+      else setRefusal({ message: failure.message, uncertain: Boolean(failure.uncertain) });
       return false;
     } finally {
       setBusy(null);
@@ -122,7 +130,7 @@ export function useMissionActions(mission: Mission | MissionDetail, options: { o
         description={
           <>
             Elle est rendue à votre agence, qui la confiera à un autre livreur. Vous ne la verrez plus dans vos missions.
-            {refusal && <span className="mt-2 block text-danger-fg">{refusal}</span>}
+            {refusal && <span className={cn("mt-2 block", refusal.uncertain ? "text-warning-fg" : "text-danger-fg")}>{refusal.message}</span>}
           </>
         }
         confirmLabel={ACTION_LABEL.refuse}
@@ -139,7 +147,18 @@ export function useMissionActions(mission: Mission | MissionDetail, options: { o
 
 // ── Dialogs ─────────────────────────────────────────────────
 
-function CollectDialog({ pickups, busy, refusal, onConfirm }: { pickups: PickupStop[]; busy: boolean; refusal: string | null; onConfirm: (productId: string, pickupCode: string) => void }) {
+/** Why the last command did not go through; `uncertain` when no answer came and it may have. */
+interface Refusal {
+  message: string;
+  uncertain: boolean;
+}
+
+function RefusalAlert({ refusal }: { refusal: Refusal | null }) {
+  if (!refusal) return null;
+  return <Alert tone={refusal.uncertain ? "warning" : "danger"} title={refusal.message} />;
+}
+
+function CollectDialog({ pickups, busy, refusal, onConfirm }: { pickups: PickupStop[]; busy: boolean; refusal: Refusal | null; onConfirm: (productId: string, pickupCode: string) => void }) {
   const [codes, setCodes] = useState<Record<string, string>>({});
   const [asked, setAsked] = useState<string | null>(null);
   const toCollect = pickups.filter((pickup) => !pickup.collected);
@@ -147,7 +166,7 @@ function CollectDialog({ pickups, busy, refusal, onConfirm }: { pickups: PickupS
   return (
     <DialogContent title="Confirmer la collecte" description="Vérifiez le colis avec la boutique, puis saisissez le code qu'elle vous donne.">
       <div className="flex flex-col gap-4">
-        {refusal && <Alert tone="danger" title={refusal} />}
+        <RefusalAlert refusal={refusal} />
         {toCollect.length === 0 && <Alert tone="success" title="Tous les colis de cette mission sont collectés." />}
         {toCollect.map((pickup) => {
           const product = pickup.products[0];
@@ -174,7 +193,7 @@ function CollectDialog({ pickups, busy, refusal, onConfirm }: { pickups: PickupS
                     <li key={item.id} className="flex justify-between gap-3">
                       <span className="min-w-0 [overflow-wrap:anywhere]">
                         {item.name}
-                        {item.variant && <span className="text-foreground-muted"> · {item.variant}</span>}
+                        {articleDetailOf(item) && <span className="block text-meta text-foreground-muted">{articleDetailOf(item)}</span>}
                       </span>
                       <span className="shrink-0 text-foreground-muted tabular-nums">× {item.quantity}</span>
                     </li>
@@ -211,7 +230,7 @@ function CollectDialog({ pickups, busy, refusal, onConfirm }: { pickups: PickupS
   );
 }
 
-function DeliverDialog({ mission, codeIssued, busy, refusal, onConfirm }: { mission: Mission; codeIssued: boolean; busy: boolean; refusal: string | null; onConfirm: (code: string) => void }) {
+function DeliverDialog({ mission, codeIssued, busy, refusal, onConfirm }: { mission: Mission; codeIssued: boolean; busy: boolean; refusal: Refusal | null; onConfirm: (code: string) => void }) {
   const [code, setCode] = useState("");
   const { amount, label } = collectionOf(mission);
   const ready = code.trim().length >= 4 && codeIssued;
@@ -225,7 +244,7 @@ function DeliverDialog({ mission, codeIssued, busy, refusal, onConfirm }: { miss
           if (ready) onConfirm(code);
         }}
       >
-        {refusal && <Alert tone="danger" title={refusal} />}
+        <RefusalAlert refusal={refusal} />
         {!codeIssued && <Alert tone="warning" title="Aucun code n'a été émis pour cette livraison : elle ne peut pas être clôturée d'ici. Contactez votre agence." />}
 
         <div className="rounded-panel border border-border bg-surface-subtle p-3">
@@ -255,7 +274,7 @@ function DeliverDialog({ mission, codeIssued, busy, refusal, onConfirm }: { miss
   );
 }
 
-function FailDialog({ busy, refusal, onConfirm }: { busy: boolean; refusal: string | null; onConfirm: (code: FailureCode, reason: string) => void }) {
+function FailDialog({ busy, refusal, onConfirm }: { busy: boolean; refusal: Refusal | null; onConfirm: (code: FailureCode, reason: string) => void }) {
   const [code, setCode] = useState<FailureCode | "">("");
   const [reason, setReason] = useState("");
 
@@ -268,7 +287,7 @@ function FailDialog({ busy, refusal, onConfirm }: { busy: boolean; refusal: stri
           if (code) onConfirm(code, reason.trim() || FAILURE_LABEL[code]);
         }}
       >
-        {refusal && <Alert tone="danger" title={refusal} />}
+        <RefusalAlert refusal={refusal} />
         <FormField label="Que s'est-il passé ?" required>
           <Select value={code} onChange={(event) => setCode(event.target.value as FailureCode | "")} placeholder="Choisir un motif" options={FAILURE_CODES.map((value) => ({ value, label: FAILURE_LABEL[value] }))} />
         </FormField>
@@ -283,7 +302,7 @@ function FailDialog({ busy, refusal, onConfirm }: { busy: boolean; refusal: stri
   );
 }
 
-function DelayDialog({ busy, refusal, onConfirm }: { busy: boolean; refusal: string | null; onConfirm: (reason: string) => void }) {
+function DelayDialog({ busy, refusal, onConfirm }: { busy: boolean; refusal: Refusal | null; onConfirm: (reason: string) => void }) {
   const [reason, setReason] = useState("");
 
   return (
@@ -295,7 +314,7 @@ function DelayDialog({ busy, refusal, onConfirm }: { busy: boolean; refusal: str
           onConfirm(reason);
         }}
       >
-        {refusal && <Alert tone="danger" title={refusal} />}
+        <RefusalAlert refusal={refusal} />
         <FormField label="Motif du retard" hint="Facultatif.">
           <Textarea value={reason} onChange={(event) => setReason(event.target.value)} maxLength={500} rows={3} />
         </FormField>

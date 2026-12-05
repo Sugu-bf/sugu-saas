@@ -177,7 +177,8 @@ describe("forgot-password", () => {
     const res = await ask();
     expect(res.status).toBe(502);
     expect(await res.text()).not.toContain("10.0.0.9");
-    expect(timeout).toHaveBeenCalledWith(15_000);
+    // The relay's budget for a change: sending the code may take longer than a read.
+    expect(timeout).toHaveBeenCalledWith(60_000);
     timeout.mockRestore();
   });
 });

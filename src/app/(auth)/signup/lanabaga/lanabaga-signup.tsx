@@ -8,10 +8,12 @@ import { ArrowRight, MailCheck } from "lucide-react";
 import { Alert, Button, FormField, Input, PasswordInput, Stepper } from "@/design-system";
 import { AuthCard } from "@/features/auth/components/auth-frame";
 import { OTP_LENGTH, OtpInput } from "@/features/auth/components/otp-input";
+import { MIXED_CASE_PASSWORD_HINT, passwordPolicyError } from "@/features/auth/password-policy";
 import { registerLanabaga, verifyEmailOtp } from "@/features/auth/service";
 import { PhoneInput } from "@/features/lanaya/components/network";
 import { LANABAGA_FILE_PATH } from "@/lib/auth/session-user";
 import { queryKeys } from "@/lib/query";
+import { useHydrated } from "@/lib/utils/use-hydrated";
 
 // ============================================================
 // Devenir Lanabaga — a new SUGU account and its draft application.
@@ -38,6 +40,8 @@ export function LanabagaSignup() {
   const [step, setStep] = useState<"account" | "email">("account");
   const [values, setValues] = useState<Record<Fields, string>>({ first_name: "", last_name: "", phone: "", email: "", password: "", confirm: "", city: "" });
   const [errors, setErrors] = useState<Partial<Record<Fields, string>>>({});
+  // The form holds a password: no native submission before hydration (UAT-004).
+  const hydrated = useHydrated();
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState("");
@@ -57,9 +61,8 @@ export function LanabagaSignup() {
     if (values.last_name.trim().length < 2) found.last_name = "Indiquez votre nom.";
     if (values.phone.trim().length < 6) found.phone = "Indiquez votre numéro de téléphone.";
     if (!/^\S+@\S+\.\S+$/.test(values.email.trim())) found.email = "Indiquez une adresse e-mail valide.";
-    if (values.password.length < 8 || !/[A-Z]/.test(values.password) || !/[a-z]/.test(values.password) || !/\d/.test(values.password)) {
-      found.password = "Au moins 8 caractères, dont une majuscule, une minuscule et un chiffre.";
-    }
+    const weak = passwordPolicyError(values.password, { mixedCase: true });
+    if (weak) found.password = weak;
     if (values.confirm !== values.password) found.confirm = "Les deux mots de passe ne correspondent pas.";
     if (values.city.trim().length < 2) found.city = "Indiquez votre ville.";
     setErrors(found);
@@ -129,7 +132,7 @@ export function LanabagaSignup() {
           </>
         }
       >
-        <form onSubmit={verify} className="flex flex-col gap-4" noValidate>
+        <form method="post" onSubmit={verify} className="flex flex-col gap-4" noValidate>
           <FormField label="Code de confirmation" id="email-otp" error={codeError} required>
             <OtpInput value={code} onChange={setCode} autoFocus />
           </FormField>
@@ -151,7 +154,7 @@ export function LanabagaSignup() {
       title="Devenir Lanabaga"
       description="Créez votre compte Feredia, puis complétez votre candidature au programme LanayaFere. Feredia examine chaque candidature avant de l'admettre."
     >
-      <form onSubmit={register} className="flex flex-col gap-4" noValidate>
+      <form method="post" onSubmit={register} className="flex flex-col gap-4" noValidate>
         {problem && (
           <Alert tone="danger" title="Inscription impossible">
             {problem}
@@ -179,13 +182,13 @@ export function LanabagaSignup() {
             <Input value={values.city} onChange={(e) => set("city")(e.target.value)} autoComplete="address-level2" placeholder="Ex. Ouagadougou" maxLength={100} />
           </FormField>
         </div>
-        <FormField label="Mot de passe" id="password" error={errors.password} hint="Au moins 8 caractères, dont une majuscule, une minuscule et un chiffre." required>
+        <FormField label="Mot de passe" id="password" error={errors.password} hint={MIXED_CASE_PASSWORD_HINT} required>
           <PasswordInput value={values.password} onChange={(e) => set("password")(e.target.value)} autoComplete="new-password" />
         </FormField>
         <FormField label="Confirmer le mot de passe" id="password-confirm" error={errors.confirm} required>
           <PasswordInput value={values.confirm} onChange={(e) => set("confirm")(e.target.value)} autoComplete="new-password" />
         </FormField>
-        <Button type="submit" variant="primary" trailingIcon={ArrowRight} loading={busy} className="h-touch w-full">
+        <Button type="submit" variant="primary" trailingIcon={ArrowRight} loading={busy} disabled={!hydrated} className="h-touch w-full">
           Créer mon compte
         </Button>
         <p className="text-center text-label font-normal text-foreground-muted">

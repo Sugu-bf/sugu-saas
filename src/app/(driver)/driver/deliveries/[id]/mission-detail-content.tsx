@@ -13,7 +13,7 @@ import { MissionJourney, MissionStatus, Place, addressLine } from "@/features/dr
 import { MissionMap, directionsHref, nextStopOf } from "@/features/driver/components/mission-map";
 import { describeDriverFailure } from "@/features/driver/errors";
 import { useStartCourierConversation } from "@/features/messaging/hooks";
-import { can, collapseRepeatedSteps, collectionOf, isMissionOver, missionLabel, type MissionAction, type MissionDetail } from "@/features/driver/missions/contract";
+import { articleDetailOf, can, collapseRepeatedSteps, collectionOf, isMissionOver, missionLabel, type MissionAction, type MissionDetail } from "@/features/driver/missions/contract";
 import { useMission } from "@/features/driver/missions/hooks";
 import { ACTION_LABEL, blockedReason, failureLabel } from "@/features/driver/missions/wording";
 
@@ -180,7 +180,7 @@ function MissionPage({ mission }: { mission: MissionDetail }) {
                   <p key={item.id} className="flex justify-between gap-3 text-label font-normal text-foreground">
                     <span className="min-w-0 [overflow-wrap:anywhere]">
                       {item.name}
-                      {item.variant && <span className="text-foreground-muted"> · {item.variant}</span>}
+                      {articleDetailOf(item) && <span className="block text-meta text-foreground-muted">{articleDetailOf(item)}</span>}
                     </span>
                     <span className="shrink-0 text-foreground-muted tabular-nums">× {item.quantity}</span>
                   </p>

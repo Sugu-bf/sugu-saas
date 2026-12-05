@@ -8,6 +8,7 @@ import { Alert, Badge, Button, ConfirmDialog, Dialog, DialogContent, EmptyState,
 import { api, apiRequest } from "@/lib/http/client";
 import { describeFailureWith } from "@/lib/http/failure";
 import { LinkRow, SettingsPanel } from "./parts";
+import { PASSWORD_HINT, passwordPolicyError } from "@/features/auth/password-policy";
 import { describeSettingsFailure } from "./use-draft";
 
 // ============================================================
@@ -48,7 +49,8 @@ const EMPTY_PASSWORD: PasswordValues = { current: "", next: "", confirmation: ""
 function checkPassword(values: PasswordValues): Partial<Record<keyof PasswordValues, string>> {
   const errors: Partial<Record<keyof PasswordValues, string>> = {};
   if (!values.current) errors.current = "Saisissez votre mot de passe actuel.";
-  if (values.next.length < 8) errors.next = "Au moins 8 caractères.";
+  const weak = passwordPolicyError(values.next);
+  if (weak) errors.next = weak;
   else if (values.next === values.current) errors.next = "Choisissez un mot de passe différent de l'actuel.";
   if (values.confirmation !== values.next) errors.confirmation = "Les deux saisies ne correspondent pas.";
   return errors;
@@ -97,13 +99,13 @@ export function PasswordCard({ changedAt, submit, fieldMap }: PasswordCardProps)
 
   return (
     <SettingsPanel title="Mot de passe" description={changedAt ? `Modifié le ${formatWhen(changedAt)}` : "Changez-le si vous pensez qu'il est connu d'un tiers."}>
-      <form onSubmit={onSubmit} noValidate className="flex max-w-xl flex-col gap-4" aria-label="Changer le mot de passe">
+      <form method="post" onSubmit={onSubmit} noValidate className="flex max-w-xl flex-col gap-4" aria-label="Changer le mot de passe">
         {notice && <Alert tone="success" title={notice} />}
         <FormField label="Mot de passe actuel" required error={errors.current}>
           <PasswordInput value={values.current} onChange={(event) => set("current", event.target.value)} autoComplete="current-password" />
         </FormField>
         <div className="grid gap-4 md:grid-cols-2">
-          <FormField label="Nouveau mot de passe" required hint="8 caractères au moins." error={errors.next}>
+          <FormField label="Nouveau mot de passe" required hint={PASSWORD_HINT} error={errors.next}>
             <PasswordInput value={values.next} onChange={(event) => set("next", event.target.value)} autoComplete="new-password" />
           </FormField>
           <FormField label="Confirmation" required error={errors.confirmation}>
@@ -271,7 +273,7 @@ export function LoginVerificationCard() {
               </div>
             </form>
           ) : (
-            <form onSubmit={submitPassword} noValidate className="flex flex-col gap-4">
+            <form method="post" onSubmit={submitPassword} noValidate className="flex flex-col gap-4">
               <FormField label="Mot de passe" required error={error}>
                 <PasswordInput value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" autoFocus />
               </FormField>

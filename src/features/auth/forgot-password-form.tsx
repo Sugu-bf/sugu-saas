@@ -4,7 +4,9 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, KeyRound, Lock, LogIn, Mail, Send } from "lucide-react";
 import { Alert, Button, FormField, Input, PasswordInput } from "@/design-system";
+import { useHydrated } from "@/lib/utils/use-hydrated";
 import { OTP_LENGTH, OtpInput } from "./components/otp-input";
+import { PASSWORD_HINT, passwordPolicyError } from "./password-policy";
 
 export function ForgotPasswordForm() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -12,6 +14,7 @@ export function ForgotPasswordForm() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [emailError, setEmailError] = useState<string | null>(null);
   const [passwordErrors, setPasswordErrors] = useState<Record<string, string>>({});
+  const hydrated = useHydrated();
 
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -69,7 +72,10 @@ export function ForgotPasswordForm() {
     const newErrors: Record<string, string> = {};
     if (!code || code.length !== OTP_LENGTH) newErrors.code = "Le code doit contenir 6 chiffres.";
     if (!password) newErrors.password = "Le mot de passe est requis.";
-    else if (password.length < 8) newErrors.password = "Minimum 8 caractères.";
+    else {
+      const weak = passwordPolicyError(password);
+      if (weak) newErrors.password = weak;
+    }
     if (!passwordConfirmation) newErrors.password_confirmation = "Confirmez le mot de passe.";
     else if (password !== passwordConfirmation)
       newErrors.password_confirmation = "Les mots de passe ne correspondent pas.";
@@ -131,7 +137,7 @@ export function ForgotPasswordForm() {
 
   if (step === 2) {
     return (
-      <form onSubmit={handleResetPassword} className="flex flex-col gap-4" noValidate>
+      <form method="post" onSubmit={handleResetPassword} className="flex flex-col gap-4" noValidate>
         <Alert tone="info" title="Code envoyé">
           Saisissez le code à 6 chiffres reçu à <strong className="break-all">{email}</strong>.
         </Alert>
@@ -144,7 +150,7 @@ export function ForgotPasswordForm() {
         <FormField
           label="Nouveau mot de passe"
           id="password"
-          hint="8 caractères minimum."
+          hint={PASSWORD_HINT}
           error={passwordErrors.password}
           required
         >
@@ -172,7 +178,7 @@ export function ForgotPasswordForm() {
           />
         </FormField>
 
-        <Button type="submit" variant="primary" icon={KeyRound} loading={loading} className="h-touch w-full">
+        <Button type="submit" variant="primary" icon={KeyRound} loading={loading} disabled={!hydrated} className="h-touch w-full">
           Réinitialiser le mot de passe
         </Button>
         <Button
@@ -191,7 +197,7 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <form onSubmit={handleSendCode} className="flex flex-col gap-4" noValidate>
+    <form method="post" onSubmit={handleSendCode} className="flex flex-col gap-4" noValidate>
       {serverError && <Alert tone="danger" title={serverError} />}
 
       <FormField label="Adresse e-mail" id="email" error={emailError} required>
@@ -207,7 +213,7 @@ export function ForgotPasswordForm() {
         />
       </FormField>
 
-      <Button type="submit" variant="primary" icon={Send} loading={loading} className="h-touch w-full">
+      <Button type="submit" variant="primary" icon={Send} loading={loading} disabled={!hydrated} className="h-touch w-full">
         Envoyer le code
       </Button>
       <Button asChild variant="quiet" icon={ArrowLeft} className="w-full">

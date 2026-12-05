@@ -24,14 +24,17 @@ import {
 } from "lucide-react";
 import type { Tone } from "@/design-system";
 import { formatOrderDateTime } from "./components/order-bits";
-import type { OrderDetail, OrderTrackingStep } from "./contract";
+import type { OrderDetail, OrderTrackingStep, PickupCode } from "./contract";
 
 // ============================================================
 // Presentation of the order tracking. The steps, their order,
 // their wording, the current and next ones and the progress all
 // come from the backend (`tracking`, OrderTimelineProjection).
-// This file only chooses icons, tones and date formats: it adds
-// no step and dates nothing.
+// This file only chooses icons, tones and date formats. It
+// rewords or completes the backend's steps in three cases only,
+// each from a fact the page holds (see `buildTrackingView`):
+// a COD order confirmed without the seller, a handoff the seller
+// has just confirmed, a parcel on its way back.
 // ============================================================
 
 export type TrackingStepStatus = "done" | "current" | "upcoming";
@@ -47,6 +50,8 @@ export interface TrackingStepView {
   tone: Tone;
   /** An event outside the normal journey: cancellation, failed delivery, return. */
   exception: boolean;
+  /** The boutique the step is about; null for a step of the whole order. */
+  storeId: string | null;
   /** ISO timestamp for `<time>`; null when nothing was recorded or nothing happened yet. */
   dateTime: string | null;
   /** What to print for the date; null for a step that has not happened. */
@@ -146,6 +151,7 @@ function toView(step: RawStep, index: number, manual: boolean, state: string, vi
     status: step.status,
     tone: toneOf(step.status, step.exception, viewTone),
     exception: step.exception,
+    storeId: step.storeId,
     dateTime: dated ? step.timestamp : null,
     dateLabel: !reached ? null : dated ? formatOrderDateTime(step.timestamp) : UNDATED_LABEL,
   };
@@ -161,11 +167,114 @@ const fromTracking = (step: OrderTrackingStep): RawStep => ({
   storeId: step.store_id,
 });
 
+type TrackedOrder = Pick<OrderDetail, "tracking" | "timeline" | "status" | "isDirect"> &
+  Partial<Pick<OrderDetail, "confirmedAutomatically" | "returning" | "actions">>;
+
 /**
  * What the detail page shows of the tracking. Null when the backend sent no
  * step at all: the page then says so instead of drawing an empty journey.
+ *
+ * `handoffs`: the pickup codes of the seller's boutiques, read apart from the
+ * order. A handoff confirmed there shows at once in the journey (UAT-011).
  */
-export function buildTrackingView(order: Pick<OrderDetail, "tracking" | "timeline" | "status" | "isDirect">): TrackingView | null {
+export function buildTrackingView(order: TrackedOrder, handoffs: PickupCode[] = []): TrackingView | null {
+  const view = backendView(order);
+  if (!view) return null;
+  return returningView(order, handoffView(autoConfirmedView(order, view), handoffs));
+}
+
+// ── Corrections from what the page knows ────────────────────
+
+/** UAT-009: a legacy COD order is confirmed at checkout. Its seller confirmed nothing. */
+export const AUTO_CONFIRMED = {
+  title: "Commande confirmée automatiquement",
+  summary: "Commande confirmée automatiquement (paiement à la livraison). Vérifiez la disponibilité des articles en préparant le colis.",
+};
+
+function autoConfirmedView(order: TrackedOrder, view: TrackingView): TrackingView {
+  if (!order.confirmedAutomatically) return view;
+  return mapSteps(view, (step) => (step.key === "vendor_confirmed" && step.status !== "upcoming" ? { ...step, ...AUTO_CONFIRMED } : step));
+}
+
+/**
+ * UAT-011: the handoff the seller confirmed is done, even before the order is
+ * read again. The step leaves the steps to come, takes its date, and the next
+ * step is the first one still to come.
+ */
+function handoffView(view: TrackingView, handoffs: PickupCode[]): TrackingView {
+  const handedAt = (step: TrackingStepView) => {
+    const own = step.storeId ? handoffs.filter((code) => code.store_id === step.storeId) : handoffs;
+    return own.length > 0 && own.every((code) => code.vendor_handoff_at) ? (own[0].vendor_handoff_at ?? null) : null;
+  };
+  const stale = view.steps.filter((step) => step.key === "vendor_handoff" && step.status === "upcoming" && handedAt(step));
+  if (stale.length === 0) return view;
+
+  const done = stale.map((step) => {
+    const at = handedAt(step);
+    return { ...step, status: "done" as const, tone: "success" as const, summary: "Vous avez confirmé la remise du colis au coursier.", dateTime: at, dateLabel: formatOrderDateTime(at) };
+  });
+  const rest = view.steps.filter((step) => !stale.includes(step));
+  const firstUpcoming = rest.findIndex((step) => step.status === "upcoming");
+  const at = firstUpcoming === -1 ? rest.length : firstUpcoming;
+  const steps = [...rest.slice(0, at), ...done, ...rest.slice(at)];
+  const next = view.next && stale.includes(view.next) ? (rest.slice(at).find((step) => step.status === "upcoming") ?? null) : view.next;
+  const progress = view.progress ? { ...view.progress, done: Math.min(view.progress.total, view.progress.done + done.length) } : null;
+  return { ...view, steps, next, progress };
+}
+
+/**
+ * UAT-011 (H): a parcel refused at the door is on its way back. The journey no
+ * longer heads for the customer: the order stands on the return, and what the
+ * seller does next is to confirm it is back.
+ */
+export const RETURNING = {
+  current: { title: "Colis en retour vers votre boutique", summary: "Le colis n'a pas été remis au client : il revient vers votre boutique." },
+  next: { title: "Confirmer la réception du retour", summary: "À faire dès que le colis est de retour dans votre boutique." },
+};
+
+function returningView(order: TrackedOrder, view: TrackingView): TrackingView {
+  // An order already closed (returned, canceled) says so itself.
+  const closed = order.tracking ? order.tracking.state !== "in_progress" : Boolean(STATE_OF_STATUS[order.status]);
+  if (!order.returning || closed) return view;
+
+  const reached = view.steps.filter((step) => step.status !== "upcoming").map((step) => (step.status === "current" ? { ...step, status: "done" as const, tone: toneOf("done", step.exception, "warning") } : step));
+  const current: TrackingStepView = {
+    id: "returning-current",
+    key: "returning",
+    icon: Undo2,
+    ...RETURNING.current,
+    status: "current",
+    tone: "warning",
+    exception: true,
+    storeId: null,
+    dateTime: null,
+    dateLabel: null,
+  };
+  const next: TrackingStepView | null = order.actions?.confirmReturn
+    ? { id: "returning-next", key: "returned", icon: Undo2, ...RETURNING.next, status: "upcoming", tone: "neutral", exception: true, storeId: null, dateTime: null, dateLabel: null }
+    : null;
+
+  return {
+    ...view,
+    stateLabel: "Retour en cours",
+    tone: "warning",
+    current,
+    next,
+    // The order will not reach the customer: no progress towards it is drawn.
+    progress: null,
+    steps: [...reached, current, ...(next ? [next] : [])],
+  };
+}
+
+function mapSteps(view: TrackingView, change: (step: TrackingStepView) => TrackingStepView): TrackingView {
+  const steps = view.steps.map(change);
+  const same = (step: TrackingStepView | null) => (step ? (steps[view.steps.indexOf(step)] ?? step) : null);
+  return { ...view, steps, current: same(view.current), next: same(view.next) };
+}
+
+// ── The backend's view ──────────────────────────────────────
+
+function backendView(order: TrackedOrder): TrackingView | null {
   const { tracking } = order;
 
   if (tracking) {

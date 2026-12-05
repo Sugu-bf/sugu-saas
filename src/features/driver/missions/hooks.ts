@@ -2,6 +2,7 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { once } from "@/features/agency/single-flight";
+import { changeLanded } from "@/lib/http/outcome";
 import { queryKeys } from "@/lib/query";
 import {
   acceptMission,
@@ -18,6 +19,7 @@ import {
   type FailureCode,
   type MissionListQuery,
 } from "./api";
+import type { MissionDetail } from "./contract";
 
 // ── Reads ───────────────────────────────────────────────────
 
@@ -84,6 +86,41 @@ function run(command: MissionCommand): Promise<unknown> {
     case "mark_failed":
       return markFailed(command.id, command.code, command.reason);
   }
+}
+
+/**
+ * Whether a command shows on the mission as read again. Used when the command
+ * got no answer (timeout, network): the server may have done it all the same
+ * (UAT-012, a delivery recorded while the courier was told the connection had
+ * failed). Only what the mission proves counts; anything else stays unknown.
+ */
+export function missionCommandLanded(command: MissionCommand, mission: Pick<MissionDetail, "stage" | "acceptedAt" | "pickups">): boolean {
+  switch (command.type) {
+    case "accept":
+      return mission.acceptedAt !== null;
+    case "confirm_collection":
+      return mission.pickups.some((pickup) => pickup.collected && pickup.products.some((product) => product.id === command.productId));
+    case "start_transit":
+      return ["in_transit", "arrived", "delivered"].includes(mission.stage);
+    case "mark_arrived":
+      return ["arrived", "delivered"].includes(mission.stage);
+    case "mark_delivered":
+      return mission.stage === "delivered";
+    case "mark_failed":
+      return mission.stage === "failed";
+    default:
+      return false;
+  }
+}
+
+/** Reads the mission again, from the server (its page shows the fresh one), and says whether the command is on it. */
+export function useCheckMissionCommand() {
+  const queryClient = useQueryClient();
+  return (command: MissionCommand): Promise<boolean> =>
+    changeLanded(
+      () => queryClient.fetchQuery({ queryKey: missionKeys.detail(command.id), queryFn: () => fetchMission(command.id), staleTime: 0 }),
+      (mission) => missionCommandLanded(command, mission),
+    );
 }
 
 export function useMissionCommand() {

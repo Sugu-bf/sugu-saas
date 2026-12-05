@@ -34,6 +34,7 @@ import type { OrderActionKey, OrderDetail, OrderDetailItem, PickupCode } from "@
 import {
   DirectSaleBadge,
   OrderPayment,
+  articleDetail,
   formatOrderDateTime,
   orderLabel,
 } from "@/features/vendor/orders/components/order-bits";
@@ -71,7 +72,7 @@ export function OrderDetailContent({ order }: { order: OrderDetail }) {
 
   const primary = primaryTransition(order);
   const secondary = secondaryTransitions(order);
-  const tracking = buildTrackingView(order);
+  const tracking = buildTrackingView(order, pickupCodes);
   // The backend tracking already says where the order stands and what comes
   // next. The guidance sentence is kept for a backend that does not send it.
   const guidance = order.tracking ? null : orderGuidance(order);
@@ -436,14 +437,14 @@ function OrderItemRow({ orderId, item, pickup }: { orderId: string; item: OrderD
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-body font-medium break-words text-foreground">{item.name}</p>
-          {item.variant && <p className="text-meta text-foreground-muted">{item.variant}</p>}
+          {articleDetail(item) && <p className="text-meta text-foreground-muted">{articleDetail(item)}</p>}
           <p className="text-meta text-foreground-muted tabular-nums">
             {item.quantity} × <Money francs={item.unitPriceFrancs} />
           </p>
         </div>
         <Money francs={item.lineTotalFrancs} className="text-body font-medium text-foreground" />
       </div>
-      {pickup && <Handoff orderId={orderId} itemId={item.id} itemName={item.name} pickup={pickup} />}
+      {pickup && <Handoff orderId={orderId} itemId={item.id} itemName={item.variant ? `${item.name} (${item.variant})` : item.name} pickup={pickup} />}
     </li>
   );
 }

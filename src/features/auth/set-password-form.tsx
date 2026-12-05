@@ -8,6 +8,8 @@ import { ArrowLeft, KeyRound, Loader2, Lock, RefreshCw, Send } from "lucide-reac
 import { Alert, Button, FormField, PasswordInput } from "@/design-system";
 import { postLoginPath } from "@/lib/auth/session-user";
 import { queryKeys } from "@/lib/query";
+import { useHydrated } from "@/lib/utils/use-hydrated";
+import { PASSWORD_HINT, passwordPolicyError } from "./password-policy";
 import { userSchema } from "./schema";
 
 interface Props {
@@ -35,6 +37,7 @@ export function SetPasswordForm({ token, email }: Props) {
   const [success, setSuccess] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const hydrated = useHydrated();
 
   // Verify the link on mount (and on retry).
   useEffect(() => {
@@ -74,7 +77,10 @@ export function SetPasswordForm({ token, email }: Props) {
     // Client validation
     const newErrors: Record<string, string> = {};
     if (!password) newErrors.password = "Le mot de passe est requis.";
-    else if (password.length < 8) newErrors.password = "Minimum 8 caractères.";
+    else {
+      const weak = passwordPolicyError(password);
+      if (weak) newErrors.password = weak;
+    }
     if (!passwordConfirmation) newErrors.password_confirmation = "Confirmez le mot de passe.";
     else if (password !== passwordConfirmation)
       newErrors.password_confirmation = "Les mots de passe ne correspondent pas.";
@@ -195,7 +201,7 @@ export function SetPasswordForm({ token, email }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+    <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
       <div className="rounded-control border border-border bg-surface-subtle px-3 py-2">
         <p className="text-meta text-foreground-muted">Compte</p>
         <p className="text-body font-medium break-all text-foreground">{email}</p>
@@ -203,7 +209,7 @@ export function SetPasswordForm({ token, email }: Props) {
 
       {serverError && <Alert tone="danger" title={serverError} />}
 
-      <FormField label="Nouveau mot de passe" id="password" hint="8 caractères minimum." error={errors.password} required>
+      <FormField label="Nouveau mot de passe" id="password" hint={PASSWORD_HINT} error={errors.password} required>
         <PasswordInput name="password" autoComplete="new-password" leadingIcon={Lock} />
       </FormField>
 
@@ -216,7 +222,7 @@ export function SetPasswordForm({ token, email }: Props) {
         <PasswordInput name="password_confirmation" autoComplete="new-password" leadingIcon={Lock} />
       </FormField>
 
-      <Button type="submit" variant="primary" icon={KeyRound} loading={loading} className="h-touch w-full">
+      <Button type="submit" variant="primary" icon={KeyRound} loading={loading} disabled={!hydrated} className="h-touch w-full">
         Définir mon mot de passe
       </Button>
 

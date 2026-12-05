@@ -47,7 +47,13 @@ export function pickupLine(mission: Pick<Mission, "pickup" | "pickedAt">): strin
  * What the courier takes at the door, and what the trip is, when the server
  * knows it. A distance or a duration nobody measured is not written.
  */
-export function MissionMoney({ mission, className }: { mission: Pick<Mission, "paymentMode" | "cashToCollect" | "codMixte" | "orderTotal" | "distanceKm" | "durationMin">; className?: string }) {
+export function MissionMoney({
+  mission,
+  className,
+}: {
+  mission: Pick<Mission, "paymentMode" | "cashToCollect" | "codMixte" | "orderTotal" | "distanceKm" | "durationMin"> & Partial<Pick<Mission, "stage" | "deliveredAt" | "paymentStatus">>;
+  className?: string;
+}) {
   const { amount, label } = collectionOf(mission);
   return (
     <div className={cn("flex flex-wrap items-end justify-between gap-x-4 gap-y-1", className)}>

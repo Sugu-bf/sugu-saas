@@ -414,6 +414,41 @@ describe("first access by e-mail link", () => {
     expect(await screen.findByText("Ce compte n'a pas accès à l'espace professionnel.")).toBeInTheDocument();
     expect(nav.replace).not.toHaveBeenCalled();
   });
+
+  // UAT-001: « 8 caractères minimum » was shown, then the server refused a password without a digit.
+  it("says the whole rule upfront and checks it before sending", async () => {
+    mockBff({ "/api/auth/verify-reset-token": valid, "/api/auth/set-password": () => ({ json: { success: true, data: { user: sessionUser("vendor") } } }) });
+    renderWithClient(<SetPasswordForm token="tok" email="awa@example.com" />);
+    expect(await screen.findByText("Au moins 8 caractères, dont une lettre et un chiffre.")).toBeInTheDocument();
+
+    await choosePassword("abcdefgh");
+    expect(await screen.findByText("Le mot de passe doit contenir au moins un chiffre.")).toBeInTheDocument();
+    expect(callsTo("/api/auth/set-password")).toEqual([]);
+  });
+
+  // UAT-004: submitted natively, a form without a method sent the password in the address.
+  it("posts its form, never a GET", async () => {
+    mockBff({ "/api/auth/verify-reset-token": valid });
+    renderWithClient(<SetPasswordForm token="tok" email="awa@example.com" />);
+    const field = await screen.findByLabelText(/^Nouveau mot de passe/);
+    expect(field.closest("form")).toHaveAttribute("method", "post");
+  });
+});
+
+describe("auth forms — no secret in the address (UAT-004)", () => {
+  it("posts the login form and enables it once hydrated", () => {
+    mockBff({});
+    renderWithClient(<LoginForm />);
+    const form = screen.getByLabelText(/^Mot de passe/).closest("form");
+    expect(form).toHaveAttribute("method", "post");
+    expect(screen.getByRole("button", { name: "Se connecter" })).toBeEnabled();
+  });
+
+  it("posts the recovery form", () => {
+    mockBff({});
+    renderWithClient(<ForgotPasswordForm />);
+    expect(screen.getByLabelText(/Adresse e-mail/).closest("form")).toHaveAttribute("method", "post");
+  });
 });
 
 describe("courier signup", () => {

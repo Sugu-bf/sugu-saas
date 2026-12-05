@@ -33,8 +33,10 @@ import {
 import { useLogout } from "@/features/auth";
 import { AuthCard } from "@/features/auth/components/auth-frame";
 import { OTP_LENGTH, OtpInput } from "@/features/auth/components/otp-input";
+import { passwordCriteria, passwordPolicyError } from "@/features/auth/password-policy";
 import { COURIER_FILE_PATH, courierCanWork, homePathFor } from "@/lib/auth/session-user";
 import { queryKeys } from "@/lib/query";
+import { useHydrated } from "@/lib/utils/use-hydrated";
 
 type Step = "CODE" | "PERSONAL" | "VERIFY_EMAIL" | "VEHICLE" | "DOCUMENTS" | "PENDING";
 
@@ -134,9 +136,9 @@ export function DriverSignupWizard() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [gender, setGender] = useState("");
 
-  const hasMinChars = password.length >= 8;
-  const hasUppercase = /[A-Z]/.test(password);
-  const hasNumber = /[0-9]/.test(password);
+  // The courier sign-up rule (CourierSignupController): 8 characters, both cases, a digit.
+  const criteria = passwordCriteria(password, { mixedCase: true });
+  const hydrated = useHydrated();
 
   const [courierId, setCourierId] = useState("");
   // The session lives in an httpOnly cookie set by the register route; the
@@ -151,6 +153,11 @@ export function DriverSignupWizard() {
     }
     if (!firstName || !lastName || !phone || !email || !password) {
       setRegisterError("Veuillez remplir tous les champs obligatoires");
+      return;
+    }
+    const weak = passwordPolicyError(password, { mixedCase: true });
+    if (weak) {
+      setRegisterError(weak);
       return;
     }
     setRegisterError("");
@@ -336,7 +343,7 @@ export function DriverSignupWizard() {
         title="Rejoindre une agence"
         description="Saisissez le code de recrutement remis par votre agence de livraison."
       >
-        <form onSubmit={handleNextToPersonal} className="flex flex-col gap-4" noValidate>
+        <form method="post" onSubmit={handleNextToPersonal} className="flex flex-col gap-4" noValidate>
           <FormField
             label="Code de recrutement"
             id="recruitment-code"
@@ -356,7 +363,7 @@ export function DriverSignupWizard() {
               className="font-medium tracking-wide uppercase"
             />
           </FormField>
-          <Button type="submit" variant="primary" trailingIcon={ArrowRight} loading={isVerifying} className="h-touch w-full">
+          <Button type="submit" variant="primary" trailingIcon={ArrowRight} loading={isVerifying} disabled={!hydrated} className="h-touch w-full">
             Vérifier le code
           </Button>
           <Button asChild variant="quiet" icon={ArrowLeft} className="w-full">
@@ -375,7 +382,7 @@ export function DriverSignupWizard() {
         title="Créer votre compte"
         description="Vos informations personnelles. Le véhicule et les pièces viennent ensuite."
       >
-        <form onSubmit={handleRegisterUser} className="flex flex-col gap-4" noValidate>
+        <form method="post" onSubmit={handleRegisterUser} className="flex flex-col gap-4" noValidate>
           {agencyName && (
             <Alert tone="success" title={`Agence : ${agencyName}`}>
               Code vérifié. Votre compte sera rattaché à cette agence.
@@ -429,9 +436,11 @@ export function DriverSignupWizard() {
             <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
           </FormField>
           <ul className="-mt-2 flex flex-col gap-1 text-meta text-foreground-muted" aria-label="Critères du mot de passe">
-            <Criterion met={hasMinChars}>Au moins 8 caractères</Criterion>
-            <Criterion met={hasUppercase}>Une lettre majuscule</Criterion>
-            <Criterion met={hasNumber}>Un chiffre</Criterion>
+            {criteria.map((criterion) => (
+              <Criterion key={criterion.key} met={criterion.met}>
+                {criterion.label}
+              </Criterion>
+            ))}
           </ul>
 
           <FormField label="Confirmer le mot de passe" id="password-confirmation" required>
@@ -444,7 +453,7 @@ export function DriverSignupWizard() {
 
           {registerError && <Alert tone="danger" title={registerError} />}
 
-          <Button type="submit" variant="primary" icon={UserPlus} loading={isRegistering} className="h-touch w-full">
+          <Button type="submit" variant="primary" icon={UserPlus} loading={isRegistering} disabled={!hydrated} className="h-touch w-full">
             Créer mon compte
           </Button>
           <Button variant="quiet" icon={ArrowLeft} onClick={() => setStep("CODE")} disabled={isRegistering} className="w-full">
