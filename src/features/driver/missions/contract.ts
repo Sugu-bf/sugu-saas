@@ -77,6 +77,8 @@ const rowSchema = z.object({
   amount: cents,
   order_total: cents,
   payment_mode: z.string().catch("online"),
+  // Where the payment of the order stands (`paid` once the cash is taken), on a backend that says it.
+  payment_status: text,
   cash_to_collect: cents,
   distance_km: z.coerce.number().catch(0),
   duration_min: z.coerce.number().catch(0),
@@ -125,6 +127,8 @@ function toMission(raw: z.infer<typeof rowSchema>) {
     paymentMode: (["online", "cod", "cod_prepaid", "cod_mixte"].includes(raw.payment_mode) ? raw.payment_mode : "online") as PaymentMode,
     /** Cash the courier takes at the door. Zero when nothing is paid in cash. */
     cashToCollect: raw.cash_to_collect as MoneyCents,
+    /** `paid` once the order is paid; null when the server does not say. */
+    paymentStatus: raw.payment_status,
     /** Only when the server knows them: 0 means unknown, never « 0 km ». */
     distanceKm: raw.distance_km > 0 ? raw.distance_km : null,
     durationMin: raw.duration_min > 0 ? raw.duration_min : null,
@@ -145,6 +149,22 @@ export type Mission = ReturnType<typeof toMission>;
 
 export function parseMission(raw: unknown): Mission {
   return toMission(rowSchema.parse(raw));
+}
+
+/**
+ * The variant of an article as it is shown under its name: « Taille : M ».
+ * The backend says « Standard » for an article sold without option: that is not a variant.
+ */
+export function variantLabel(value: string | null | undefined): string | null {
+  const label = value?.trim();
+  return label && label.toLowerCase() !== "standard" ? label : null;
+}
+
+/** What tells an article apart under its name: its variant and its reference, « Taille : M · Réf. TS-M ». */
+export function articleDetailOf(item: { variant?: string | null; sku?: string | null }, t: DriverT): string | null {
+  const sku = item.sku?.trim();
+  const parts = [variantLabel(item.variant), sku ? t("missions.articleReference", { sku }) : null].filter(Boolean);
+  return parts.length > 0 ? parts.join(" · ") : null;
 }
 
 // ── Lists ───────────────────────────────────────────────────
@@ -234,7 +254,10 @@ export function parseOverview(raw: unknown): Overview {
 const productSchema = z.object({
   id: z.string(),
   name: z.string().catch("Article"),
-  variant: text,
+  /** The size or colour ordered, « Taille : M »; absent or « Standard » when there is none. */
+  variant: text.transform(variantLabel),
+  /** Reference of the article; absent on an older backend. */
+  sku: text,
   quantity: z.coerce.number().catch(1),
   collected: z.boolean().catch(false),
 });
@@ -378,8 +401,15 @@ export function journeyOf(mission: Pick<Mission, "stage" | "acceptedAt" | "picke
  * What is to be paid at the door, in one line under the amount.
  * `amount` is null when the courier has nothing to take.
  */
-export function collectionOf(mission: Pick<Mission, "paymentMode" | "cashToCollect" | "codMixte" | "orderTotal">, t: DriverT): { amount: MoneyCents | null; label: string } {
-  if (mission.paymentMode === "cod") return { amount: mission.cashToCollect, label: t("missions.collection.cod") };
+export function collectionOf(
+  mission: Pick<Mission, "paymentMode" | "cashToCollect" | "codMixte" | "orderTotal"> & Partial<Pick<Mission, "stage" | "deliveredAt" | "paymentStatus">>,
+  t: DriverT,
+): { amount: MoneyCents | null; label: string } {
+  if (mission.paymentMode === "cod") {
+    // A delivered mission was paid at the door: the cash is in hand, never « to collect » again (UAT-013).
+    const collected = mission.stage === "delivered" || Boolean(mission.deliveredAt) || mission.paymentStatus === "paid";
+    return { amount: mission.cashToCollect, label: t(collected ? "missions.collection.codCollected" : "missions.collection.cod") };
+  }
   if (mission.paymentMode === "cod_mixte") {
     const cod = mission.codMixte;
     if (cod && cod.deliveryFeePaid && cod.productFeePaid) return { amount: null, label: t("missions.collection.mobileMoneyPaid") };

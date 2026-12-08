@@ -24,7 +24,8 @@
     "validation": "Certaines informations sont incorrectes.",
     "refused": "Cette action n'est pas possible pour le moment.",
     "throttled": "Trop de demandes en peu de temps. Patientez une minute, puis réessayez.",
-    "server": "Le serveur a rencontré un problème. Réessayez dans un instant."
+    "server": "Le serveur a rencontré un problème. Réessayez dans un instant.",
+    "uncertain": "La réponse du serveur tarde. L'opération a peut-être abouti : vérifiez avant de réessayer."
   },
   "settings": {
     "validation": "Certaines informations sont à corriger.",
@@ -36,5 +37,23 @@
     "loadNetwork": "La connexion a été interrompue. Vérifiez votre réseau, puis réessayez.",
     "loadForbidden": "Votre compte n'a pas accès à ces paramètres.",
     "loadFailed": "Vos paramètres n'ont pas pu être chargés. Réessayez dans un instant."
+  },
+  "password": {
+    "hint": "Au moins {min} caractères, dont une lettre et un chiffre.",
+    "hintMixedCase": "Au moins {min} caractères, dont une majuscule, une minuscule et un chiffre.",
+    "criteria": {
+      "length": "Au moins {min} caractères",
+      "letter": "Une lettre",
+      "upper": "Une lettre majuscule",
+      "lower": "Une lettre minuscule",
+      "digit": "Un chiffre"
+    },
+    "error": {
+      "length": "Le mot de passe doit contenir au moins {min} caractères.",
+      "letter": "Le mot de passe doit contenir au moins une lettre.",
+      "upper": "Le mot de passe doit contenir au moins une lettre majuscule.",
+      "lower": "Le mot de passe doit contenir au moins une lettre minuscule.",
+      "digit": "Le mot de passe doit contenir au moins un chiffre."
+    }
   }
 }

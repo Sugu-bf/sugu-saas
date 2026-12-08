@@ -78,11 +78,17 @@ export function useOrderAction() {
   });
 }
 
+/**
+ * The seller confirms handing an article to the courier. The pickup codes AND
+ * the order are read again: its journey and its next step move with the
+ * handoff (UAT-011: only the codes were, and the journey still asked for it).
+ */
 export function useConfirmHandoff(orderId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (itemId: string) => confirmItemHandoff(orderId, itemId),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.vendor.orderPickupCodes(orderId) }),
+    // Codes, detail, list and counters: everything read about orders.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [...queryKeys.vendor.all, "orders"] }),
   });
 }
 

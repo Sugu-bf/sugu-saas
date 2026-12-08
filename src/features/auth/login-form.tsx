@@ -7,6 +7,7 @@ import { ArrowLeft, Lock, LogIn, Mail, ShieldCheck } from "lucide-react";
 import { Alert, Button, FormField, Input, PasswordInput } from "@/design-system";
 import { useLogin, useVerifyOtp } from "@/features/auth";
 import { loginSchema, type AuthValidationKey, type LoginPayload } from "@/features/auth/schema";
+import { useHydrated } from "@/lib/utils/use-hydrated";
 import { OTP_LENGTH, OtpInput } from "./components/otp-input";
 
 const LINK = "rounded-compact font-medium text-primary underline underline-offset-2 hover:text-primary-hover";
@@ -23,6 +24,8 @@ export function LoginForm({ initialReason }: { initialReason?: string }) {
   const [serverError, setServerError] = useState<string | null>(null);
   const [sessionExpired, setSessionExpired] = useState(initialReason === "expired");
   const accountClosed = initialReason === "account_closed";
+  // Before hydration the form would be sent by the browser itself (UAT-004).
+  const hydrated = useHydrated();
 
   // 2FA state
   const [is2FA, setIs2FA] = useState(false);
@@ -106,7 +109,7 @@ export function LoginForm({ initialReason }: { initialReason?: string }) {
 
   if (is2FA) {
     return (
-      <form onSubmit={handleVerifyOtp} className="flex flex-col gap-4" noValidate>
+      <form method="post" onSubmit={handleVerifyOtp} className="flex flex-col gap-4" noValidate>
         <Alert tone="info" title={t("login.twoFactorTitle")}>
           {t.rich("common.codeSentTo", {
             target: identifier,
@@ -127,6 +130,7 @@ export function LoginForm({ initialReason }: { initialReason?: string }) {
           variant="primary"
           icon={ShieldCheck}
           loading={verifyOtpMutation.isPending}
+          disabled={!hydrated}
           className="h-touch w-full"
         >
           {t("login.verifyAndSignIn")}
@@ -147,7 +151,9 @@ export function LoginForm({ initialReason }: { initialReason?: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+    // POST, and no button before hydration: the e-mail and the password never
+    // travel in the address, its history or the server logs (UAT-004).
+    <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate aria-busy={!hydrated || undefined}>
       {sessionExpired && !serverError && (
         <Alert tone="warning" title={t("login.sessionExpiredTitle")}>
           {t("login.sessionExpiredText")}
@@ -176,7 +182,7 @@ export function LoginForm({ initialReason }: { initialReason?: string }) {
         </Link>
       </p>
 
-      <Button type="submit" variant="primary" icon={LogIn} loading={loginMutation.isPending} className="h-touch w-full">
+      <Button type="submit" variant="primary" icon={LogIn} loading={loginMutation.isPending} disabled={!hydrated} className="h-touch w-full">
         {t("common.signIn")}
       </Button>
 

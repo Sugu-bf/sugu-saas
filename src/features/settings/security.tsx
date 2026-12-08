@@ -10,6 +10,7 @@ import { api, apiRequest } from "@/lib/http/client";
 import { describeFailureWith } from "@/lib/http/failure";
 import { intlLocale } from "@/i18n/locales";
 import { LinkRow, SettingsPanel } from "./parts";
+import { passwordHint, passwordPolicyError } from "@/features/auth/password-policy";
 import { describeSettingsFailure } from "./use-draft";
 
 // ============================================================
@@ -48,10 +49,11 @@ export interface PasswordCardProps {
 
 const EMPTY_PASSWORD: PasswordValues = { current: "", next: "", confirmation: "" };
 
-function checkPassword(values: PasswordValues, t: (key: "currentRequired" | "tooShort" | "sameAsCurrent" | "mismatch") => string): Partial<Record<keyof PasswordValues, string>> {
+function checkPassword(values: PasswordValues, t: (key: "currentRequired" | "sameAsCurrent" | "mismatch") => string, locale: string): Partial<Record<keyof PasswordValues, string>> {
   const errors: Partial<Record<keyof PasswordValues, string>> = {};
   if (!values.current) errors.current = t("currentRequired");
-  if (values.next.length < 8) errors.next = t("tooShort");
+  const weak = passwordPolicyError(values.next, {}, locale);
+  if (weak) errors.next = weak;
   else if (values.next === values.current) errors.next = t("sameAsCurrent");
   if (values.confirmation !== values.next) errors.confirmation = t("mismatch");
   return errors;
@@ -74,7 +76,7 @@ export function PasswordCard({ changedAt, submit, fieldMap }: PasswordCardProps)
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (lock.current) return;
-    const local = checkPassword(values, (key) => t(`errors.${key}`));
+    const local = checkPassword(values, (key) => t(`errors.${key}`), locale);
     setErrors(local);
     setNotice(null);
     if (Object.keys(local).length > 0) return;
@@ -102,13 +104,13 @@ export function PasswordCard({ changedAt, submit, fieldMap }: PasswordCardProps)
 
   return (
     <SettingsPanel title={t("title")} description={changedAt ? t("changedOn", { date: formatWhen(changedAt, locale) }) : t("changeHint")}>
-      <form onSubmit={onSubmit} noValidate className="flex max-w-xl flex-col gap-4" aria-label={t("change")}>
+      <form method="post" onSubmit={onSubmit} noValidate className="flex max-w-xl flex-col gap-4" aria-label={t("change")}>
         {notice && <Alert tone="success" title={notice} />}
         <FormField label={t("current")} required error={errors.current}>
           <PasswordInput value={values.current} onChange={(event) => set("current", event.target.value)} autoComplete="current-password" />
         </FormField>
         <div className="grid gap-4 md:grid-cols-2">
-          <FormField label={t("next")} required hint={t("nextHint")} error={errors.next}>
+          <FormField label={t("next")} required hint={passwordHint({}, locale)} error={errors.next}>
             <PasswordInput value={values.next} onChange={(event) => set("next", event.target.value)} autoComplete="new-password" />
           </FormField>
           <FormField label={t("confirmation")} required error={errors.confirmation}>
@@ -279,7 +281,7 @@ export function LoginVerificationCard() {
               </div>
             </form>
           ) : (
-            <form onSubmit={submitPassword} noValidate className="flex flex-col gap-4">
+            <form method="post" onSubmit={submitPassword} noValidate className="flex flex-col gap-4">
               <FormField label={tc("passwordLabel")} required error={error}>
                 <PasswordInput value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" autoFocus />
               </FormField>

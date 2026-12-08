@@ -29,6 +29,7 @@ import {
   type StepDefinition,
 } from "@/design-system";
 import { ApiError } from "@/lib/http/api-error";
+import { isOutcomeUnknown } from "@/lib/http/failure";
 import type { ProductCategoryOption } from "../api";
 import { ProductImage, StockLine } from "../components/product-bits";
 import type { ProductDetail } from "../contract";
@@ -212,6 +213,7 @@ export interface ProductFormProps {
 export function ProductForm({ product, initialStep }: ProductFormProps) {
   const tc = useTranslations("vendorCatalog");
   const t = useTranslations("vendorCatalog.form");
+  const tErrors = useTranslations("errors");
   const describeFailure = useDescribeCatalogFailure();
   const router = useRouter();
   const editing = Boolean(product);
@@ -219,6 +221,9 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
   const [step, setStep] = useState(() => Math.max(0, STEPS.findIndex((item) => item.id === initialStep)));
   const [errors, setErrors] = useState<FormErrors>({});
   const [failure, setFailure] = useState<string | null>(null);
+  // The save got no answer (timeout, network): the product may exist. Retrying
+  // blindly could create it twice, so the seller is sent to check first (UAT-003).
+  const [unsure, setUnsure] = useState(false);
   const [running, setRunning] = useState<SaveIntent | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const steps = useRef<HTMLDivElement>(null);
@@ -272,6 +277,7 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
   function refuse(found: FormErrors, message: string | null = null) {
     setErrors(found);
     setFailure(message);
+    setUnsure(false);
     const steps = Object.keys(found).map(stepOfError);
     if (steps.length > 0 && !steps.includes(step)) setStep(Math.min(...steps));
     setMoves((count) => count + 1);
@@ -293,6 +299,7 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
     }
     setErrors({});
     setFailure(null);
+    setUnsure(false);
     setStep(target);
     setMoves((count) => count + 1);
   }
@@ -320,12 +327,21 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
     setRunning(intent);
     setErrors({});
     setFailure(null);
+    setUnsure(false);
 
     let id: string;
     try {
       id = await save.mutateAsync({ body: buildProductBody(form, editing ? "update" : "create"), id: product?.id });
     } catch (error) {
       setRunning(null);
+      if (isOutcomeUnknown(error)) {
+        // Never « not saved »: the server may have finished after the wait.
+        setErrors({});
+        setFailure(null);
+        setUnsure(true);
+        setMoves((count) => count + 1);
+        return;
+      }
       const fields = serverErrors(error);
       refuse(fields, Object.keys(fields).length > 0 ? null : t("feedback.notSaved", { reason: describeFailure(error).message }));
       return;
@@ -342,7 +358,7 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
       toast.success(t("feedback.submitted"));
     } catch (error) {
       // Saved, but not queued: the product page says why and offers to retry.
-      toast.error(t("feedback.savedNotSubmitted", { reason: describeFailure(error).message }));
+      toast.error(isOutcomeUnknown(error) ? t("feedback.submitUncertain") : t("feedback.savedNotSubmitted", { reason: describeFailure(error).message }));
     }
     router.push(`/vendor/products/${id}`);
   }
@@ -403,8 +419,17 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
         {t("stepper.heading", { number: step + 1, total: STEPS.length, name: stepName(t, STEPS[step].id) })}
       </h2>
 
-      {(failure || errorCount > 0) && (
+      {(failure || unsure || errorCount > 0) && (
         <div className="flex flex-col gap-3" role="alert">
+          {unsure && (
+            <Alert tone="warning" title={t("unsure.title")}>
+              {tErrors("failure.uncertain")}{" "}
+              <Link href={product ? `/vendor/products/${product.id}` : "/vendor/products"} className="font-medium underline underline-offset-2">
+                {product ? t("unsure.viewProduct") : t("unsure.viewList")}
+              </Link>
+              {product ? "" : t("unsure.draftMaybe")}
+            </Alert>
+          )}
           {failure && (
             <Alert tone="danger" title={t("summary.failed")}>
               {failure}

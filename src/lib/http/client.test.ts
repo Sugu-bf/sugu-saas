@@ -4,7 +4,7 @@ vi.hoisted(() => {
   process.env.NEXT_PUBLIC_API_BASE_URL = "https://api.example.test/api/v1";
 });
 
-import { api, apiFetch, apiUrl } from "./client";
+import { MUTATION_TIMEOUT_MS, READ_TIMEOUT_MS, api, apiFetch, apiUrl } from "./client";
 import { ApiError } from "./api-error";
 
 interface Seen {
@@ -76,5 +76,48 @@ describe("central HTTP client — browser side", () => {
     expect(error).toBeInstanceOf(ApiError);
     expect(error.status).toBe(status);
     expect(error.message).toBe("refus");
+  });
+});
+
+// UAT-003, UAT-010, UAT-012: a change given up at 15 s while the API finished it at 22 s.
+describe("central HTTP client — how long it waits", () => {
+  /** A request that answers only when aborted. */
+  function hang() {
+    globalThis.fetch = ((_input: RequestInfo | URL, init: RequestInit = {}) =>
+      new Promise((_resolve, reject) => {
+        init.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+      })) as typeof fetch;
+  }
+
+  afterEach(() => vi.useRealTimers());
+
+  it("waits longer for a change than the relay does (60 s)", () => {
+    expect(READ_TIMEOUT_MS).toBe(15_000);
+    expect(MUTATION_TIMEOUT_MS).toBeGreaterThan(60_000);
+  });
+
+  it("does not give up a change at 15 s, and marks its timeout as uncertain", async () => {
+    vi.useFakeTimers();
+    hang();
+    let settled = false;
+    const result = api.post("agency/deliveries/d1/assign", { courier_user_id: 7 }).catch((e: unknown) => e).finally(() => (settled = true));
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(MUTATION_TIMEOUT_MS);
+    const error = (await result) as ApiError;
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error.code).toBe("TIMEOUT");
+    expect(error.method).toBe("POST");
+    expect(error.isOutcomeUnknown).toBe(true);
+  });
+
+  it("gives up a read at 15 s, which is never uncertain", async () => {
+    vi.useFakeTimers();
+    hang();
+    const result = api.get("sellers/orders", { retries: 0 }).catch((e: unknown) => e);
+    await vi.advanceTimersByTimeAsync(READ_TIMEOUT_MS);
+    const error = (await result) as ApiError;
+    expect(error.code).toBe("TIMEOUT");
+    expect(error.isOutcomeUnknown).toBe(false);
   });
 });

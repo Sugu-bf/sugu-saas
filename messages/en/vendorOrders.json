@@ -31,7 +31,19 @@
     "stepOf": "Step {done} of {total}",
     "progressLabel": "Order progress",
     "next": "Next step: {title}.",
-    "stepsLabel": "Order steps"
+    "stepsLabel": "Order steps",
+    "autoConfirmed": {
+      "title": "Order confirmed automatically",
+      "summary": "Order confirmed automatically (cash on delivery). Check that the items are available while preparing the parcel."
+    },
+    "handoffConfirmed": "You confirmed handing the parcel to the courier.",
+    "returning": {
+      "state": "Return in progress",
+      "currentTitle": "Parcel on its way back to your shop",
+      "currentSummary": "The parcel was not handed to the customer: it is coming back to your shop.",
+      "nextTitle": "Confirm the return was received",
+      "nextSummary": "To do as soon as the parcel is back in your shop."
+    }
   },
   "transitions": {
     "confirm": {
@@ -349,6 +361,7 @@
     "forbidden": "Access denied",
     "loadError": "The order could not be loaded",
     "back": "Back to orders",
-    "loading": "Loading order…"
+    "loading": "Loading order…",
+    "articleReference": "Ref. {sku}"
   }
 }

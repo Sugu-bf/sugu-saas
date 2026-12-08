@@ -429,7 +429,8 @@
       "draftSaved": "Draft saved.",
       "changesSaved": "Changes saved.",
       "submitted": "Product submitted for review.",
-      "savedNotSubmitted": "The product is saved, but could not be submitted. {reason}"
+      "savedNotSubmitted": "The product is saved, but could not be submitted. {reason}",
+      "submitUncertain": "The product is saved. Its submission for review may have gone through: check its status before submitting it again."
     },
     "aside": {
       "label": "Product preview",
@@ -684,6 +685,12 @@
       "cancel": "Cancel",
       "apply": "Apply",
       "save": "Save"
+    },
+    "unsure": {
+      "title": "Save to check",
+      "viewProduct": "View the product page",
+      "viewList": "View the product list",
+      "draftMaybe": ": a draft with this name may already be there."
     }
   }
 }

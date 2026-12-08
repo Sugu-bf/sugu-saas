@@ -56,13 +56,11 @@
       "changeHint": "Changez-le si vous pensez qu'il est connu d'un tiers.",
       "current": "Mot de passe actuel",
       "next": "Nouveau mot de passe",
-      "nextHint": "8 caractères au moins.",
       "confirmation": "Confirmation",
       "changedToast": "Mot de passe modifié.",
       "changedNotice": "Votre mot de passe a été modifié. Vos autres sessions ont été déconnectées.",
       "errors": {
         "currentRequired": "Saisissez votre mot de passe actuel.",
-        "tooShort": "Au moins 8 caractères.",
         "sameAsCurrent": "Choisissez un mot de passe différent de l'actuel.",
         "mismatch": "Les deux saisies ne correspondent pas."
       }

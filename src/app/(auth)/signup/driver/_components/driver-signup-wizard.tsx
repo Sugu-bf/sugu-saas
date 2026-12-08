@@ -3,7 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -34,8 +34,10 @@ import {
 import { useLogout } from "@/features/auth";
 import { AuthCard } from "@/features/auth/components/auth-frame";
 import { OTP_LENGTH, OtpInput } from "@/features/auth/components/otp-input";
+import { passwordCriteria, passwordPolicyError } from "@/features/auth/password-policy";
 import { COURIER_FILE_PATH, courierCanWork, homePathFor } from "@/lib/auth/session-user";
 import { queryKeys } from "@/lib/query";
+import { useHydrated } from "@/lib/utils/use-hydrated";
 
 type Step = "CODE" | "PERSONAL" | "VERIFY_EMAIL" | "VEHICLE" | "DOCUMENTS" | "PENDING";
 
@@ -76,6 +78,7 @@ const FILE_INPUT = cn(
  */
 export function DriverSignupWizard() {
   const t = useTranslations("auth");
+  const locale = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
@@ -127,9 +130,9 @@ export function DriverSignupWizard() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [gender, setGender] = useState("");
 
-  const hasMinChars = password.length >= 8;
-  const hasUppercase = /[A-Z]/.test(password);
-  const hasNumber = /[0-9]/.test(password);
+  // The courier sign-up rule (CourierSignupController): 8 characters, both cases, a digit.
+  const criteria = passwordCriteria(password, { mixedCase: true }, locale);
+  const hydrated = useHydrated();
 
   const [courierId, setCourierId] = useState("");
   // The session lives in an httpOnly cookie set by the register route; the
@@ -144,6 +147,11 @@ export function DriverSignupWizard() {
     }
     if (!firstName || !lastName || !phone || !email || !password) {
       setRegisterError(t("driver.errors.requiredFields"));
+      return;
+    }
+    const weak = passwordPolicyError(password, { mixedCase: true }, locale);
+    if (weak) {
+      setRegisterError(weak);
       return;
     }
     setRegisterError("");
@@ -333,7 +341,7 @@ export function DriverSignupWizard() {
         title={t("driver.code.title")}
         description={t("driver.code.description")}
       >
-        <form onSubmit={handleNextToPersonal} className="flex flex-col gap-4" noValidate>
+        <form method="post" onSubmit={handleNextToPersonal} className="flex flex-col gap-4" noValidate>
           <FormField
             label={t("driver.code.label")}
             id="recruitment-code"
@@ -353,7 +361,7 @@ export function DriverSignupWizard() {
               className="font-medium tracking-wide uppercase"
             />
           </FormField>
-          <Button type="submit" variant="primary" trailingIcon={ArrowRight} loading={isVerifying} className="h-touch w-full">
+          <Button type="submit" variant="primary" trailingIcon={ArrowRight} loading={isVerifying} disabled={!hydrated} className="h-touch w-full">
             {t("driver.code.submit")}
           </Button>
           <Button asChild variant="quiet" icon={ArrowLeft} className="w-full">
@@ -372,7 +380,7 @@ export function DriverSignupWizard() {
         title={t("driver.personal.title")}
         description={t("driver.personal.description")}
       >
-        <form onSubmit={handleRegisterUser} className="flex flex-col gap-4" noValidate>
+        <form method="post" onSubmit={handleRegisterUser} className="flex flex-col gap-4" noValidate>
           {agencyName && (
             <Alert tone="success" title={t("driver.personal.agency", { name: agencyName })}>
               {t("driver.personal.codeVerified")}
@@ -426,9 +434,11 @@ export function DriverSignupWizard() {
             <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
           </FormField>
           <ul className="-mt-2 flex flex-col gap-1 text-meta text-foreground-muted" aria-label={t("driver.personal.criteriaLabel")}>
-            <Criterion met={hasMinChars}>{t("driver.personal.minChars")}</Criterion>
-            <Criterion met={hasUppercase}>{t("driver.personal.uppercase")}</Criterion>
-            <Criterion met={hasNumber}>{t("driver.personal.digit")}</Criterion>
+            {criteria.map((criterion) => (
+              <Criterion key={criterion.key} met={criterion.met}>
+                {criterion.label}
+              </Criterion>
+            ))}
           </ul>
 
           <FormField label={t("common.confirmPasswordLabel")} id="password-confirmation" required>
@@ -441,7 +451,7 @@ export function DriverSignupWizard() {
 
           {registerError && <Alert tone="danger" title={registerError} />}
 
-          <Button type="submit" variant="primary" icon={UserPlus} loading={isRegistering} className="h-touch w-full">
+          <Button type="submit" variant="primary" icon={UserPlus} loading={isRegistering} disabled={!hydrated} className="h-touch w-full">
             {t("common.createAccount")}
           </Button>
           <Button variant="quiet" icon={ArrowLeft} onClick={() => setStep("CODE")} disabled={isRegistering} className="w-full">

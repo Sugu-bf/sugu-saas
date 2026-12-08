@@ -31,7 +31,19 @@
     "stepOf": "Étape {done} sur {total}",
     "progressLabel": "Progression de la commande",
     "next": "Prochaine étape : {title}.",
-    "stepsLabel": "Étapes de la commande"
+    "stepsLabel": "Étapes de la commande",
+    "autoConfirmed": {
+      "title": "Commande confirmée automatiquement",
+      "summary": "Commande confirmée automatiquement (paiement à la livraison). Vérifiez la disponibilité des articles en préparant le colis."
+    },
+    "handoffConfirmed": "Vous avez confirmé la remise du colis au coursier.",
+    "returning": {
+      "state": "Retour en cours",
+      "currentTitle": "Colis en retour vers votre boutique",
+      "currentSummary": "Le colis n'a pas été remis au client : il revient vers votre boutique.",
+      "nextTitle": "Confirmer la réception du retour",
+      "nextSummary": "À faire dès que le colis est de retour dans votre boutique."
+    }
   },
   "transitions": {
     "confirm": {
@@ -349,6 +361,7 @@
     "forbidden": "Accès refusé",
     "loadError": "La commande n'a pas pu être chargée",
     "back": "Retour aux commandes",
-    "loading": "Chargement de la commande…"
+    "loading": "Chargement de la commande…",
+    "articleReference": "Réf. {sku}"
   }
 }

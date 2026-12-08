@@ -24,7 +24,8 @@
     "validation": "Some information is incorrect.",
     "refused": "This action is not possible right now.",
     "throttled": "Too many requests in a short time. Wait a minute, then try again.",
-    "server": "The server ran into a problem. Try again in a moment."
+    "server": "The server ran into a problem. Try again in a moment.",
+    "uncertain": "The server is slow to respond. The operation may have gone through: check before trying again."
   },
   "settings": {
     "validation": "Some information needs to be corrected.",
@@ -36,5 +37,23 @@
     "loadNetwork": "The connection was interrupted. Check your network, then try again.",
     "loadForbidden": "Your account does not have access to these settings.",
     "loadFailed": "Your settings could not be loaded. Try again in a moment."
+  },
+  "password": {
+    "hint": "At least {min} characters, including a letter and a number.",
+    "hintMixedCase": "At least {min} characters, including an uppercase letter, a lowercase letter and a number.",
+    "criteria": {
+      "length": "At least {min} characters",
+      "letter": "One letter",
+      "upper": "One uppercase letter",
+      "lower": "One lowercase letter",
+      "digit": "One number"
+    },
+    "error": {
+      "length": "The password must contain at least {min} characters.",
+      "letter": "The password must contain at least one letter.",
+      "upper": "The password must contain at least one uppercase letter.",
+      "lower": "The password must contain at least one lowercase letter.",
+      "digit": "The password must contain at least one number."
+    }
   }
 }

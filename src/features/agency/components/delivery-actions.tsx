@@ -7,7 +7,8 @@ import { Ban, Check, CircleAlert, PackageCheck, Truck, Undo2, type LucideIcon } 
 import { Button, ConfirmDialog, Dialog, DialogClose, DialogContent, FormField, Input, Textarea } from "@/design-system";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { deliveryLabel, type DeliveryRow } from "../deliveries/contract";
-import { useDeliveryAction } from "../deliveries/hooks";
+import { useCheckDeliveryAction, useDeliveryAction } from "../deliveries/hooks";
+import { isOutcomeUnknown } from "@/lib/http/failure";
 import { describeAgencyFailure } from "../errors";
 import { agencyText } from "../i18n";
 import { useOneAtATime } from "../single-flight";
@@ -163,6 +164,7 @@ export function DeliveryActionDialogs({ intent, onClose, onDone }: DeliveryActio
   const t = useTranslations("agency.deliveryActions");
   const locale = useLocale();
   const action = useDeliveryAction();
+  const check = useCheckDeliveryAction();
 
   const delivery = intent?.delivery ?? null;
   const name = deliveryLabel(delivery?.reference ?? null, locale);
@@ -176,12 +178,16 @@ export function DeliveryActionDialogs({ intent, onClose, onDone }: DeliveryActio
     if (!intent) return;
     try {
       await action.mutateAsync(request);
-      toast.success(done);
-      onDone?.(intent);
     } catch (error) {
-      toast.error(describeAgencyFailure(error, locale).message);
-      throw error;
+      // No answer is not a refusal: the delivery is read again, and a change
+      // that shows on it is a success, the dialog closes (UAT-010).
+      if (!(isOutcomeUnknown(error) && (await check(request)))) {
+        toast.error(describeAgencyFailure(error, locale).message);
+        throw error;
+      }
     }
+    toast.success(done);
+    onDone?.(intent);
   });
 
   /** The same, for a form inside a dialog: closes it on success, leaves it open on a refusal. */

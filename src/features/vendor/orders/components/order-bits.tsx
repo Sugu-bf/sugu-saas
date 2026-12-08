@@ -18,6 +18,12 @@ function parse(iso: string | null): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
+/** Under the name of an article: what to prepare exactly, « Taille : M · Réf. TS-M » (UAT-015). */
+export function articleDetail(item: { variant: string | null; sku?: string | null }, t: OrdersT): string | null {
+  const parts = [item.variant, item.sku ? t("detail.articleReference", { sku: item.sku }) : null].filter(Boolean);
+  return parts.length > 0 ? parts.join(" · ") : null;
+}
+
 /** "08 oct. 2026, 09:30", or a dash when the backend sent no usable date. */
 export function formatOrderDateTime(iso: string | null, locale = "fr"): string {
   const date = parse(iso);

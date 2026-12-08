@@ -429,7 +429,8 @@
       "draftSaved": "Brouillon enregistré.",
       "changesSaved": "Modifications enregistrées.",
       "submitted": "Produit soumis à validation.",
-      "savedNotSubmitted": "Le produit est enregistré, mais n'a pas pu être soumis. {reason}"
+      "savedNotSubmitted": "Le produit est enregistré, mais n'a pas pu être soumis. {reason}",
+      "submitUncertain": "Le produit est enregistré. Sa soumission à validation a peut-être abouti : vérifiez son statut avant de la relancer."
     },
     "aside": {
       "label": "Aperçu du produit",
@@ -684,6 +685,12 @@
       "cancel": "Annuler",
       "apply": "Appliquer",
       "save": "Enregistrer"
+    },
+    "unsure": {
+      "title": "Enregistrement à vérifier",
+      "viewProduct": "Voir la fiche du produit",
+      "viewList": "Voir la liste des produits",
+      "draftMaybe": " : un brouillon à ce nom y figure peut-être déjà."
     }
   }
 }

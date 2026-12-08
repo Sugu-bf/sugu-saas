@@ -236,6 +236,8 @@ const trackingSchema = z.object({
   next: z.number().int().nonnegative().nullable(),
   /** Null for an order that ended on an exception. */
   progress: z.object({ done: z.number().int().nonnegative(), total: z.number().int().nonnegative() }).nullable(),
+  /** The deliveries of the order and where each stands (`returning`…), on a backend that sends them. */
+  shipments: z.array(z.object({ status: nullableString }).passthrough()).nullish().catch(null),
 });
 export type OrderTracking = z.infer<typeof trackingSchema>;
 
@@ -265,6 +267,15 @@ const rawDetailSchema = z.object({
         total: amount,
         image: nullableString,
         storeId: nullableString,
+        /** Reference of the article; absent on an older backend. */
+        sku: nullableString,
+        /** The seller's confirmation of this line (COD Mixte), on a backend that sends it. */
+        confirmation: z
+          .object({ status: nullableString, confirmed_at: nullableString, confirmedAt: nullableString })
+          .partial()
+          .passthrough()
+          .nullish()
+          .catch(null),
       }),
     )
     .default([]),
@@ -276,7 +287,14 @@ const rawDetailSchema = z.object({
     total: amount,
     orderTotal: amount.nullish(),
     paymentStatus: nullableString,
+    /** « Cash (COD) » or « Mobile Money » (SellerOrderService). */
+    paymentMethod: nullableString,
   }),
+  // How the order is paid and who confirmed it, on a backend that sends them (as in the list).
+  is_cod: z.boolean().nullish(),
+  cod_flow_type: nullableString,
+  vendor_confirmed_at: nullableString,
+  vendor_confirmed_items_count: z.number().int().nonnegative().nullish(),
   canonical_timeline: z.array(timelineStepSchema).nullish(),
   tracking: trackingSchema.nullish(),
   cod_mixte: z
@@ -320,7 +338,10 @@ const rawDetailSchema = z.object({
 export interface OrderDetailItem {
   id: string;
   name: string;
+  /** « Taille : M »; null for an article sold without option (the backend says « Standard »). */
   variant: string | null;
+  /** Reference of the article; null when the backend sends none. */
+  sku: string | null;
   quantity: number;
   unitPriceFrancs: MoneyFrancs;
   lineTotalFrancs: MoneyFrancs;
@@ -368,6 +389,14 @@ export interface OrderDetail {
   };
   paymentStatus: string | null;
   codMixte: OrderCodMixte | null;
+  /**
+   * A cash-on-delivery order confirmed at checkout, without the seller (legacy
+   * COD, PlaceOrderAction): its « confirmed » step is not a confirmation of
+   * the articles by the seller (UAT-009).
+   */
+  confirmedAutomatically: boolean;
+  /** A delivery of the order is on its way back to the boutique (shipment `returning`). */
+  returning: boolean;
   delivery: {
     /** `pickup` (counter sale) or `shipping`, for a manual sale. */
     method: string | null;
@@ -417,8 +446,14 @@ export function deriveActionsFromRules(order: {
 
 /** The backend answers "Standard" when an item has no option: that is not a variant. */
 function variantOf(value: string | null): string | null {
-  return value && value !== "Standard" ? value : null;
+  const label = value?.trim();
+  return label && label.toLowerCase() !== "standard" ? label : null;
 }
+
+type RawItemConfirmation = z.infer<typeof rawDetailSchema>["items"][number]["confirmation"];
+
+const confirmedByVendor = (confirmation: RawItemConfirmation) =>
+  Boolean(confirmation && (confirmation.status === "confirmed" || confirmation.confirmed_at || confirmation.confirmedAt));
 
 export function parseOrderDetail(raw: unknown): OrderDetail {
   const order = rawDetailSchema.parse(raw);
@@ -460,6 +495,16 @@ export function parseOrderDetail(raw: unknown): OrderDetail {
   const courier = order.delivery?.courier ?? order.parties?.driver ?? null;
   const hasShipment = Boolean(order.delivery?.shipmentStatus || order.delivery?.partner || courier);
 
+  // The detail says COD by its payment method; a newer backend also says it as the list does.
+  const isCod = order.is_cod ?? order.pricing.paymentMethod === "Cash (COD)";
+  const isCodMixte = order.cod_flow_type === "mixte" || Boolean(order.cod_mixte?.isCodMixte);
+  const vendorConfirmed =
+    Boolean(order.vendor_confirmed_at) ||
+    (order.vendor_confirmed_items_count ?? 0) > 0 ||
+    Boolean(cod?.vendorConfirmedAt) ||
+    order.items.some((item) => confirmedByVendor(item.confirmation));
+  const actions = order.actions ?? deriveActionsFromRules({ status: order.statusCode, isDirect, hasShipment, codMixte: cod });
+
   return {
     id: order.id,
     reference: order.reference,
@@ -471,6 +516,7 @@ export function parseOrderDetail(raw: unknown): OrderDetail {
       id: item.id,
       name: item.name ?? "Article",
       variant: variantOf(item.variant),
+      sku: item.sku,
       quantity: item.quantity,
       unitPriceFrancs: asFrancs(item.price),
       lineTotalFrancs: asFrancs(item.total),
@@ -487,6 +533,11 @@ export function parseOrderDetail(raw: unknown): OrderDetail {
     },
     paymentStatus: order.pricing.paymentStatus,
     codMixte: cod,
+    confirmedAutomatically: isCod && !isCodMixte && !isDirect && !vendorConfirmed,
+    returning:
+      actions.confirmReturn ||
+      order.delivery?.shipmentStatus === "returning" ||
+      Boolean(order.tracking?.shipments?.some((shipment) => shipment.status === "returning")),
     delivery: {
       method: order.delivery?.method ?? null,
       address,
@@ -497,7 +548,7 @@ export function parseOrderDetail(raw: unknown): OrderDetail {
     },
     timeline: order.canonical_timeline ?? [],
     tracking: order.tracking ?? null,
-    actions: order.actions ?? deriveActionsFromRules({ status: order.statusCode, isDirect, hasShipment, codMixte: cod }),
+    actions,
     actionsSource: order.actions ? "server" : "rules",
   };
 }

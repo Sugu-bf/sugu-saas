@@ -116,7 +116,7 @@ export function ClosingPanel({ checkPath, submit, consequences }: ClosingPanelPr
         </Alert>
       ) : null}
 
-      <form onSubmit={prepare} noValidate className="flex max-w-xl flex-col gap-4" aria-label={t("title")}>
+      <form method="post" onSubmit={prepare} noValidate className="flex max-w-xl flex-col gap-4" aria-label={t("title")}>
         <FormField label={t("passwordLabel")} required error={errors.password} disabled={blocked}>
           <PasswordInput value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" />
         </FormField>

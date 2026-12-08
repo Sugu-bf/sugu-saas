@@ -6,7 +6,8 @@ import { toast } from "sonner";
 import { Send } from "lucide-react";
 import { Button, Dialog, DialogClose, DialogContent, EmptyState, ErrorState, Money, Skeleton, cn } from "@/design-system";
 import { deliveryLabel } from "../deliveries/contract";
-import { useDeliveries, useDeliveryAction } from "../deliveries/hooks";
+import { isOutcomeUnknown } from "@/lib/http/failure";
+import { useCheckDeliveryAction, useDeliveries, useDeliveryAction } from "../deliveries/hooks";
 import { describeAgencyFailure } from "../errors";
 import { useOneAtATime } from "../single-flight";
 import { formatDayTime } from "../format";
@@ -38,6 +39,7 @@ function AssignDeliveryPanel({ courier, action, close }: { courier: AssignDelive
   const locale = useLocale();
   const groupName = useId();
   const [chosen, setChosen] = useState<string | null>(null);
+  const check = useCheckDeliveryAction();
   const waiting = useDeliveries({ scope: "to_assign", sort: "created_at", direction: "asc", page: 1, pageSize: 50 });
 
   const rows = waiting.data?.rows ?? [];
@@ -45,13 +47,18 @@ function AssignDeliveryPanel({ courier, action, close }: { courier: AssignDelive
 
   const confirm = useOneAtATime(async () => {
     if (!selected || !courier) return;
+    const request = { type: "assign", id: selected.id, courierUserId: courier.userId } as const;
     try {
-      await action.mutateAsync({ type: "assign", id: selected.id, courierUserId: courier.userId });
-      toast.success(t("done", { name: deliveryLabel(selected.reference, locale), courier: courier.name }));
-      close();
+      await action.mutateAsync(request);
     } catch (error) {
-      toast.error(describeAgencyFailure(error, locale).message);
+      // No answer: the delivery is read again; given to this courier, it is done (UAT-010).
+      if (!(isOutcomeUnknown(error) && (await check(request)))) {
+        toast.error(describeAgencyFailure(error, locale).message);
+        return;
+      }
     }
+    toast.success(t("done", { name: deliveryLabel(selected.reference, locale), courier: courier.name }));
+    close();
   });
 
   return (

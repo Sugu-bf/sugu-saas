@@ -3,12 +3,14 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, KeyRound, Loader2, Lock, RefreshCw, Send } from "lucide-react";
 import { Alert, Button, FormField, PasswordInput } from "@/design-system";
 import { postLoginPath } from "@/lib/auth/session-user";
 import { queryKeys } from "@/lib/query";
+import { useHydrated } from "@/lib/utils/use-hydrated";
+import { passwordHint, passwordPolicyError } from "./password-policy";
 import { userSchema } from "./schema";
 
 interface Props {
@@ -27,6 +29,7 @@ const LINK = "rounded-compact font-medium text-primary underline underline-offse
 /** First access: the link received by e-mail lets the owner choose a password. Needs no session. */
 export function SetPasswordForm({ token, email }: Props) {
   const t = useTranslations("auth");
+  const locale = useLocale();
   const router = useRouter();
   const qc = useQueryClient();
   const incomplete = !token || !email;
@@ -37,6 +40,7 @@ export function SetPasswordForm({ token, email }: Props) {
   const [success, setSuccess] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const hydrated = useHydrated();
 
   // Verify the link on mount (and on retry).
   useEffect(() => {
@@ -76,7 +80,10 @@ export function SetPasswordForm({ token, email }: Props) {
     // Client validation
     const newErrors: Record<string, string> = {};
     if (!password) newErrors.password = t("validation.passwordRequired");
-    else if (password.length < 8) newErrors.password = t("validation.passwordMin8");
+    else {
+      const weak = passwordPolicyError(password, {}, locale);
+      if (weak) newErrors.password = weak;
+    }
     if (!passwordConfirmation) newErrors.password_confirmation = t("validation.confirmRequired");
     else if (password !== passwordConfirmation)
       newErrors.password_confirmation = t("validation.passwordMismatch");
@@ -196,7 +203,7 @@ export function SetPasswordForm({ token, email }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+    <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
       <div className="rounded-control border border-border bg-surface-subtle px-3 py-2">
         <p className="text-meta text-foreground-muted">{t("setPassword.account")}</p>
         <p className="text-body font-medium break-all text-foreground">{email}</p>
@@ -207,7 +214,7 @@ export function SetPasswordForm({ token, email }: Props) {
       <FormField
         label={t("common.newPasswordLabel")}
         id="password"
-        hint={t("common.passwordHint")}
+        hint={passwordHint({}, locale)}
         error={errors.password}
         required
       >
@@ -223,7 +230,7 @@ export function SetPasswordForm({ token, email }: Props) {
         <PasswordInput name="password_confirmation" autoComplete="new-password" leadingIcon={Lock} />
       </FormField>
 
-      <Button type="submit" variant="primary" icon={KeyRound} loading={loading} className="h-touch w-full">
+      <Button type="submit" variant="primary" icon={KeyRound} loading={loading} disabled={!hydrated} className="h-touch w-full">
         {t("setPassword.submit")}
       </Button>
 

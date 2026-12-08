@@ -56,13 +56,11 @@
       "changeHint": "Change it if you think someone else knows it.",
       "current": "Current password",
       "next": "New password",
-      "nextHint": "At least 8 characters.",
       "confirmation": "Confirm password",
       "changedToast": "Password changed.",
       "changedNotice": "Your password has been changed. Your other sessions have been signed out.",
       "errors": {
         "currentRequired": "Enter your current password.",
-        "tooShort": "At least 8 characters.",
         "sameAsCurrent": "Choose a password different from your current one.",
         "mismatch": "The two entries do not match."
       }

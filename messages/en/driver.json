@@ -164,7 +164,8 @@
       "mobileMoneyPaid": "Paid by mobile money",
       "codMixte": "COD Mixte: the customer pays by mobile money",
       "prepaid": "Already paid: nothing to collect",
-      "online": "Paid online: nothing to collect"
+      "online": "Paid online: nothing to collect",
+      "codCollected": "Collected (COD)"
     },
     "action": {
       "accept": "Accept",
@@ -199,7 +200,8 @@
       "CLIENT_REFUSED": "The customer refuses the parcel",
       "OUT_OF_COVERAGE": "Address outside my area",
       "RESCHEDULED": "The customer asks for another day"
-    }
+    },
+    "articleReference": "Ref. {sku}"
   },
   "missionDetail": {
     "back": "Back to missions",

@@ -50,7 +50,13 @@ export function pickupLine(mission: Pick<Mission, "pickup" | "pickedAt">, t: Dri
  * What the courier takes at the door, and what the trip is, when the server
  * knows it. A distance or a duration nobody measured is not written.
  */
-export function MissionMoney({ mission, className }: { mission: Pick<Mission, "paymentMode" | "cashToCollect" | "codMixte" | "orderTotal" | "distanceKm" | "durationMin">; className?: string }) {
+export function MissionMoney({
+  mission,
+  className,
+}: {
+  mission: Pick<Mission, "paymentMode" | "cashToCollect" | "codMixte" | "orderTotal" | "distanceKm" | "durationMin"> & Partial<Pick<Mission, "stage" | "deliveredAt" | "paymentStatus">>;
+  className?: string;
+}) {
   const t = useTranslations("driver");
   const locale = useLocale();
   const { amount, label } = collectionOf(mission, t);

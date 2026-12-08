@@ -2,18 +2,22 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, KeyRound, Lock, LogIn, Mail, Send } from "lucide-react";
 import { Alert, Button, FormField, Input, PasswordInput } from "@/design-system";
+import { useHydrated } from "@/lib/utils/use-hydrated";
 import { OTP_LENGTH, OtpInput } from "./components/otp-input";
+import { passwordHint, passwordPolicyError } from "./password-policy";
 
 export function ForgotPasswordForm() {
   const t = useTranslations("auth");
+  const locale = useLocale();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [emailError, setEmailError] = useState<string | null>(null);
   const [passwordErrors, setPasswordErrors] = useState<Record<string, string>>({});
+  const hydrated = useHydrated();
 
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -71,7 +75,10 @@ export function ForgotPasswordForm() {
     const newErrors: Record<string, string> = {};
     if (!code || code.length !== OTP_LENGTH) newErrors.code = t("validation.codeSixDigits");
     if (!password) newErrors.password = t("validation.passwordRequired");
-    else if (password.length < 8) newErrors.password = t("validation.passwordMin8");
+    else {
+      const weak = passwordPolicyError(password, {}, locale);
+      if (weak) newErrors.password = weak;
+    }
     if (!passwordConfirmation) newErrors.password_confirmation = t("validation.confirmRequired");
     else if (password !== passwordConfirmation)
       newErrors.password_confirmation = t("validation.passwordMismatch");
@@ -133,7 +140,7 @@ export function ForgotPasswordForm() {
 
   if (step === 2) {
     return (
-      <form onSubmit={handleResetPassword} className="flex flex-col gap-4" noValidate>
+      <form method="post" onSubmit={handleResetPassword} className="flex flex-col gap-4" noValidate>
         <Alert tone="info" title={t("forgot.codeSentTitle")}>
           {t.rich("forgot.codeSentText", {
             email,
@@ -149,7 +156,7 @@ export function ForgotPasswordForm() {
         <FormField
           label={t("common.newPasswordLabel")}
           id="password"
-          hint={t("common.passwordHint")}
+          hint={passwordHint({}, locale)}
           error={passwordErrors.password}
           required
         >
@@ -177,7 +184,7 @@ export function ForgotPasswordForm() {
           />
         </FormField>
 
-        <Button type="submit" variant="primary" icon={KeyRound} loading={loading} className="h-touch w-full">
+        <Button type="submit" variant="primary" icon={KeyRound} loading={loading} disabled={!hydrated} className="h-touch w-full">
           {t("forgot.resetSubmit")}
         </Button>
         <Button
@@ -196,7 +203,7 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <form onSubmit={handleSendCode} className="flex flex-col gap-4" noValidate>
+    <form method="post" onSubmit={handleSendCode} className="flex flex-col gap-4" noValidate>
       {serverError && <Alert tone="danger" title={serverError} />}
 
       <FormField label={t("common.emailLabel")} id="email" error={emailError} required>
@@ -212,7 +219,7 @@ export function ForgotPasswordForm() {
         />
       </FormField>
 
-      <Button type="submit" variant="primary" icon={Send} loading={loading} className="h-touch w-full">
+      <Button type="submit" variant="primary" icon={Send} loading={loading} disabled={!hydrated} className="h-touch w-full">
         {t("forgot.sendCode")}
       </Button>
       <Button asChild variant="quiet" icon={ArrowLeft} className="w-full">

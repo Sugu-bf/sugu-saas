@@ -3,16 +3,18 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, MailCheck } from "lucide-react";
 import { Alert, Button, FormField, Input, PasswordInput, Stepper } from "@/design-system";
 import { AuthCard } from "@/features/auth/components/auth-frame";
 import { OTP_LENGTH, OtpInput } from "@/features/auth/components/otp-input";
+import { passwordHint, passwordPolicyError } from "@/features/auth/password-policy";
 import { registerLanabaga, verifyEmailOtp } from "@/features/auth/service";
 import { PhoneInput } from "@/features/lanaya/components/network";
 import { LANABAGA_FILE_PATH } from "@/lib/auth/session-user";
 import { queryKeys } from "@/lib/query";
+import { useHydrated } from "@/lib/utils/use-hydrated";
 
 // ============================================================
 // Devenir Lanabaga — a new SUGU account and its draft application.
@@ -31,11 +33,14 @@ type Fields = "first_name" | "last_name" | "phone" | "email" | "password" | "con
 
 export function LanabagaSignup() {
   const t = useTranslations("auth");
+  const locale = useLocale();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [step, setStep] = useState<"account" | "email">("account");
   const [values, setValues] = useState<Record<Fields, string>>({ first_name: "", last_name: "", phone: "", email: "", password: "", confirm: "", city: "" });
   const [errors, setErrors] = useState<Partial<Record<Fields, string>>>({});
+  // The form holds a password: no native submission before hydration (UAT-004).
+  const hydrated = useHydrated();
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState("");
@@ -55,9 +60,8 @@ export function LanabagaSignup() {
     if (values.last_name.trim().length < 2) found.last_name = t("lanabaga.errors.lastName");
     if (values.phone.trim().length < 6) found.phone = t("lanabaga.errors.phone");
     if (!/^\S+@\S+\.\S+$/.test(values.email.trim())) found.email = t("lanabaga.errors.email");
-    if (values.password.length < 8 || !/[A-Z]/.test(values.password) || !/[a-z]/.test(values.password) || !/\d/.test(values.password)) {
-      found.password = t("lanabaga.errors.password");
-    }
+    const weak = passwordPolicyError(values.password, { mixedCase: true }, locale);
+    if (weak) found.password = weak;
     if (values.confirm !== values.password) found.confirm = t("lanabaga.errors.confirm");
     if (values.city.trim().length < 2) found.city = t("lanabaga.errors.city");
     setErrors(found);
@@ -133,7 +137,7 @@ export function LanabagaSignup() {
           strong: (chunks) => <strong className="break-all">{chunks}</strong>,
         })}
       >
-        <form onSubmit={verify} className="flex flex-col gap-4" noValidate>
+        <form method="post" onSubmit={verify} className="flex flex-col gap-4" noValidate>
           <FormField label={t("common.confirmationCode")} id="email-otp" error={codeError} required>
             <OtpInput value={code} onChange={setCode} autoFocus />
           </FormField>
@@ -155,7 +159,7 @@ export function LanabagaSignup() {
       title={t("lanabaga.title")}
       description={t("lanabaga.description")}
     >
-      <form onSubmit={register} className="flex flex-col gap-4" noValidate>
+      <form method="post" onSubmit={register} className="flex flex-col gap-4" noValidate>
         {problem && (
           <Alert tone="danger" title={t("lanabaga.problemTitle")}>
             {problem}
@@ -183,13 +187,13 @@ export function LanabagaSignup() {
             <Input value={values.city} onChange={(e) => set("city")(e.target.value)} autoComplete="address-level2" placeholder={t("lanabaga.cityPlaceholder")} maxLength={100} />
           </FormField>
         </div>
-        <FormField label={t("common.passwordLabel")} id="password" error={errors.password} hint={t("lanabaga.passwordHint")} required>
+        <FormField label={t("common.passwordLabel")} id="password" error={errors.password} hint={passwordHint({ mixedCase: true }, locale)} required>
           <PasswordInput value={values.password} onChange={(e) => set("password")(e.target.value)} autoComplete="new-password" />
         </FormField>
         <FormField label={t("common.confirmPasswordLabel")} id="password-confirm" error={errors.confirm} required>
           <PasswordInput value={values.confirm} onChange={(e) => set("confirm")(e.target.value)} autoComplete="new-password" />
         </FormField>
-        <Button type="submit" variant="primary" trailingIcon={ArrowRight} loading={busy} className="h-touch w-full">
+        <Button type="submit" variant="primary" trailingIcon={ArrowRight} loading={busy} disabled={!hydrated} className="h-touch w-full">
           {t("common.createAccount")}
         </Button>
         <p className="text-center text-label font-normal text-foreground-muted">
