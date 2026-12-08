@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { DocumentsContent } from "./documents-content";
 
-export const metadata: Metadata = {
-  title: "Documents · Espace Lanabaga",
-  description: "Les pièces de votre dossier Lanabaga et leur examen par Feredia.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("lanaya");
+  return { title: t("meta.documents.title"), description: t("meta.documents.description") };
+}
 
 export default function LanabagaDocumentsPage() {
   return <DocumentsContent />;

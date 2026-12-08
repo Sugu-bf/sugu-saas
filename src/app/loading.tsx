@@ -2,12 +2,15 @@
 // Landing Page — Loading Skeleton
 // ============================================================
 
+import { useTranslations } from "next-intl";
+
 export default function LandingLoading() {
+  const t = useTranslations("shell.root.loading");
   return (
     <div
       className="relative min-h-screen overflow-hidden bg-gradient-to-br from-orange-50/80 via-white to-purple-50/60"
       role="status"
-      aria-label="Chargement de la page d'accueil"
+      aria-label={t("label")}
     >
       {/* Navbar Skeleton */}
       <header className="sticky top-0 z-50 border-b border-white/20 bg-white/70 backdrop-blur-xl">
@@ -62,7 +65,7 @@ export default function LandingLoading() {
         </div>
       </div>
 
-      <span className="sr-only">Chargement en cours…</span>
+      <span className="sr-only">{t("progress")}</span>
     </div>
   );
 }

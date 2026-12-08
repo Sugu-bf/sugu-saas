@@ -1,4 +1,5 @@
 import type { ProductDetail } from "../contract";
+import type { CatalogT } from "../i18n";
 
 // ============================================================
 // Product form — state, rules and request (create and edit).
@@ -110,19 +111,17 @@ export const EMPTY_FORM: ProductForm = {
   photos: [],
 };
 
-/** Countries offered as origin: ISO 3166-1 alpha-2 code → French name. */
-export const ORIGIN_COUNTRIES: { value: string; label: string }[] = [
-  { value: "BF", label: "Burkina Faso" },
-  { value: "BJ", label: "Bénin" },
-  { value: "CM", label: "Cameroun" },
-  { value: "CI", label: "Côte d'Ivoire" },
-  { value: "GH", label: "Ghana" },
-  { value: "GN", label: "Guinée" },
-  { value: "ML", label: "Mali" },
-  { value: "NE", label: "Niger" },
-  { value: "SN", label: "Sénégal" },
-  { value: "TG", label: "Togo" },
-];
+/** Countries offered as origin (ISO 3166-1 alpha-2); named by `vendorCatalog.form.countries.<code>`. */
+export const ORIGIN_COUNTRY_CODES = ["BF", "BJ", "CM", "CI", "GH", "GN", "ML", "NE", "SN", "TG"] as const;
+export type OriginCountry = (typeof ORIGIN_COUNTRY_CODES)[number];
+
+export const isOriginCountry = (code: string | null | undefined): code is OriginCountry =>
+  (ORIGIN_COUNTRY_CODES as readonly string[]).includes(code ?? "");
+
+/** The origin countries as select options, in the language of `t`. */
+export function originCountryOptions(t: CatalogT): { value: string; label: string }[] {
+  return ORIGIN_COUNTRY_CODES.map((code) => ({ value: code, label: t(`form.countries.${code}`) }));
+}
 
 let sequence = 0;
 /** Key unique within the page, for rows the backend does not know yet. */
@@ -265,18 +264,18 @@ const isInteger = (text: string, min: number, max = Number.MAX_SAFE_INTEGER) => 
 const isAmount = (text: string) => /^\d+([.,]\d+)?$/.test(text.trim());
 const amountOf = (text: string) => Number(text.trim().replace(",", "."));
 
-function tiersError(tiers: PriceTier[]): string | null {
-  if (tiers.length === 0) return "Ajoutez au moins un palier, ou désactivez les prix par quantité.";
+function tiersError(tiers: PriceTier[], t: CatalogT): string | null {
+  if (tiers.length === 0) return t("form.validation.tiersEmpty");
   const seen = new Set<number>();
   for (const tier of tiers) {
-    if (!isInteger(tier.minQuantity, 1, MAX_ORDER_QUANTITY)) return `Chaque quantité est un entier entre 1 et ${MAX_ORDER_QUANTITY}.`;
-    if (!isAmount(tier.price) || amountOf(tier.price) <= 0) return "Chaque prix doit être supérieur à zéro.";
-    if (seen.has(Number(tier.minQuantity))) return "Deux paliers ne peuvent pas avoir la même quantité.";
+    if (!isInteger(tier.minQuantity, 1, MAX_ORDER_QUANTITY)) return t("form.validation.tierQuantity", { max: MAX_ORDER_QUANTITY });
+    if (!isAmount(tier.price) || amountOf(tier.price) <= 0) return t("form.validation.tierPrice");
+    if (seen.has(Number(tier.minQuantity))) return t("form.validation.tierDuplicate");
     seen.add(Number(tier.minQuantity));
   }
   const sorted = [...tiers].sort((a, b) => Number(a.minQuantity) - Number(b.minQuantity));
   for (let index = 1; index < sorted.length; index += 1) {
-    if (amountOf(sorted[index].price) >= amountOf(sorted[index - 1].price)) return "Le prix doit baisser quand la quantité augmente.";
+    if (amountOf(sorted[index].price) >= amountOf(sorted[index - 1].price)) return t("form.validation.tierDecreasing");
   }
   return null;
 }
@@ -295,68 +294,69 @@ export function plainText(html: string): string {
     .trim();
 }
 
-export function validateForm(form: ProductForm, intent: SaveIntent): FormErrors {
+/** The errors of the form, worded in the language of `t`. */
+export function validateForm(form: ProductForm, intent: SaveIntent, t: CatalogT): FormErrors {
   const errors: FormErrors = {};
   const submit = intent === "submit";
   const name = form.name.trim();
 
-  if (!name) errors.name = "Donnez un nom au produit.";
-  else if (name.length > 200) errors.name = "Le nom ne peut pas dépasser 200 caractères.";
-  else if (submit && name.length < 3) errors.name = "Le nom doit compter au moins 3 caractères.";
+  if (!name) errors.name = t("form.validation.nameRequired");
+  else if (name.length > 200) errors.name = t("form.validation.nameTooLong");
+  else if (submit && name.length < 3) errors.name = t("form.validation.nameTooShort");
 
-  if (submit && form.categoryIds.length === 0) errors.categoryIds = "Choisissez une catégorie.";
-  if (submit && !plainText(form.descriptionHtml)) errors.descriptionHtml = "Décrivez le produit : la validation le demande.";
-  if (submit && keptPhotos(form).length === 0) errors.photos = "Ajoutez au moins une photo : la validation le demande.";
-  if (form.photos.some((photo) => photo.detour === "processing")) errors.photos = "Un détourage est en cours. Attendez qu'il se termine.";
+  if (submit && form.categoryIds.length === 0) errors.categoryIds = t("form.validation.categoryRequired");
+  if (submit && !plainText(form.descriptionHtml)) errors.descriptionHtml = t("form.validation.descriptionRequired");
+  if (submit && keptPhotos(form).length === 0) errors.photos = t("form.validation.photosRequired");
+  if (form.photos.some((photo) => photo.detour === "processing")) errors.photos = t("form.validation.detourPending");
 
   if (form.price.trim() === "") {
-    if (submit) errors.price = "Indiquez le prix de vente.";
-  } else if (!isAmount(form.price)) errors.price = "Le prix est un nombre, sans espace ni devise.";
-  else if (submit && amountOf(form.price) <= 0) errors.price = "Le prix doit être supérieur à zéro.";
+    if (submit) errors.price = t("form.validation.priceRequired");
+  } else if (!isAmount(form.price)) errors.price = t("form.validation.priceFormat");
+  else if (submit && amountOf(form.price) <= 0) errors.price = t("form.validation.pricePositive");
 
   if (form.compareAtPrice.trim() !== "") {
-    if (!isAmount(form.compareAtPrice)) errors.compareAtPrice = "Le prix barré est un nombre, sans espace ni devise.";
+    if (!isAmount(form.compareAtPrice)) errors.compareAtPrice = t("form.validation.compareAtFormat");
     else if (isAmount(form.price) && amountOf(form.compareAtPrice) < amountOf(form.price)) {
-      errors.compareAtPrice = "Le prix barré doit être supérieur ou égal au prix de vente.";
+      errors.compareAtPrice = t("form.validation.compareAtBelow");
     }
   }
 
-  if (form.weight.trim() !== "" && (!isAmount(form.weight) || amountOf(form.weight) <= 0)) errors.weight = "Le poids est un nombre supérieur à zéro.";
-  if (!isInteger(form.minOrderQuantity, 1, MAX_ORDER_QUANTITY)) errors.minOrderQuantity = `Un entier entre 1 et ${MAX_ORDER_QUANTITY}.`;
-  if (!isInteger(form.lowStockThreshold, 0)) errors.lowStockThreshold = "Un entier positif ou nul.";
+  if (form.weight.trim() !== "" && (!isAmount(form.weight) || amountOf(form.weight) <= 0)) errors.weight = t("form.validation.weight");
+  if (!isInteger(form.minOrderQuantity, 1, MAX_ORDER_QUANTITY)) errors.minOrderQuantity = t("form.validation.minOrderQuantity", { max: MAX_ORDER_QUANTITY });
+  if (!isInteger(form.lowStockThreshold, 0)) errors.lowStockThreshold = t("form.validation.lowStockThreshold");
 
   if (form.hasTiers) {
-    const error = tiersError(form.tiers);
+    const error = tiersError(form.tiers, t);
     if (error) errors.tiers = error;
   }
 
   if (!form.hasVariants) {
-    if (form.stock.trim() !== "" && !isInteger(form.stock, 0)) errors.stock = "Le stock est un entier positif ou nul.";
+    if (form.stock.trim() !== "" && !isInteger(form.stock, 0)) errors.stock = t("form.validation.stock");
     return errors;
   }
 
   const names = form.axes.map((axis) => axis.name.trim().toLocaleLowerCase("fr"));
-  if (form.axes.length === 0) errors.axes = "Ajoutez une option, par exemple Taille ou Couleur.";
-  else if (names.some((axisName) => !axisName) || new Set(names).size !== names.length) errors.axes = "Chaque option doit avoir un nom différent.";
-  else if (form.axes.some((axis) => axis.values.length === 0)) errors.axes = "Chaque option doit avoir au moins une valeur.";
-  else if (form.variants.length > MAX_VARIANTS) errors.axes = `Un produit ne peut pas dépasser ${MAX_VARIANTS} variantes (${form.variants.length} ici).`;
+  if (form.axes.length === 0) errors.axes = t("form.validation.axesEmpty");
+  else if (names.some((axisName) => !axisName) || new Set(names).size !== names.length) errors.axes = t("form.validation.axesNames");
+  else if (form.axes.some((axis) => axis.values.length === 0)) errors.axes = t("form.validation.axesValues");
+  else if (form.variants.length > MAX_VARIANTS) errors.axes = t("form.validation.tooManyVariants", { max: MAX_VARIANTS, count: form.variants.length });
 
   const skus = new Map<string, string>();
   for (const variant of form.variants) {
     const key = (field: string) => `variant.${variant.id}.${field}`;
-    if (!isAmount(variant.price) || amountOf(variant.price) <= 0) errors[key("price")] = "Prix supérieur à zéro.";
-    if (!isInteger(variant.stock, 0)) errors[key("stock")] = "Entier positif ou nul.";
-    if (!isInteger(variant.minOrderQuantity, 1, MAX_ORDER_QUANTITY)) errors[key("minOrderQuantity")] = `Entre 1 et ${MAX_ORDER_QUANTITY}.`;
-    if (!isInteger(variant.lowStockThreshold, 0)) errors[key("lowStockThreshold")] = "Entier positif ou nul.";
-    if (variant.sku.trim().length > 64) errors[key("sku")] = "64 caractères au plus.";
+    if (!isAmount(variant.price) || amountOf(variant.price) <= 0) errors[key("price")] = t("form.validation.variantPrice");
+    if (!isInteger(variant.stock, 0)) errors[key("stock")] = t("form.validation.variantInteger");
+    if (!isInteger(variant.minOrderQuantity, 1, MAX_ORDER_QUANTITY)) errors[key("minOrderQuantity")] = t("form.validation.variantMinOrder", { max: MAX_ORDER_QUANTITY });
+    if (!isInteger(variant.lowStockThreshold, 0)) errors[key("lowStockThreshold")] = t("form.validation.variantInteger");
+    if (variant.sku.trim().length > 64) errors[key("sku")] = t("form.validation.variantSkuLength");
 
     const sku = variant.sku.trim().toLocaleLowerCase("fr");
     if (sku) {
-      if (skus.has(sku)) errors[key("sku")] = "Cette référence est déjà utilisée par une autre variante.";
+      if (skus.has(sku)) errors[key("sku")] = t("form.validation.variantSkuDuplicate");
       skus.set(sku, variant.id);
     }
     if (variant.tiers.length > 0) {
-      const error = tiersError(variant.tiers);
+      const error = tiersError(variant.tiers, t);
       if (error) errors[key("tiers")] = error;
     }
   }

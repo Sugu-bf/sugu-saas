@@ -1,5 +1,6 @@
 import { ApiError } from "./api-error";
 import { mapSuguErrorMessage } from "./sugu-error-mapper";
+import { errorsTranslator } from "@/lib/i18n/runtime";
 
 // ============================================================
 // What to tell the user when a request fails.
@@ -33,17 +34,13 @@ export interface Failure {
   fields: Record<string, string>;
 }
 
-const NEUTRAL: Record<FailureKind, string> = {
-  network: "Connexion impossible. Vérifiez votre réseau puis réessayez.",
-  unauthorized: "Votre session a expiré. Reconnectez-vous.",
-  forbidden: "Vous n'avez pas le droit d'effectuer cette action.",
-  not_found: "Cet élément est introuvable.",
-  conflict: "Les données ont changé. Actualisez la page avant de réessayer.",
-  validation: "Certaines informations sont incorrectes.",
-  refused: "Cette action n'est pas possible pour le moment.",
-  throttled: "Trop de demandes en peu de temps. Patientez une minute, puis réessayez.",
-  server: "Le serveur a rencontré un problème. Réessayez dans un instant.",
-};
+const KINDS: FailureKind[] = ["network", "unauthorized", "forbidden", "not_found", "conflict", "validation", "refused", "throttled", "server"];
+
+/** Neutral sentences (`errors.failure.*`), in the language of the page. */
+function neutralMessages(): Record<FailureKind, string> {
+  const t = errorsTranslator();
+  return Object.fromEntries(KINDS.map((kind) => [kind, t(`failure.${kind}`)])) as Record<FailureKind, string>;
+}
 
 function kindOf(status: number): FailureKind {
   if (status === 0) return "network";
@@ -62,7 +59,7 @@ function kindOf(status: number): FailureKind {
 const BACKEND_MESSAGE_KINDS: FailureKind[] = ["forbidden", "conflict", "validation", "refused"];
 
 export function describeFailureWith(error: unknown, wording: Partial<Record<FailureKind, string>> = {}): Failure {
-  const neutral = { ...NEUTRAL, ...wording };
+  const neutral = { ...neutralMessages(), ...wording };
   if (!(error instanceof ApiError)) {
     return { kind: "server", message: neutral.server, fields: {} };
   }

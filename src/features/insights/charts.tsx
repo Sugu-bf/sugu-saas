@@ -1,22 +1,27 @@
 "use client";
 
 import { useId, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/design-system";
+import { formatDate, formatNumber } from "@/i18n/format";
+import { insightsTranslator, runtimeLocale } from "@/lib/i18n/runtime";
 
 // The drawings of the statistics screens (seller and agency). Each one is
 // drawn from what the server counted, on one scale, and gives its figures in
 // a table for who cannot see it. Pointing at a day, or moving over the days
 // with the arrow keys, reads its figures; nothing is only in a tooltip.
 
-const DAY = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", timeZone: "UTC" });
-const DAY_LONG = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
-const UNITS = new Intl.NumberFormat("fr-FR");
+// Pure helpers take the locale of the screen; without one they read the
+// language of the page (French on the server and in tests).
+
+const units = (value: number, locale: string, options: Intl.NumberFormatOptions = {}) => formatNumber(value, { locale }, options);
 
 const dateOf = (day: string) => new Date(`${day}T00:00:00Z`);
 /** "12 oct." from `2026-10-12`. */
-export const shortDay = (day: string) => DAY.format(dateOf(day));
+export const shortDay = (day: string, locale: string = runtimeLocale()) => formatDate(dateOf(day), { locale, timeZone: "UTC" }, { day: "numeric", month: "short" });
 /** "lundi 12 octobre" from `2026-10-12`. */
-export const longDay = (day: string) => DAY_LONG.format(dateOf(day));
+export const longDay = (day: string, locale: string = runtimeLocale()) =>
+  formatDate(dateOf(day), { locale, timeZone: "UTC" }, { weekday: "long", day: "numeric", month: "long" });
 
 /** The top of a scale: the smallest round figure that holds the tallest mark. */
 export function scaleTop(max: number): number {
@@ -28,10 +33,10 @@ export function scaleTop(max: number): number {
 }
 
 /** "1,5 M", "250 k", "800": a tick of the scale, short enough for its column. */
-export function tickLabel(value: number): string {
-  if (value >= 1_000_000) return `${(value / 1_000_000).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} M`;
-  if (value >= 10_000) return `${(value / 1_000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} k`;
-  return UNITS.format(value);
+export function tickLabel(value: number, locale: string = runtimeLocale()): string {
+  if (value >= 1_000_000) return `${units(value / 1_000_000, locale, { maximumFractionDigits: 2 })} M`;
+  if (value >= 10_000) return `${units(value / 1_000, locale, { maximumFractionDigits: 1 })} k`;
+  return units(value, locale);
 }
 
 /** Days named under the plot: both ends, and a few between them. */
@@ -73,7 +78,11 @@ interface DayChartProps {
  * A figure day by day over a period: an area under a line for money that
  * accumulates, bars for things that are counted. One scale, starting at zero.
  */
-export function DayChart({ label, summary, points, form, formatTick = tickLabel, formatDay = shortDay, formatDayCompact, tone = "brand", className }: DayChartProps) {
+export function DayChart({ label, summary, points, form, formatTick: tickFormat, formatDay: dayFormat, formatDayCompact, tone = "brand", className }: DayChartProps) {
+  const locale = useLocale();
+  const t = useTranslations("insights.chart");
+  const formatTick = tickFormat ?? ((value: number) => tickLabel(value, locale));
+  const formatDay = dayFormat ?? ((day: string) => shortDay(day, locale));
   const [active, setActive] = useState<number | null>(null);
   const readoutId = useId();
   const count = points.length;
@@ -192,7 +201,7 @@ export function DayChart({ label, summary, points, form, formatTick = tickLabel,
                 className={cn("pointer-events-none absolute top-0 z-10 w-max max-w-[min(15rem,80%)] rounded-control border border-border bg-surface px-3 py-2 shadow-lg", x(active) > 55 ? "-translate-x-full" : "")}
                 style={{ left: `calc(${x(active)}% + ${x(active) > 55 ? "-8px" : "8px"})` }}
               >
-                <p className="text-meta text-foreground-muted first-letter:uppercase">{longDay(current.date)}</p>
+                <p className="text-meta text-foreground-muted first-letter:uppercase">{longDay(current.date, locale)}</p>
                 {current.readout.map((entry, index) => (
                   <p key={entry.label} className="flex items-baseline justify-between gap-4 text-label">
                     <span className="text-foreground-muted">{entry.label}</span>
@@ -236,7 +245,7 @@ export function DayChart({ label, summary, points, form, formatTick = tickLabel,
           <caption>{label}</caption>
           <thead>
             <tr>
-              <th scope="col">Jour</th>
+              <th scope="col">{t("day")}</th>
               {(points[0]?.readout ?? []).map((entry) => (
                 <th key={entry.label} scope="col">
                   {entry.label}
@@ -247,7 +256,7 @@ export function DayChart({ label, summary, points, form, formatTick = tickLabel,
           <tbody>
             {points.map((point) => (
               <tr key={point.date}>
-                <th scope="row">{longDay(point.date)}</th>
+                <th scope="row">{longDay(point.date, locale)}</th>
                 {point.readout.map((entry) => (
                   <td key={entry.label}>{entry.value}</td>
                 ))}
@@ -294,6 +303,7 @@ const GAP = 1.2;
  * drawn. Read at a glance only: six parts at most.
  */
 export function ShareRing({ shares, center, caption }: { shares: Share[]; center: { value: ReactNode; label: string }; caption: string }) {
+  const locale = useLocale();
   const sum = shares.reduce((total, share) => total + share.value, 0);
   const drawn = shares.filter((share) => share.value > 0);
   let offset = 0;
@@ -325,7 +335,7 @@ export function ShareRing({ shares, center, caption }: { shares: Share[]; center
               <span className={cn("size-2.5 shrink-0 rounded-pill", share.dot)} aria-hidden="true" />
               <span className="min-w-0 flex-1 truncate text-foreground">{share.label}</span>
               <span className="text-foreground-muted tabular-nums">{share.detail}</span>
-              <span className="w-12 text-right font-semibold text-foreground tabular-nums">{UNITS.format(share.percent)} %</span>
+              <span className="w-12 text-right font-semibold text-foreground tabular-nums">{units(share.percent, locale)} %</span>
             </li>
           ))}
         </ul>
@@ -335,17 +345,18 @@ export function ShareRing({ shares, center, caption }: { shares: Share[]; center
 }
 
 /** A period of days, as a title says it: "6 oct. – 12 oct. 2026". */
-export function periodLabel(from: string, to: string): string {
+export function periodLabel(from: string, to: string, locale: string = runtimeLocale()): string {
   const year = dateOf(to).getUTCFullYear();
-  return `${shortDay(from)} – ${shortDay(to)} ${year}`;
+  return `${shortDay(from, locale)} – ${shortDay(to, locale)} ${year}`;
 }
 
 /**
  * A change against the period before, in words: the server gives no rate when
  * that period was empty, and none is made up here.
  */
-export function changeHint(change: number | null, previous: string): string {
-  if (change === null) return `Période précédente : ${previous}`;
+export function changeHint(change: number | null, previous: string, locale: string = runtimeLocale()): string {
+  const t = insightsTranslator(locale);
+  if (change === null) return t("change.previousPeriod", { previous });
   const sign = change > 0 ? "+" : change < 0 ? "−" : "";
-  return `${sign}${UNITS.format(Math.abs(change))} % · avant : ${previous}`;
+  return t("change.hint", { rate: `${sign}${units(Math.abs(change), locale)}`, previous });
 }

@@ -49,22 +49,25 @@ import { defineStatusRegistry } from "./registry";
    registry). Three separate axes are kept apart on purpose:
    order lifecycle, payment, logistics. An order can be `shipped`
    while its payment is still `cod_pending`.
+
+   Labels and descriptions are not here: they live in the `status`
+   namespace (messages/<locale>/status.json, `<domain>.<code>.label`).
    ============================================================ */
 
 /** `App\Enums\Orders\OrderStatus` */
 export const orderStatus = defineStatusRegistry({
   domain: "order",
   statuses: {
-    pending: { label: "En attente", tone: "warning", icon: Clock, description: "Commande reçue, à confirmer." },
-    awaiting_payment: { label: "Paiement attendu", tone: "warning", icon: Hourglass },
-    confirmed: { label: "Confirmée", tone: "info", icon: CheckCircle2 },
-    processing: { label: "En préparation", tone: "info", icon: PackageOpen },
-    packed: { label: "Emballée", tone: "info", icon: Package },
-    shipped: { label: "Expédiée", tone: "info", icon: Truck },
-    delivered: { label: "Livrée", tone: "success", icon: PackageCheck },
-    canceled: { label: "Annulée", tone: "neutral", icon: Ban },
-    returned: { label: "Retournée", tone: "warning", icon: Undo2 },
-    failed: { label: "Échouée", tone: "danger", icon: AlertTriangle },
+    pending: { tone: "warning", icon: Clock },
+    awaiting_payment: { tone: "warning", icon: Hourglass },
+    confirmed: { tone: "info", icon: CheckCircle2 },
+    processing: { tone: "info", icon: PackageOpen },
+    packed: { tone: "info", icon: Package },
+    shipped: { tone: "info", icon: Truck },
+    delivered: { tone: "success", icon: PackageCheck },
+    canceled: { tone: "neutral", icon: Ban },
+    returned: { tone: "warning", icon: Undo2 },
+    failed: { tone: "danger", icon: AlertTriangle },
   },
   // British spelling used by some projections (OrderTimelineProjection).
   aliases: { cancelled: "canceled" },
@@ -74,13 +77,13 @@ export const orderStatus = defineStatusRegistry({
 export const paymentStatus = defineStatusRegistry({
   domain: "payment",
   statuses: {
-    pending: { label: "En attente", tone: "warning", icon: Clock, description: "Créé, pas encore encaissé." },
-    authorized: { label: "Autorisé", tone: "info", icon: ShieldCheck, description: "Autorisé, pas encore capturé." },
-    captured: { label: "Encaissé", tone: "success", icon: CheckCircle2 },
-    failed: { label: "Échoué", tone: "danger", icon: XCircle },
-    canceled: { label: "Annulé", tone: "neutral", icon: Ban },
-    partially_refunded: { label: "Remboursé en partie", tone: "warning", icon: Undo2 },
-    refunded: { label: "Remboursé", tone: "neutral", icon: Undo2 },
+    pending: { tone: "warning", icon: Clock },
+    authorized: { tone: "info", icon: ShieldCheck },
+    captured: { tone: "success", icon: CheckCircle2 },
+    failed: { tone: "danger", icon: XCircle },
+    canceled: { tone: "neutral", icon: Ban },
+    partially_refunded: { tone: "warning", icon: Undo2 },
+    refunded: { tone: "neutral", icon: Undo2 },
   },
   aliases: { cancelled: "canceled" },
 });
@@ -93,23 +96,19 @@ export const paymentStatus = defineStatusRegistry({
 export const orderPaymentStatus = defineStatusRegistry({
   domain: "order-payment",
   statuses: {
-    paid: { label: "Payée", tone: "success", icon: CheckCircle2 },
+    paid: { tone: "success", icon: CheckCircle2 },
     partial: {
-      label: "Payée en partie",
       tone: "warning",
       icon: CircleDashed,
-      description: "COD Mixte : un seul des deux frais est réglé.",
     },
     cod_pending: {
-      label: "Paiement à la livraison",
       tone: "info",
       icon: Banknote,
-      description: "Montant à collecter à la remise du colis.",
     },
-    pending: { label: "Paiement attendu", tone: "warning", icon: Clock },
-    hold: { label: "En vérification", tone: "warning", icon: ShieldAlert },
-    refunded: { label: "Remboursée", tone: "neutral", icon: Undo2 },
-    failed: { label: "Paiement échoué", tone: "danger", icon: XCircle },
+    pending: { tone: "warning", icon: Clock },
+    hold: { tone: "warning", icon: ShieldAlert },
+    refunded: { tone: "neutral", icon: Undo2 },
+    failed: { tone: "danger", icon: XCircle },
   },
 });
 
@@ -120,22 +119,20 @@ export const orderPaymentStatus = defineStatusRegistry({
 export const deliveryStatus = defineStatusRegistry({
   domain: "delivery",
   statuses: {
-    pending: { label: "À prendre en charge", tone: "warning", icon: Clock, description: "Aucun coursier n'a encore accepté la livraison." },
+    pending: { tone: "warning", icon: Clock },
     awaiting_fee_payment: {
-      label: "Frais de livraison attendus",
       tone: "warning",
       icon: Hourglass,
-      description: "COD Mixte : le client doit régler les frais de livraison.",
     },
-    assigned: { label: "Ramassage à faire", tone: "info", icon: UserCheck, description: "Un coursier est assigné." },
-    picked_up: { label: "Colis collecté", tone: "info", icon: Package },
-    in_transit: { label: "En route", tone: "info", icon: Truck },
-    arrived: { label: "Arrivé chez le client", tone: "info", icon: MapPin },
-    delivery_failed: { label: "Échec de livraison", tone: "danger", icon: PackageX },
-    delivered: { label: "Livrée", tone: "success", icon: PackageCheck },
-    returning: { label: "Retour vers le vendeur", tone: "danger", icon: Undo2, description: "Colis refusé : il repart vers la boutique." },
-    returned: { label: "Retourné au vendeur", tone: "neutral", icon: Undo2, description: "Le vendeur a confirmé la réception du colis retourné." },
-    canceled: { label: "Annulée", tone: "neutral", icon: Ban, description: "La commande a été annulée : plus rien n'est à livrer." },
+    assigned: { tone: "info", icon: UserCheck },
+    picked_up: { tone: "info", icon: Package },
+    in_transit: { tone: "info", icon: Truck },
+    arrived: { tone: "info", icon: MapPin },
+    delivery_failed: { tone: "danger", icon: PackageX },
+    delivered: { tone: "success", icon: PackageCheck },
+    returning: { tone: "danger", icon: Undo2 },
+    returned: { tone: "neutral", icon: Undo2 },
+    canceled: { tone: "neutral", icon: Ban },
   },
   aliases: {
     to_accept: "pending",
@@ -154,23 +151,21 @@ export const deliveryStatus = defineStatusRegistry({
 export const agencyDeliveryStatus = defineStatusRegistry({
   domain: "agency-delivery",
   statuses: {
-    to_accept: { label: "À accepter", tone: "warning", icon: Inbox, description: "Demande reçue : à accepter ou à refuser." },
-    pending: { label: "À assigner", tone: "warning", icon: UserPlus, description: "Aucun livreur n'est encore assigné." },
+    to_accept: { tone: "warning", icon: Inbox },
+    pending: { tone: "warning", icon: UserPlus },
     awaiting_fee_payment: {
-      label: "Frais attendus",
       tone: "warning",
       icon: Hourglass,
-      description: "COD Mixte : le client doit régler les frais de livraison.",
     },
-    assigned: { label: "À ramasser", tone: "warning", icon: Package, description: "Le livreur doit collecter le colis." },
-    picked_up: { label: "Colis collecté", tone: "info", icon: PackageCheck },
-    in_transit: { label: "En livraison", tone: "info", icon: Truck },
-    arrived: { label: "Chez le client", tone: "info", icon: MapPin },
-    delivery_failed: { label: "Échec", tone: "danger", icon: CircleAlert, description: "La tentative de livraison a échoué." },
-    delivered: { label: "Livrée", tone: "success", icon: CheckCircle2 },
-    returning: { label: "Retour vers le vendeur", tone: "danger", icon: Undo2, description: "Colis refusé : il repart vers la boutique." },
-    returned: { label: "Retourné au vendeur", tone: "neutral", icon: Undo2, description: "Le vendeur a confirmé la réception du colis retourné." },
-    canceled: { label: "Annulée", tone: "neutral", icon: Ban, description: "La commande a été annulée : plus rien n'est à livrer." },
+    assigned: { tone: "warning", icon: Package },
+    picked_up: { tone: "info", icon: PackageCheck },
+    in_transit: { tone: "info", icon: Truck },
+    arrived: { tone: "info", icon: MapPin },
+    delivery_failed: { tone: "danger", icon: CircleAlert },
+    delivered: { tone: "success", icon: CheckCircle2 },
+    returning: { tone: "danger", icon: Undo2 },
+    returned: { tone: "neutral", icon: Undo2 },
+    canceled: { tone: "neutral", icon: Ban },
   },
   aliases: { cancelled: "canceled" },
 });
@@ -184,23 +179,21 @@ export const agencyDeliveryStatus = defineStatusRegistry({
 export const courierMissionStatus = defineStatusRegistry({
   domain: "courier-mission",
   statuses: {
-    available: { label: "Disponible", tone: "success", icon: CircleDot, description: "Libre dans votre agence : à accepter pour la prendre." },
-    to_accept: { label: "À accepter", tone: "warning", icon: Inbox, description: "Votre agence vous l'a confiée : à accepter ou à refuser." },
+    available: { tone: "success", icon: CircleDot },
+    to_accept: { tone: "warning", icon: Inbox },
     awaiting_fee_payment: {
-      label: "Frais attendus",
       tone: "warning",
       icon: Hourglass,
-      description: "COD Mixte : le client doit régler les frais de livraison.",
     },
-    to_collect: { label: "À collecter", tone: "warning", icon: Package, description: "Le colis est à prendre à la boutique." },
-    collected: { label: "Collectée", tone: "info", icon: PackageCheck, description: "Vous avez le colis." },
-    in_transit: { label: "En transit", tone: "info", icon: Truck },
-    arrived: { label: "Arrivé", tone: "warning", icon: MapPin, description: "Vous êtes chez le client : le colis reste à remettre." },
-    delivered: { label: "Terminée", tone: "success", icon: CheckCircle2 },
-    failed: { label: "Échec", tone: "danger", icon: CircleAlert, description: "La tentative de livraison a échoué." },
-    returning: { label: "Retour vers le vendeur", tone: "danger", icon: Undo2, description: "Colis refusé : il repart vers la boutique." },
-    returned: { label: "Retourné au vendeur", tone: "neutral", icon: Undo2 },
-    canceled: { label: "Annulée", tone: "neutral", icon: Ban, description: "La commande a été annulée : plus rien n'est à livrer." },
+    to_collect: { tone: "warning", icon: Package },
+    collected: { tone: "info", icon: PackageCheck },
+    in_transit: { tone: "info", icon: Truck },
+    arrived: { tone: "warning", icon: MapPin },
+    delivered: { tone: "success", icon: CheckCircle2 },
+    failed: { tone: "danger", icon: CircleAlert },
+    returning: { tone: "danger", icon: Undo2 },
+    returned: { tone: "neutral", icon: Undo2 },
+    canceled: { tone: "neutral", icon: Ban },
   },
   // The history answers the raw status of the shipment.
   aliases: { delivery_failed: "failed", cancelled: "canceled" },
@@ -217,14 +210,14 @@ export const courierMissionStatus = defineStatusRegistry({
 export const deliveryPaymentStatus = defineStatusRegistry({
   domain: "delivery-payment",
   statuses: {
-    paid: { label: "Payé", tone: "success", icon: Banknote },
-    partial: { label: "Payé en partie", tone: "warning", icon: CircleDashed, description: "COD Mixte : un seul des deux frais est réglé." },
-    cod_pending: { label: "À encaisser", tone: "warning", icon: Banknote, description: "Montant à collecter à la remise du colis." },
-    pending: { label: "En attente", tone: "warning", icon: Clock, description: "Le paiement de la commande n'est pas encore reçu." },
-    unpaid: { label: "Non réglé", tone: "warning", icon: Clock, description: "La commande n'est pas encore réglée." },
-    hold: { label: "En vérification", tone: "warning", icon: ShieldAlert },
-    refunded: { label: "Remboursé", tone: "neutral", icon: Undo2 },
-    failed: { label: "Non payé", tone: "danger", icon: XCircle },
+    paid: { tone: "success", icon: Banknote },
+    partial: { tone: "warning", icon: CircleDashed },
+    cod_pending: { tone: "warning", icon: Banknote },
+    pending: { tone: "warning", icon: Clock },
+    unpaid: { tone: "warning", icon: Clock },
+    hold: { tone: "warning", icon: ShieldAlert },
+    refunded: { tone: "neutral", icon: Undo2 },
+    failed: { tone: "danger", icon: XCircle },
   },
 });
 
@@ -235,10 +228,10 @@ export const deliveryPaymentStatus = defineStatusRegistry({
 export const codRemittanceStatus = defineStatusRegistry({
   domain: "cod-remittance",
   statuses: {
-    pending: { label: "À vérifier", tone: "warning", icon: Clock, description: "Confirmez que le livreur vous a bien remis ces espèces." },
-    verified: { label: "Reçue", tone: "info", icon: CheckCircle2, description: "Réception confirmée : en attente de l'encaissement par Feredia." },
-    settled: { label: "Encaissée", tone: "success", icon: Banknote, description: "Feredia a encaissé la remise : les commandes couvertes sont réglables." },
-    disputed: { label: "Contestée", tone: "danger", icon: MessageSquareWarning, description: "Un écart a été signalé : l'équipe Feredia l'examine." },
+    pending: { tone: "warning", icon: Clock },
+    verified: { tone: "info", icon: CheckCircle2 },
+    settled: { tone: "success", icon: Banknote },
+    disputed: { tone: "danger", icon: MessageSquareWarning },
   },
 });
 
@@ -246,14 +239,14 @@ export const codRemittanceStatus = defineStatusRegistry({
 export const productStatus = defineStatusRegistry({
   domain: "product",
   statuses: {
-    draft: { label: "Brouillon", tone: "neutral", icon: PencilLine },
-    submitted: { label: "En validation", tone: "warning", icon: Clock, description: "Soumis, en attente de modération." },
-    active: { label: "En ligne", tone: "success", icon: Globe, description: "Approuvé et visible par les acheteurs." },
-    rejected: { label: "Rejeté", tone: "danger", icon: XCircle },
-    archived: { label: "Archivé", tone: "neutral", icon: Archive },
-    changes_requested: { label: "À corriger", tone: "warning", icon: MessageSquareWarning, description: "Corrections demandées par la modération avant la mise en ligne." },
-    suspended: { label: "Suspendu", tone: "danger", icon: Ban },
-    unpublished: { label: "Hors ligne", tone: "neutral", icon: EyeOff, description: "Approuvé, retiré de la vente par le vendeur." },
+    draft: { tone: "neutral", icon: PencilLine },
+    submitted: { tone: "warning", icon: Clock },
+    active: { tone: "success", icon: Globe },
+    rejected: { tone: "danger", icon: XCircle },
+    archived: { tone: "neutral", icon: Archive },
+    changes_requested: { tone: "warning", icon: MessageSquareWarning },
+    suspended: { tone: "danger", icon: Ban },
+    unpublished: { tone: "neutral", icon: EyeOff },
   },
   aliases: {
     "0": "draft",
@@ -271,9 +264,9 @@ export const productStatus = defineStatusRegistry({
 export const stockStatus = defineStatusRegistry({
   domain: "stock",
   statuses: {
-    in_stock: { label: "En stock", tone: "success", icon: CheckCircle2 },
-    low_stock: { label: "Stock faible", tone: "warning", icon: AlertTriangle },
-    out_of_stock: { label: "Rupture", tone: "danger", icon: PackageX },
+    in_stock: { tone: "success", icon: CheckCircle2 },
+    low_stock: { tone: "warning", icon: AlertTriangle },
+    out_of_stock: { tone: "danger", icon: PackageX },
   },
 });
 
@@ -281,13 +274,13 @@ export const stockStatus = defineStatusRegistry({
 export const payoutStatus = defineStatusRegistry({
   domain: "payout",
   statuses: {
-    pending: { label: "En attente", tone: "warning", icon: Clock },
-    approved: { label: "Approuvé", tone: "info", icon: ShieldCheck },
-    processing: { label: "En cours", tone: "info", icon: Loader },
-    paid: { label: "Payé", tone: "success", icon: CheckCircle2 },
-    failed: { label: "Échoué", tone: "danger", icon: AlertTriangle },
-    rejected: { label: "Rejeté", tone: "danger", icon: XCircle },
-    canceled: { label: "Annulé", tone: "neutral", icon: Ban },
+    pending: { tone: "warning", icon: Clock },
+    approved: { tone: "info", icon: ShieldCheck },
+    processing: { tone: "info", icon: Loader },
+    paid: { tone: "success", icon: CheckCircle2 },
+    failed: { tone: "danger", icon: AlertTriangle },
+    rejected: { tone: "danger", icon: XCircle },
+    canceled: { tone: "neutral", icon: Ban },
   },
   aliases: { cancelled: "canceled" },
 });
@@ -301,10 +294,10 @@ export const payoutStatus = defineStatusRegistry({
 export const payoutMethodStatus = defineStatusRegistry({
   domain: "payout-method",
   statuses: {
-    pending: { label: "En vérification", tone: "warning", icon: FileSearch, description: "Un opérateur Feredia doit vérifier ce compte avant tout retrait." },
-    verified: { label: "Vérifiée", tone: "success", icon: ShieldCheck },
-    paused: { label: "Suspendue", tone: "neutral", icon: CircleDashed },
-    disabled: { label: "Désactivée", tone: "danger", icon: Ban },
+    pending: { tone: "warning", icon: FileSearch },
+    verified: { tone: "success", icon: ShieldCheck },
+    paused: { tone: "neutral", icon: CircleDashed },
+    disabled: { tone: "danger", icon: Ban },
   },
 });
 
@@ -312,9 +305,9 @@ export const payoutMethodStatus = defineStatusRegistry({
 export const kycDocumentStatus = defineStatusRegistry({
   domain: "kyc-document",
   statuses: {
-    pending: { label: "En vérification", tone: "warning", icon: FileSearch },
-    approved: { label: "Approuvé", tone: "success", icon: CheckCircle2 },
-    rejected: { label: "Rejeté", tone: "danger", icon: XCircle },
+    pending: { tone: "warning", icon: FileSearch },
+    approved: { tone: "success", icon: CheckCircle2 },
+    rejected: { tone: "danger", icon: XCircle },
   },
   aliases: { "0": "pending", "1": "approved", "2": "rejected" },
 });
@@ -323,10 +316,10 @@ export const kycDocumentStatus = defineStatusRegistry({
 export const kycRequestStatus = defineStatusRegistry({
   domain: "kyc-request",
   statuses: {
-    pending: { label: "En vérification", tone: "warning", icon: FileSearch },
-    approved: { label: "Approuvée", tone: "success", icon: ShieldCheck },
-    rejected: { label: "Rejetée", tone: "danger", icon: XCircle },
-    needs_more_info: { label: "Infos requises", tone: "info", icon: MessageSquareWarning },
+    pending: { tone: "warning", icon: FileSearch },
+    approved: { tone: "success", icon: ShieldCheck },
+    rejected: { tone: "danger", icon: XCircle },
+    needs_more_info: { tone: "info", icon: MessageSquareWarning },
   },
   aliases: { "0": "pending", "1": "approved", "2": "rejected", "3": "needs_more_info" },
 });
@@ -335,10 +328,10 @@ export const kycRequestStatus = defineStatusRegistry({
 export const courierStatus = defineStatusRegistry({
   domain: "courier",
   statuses: {
-    active: { label: "Actif", tone: "success", icon: UserCheck },
-    suspended: { label: "Suspendu", tone: "danger", icon: Ban },
-    inactive: { label: "Inactif", tone: "neutral", icon: UserX },
-    pending_kyc: { label: "KYC en attente", tone: "warning", icon: FileSearch },
+    active: { tone: "success", icon: UserCheck },
+    suspended: { tone: "danger", icon: Ban },
+    inactive: { tone: "neutral", icon: UserX },
+    pending_kyc: { tone: "warning", icon: FileSearch },
   },
   aliases: { "1": "active", "2": "suspended", "3": "inactive", "4": "pending_kyc" },
 });
@@ -350,11 +343,11 @@ export const courierStatus = defineStatusRegistry({
 export const courierActivity = defineStatusRegistry({
   domain: "courier-activity",
   statuses: {
-    on_delivery: { label: "En livraison", tone: "info", icon: Truck, description: "Au moins une livraison en cours." },
-    available: { label: "Disponible", tone: "success", icon: CheckCircle2, description: "En attente d'une course." },
-    paused: { label: "En pause", tone: "neutral", icon: Coffee, description: "Compte mis en pause : aucune course ne lui est proposée." },
-    to_verify: { label: "À vérifier", tone: "warning", icon: CircleAlert, description: "Pièces justificatives à vérifier." },
-    suspended: { label: "Suspendu", tone: "danger", icon: Ban },
+    on_delivery: { tone: "info", icon: Truck },
+    available: { tone: "success", icon: CheckCircle2 },
+    paused: { tone: "neutral", icon: Coffee },
+    to_verify: { tone: "warning", icon: CircleAlert },
+    suspended: { tone: "danger", icon: Ban },
   },
 });
 
@@ -362,10 +355,10 @@ export const courierActivity = defineStatusRegistry({
 export const suguBoxInboundStatus = defineStatusRegistry({
   domain: "sugu-box-inbound",
   statuses: {
-    pending: { label: "En attente", tone: "warning", icon: Clock },
-    in_progress: { label: "En cours de contrôle", tone: "info", icon: ScanLine },
-    completed: { label: "Terminée", tone: "success", icon: PackageCheck },
-    cancelled: { label: "Annulée", tone: "neutral", icon: Ban },
+    pending: { tone: "warning", icon: Clock },
+    in_progress: { tone: "info", icon: ScanLine },
+    completed: { tone: "success", icon: PackageCheck },
+    cancelled: { tone: "neutral", icon: Ban },
   },
 });
 
@@ -373,11 +366,11 @@ export const suguBoxInboundStatus = defineStatusRegistry({
 export const suguBoxOutboundStatus = defineStatusRegistry({
   domain: "sugu-box-outbound",
   statuses: {
-    pending: { label: "À préparer", tone: "warning", icon: Clock },
-    picking: { label: "En préparation", tone: "info", icon: ScanLine },
-    packed: { label: "Prête à expédier", tone: "success", icon: Package },
-    shipped: { label: "Expédiée", tone: "info", icon: Truck },
-    cancelled: { label: "Annulée", tone: "neutral", icon: Ban },
+    pending: { tone: "warning", icon: Clock },
+    picking: { tone: "info", icon: ScanLine },
+    packed: { tone: "success", icon: Package },
+    shipped: { tone: "info", icon: Truck },
+    cancelled: { tone: "neutral", icon: Ban },
   },
 });
 
@@ -385,10 +378,10 @@ export const suguBoxOutboundStatus = defineStatusRegistry({
 export const suguBoxMovementType = defineStatusRegistry({
   domain: "sugu-box-movement",
   statuses: {
-    inbound: { label: "Entrée", tone: "success", icon: ArrowDownToLine },
-    outbound: { label: "Sortie", tone: "danger", icon: ArrowUpFromLine },
-    transfer: { label: "Transfert", tone: "warning", icon: ArrowLeftRight },
-    adjustment: { label: "Ajustement", tone: "neutral", icon: Equal },
+    inbound: { tone: "success", icon: ArrowDownToLine },
+    outbound: { tone: "danger", icon: ArrowUpFromLine },
+    transfer: { tone: "warning", icon: ArrowLeftRight },
+    adjustment: { tone: "neutral", icon: Equal },
   },
 });
 
@@ -396,10 +389,10 @@ export const suguBoxMovementType = defineStatusRegistry({
 export const suguBoxListingStatus = defineStatusRegistry({
   domain: "sugu-box-listing",
   statuses: {
-    draft: { label: "Brouillon", tone: "neutral", icon: PencilLine },
-    published: { label: "Publiée", tone: "success", icon: Globe },
-    unpublished: { label: "Dépubliée", tone: "neutral", icon: EyeOff },
-    out_of_stock: { label: "Rupture", tone: "danger", icon: PackageX },
+    draft: { tone: "neutral", icon: PencilLine },
+    published: { tone: "success", icon: Globe },
+    unpublished: { tone: "neutral", icon: EyeOff },
+    out_of_stock: { tone: "danger", icon: PackageX },
   },
 });
 
@@ -410,12 +403,12 @@ export const suguBoxListingStatus = defineStatusRegistry({
 export const customerSegment = defineStatusRegistry({
   domain: "customer-segment",
   statuses: {
-    vip: { label: "VIP", tone: "warning", icon: Crown, description: "Parmi vos meilleurs clients, par le montant ou le nombre de commandes." },
-    loyal: { label: "Fidèle", tone: "success", icon: Heart, description: "A commandé plusieurs fois dans votre boutique." },
-    new: { label: "Nouveau", tone: "info", icon: Sparkles, description: "Client de votre boutique depuis peu." },
-    active: { label: "Actif", tone: "success", icon: CircleDot, description: "A commandé récemment." },
-    inactive: { label: "Inactif", tone: "neutral", icon: Moon, description: "N'a pas commandé depuis longtemps." },
-    prospect: { label: "Sans commande", tone: "neutral", icon: UserPlus, description: "Enregistré par vos soins, n'a pas encore commandé." },
+    vip: { tone: "warning", icon: Crown },
+    loyal: { tone: "success", icon: Heart },
+    new: { tone: "info", icon: Sparkles },
+    active: { tone: "success", icon: CircleDot },
+    inactive: { tone: "neutral", icon: Moon },
+    prospect: { tone: "neutral", icon: UserPlus },
   },
 });
 
@@ -423,11 +416,11 @@ export const customerSegment = defineStatusRegistry({
 export const discountStatus = defineStatusRegistry({
   domain: "discount",
   statuses: {
-    active: { label: "Actif", tone: "success", icon: CheckCircle2, description: "Appliqué en ce moment." },
-    scheduled: { label: "À venir", tone: "info", icon: CalendarClock, description: "Commencera à sa date de début." },
-    expired: { label: "Expiré", tone: "neutral", icon: Clock, description: "Sa date de fin est passée." },
-    disabled: { label: "Désactivé", tone: "neutral", icon: CircleSlash, description: "Arrêté par vos soins." },
-    exhausted: { label: "Épuisé", tone: "warning", icon: Ban, description: "Sa limite d'utilisations est atteinte." },
+    active: { tone: "success", icon: CheckCircle2 },
+    scheduled: { tone: "info", icon: CalendarClock },
+    expired: { tone: "neutral", icon: Clock },
+    disabled: { tone: "neutral", icon: CircleSlash },
+    exhausted: { tone: "warning", icon: Ban },
   },
 });
 
@@ -435,12 +428,12 @@ export const discountStatus = defineStatusRegistry({
 export const groupBuyStatus = defineStatusRegistry({
   domain: "group-buy",
   statuses: {
-    open: { label: "En cours", tone: "info", icon: Hourglass, description: "Les clients rejoignent le groupe ; le prix baisse à chaque palier atteint." },
-    confirming: { label: "Confirmation", tone: "warning", icon: Clock, description: "Le prix est atteint : les grosses réservations paient d'abord, en ligne. Le palier est recalculé sur ce qui est payé." },
-    locked: { label: "Prix obtenu", tone: "success", icon: CheckCircle2, description: "Le prix est figé : chaque membre commande sa part avant la date limite." },
-    failed: { label: "Non atteint", tone: "neutral", icon: CircleSlash, description: "Clos sans palier atteint : personne n'a eu le prix de groupe." },
-    finished: { label: "Terminé", tone: "neutral", icon: Archive, description: "La période de commande est terminée." },
-    cancelled: { label: "Annulé", tone: "neutral", icon: Ban, description: "Arrêté avant la fin. Les acheteurs ne paient rien." },
+    open: { tone: "info", icon: Hourglass },
+    confirming: { tone: "warning", icon: Clock },
+    locked: { tone: "success", icon: CheckCircle2 },
+    failed: { tone: "neutral", icon: CircleSlash },
+    finished: { tone: "neutral", icon: Archive },
+    cancelled: { tone: "neutral", icon: Ban },
   },
 });
 
@@ -453,12 +446,12 @@ export const groupBuyStatus = defineStatusRegistry({
 export const ticketStatus = defineStatusRegistry({
   domain: "ticket",
   statuses: {
-    open: { label: "Ouvert", tone: "warning", icon: CircleDot, description: "Votre demande est enregistrée auprès de l'équipe Feredia." },
-    pending_customer: { label: "Réponse attendue", tone: "warning", icon: MessageSquareWarning, description: "L'équipe Feredia attend votre réponse." },
-    pending_internal: { label: "En cours", tone: "info", icon: Loader, description: "L'équipe Feredia traite votre demande." },
-    escalated: { label: "En cours", tone: "info", icon: Loader, description: "L'équipe Feredia traite votre demande." },
-    resolved: { label: "Résolu", tone: "success", icon: CheckCircle2, description: "Demande traitée. Une réponse de votre part la rouvre." },
-    closed: { label: "Fermé", tone: "neutral", icon: Archive, description: "Ce ticket ne reçoit plus de réponse." },
+    open: { tone: "warning", icon: CircleDot },
+    pending_customer: { tone: "warning", icon: MessageSquareWarning },
+    pending_internal: { tone: "info", icon: Loader },
+    escalated: { tone: "info", icon: Loader },
+    resolved: { tone: "success", icon: CheckCircle2 },
+    closed: { tone: "neutral", icon: Archive },
   },
 });
 
@@ -470,13 +463,13 @@ export const ticketStatus = defineStatusRegistry({
 export const lanayaApplicationStatus = defineStatusRegistry({
   domain: "lanayaApplication",
   statuses: {
-    draft: { label: "Brouillon", tone: "neutral", icon: PencilLine },
-    submitted: { label: "Soumise", tone: "info", icon: Inbox },
-    in_review: { label: "En revue", tone: "info", icon: FileSearch },
-    info_requested: { label: "À compléter", tone: "warning", icon: MessageSquareWarning },
-    approved: { label: "Admise", tone: "success", icon: CheckCircle2 },
-    rejected: { label: "Refusée", tone: "danger", icon: XCircle },
-    withdrawn: { label: "Retirée", tone: "neutral", icon: Undo2 },
+    draft: { tone: "neutral", icon: PencilLine },
+    submitted: { tone: "info", icon: Inbox },
+    in_review: { tone: "info", icon: FileSearch },
+    info_requested: { tone: "warning", icon: MessageSquareWarning },
+    approved: { tone: "success", icon: CheckCircle2 },
+    rejected: { tone: "danger", icon: XCircle },
+    withdrawn: { tone: "neutral", icon: Undo2 },
   },
 });
 
@@ -484,10 +477,10 @@ export const lanayaApplicationStatus = defineStatusRegistry({
 export const lanayaAccountStatus = defineStatusRegistry({
   domain: "lanayaAccount",
   statuses: {
-    none: { label: "Non ouvert", tone: "neutral", icon: CircleDashed },
-    active: { label: "Actif", tone: "success", icon: UserCheck },
-    suspended: { label: "Suspendu", tone: "danger", icon: Ban },
-    closed: { label: "Fermé", tone: "neutral", icon: CircleSlash },
+    none: { tone: "neutral", icon: CircleDashed },
+    active: { tone: "success", icon: UserCheck },
+    suspended: { tone: "danger", icon: Ban },
+    closed: { tone: "neutral", icon: CircleSlash },
   },
 });
 
@@ -495,11 +488,11 @@ export const lanayaAccountStatus = defineStatusRegistry({
 export const lanayaIdentityStatus = defineStatusRegistry({
   domain: "lanayaIdentity",
   statuses: {
-    none: { label: "Non déposée", tone: "neutral", icon: CircleDashed },
-    pending: { label: "À vérifier", tone: "warning", icon: Hourglass },
-    verified: { label: "Vérifiée", tone: "success", icon: ShieldCheck },
-    rejected: { label: "Refusée", tone: "danger", icon: ShieldAlert },
-    expired: { label: "Expirée", tone: "danger", icon: CalendarClock },
+    none: { tone: "neutral", icon: CircleDashed },
+    pending: { tone: "warning", icon: Hourglass },
+    verified: { tone: "success", icon: ShieldCheck },
+    rejected: { tone: "danger", icon: ShieldAlert },
+    expired: { tone: "danger", icon: CalendarClock },
   },
 });
 
@@ -507,10 +500,10 @@ export const lanayaIdentityStatus = defineStatusRegistry({
 export const lanayaDocumentStatus = defineStatusRegistry({
   domain: "lanayaDocument",
   statuses: {
-    pending: { label: "À vérifier", tone: "warning", icon: Hourglass },
-    approved: { label: "Validée", tone: "success", icon: CheckCircle2 },
-    rejected: { label: "Refusée", tone: "danger", icon: XCircle },
-    superseded: { label: "Remplacée", tone: "neutral", icon: Archive },
+    pending: { tone: "warning", icon: Hourglass },
+    approved: { tone: "success", icon: CheckCircle2 },
+    rejected: { tone: "danger", icon: XCircle },
+    superseded: { tone: "neutral", icon: Archive },
   },
 });
 
@@ -518,11 +511,11 @@ export const lanayaDocumentStatus = defineStatusRegistry({
 export const lanayaReferenceStatus = defineStatusRegistry({
   domain: "lanayaReference",
   statuses: {
-    pending: { label: "Non contactée", tone: "neutral", icon: CircleDashed },
-    contacted: { label: "Contactée", tone: "info", icon: Clock },
-    validated: { label: "Référence validée", tone: "success", icon: CheckCircle2 },
-    no_answer: { label: "Sans réponse", tone: "warning", icon: CircleAlert },
-    rejected: { label: "Non confirmée", tone: "danger", icon: XCircle },
+    pending: { tone: "neutral", icon: CircleDashed },
+    contacted: { tone: "info", icon: Clock },
+    validated: { tone: "success", icon: CheckCircle2 },
+    no_answer: { tone: "warning", icon: CircleAlert },
+    rejected: { tone: "danger", icon: XCircle },
   },
 });
 
@@ -530,10 +523,10 @@ export const lanayaReferenceStatus = defineStatusRegistry({
 export const lanayaAgreementStatus = defineStatusRegistry({
   domain: "lanayaAgreement",
   statuses: {
-    recorded: { label: "À contrôler", tone: "warning", icon: Hourglass },
-    valid: { label: "Valide", tone: "success", icon: ShieldCheck },
-    rejected: { label: "Refusée au contrôle", tone: "danger", icon: XCircle },
-    terminated: { label: "Terminée", tone: "neutral", icon: Archive },
+    recorded: { tone: "warning", icon: Hourglass },
+    valid: { tone: "success", icon: ShieldCheck },
+    rejected: { tone: "danger", icon: XCircle },
+    terminated: { tone: "neutral", icon: Archive },
   },
 });
 
@@ -541,12 +534,12 @@ export const lanayaAgreementStatus = defineStatusRegistry({
 export const lanayaLeadStatus = defineStatusRegistry({
   domain: "lanayaLead",
   statuses: {
-    prospect: { label: "Nouveau", tone: "info", icon: Sparkles },
-    contacted: { label: "En discussion", tone: "warning", icon: Clock },
-    invited: { label: "Invitation envoyée", tone: "info", icon: Inbox },
-    no_response: { label: "Sans réponse", tone: "neutral", icon: Moon },
-    registered: { label: "Converti", tone: "success", icon: UserCheck },
-    lost: { label: "Abandonné", tone: "neutral", icon: UserX },
+    prospect: { tone: "info", icon: Sparkles },
+    contacted: { tone: "warning", icon: Clock },
+    invited: { tone: "info", icon: Inbox },
+    no_response: { tone: "neutral", icon: Moon },
+    registered: { tone: "success", icon: UserCheck },
+    lost: { tone: "neutral", icon: UserX },
   },
 });
 
@@ -554,11 +547,11 @@ export const lanayaLeadStatus = defineStatusRegistry({
 export const lanayaInvitationStatus = defineStatusRegistry({
   domain: "lanayaInvitation",
   statuses: {
-    open: { label: "En attente", tone: "info", icon: Hourglass },
-    accepted: { label: "Acceptée", tone: "success", icon: CheckCircle2 },
-    declined: { label: "Refusée", tone: "neutral", icon: XCircle },
-    revoked: { label: "Révoquée", tone: "neutral", icon: CircleSlash },
-    expired: { label: "Expirée", tone: "warning", icon: CalendarClock },
+    open: { tone: "info", icon: Hourglass },
+    accepted: { tone: "success", icon: CheckCircle2 },
+    declined: { tone: "neutral", icon: XCircle },
+    revoked: { tone: "neutral", icon: CircleSlash },
+    expired: { tone: "warning", icon: CalendarClock },
   },
 });
 
@@ -566,11 +559,11 @@ export const lanayaInvitationStatus = defineStatusRegistry({
 export const lanayaAssignmentStatus = defineStatusRegistry({
   domain: "lanayaAssignment",
   statuses: {
-    proposed: { label: "En attente de l'accord du vendeur", tone: "warning", icon: Hourglass },
-    active: { label: "Active", tone: "success", icon: CheckCircle2 },
-    declined: { label: "Refusée par le vendeur", tone: "neutral", icon: XCircle },
-    cancelled: { label: "Proposition retirée", tone: "neutral", icon: CircleSlash },
-    ended: { label: "Terminée", tone: "neutral", icon: Archive },
+    proposed: { tone: "warning", icon: Hourglass },
+    active: { tone: "success", icon: CheckCircle2 },
+    declined: { tone: "neutral", icon: XCircle },
+    cancelled: { tone: "neutral", icon: CircleSlash },
+    ended: { tone: "neutral", icon: Archive },
   },
 });
 
@@ -578,9 +571,9 @@ export const lanayaAssignmentStatus = defineStatusRegistry({
 export const lanayaAttributionStatus = defineStatusRegistry({
   domain: "lanayaAttribution",
   statuses: {
-    active: { label: "En cours", tone: "success", icon: CheckCircle2 },
-    removed: { label: "Retirée", tone: "neutral", icon: CircleSlash },
-    replaced: { label: "Réattribuée", tone: "info", icon: Archive },
+    active: { tone: "success", icon: CheckCircle2 },
+    removed: { tone: "neutral", icon: CircleSlash },
+    replaced: { tone: "info", icon: Archive },
   },
 });
 

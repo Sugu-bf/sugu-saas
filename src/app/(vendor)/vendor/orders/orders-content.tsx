@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { CheckCircle2, Download, Eye, FileDown, MoreHorizontal, Plus, ShoppingBag, X } from "lucide-react";
 import {
@@ -42,33 +43,35 @@ import {
   formatOrderDateShort,
   orderLabel,
 } from "@/features/vendor/orders/components/order-bits";
-import { describeFailure } from "@/features/vendor/orders/errors";
+import { useDescribeOrderFailure } from "@/features/vendor/orders/errors";
+import type { OrdersT } from "@/features/vendor/orders/i18n";
 import { useOrderAction, useOrderCounts, useOrders } from "@/features/vendor/orders/hooks";
 import { periodBounds, readListState, writeListState, type ListState, type PeriodKey } from "./list-state";
 
 /** Tabs always shown; the other statuses get a tab only when they hold orders. */
 const MAIN_TABS = ["pending", "confirmed", "processing", "shipped", "delivered", "canceled"] as const;
 
-const PERIOD_OPTIONS: { value: PeriodKey; label: string }[] = [
-  { value: "", label: "Toutes les dates" },
-  { value: "today", label: "Aujourd'hui" },
-  { value: "7d", label: "7 derniers jours" },
-  { value: "30d", label: "30 derniers jours" },
-  { value: "month", label: "Ce mois-ci" },
-];
+const PERIOD_OPTIONS = [
+  { value: "", label: "all" },
+  { value: "today", label: "today" },
+  { value: "7d", label: "last7" },
+  { value: "30d", label: "last30" },
+  { value: "month", label: "thisMonth" },
+] as const satisfies readonly { value: PeriodKey; label: string }[];
 
-const ORIGIN_OPTIONS: { value: OrderOrigin | ""; label: string }[] = [
-  { value: "", label: "Toutes" },
-  { value: "marketplace", label: "Marketplace" },
-  { value: "direct", label: "Vente directe" },
-];
+const ORIGIN_OPTIONS = [
+  { value: "", label: "all" },
+  { value: "marketplace", label: "marketplace" },
+  { value: "direct", label: "direct" },
+] as const satisfies readonly { value: OrderOrigin | ""; label: string }[];
 
 const SORT_COLUMN = { date: "placedAt", amount: "total" } as const;
 
-const COLUMNS: DataTableColumn<OrderListItem>[] = [
+function columnsOf(t: OrdersT, locale: string): DataTableColumn<OrderListItem>[] {
+  return [
   {
     id: "reference",
-    header: "Commande",
+    header: t("list.columns.order"),
     mobile: "title",
     cell: (order) => (
       <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -76,7 +79,7 @@ const COLUMNS: DataTableColumn<OrderListItem>[] = [
           href={`/vendor/orders/${order.id}`}
           className="rounded-compact font-medium whitespace-nowrap text-foreground tabular-nums underline-offset-2 hover:underline"
         >
-          {orderLabel(order.reference)}
+          {orderLabel(order.reference, t)}
         </Link>
         {order.isDirect && <DirectSaleBadge />}
       </span>
@@ -84,48 +87,61 @@ const COLUMNS: DataTableColumn<OrderListItem>[] = [
   },
   {
     id: "customer",
-    header: "Client",
+    header: t("list.columns.customer"),
     mobile: "subtitle",
-    cell: (order) => order.customerName ?? <span className="text-foreground-muted">Client non renseigné</span>,
+    cell: (order) => order.customerName ?? <span className="text-foreground-muted">{t("list.noCustomer")}</span>,
   },
   {
     id: "placedAt",
-    header: "Date",
+    header: t("list.columns.date"),
     sortable: true,
     className: "whitespace-nowrap",
-    cell: (order) => <span className="tabular-nums">{formatOrderDateShort(order.placedAt)}</span>,
+    cell: (order) => <span className="tabular-nums">{formatOrderDateShort(order.placedAt, locale)}</span>,
   },
   {
     id: "items",
-    header: "Articles",
+    header: t("list.columns.items"),
     className: "@2xl:min-w-44",
     cell: (order) => (
-      <span className="line-clamp-2 text-foreground-muted">{order.itemsSummary || `${order.itemCount} article(s)`}</span>
+      <span className="line-clamp-2 text-foreground-muted">
+        {order.itemsPreview
+          ? t("list.itemsPreview", {
+              quantity: order.itemsPreview.quantity,
+              name: order.itemsPreview.name ?? t("list.unnamedItem"),
+              others: order.itemsPreview.others,
+            })
+          : t("list.itemCount", { count: order.itemCount })}
+      </span>
     ),
   },
   {
     id: "status",
-    header: "Statut",
+    header: t("list.columns.status"),
     mobile: "badge",
     cell: (order) => <StatusBadge domain="order" code={order.status} />,
   },
   {
     id: "payment",
-    header: "Paiement",
+    header: t("list.columns.payment"),
     cell: (order) => (
       <OrderPayment paymentStatus={order.paymentStatus} codFlow={order.codFlow} codStep={order.codStep} />
     ),
   },
   {
     id: "total",
-    header: "Montant",
+    header: t("list.columns.amount"),
     numeric: true,
     sortable: true,
     cell: (order) => <Money francs={order.totalFrancs} className="font-medium" />,
   },
-];
+  ];
+}
 
 export function OrdersContent() {
+  const t = useTranslations("vendorOrders");
+  const locale = useLocale();
+  const describeFailure = useDescribeOrderFailure();
+  const columns = useMemo(() => columnsOf(t, locale), [t, locale]);
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -200,9 +216,9 @@ export function OrdersContent() {
     setExporting(scope);
     try {
       await exportOrdersCsv(filters, scope === "selection" ? selectedIds : undefined);
-      toast.success(scope === "selection" ? "Sélection exportée." : "Export des commandes téléchargé.");
+      toast.success(scope === "selection" ? t("list.exportSelectionDone") : t("list.exportDone"));
     } catch (error) {
-      toast.error(`Export impossible. ${describeFailure(error).message}`);
+      toast.error(t("list.exportFailed", { reason: describeFailure(error).message }));
     } finally {
       setExporting(null);
     }
@@ -212,14 +228,14 @@ export function OrdersContent() {
     try {
       await downloadDeliverySlip(order.id, order.reference);
     } catch (error) {
-      toast.error(`Bon de livraison indisponible. ${describeFailure(error).message}`);
+      toast.error(t("list.slipFailed", { reason: describeFailure(error).message }));
     }
   }
 
   async function confirmOrder(order: OrderListItem) {
     try {
       await action.mutateAsync({ id: order.id, action: "confirm" });
-      toast.success(`Commande ${orderLabel(order.reference)} confirmée.`);
+      toast.success(t("list.confirmed", { reference: orderLabel(order.reference, t) }));
     } catch (error) {
       toast.error(describeFailure(error).message);
       throw error;
@@ -231,12 +247,12 @@ export function OrdersContent() {
   return (
     <div className="sugu-ui mx-auto flex w-full max-w-7xl flex-col gap-4">
       <PageHeader
-        title="Commandes"
-        description="Commandes de la marketplace et ventes directes de votre boutique."
-        primaryAction={{ label: "Nouvelle vente", icon: Plus, href: "/vendor/orders/new" }}
+        title={t("list.title")}
+        description={t("list.description")}
+        primaryAction={{ label: t("list.newSale"), icon: Plus, href: "/vendor/orders/new" }}
         secondaryActions={[
           {
-            label: "Exporter en CSV",
+            label: t("list.exportCsv"),
             icon: Download,
             onSelect: () => runExport("all"),
             loading: exporting === "all",
@@ -246,9 +262,9 @@ export function OrdersContent() {
       />
 
       <Tabs value={state.status || "all"} onValueChange={(value) => setState({ status: value === "all" ? "" : value })}>
-        <TabsList label="Filtrer les commandes par statut">
+        <TabsList label={t("list.tabsLabel")}>
           <TabsTrigger value="all" count={counts.data?.total}>
-            Toutes
+            {t("list.allTab")}
           </TabsTrigger>
           {tabs.map((code) => (
             <TabsTrigger key={code} value={code} count={counts.data?.byStatus[code]}>
@@ -261,7 +277,7 @@ export function OrdersContent() {
           <Toolbar
             search={
               <ToolbarSearch
-                label="Numéro, client ou téléphone"
+                label={t("list.searchLabel")}
                 value={searchInput}
                 onValueChange={setSearchInput}
                 onSubmit={(value) => setState({ search: value.trim() })}
@@ -270,22 +286,22 @@ export function OrdersContent() {
             filters={
               <>
                 <ToolbarFilter
-                  label="Période"
+                  label={t("list.period.label")}
                   value={state.period}
                   onValueChange={(value) => setState({ period: value as PeriodKey })}
-                  options={PERIOD_OPTIONS}
+                  options={PERIOD_OPTIONS.map((option) => ({ value: option.value, label: t(`list.period.${option.label}`) }))}
                 />
                 <ToolbarFilter
-                  label="Origine"
+                  label={t("list.origin.label")}
                   value={state.origin}
                   onValueChange={(value) => setState({ origin: value as OrderOrigin | "" })}
-                  options={ORIGIN_OPTIONS}
+                  options={ORIGIN_OPTIONS.map((option) => ({ value: option.value, label: t(`list.origin.${option.label}`) }))}
                 />
               </>
             }
             activeFilterCount={activeFilterCount}
             onResetFilters={() => setState({ origin: "", period: "" })}
-            count={<ToolbarCount total={page?.total} noun={{ one: "commande", other: "commandes" }} selected={selectedIds.length} />}
+            count={<ToolbarCount total={page?.total} noun={{ one: t("list.noun.one"), other: t("list.noun.other") }} selected={selectedIds.length} />}
             countAction={
               narrowed ? (
                 <Button
@@ -294,21 +310,21 @@ export function OrdersContent() {
                   icon={X}
                   onClick={() => setState({ status: "", search: "", origin: "", period: "" })}
                 >
-                  Tout afficher
+                  {t("list.showAll")}
                 </Button>
               ) : undefined
             }
           />
 
           <DataTable
-            caption="Commandes"
-            columns={COLUMNS}
+            caption={t("list.title")}
+            columns={columns}
             rows={page?.rows ?? []}
             getRowId={(order) => order.id}
             state={loadState}
             refreshing={orders.isFetching && loadState === "ready"}
             error={{
-              title: "Les commandes n'ont pas pu être chargées",
+              title: t("list.loadError"),
               description: describeFailure(orders.error).message,
               onRetry: () => orders.refetch(),
               retrying: orders.isFetching,
@@ -316,21 +332,21 @@ export function OrdersContent() {
             empty={
               narrowed
                 ? {
-                    title: "Aucune commande ne correspond",
-                    description: "Modifiez la recherche ou les filtres pour élargir les résultats.",
+                    title: t("list.emptyFiltered.title"),
+                    description: t("list.emptyFiltered.description"),
                     action: (
                       <Button icon={X} onClick={() => setState({ status: "", search: "", origin: "", period: "" })}>
-                        Tout afficher
+                        {t("list.showAll")}
                       </Button>
                     ),
                   }
                 : {
                     icon: ShoppingBag,
-                    title: "Aucune commande pour le moment",
-                    description: "Les commandes de la marketplace et vos ventes directes apparaîtront ici.",
+                    title: t("list.empty.title"),
+                    description: t("list.empty.description"),
                     action: (
                       <Button asChild variant="primary" icon={Plus}>
-                        <Link href="/vendor/orders/new">Nouvelle vente</Link>
+                        <Link href="/vendor/orders/new">{t("list.newSale")}</Link>
                       </Button>
                     ),
                   }
@@ -342,7 +358,7 @@ export function OrdersContent() {
             selection={{
               selectedIds,
               onChange: setSelectedIds,
-              getRowLabel: (order) => `la commande ${orderLabel(order.reference)}`,
+              getRowLabel: (order) => t("list.rowLabel", { reference: orderLabel(order.reference, t) }),
             }}
             bulkActions={() => (
               <Button
@@ -352,25 +368,25 @@ export function OrdersContent() {
                 disabled={exporting !== null}
                 onClick={() => runExport("selection")}
               >
-                Exporter la sélection
+                {t("list.exportSelection")}
               </Button>
             )}
             rowActions={(order) => (
               <DropdownMenu
                 trigger={
-                  <IconButton icon={MoreHorizontal} label={`Actions pour la commande ${orderLabel(order.reference)}`} />
+                  <IconButton icon={MoreHorizontal} label={t("list.rowActions", { reference: orderLabel(order.reference, t) })} />
                 }
               >
                 <DropdownMenuItem icon={Eye} onSelect={() => router.push(`/vendor/orders/${order.id}`)}>
-                  Ouvrir la commande
+                  {t("list.open")}
                 </DropdownMenuItem>
                 {order.actions?.confirm && (
                   <DropdownMenuItem icon={CheckCircle2} onSelect={() => setToConfirm(order)}>
-                    Confirmer la commande
+                    {t("transitions.confirm.label")}
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem icon={FileDown} onSelect={() => downloadSlip(order)}>
-                  Bon de livraison (PDF)
+                  {t("list.slip")}
                 </DropdownMenuItem>
               </DropdownMenu>
             )}
@@ -379,7 +395,7 @@ export function OrdersContent() {
               pageSize: page?.pageSize ?? 25,
               total: page?.total ?? 0,
               onPageChange: (next) => setState({ page: next }),
-              itemLabel: "commandes",
+              itemLabel: t("list.noun.other"),
             }}
           />
         </TabsContent>
@@ -388,9 +404,9 @@ export function OrdersContent() {
       <ConfirmDialog
         open={toConfirm !== null}
         onOpenChange={(open) => !open && setToConfirm(null)}
-        title={`Confirmer la commande ${orderLabel(toConfirm?.reference ?? null)} ?`}
-        description="Vous confirmez que les articles sont disponibles. La commande passe à « Confirmée » et le client en est informé."
-        confirmLabel="Confirmer la commande"
+        title={t("list.confirmTitle", { reference: orderLabel(toConfirm?.reference ?? null, t) })}
+        description={t("transitions.confirm.consequence")}
+        confirmLabel={t("transitions.confirm.label")}
         confirmIcon={CheckCircle2}
         onConfirm={() => (toConfirm ? confirmOrder(toConfirm) : undefined)}
       />

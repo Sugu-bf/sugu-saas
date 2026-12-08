@@ -360,7 +360,8 @@ export function parseMethod(raw: unknown): PayoutMethod {
     id: data.id,
     kind,
     provider: data.provider,
-    label: data.provider_label ?? (kind === "bank" ? "Compte bancaire" : "Mobile money"),
+    // No name from the server: the screens say what kind of account it is (`methodName`).
+    label: data.provider_label ?? "",
     account: data.account_masked && data.account_masked !== "—" ? data.account_masked : null,
     holder: data.account_name,
     isDefault: data.is_default,

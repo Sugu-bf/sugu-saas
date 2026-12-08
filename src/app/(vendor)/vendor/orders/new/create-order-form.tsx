@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Minus, Package, Plus, Search, ShoppingCart, Trash2, UserRound, X } from "lucide-react";
 import {
@@ -28,7 +29,7 @@ import {
   type StepDefinition,
 } from "@/design-system";
 import { useIdempotencyKey } from "@/lib/utils/use-idempotency-key";
-import { describeFailure } from "@/features/vendor/orders/errors";
+import { useDescribeOrderFailure } from "@/features/vendor/orders/errors";
 import {
   useCreateSale,
   useSaleAgencies,
@@ -52,26 +53,28 @@ import {
   type SaleTotals,
 } from "@/features/vendor/orders/sale";
 
-const STEPS: StepDefinition[] = [
-  { id: "items", label: "Articles" },
-  { id: "customer", label: "Client" },
-  { id: "delivery", label: "Livraison" },
-  { id: "review", label: "Récapitulatif" },
-];
-
-/** Labels and anchors of the fields, for the error summary. */
-const FIELDS: Record<string, { label: string; id?: string }> = {
-  lines: { label: "Articles", id: "sale-product-search" },
-  discount: { label: "Remise", id: "sale-discount" },
-  customer: { label: "Client", id: "sale-customer-search" },
-  customerName: { label: "Nom du client", id: "sale-customer-name" },
-  customerPhone: { label: "Téléphone", id: "sale-customer-phone" },
-  customerEmail: { label: "E-mail", id: "sale-customer-email" },
-  agency: { label: "Agence", id: "sale-agency" },
-  addressLine: { label: "Adresse de livraison", id: "sale-address" },
-};
+/** Anchors of the fields, for the error summary; the label is `sale.fields.<name>`. */
+const FIELD_IDS = {
+  lines: "sale-product-search",
+  discount: "sale-discount",
+  customer: "sale-customer-search",
+  customerName: "sale-customer-name",
+  customerPhone: "sale-customer-phone",
+  customerEmail: "sale-customer-email",
+  agency: "sale-agency",
+  addressLine: "sale-address",
+} as const;
 
 export function CreateOrderForm() {
+  const t = useTranslations("vendorOrders");
+  const describeFailure = useDescribeOrderFailure();
+  const STEPS: StepDefinition[] = SALE_STEPS.map((id) => ({ id, label: t(`sale.steps.${id}`) }));
+  const FIELDS: Record<string, { label: string; id?: string }> = Object.fromEntries(
+    (Object.keys(FIELD_IDS) as (keyof typeof FIELD_IDS)[]).map((name) => [
+      name,
+      { label: t(`sale.fields.${name}`), id: FIELD_IDS[name] },
+    ]),
+  );
   const router = useRouter();
   const [draft, setDraft] = useState<SaleDraft>(EMPTY_SALE);
   const [stepIndex, setStepIndex] = useState(0);
@@ -102,7 +105,7 @@ export function CreateOrderForm() {
   }
 
   function next() {
-    const found = validateSale(draft, step);
+    const found = validateSale(draft, t, step);
     setErrors(found);
     if (Object.keys(found).length === 0) goTo(stepIndex + 1);
   }
@@ -118,12 +121,12 @@ export function CreateOrderForm() {
     if (create.isPending) return;
     setSubmitError(null);
 
-    const found = validateSale(draft);
+    const found = validateSale(draft, t);
     if (Object.keys(found).length > 0) return showErrors(found);
 
     try {
       const sale = await create.mutateAsync({ request: buildSaleRequest(draft), idempotencyKey: idempotencyKey() });
-      toast.success(sale.reference ? `Vente ${sale.reference} enregistrée.` : "Vente enregistrée.");
+      toast.success(sale.reference ? t("sale.savedWithReference", { reference: sale.reference }) : t("sale.saved"));
       router.push(`/vendor/orders/${sale.id}`);
     } catch (error) {
       const failure = describeFailure(error);
@@ -142,16 +145,16 @@ export function CreateOrderForm() {
   return (
     <div className="sugu-ui mx-auto flex w-full max-w-6xl flex-col gap-4">
       <PageHeader
-        title="Nouvelle vente"
-        description="Enregistrez une vente faite en boutique, par téléphone ou sur les réseaux."
-        breadcrumbs={[{ label: "Commandes", href: "/vendor/orders" }, { label: "Nouvelle vente" }]}
+        title={t("list.newSale")}
+        description={t("sale.description")}
+        breadcrumbs={[{ label: t("list.title"), href: "/vendor/orders" }, { label: t("list.newSale") }]}
       />
 
-      <Stepper steps={STEPS} currentStep={stepIndex} errorSteps={errorSteps} label="Étapes de la vente" />
+      <Stepper steps={STEPS} currentStep={stepIndex} errorSteps={errorSteps} label={t("sale.stepsLabel")} />
 
       <FormErrorSummary errors={errors} fields={FIELDS} />
       {submitError && (
-        <Alert tone="danger" title="La vente n'a pas été enregistrée">
+        <Alert tone="danger" title={t("sale.submitFailed")}>
           {submitError}
         </Alert>
       )}
@@ -194,7 +197,7 @@ export function CreateOrderForm() {
 
         {step !== "review" && (
           <Card className="hidden lg:sticky lg:top-4 lg:block">
-            <Section title="Montant" headingLevel={2}>
+            <Section title={t("sale.amount")} headingLevel={2}>
               <TotalsList totals={totals} />
             </Section>
           </Card>
@@ -207,7 +210,7 @@ export function CreateOrderForm() {
         onPrevious={() => goTo(stepIndex - 1)}
         onNext={next}
         onSubmit={submit}
-        submitLabel="Enregistrer la vente"
+        submitLabel={t("sale.submit")}
         submitIcon={ShoppingCart}
         submitting={create.isPending}
         sticky
@@ -219,15 +222,16 @@ export function CreateOrderForm() {
 // ── Shared ──────────────────────────────────────────────────
 
 function TotalsList({ totals }: { totals: SaleTotals }) {
+  const t = useTranslations("vendorOrders.sale");
   return (
     <DescriptionList
       items={[
         {
-          label: `Articles (${totals.itemCount})`,
+          label: t("totals.items", { count: totals.itemCount }),
           value: <Money francs={totals.subtotalFrancs} />,
         },
-        ...(totals.discountFrancs > 0 ? [{ label: "Remise", value: <Money francs={-totals.discountFrancs} /> }] : []),
-        { label: "Total à encaisser", value: <Money francs={totals.totalFrancs} className="text-section-title" /> },
+        ...(totals.discountFrancs > 0 ? [{ label: t("fields.discount"), value: <Money francs={-totals.discountFrancs} /> }] : []),
+        { label: t("totals.toCollect"), value: <Money francs={totals.totalFrancs} className="text-section-title" /> },
       ]}
     />
   );
@@ -254,6 +258,8 @@ function Thumbnail({ src }: { src: string | null }) {
 // ── Step 1: items ───────────────────────────────────────────
 
 function ItemsStep({ draft, totals, errors, onChange }: StepProps & { totals: SaleTotals }) {
+  const t = useTranslations("vendorOrders");
+  const describeFailure = useDescribeOrderFailure();
   const [search, setSearch] = useState("");
   const results = useSaleProductSearch(search);
   const searching = search.trim().length >= 2;
@@ -287,12 +293,12 @@ function ItemsStep({ draft, totals, errors, onChange }: StepProps & { totals: Sa
   return (
     <>
       <Card>
-        <Section title="Ajouter des articles" description="Recherchez dans le catalogue de votre boutique.">
-          <FormField label="Rechercher un produit" hideLabel id="sale-product-search" error={errors.lines}>
+        <Section title={t("sale.items.addTitle")} description={t("sale.items.addDescription")}>
+          <FormField label={t("sale.items.searchLabel")} hideLabel id="sale-product-search" error={errors.lines}>
             <Input
               type="search"
               leadingIcon={Search}
-              placeholder="Nom ou référence du produit"
+              placeholder={t("sale.items.searchPlaceholder")}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               autoComplete="off"
@@ -303,18 +309,18 @@ function ItemsStep({ draft, totals, errors, onChange }: StepProps & { totals: Sa
             <div aria-live="polite">
               {results.isError ? (
                 <ErrorState
-                  title="La recherche a échoué"
+                  title={t("sale.searchFailed")}
                   description={describeFailure(results.error).message}
                   onRetry={() => results.refetch()}
                   retrying={results.isFetching}
                 />
               ) : results.isPending ? (
-                <div className="flex flex-col gap-2" role="status" aria-label="Recherche en cours">
+                <div className="flex flex-col gap-2" role="status" aria-label={t("sale.searching")}>
                   <Skeleton className="h-12" />
                   <Skeleton className="h-12" />
                 </div>
               ) : results.data.length === 0 ? (
-                <p className="text-body text-foreground-muted">Aucun produit ne correspond à « {search.trim()} ».</p>
+                <p className="text-body text-foreground-muted">{t("sale.items.noMatch", { search: search.trim() })}</p>
               ) : (
                 <ul className="divide-y divide-border rounded-control border border-border">
                   {results.data.map((product) => {
@@ -327,7 +333,7 @@ function ItemsStep({ draft, totals, errors, onChange }: StepProps & { totals: Sa
                           <p className="truncate text-body font-medium text-foreground">{product.name}</p>
                           <p className="text-meta text-foreground-muted tabular-nums">
                             <Money francs={product.priceFrancs} /> ·{" "}
-                            {unavailable ? "Rupture de stock" : `${product.stock} en stock`}
+                            {unavailable ? t("sale.items.outOfStock") : t("sale.items.inStock", { count: product.stock })}
                           </p>
                         </div>
                         <Button
@@ -335,9 +341,9 @@ function ItemsStep({ draft, totals, errors, onChange }: StepProps & { totals: Sa
                           icon={Plus}
                           disabled={added || unavailable}
                           onClick={() => add(product)}
-                          aria-label={`Ajouter ${product.name}`}
+                          aria-label={t("sale.items.addProduct", { name: product.name })}
                         >
-                          {added ? "Ajouté" : "Ajouter"}
+                          {added ? t("sale.items.added") : t("sale.items.add")}
                         </Button>
                       </li>
                     );
@@ -350,9 +356,9 @@ function ItemsStep({ draft, totals, errors, onChange }: StepProps & { totals: Sa
       </Card>
 
       <Card>
-        <Section title="Articles de la vente">
+        <Section title={t("sale.items.linesTitle")}>
           {draft.lines.length === 0 ? (
-            <p className="text-body text-foreground-muted">Aucun article pour le moment.</p>
+            <p className="text-body text-foreground-muted">{t("sale.items.noLines")}</p>
           ) : (
             <ul className="divide-y divide-border">
               {draft.lines.map((line) => (
@@ -361,28 +367,31 @@ function ItemsStep({ draft, totals, errors, onChange }: StepProps & { totals: Sa
                   <div className="min-w-0 flex-1 basis-40">
                     <p className="text-body font-medium break-words text-foreground">{line.name}</p>
                     <p className="text-meta text-foreground-muted tabular-nums">
-                      <Money francs={line.unitPriceFrancs} /> l&apos;unité · {line.stock} en stock
+                      {t.rich("sale.items.unitPrice", {
+                        price: () => <Money francs={line.unitPriceFrancs} />,
+                        stock: line.stock,
+                      })}
                     </p>
                   </div>
                   <div className="flex items-center gap-1">
                     <IconButton
                       icon={Minus}
                       variant="secondary"
-                      label={`Retirer un ${line.name}`}
+                      label={t("sale.items.decrease", { name: line.name })}
                       tooltip={false}
                       disabled={line.quantity <= 1}
                       onClick={() => setQuantity(line.productId, line.quantity - 1)}
                     />
                     <span
                       className="w-8 text-center text-body font-medium text-foreground tabular-nums"
-                      aria-label={`Quantité de ${line.name} : ${line.quantity}`}
+                      aria-label={t("sale.items.quantity", { name: line.name, quantity: line.quantity })}
                     >
                       {line.quantity}
                     </span>
                     <IconButton
                       icon={Plus}
                       variant="secondary"
-                      label={`Ajouter un ${line.name}`}
+                      label={t("sale.items.increase", { name: line.name })}
                       tooltip={false}
                       disabled={line.quantity >= line.stock}
                       onClick={() => setQuantity(line.productId, line.quantity + 1)}
@@ -394,7 +403,7 @@ function ItemsStep({ draft, totals, errors, onChange }: StepProps & { totals: Sa
                   />
                   <IconButton
                     icon={Trash2}
-                    label={`Supprimer ${line.name} de la vente`}
+                    label={t("sale.items.remove", { name: line.name })}
                     onClick={() => onChange({ lines: draft.lines.filter((other) => other.productId !== line.productId) })}
                   />
                 </li>
@@ -405,19 +414,19 @@ function ItemsStep({ draft, totals, errors, onChange }: StepProps & { totals: Sa
       </Card>
 
       <Card>
-        <Section title="Remise" description="Facultative. Elle s'applique au total de la vente.">
+        <Section title={t("sale.fields.discount")} description={t("sale.discount.description")}>
           <div className="grid gap-3 md:grid-cols-2">
-            <FormField label="Type de remise">
+            <FormField label={t("sale.discount.kind")}>
               <Select
                 value={draft.discountKind}
                 onChange={(event) => onChange({ discountKind: event.target.value as DiscountKind })}
                 options={[
-                  { value: "amount", label: "Montant en FCFA" },
-                  { value: "percent", label: "Pourcentage" },
+                  { value: "amount", label: t("sale.discount.amount") },
+                  { value: "percent", label: t("sale.discount.percent") },
                 ]}
               />
             </FormField>
-            <FormField label="Remise" id="sale-discount" error={errors.discount}>
+            <FormField label={t("sale.fields.discount")} id="sale-discount" error={errors.discount}>
               <Input
                 inputMode="numeric"
                 placeholder="0"
@@ -439,6 +448,8 @@ function ItemsStep({ draft, totals, errors, onChange }: StepProps & { totals: Sa
 // ── Step 2: customer ────────────────────────────────────────
 
 function CustomerStep({ draft, errors, onChange }: StepProps) {
+  const t = useTranslations("vendorOrders");
+  const describeFailure = useDescribeOrderFailure();
   const [search, setSearch] = useState("");
   const results = useSaleCustomerSearch(search);
   const searching = search.trim().length >= 2;
@@ -450,14 +461,14 @@ function CustomerStep({ draft, errors, onChange }: StepProps) {
 
   return (
     <Card>
-      <Section title="Client">
+      <Section title={t("sale.fields.customer")}>
         <RadioGroup
-          label="Ce client est-il déjà dans votre fichier ?"
+          label={t("sale.customer.question")}
           value={draft.customerMode}
           onValueChange={(value) => onChange({ customerMode: value as SaleDraft["customerMode"] })}
         >
-          <Radio value="existing" label="Client existant" />
-          <Radio value="new" label="Nouveau client" description="Il sera ajouté à votre fichier clients." />
+          <Radio value="existing" label={t("sale.customer.existing")} />
+          <Radio value="new" label={t("sale.customer.new")} description={t("sale.customer.newDescription")} />
         </RadioGroup>
 
         {draft.customerMode === "existing" ? (
@@ -465,22 +476,22 @@ function CustomerStep({ draft, errors, onChange }: StepProps) {
             <div className="flex items-center gap-3 rounded-control border border-border bg-surface-subtle px-3 py-2">
               <UserRound className="size-5 shrink-0 text-foreground-subtle" aria-hidden="true" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-body font-medium text-foreground">{draft.customer.name}</p>
+                <p className="truncate text-body font-medium text-foreground">{draft.customer.name || t("sale.unnamedCustomer")}</p>
                 <p className="truncate text-meta text-foreground-muted tabular-nums">
-                  {draft.customer.phone ?? draft.customer.email ?? "Aucune coordonnée enregistrée"}
+                  {draft.customer.phone ?? draft.customer.email ?? t("sale.customer.noContact")}
                 </p>
               </div>
               <Button size="compact" icon={X} onClick={() => onChange({ customer: null })}>
-                Changer
+                {t("sale.customer.change")}
               </Button>
             </div>
           ) : (
             <>
-              <FormField label="Rechercher un client" id="sale-customer-search" error={errors.customer}>
+              <FormField label={t("sale.customer.searchLabel")} id="sale-customer-search" error={errors.customer}>
                 <Input
                   type="search"
                   leadingIcon={Search}
-                  placeholder="Nom, téléphone ou e-mail"
+                  placeholder={t("sale.customer.searchPlaceholder")}
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   autoComplete="off"
@@ -490,29 +501,29 @@ function CustomerStep({ draft, errors, onChange }: StepProps) {
                 <div aria-live="polite">
                   {results.isError ? (
                     <ErrorState
-                      title="La recherche a échoué"
+                      title={t("sale.searchFailed")}
                       description={describeFailure(results.error).message}
                       onRetry={() => results.refetch()}
                       retrying={results.isFetching}
                     />
                   ) : results.isPending ? (
-                    <Skeleton className="h-12" role="status" aria-label="Recherche en cours" />
+                    <Skeleton className="h-12" role="status" aria-label={t("sale.searching")} />
                   ) : results.data.length === 0 ? (
                     <p className="text-body text-foreground-muted">
-                      Aucun client ne correspond à « {search.trim()} ». Choisissez « Nouveau client » pour le créer.
+                      {t("sale.customer.noMatch", { search: search.trim() })}
                     </p>
                   ) : (
                     <ul className="divide-y divide-border rounded-control border border-border">
                       {results.data.map((customer) => (
                         <li key={customer.id} className="flex items-center gap-3 px-3 py-2">
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-body font-medium text-foreground">{customer.name}</p>
+                            <p className="truncate text-body font-medium text-foreground">{customer.name || t("sale.unnamedCustomer")}</p>
                             <p className="truncate text-meta text-foreground-muted tabular-nums">
-                              {customer.phone ?? customer.email ?? "Aucune coordonnée enregistrée"}
+                              {customer.phone ?? customer.email ?? t("sale.customer.noContact")}
                             </p>
                           </div>
-                          <Button size="compact" onClick={() => choose(customer)} aria-label={`Choisir ${customer.name}`}>
-                            Choisir
+                          <Button size="compact" onClick={() => choose(customer)} aria-label={t("sale.customer.chooseNamed", { name: customer.name || t("sale.unnamedCustomer") })}>
+                            {t("sale.customer.choose")}
                           </Button>
                         </li>
                       ))}
@@ -524,7 +535,7 @@ function CustomerStep({ draft, errors, onChange }: StepProps) {
           )
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
-            <FormField label="Nom complet" required id="sale-customer-name" error={errors.customerName} className="md:col-span-2">
+            <FormField label={t("sale.customer.fullName")} required id="sale-customer-name" error={errors.customerName} className="md:col-span-2">
               <Input
                 autoComplete="off"
                 value={draft.newCustomer.name}
@@ -532,10 +543,10 @@ function CustomerStep({ draft, errors, onChange }: StepProps) {
               />
             </FormField>
             <FormField
-              label="Téléphone"
+              label={t("sale.fields.customerPhone")}
               required
               id="sale-customer-phone"
-              hint="Numéro du Burkina Faso, sans l'indicatif."
+              hint={t("sale.customer.phoneHint")}
               error={errors.customerPhone}
             >
               <Input
@@ -546,7 +557,7 @@ function CustomerStep({ draft, errors, onChange }: StepProps) {
                 onChange={(event) => onChange({ newCustomer: { ...draft.newCustomer, phone: event.target.value } })}
               />
             </FormField>
-            <FormField label="E-mail" id="sale-customer-email" error={errors.customerEmail}>
+            <FormField label={t("sale.fields.customerEmail")} id="sale-customer-email" error={errors.customerEmail}>
               <Input
                 type="email"
                 autoComplete="off"
@@ -564,26 +575,28 @@ function CustomerStep({ draft, errors, onChange }: StepProps) {
 // ── Step 3: handover ────────────────────────────────────────
 
 function DeliveryStep({ draft, errors, onChange }: StepProps) {
+  const t = useTranslations("vendorOrders");
+  const describeFailure = useDescribeOrderFailure();
   const shipping = draft.delivery === "shipping";
   const agencies = useSaleAgencies(shipping);
 
   return (
     <Card>
-      <Section title="Livraison">
+      <Section title={t("detail.delivery")}>
         <RadioGroup
-          label="Comment le client reçoit-il ses articles ?"
+          label={t("sale.delivery.question")}
           value={draft.delivery}
           onValueChange={(value) => onChange({ delivery: value as SaleDraft["delivery"] })}
         >
           <Radio
             value="pickup"
-            label="Vente au comptoir"
-            description="Le client repart avec ses articles. La vente est enregistrée comme livrée et encaissée."
+            label={t("detail.deliveryFacts.method.pickup")}
+            description={t("sale.delivery.pickupDescription")}
           />
           <Radio
             value="shipping"
-            label="Livraison par une agence"
-            description="La commande est créée « Confirmée », à payer à la livraison. Les frais de livraison sont fixés ensuite avec l'agence."
+            label={t("detail.deliveryFacts.method.shipping")}
+            description={t("sale.delivery.shippingDescription")}
           />
         </RadioGroup>
 
@@ -591,29 +604,35 @@ function DeliveryStep({ draft, errors, onChange }: StepProps) {
           <div className="flex flex-col gap-3">
             {agencies.isError ? (
               <ErrorState
-                title="Les agences n'ont pas pu être chargées"
+                title={t("sale.delivery.agenciesFailed")}
                 description={describeFailure(agencies.error).message}
                 onRetry={() => agencies.refetch()}
                 retrying={agencies.isFetching}
               />
             ) : agencies.isPending ? (
-              <Skeleton className="h-9" role="status" aria-label="Chargement des agences" />
+              <Skeleton className="h-9" role="status" aria-label={t("sale.delivery.agenciesLoading")} />
             ) : agencies.data.length === 0 ? (
-              <Alert tone="warning" title="Aucune agence de livraison disponible">
-                Aucune agence active n&apos;est proposée pour le moment. Choisissez « Vente au comptoir » ou réessayez plus tard.
+              <Alert tone="warning" title={t("sale.delivery.noAgency.title")}>
+                {t("sale.delivery.noAgency.body")}
               </Alert>
             ) : (
               <AgencyField agencies={agencies.data} draft={draft} error={errors.agency} onChange={onChange} />
             )}
 
-            <FormField label="Adresse de livraison" required id="sale-address" error={errors.addressLine} hint="Quartier, rue, repère.">
+            <FormField
+              label={t("sale.fields.addressLine")}
+              required
+              id="sale-address"
+              error={errors.addressLine}
+              hint={t("sale.delivery.addressHint")}
+            >
               <Input
                 autoComplete="off"
                 value={draft.addressLine}
                 onChange={(event) => onChange({ addressLine: event.target.value })}
               />
             </FormField>
-            <FormField label="Ville">
+            <FormField label={t("sale.delivery.city")}>
               <Input
                 autoComplete="off"
                 value={draft.addressCity}
@@ -623,7 +642,7 @@ function DeliveryStep({ draft, errors, onChange }: StepProps) {
           </div>
         )}
 
-        <FormField label="Note" hint="Facultative. Visible sur la commande et sur le bon de livraison.">
+        <FormField label={t("detail.deliveryFacts.note")} hint={t("sale.delivery.noteHint")}>
           <Textarea rows={2} maxLength={2000} value={draft.note} onChange={(event) => onChange({ note: event.target.value })} />
         </FormField>
       </Section>
@@ -642,13 +661,14 @@ function AgencyField({
   error: string | undefined;
   onChange: (patch: Partial<SaleDraft>) => void;
 }) {
+  const t = useTranslations("vendorOrders.sale");
   return (
-    <FormField label="Agence de livraison" required id="sale-agency" error={error}>
+    <FormField label={t("fields.agency")} required id="sale-agency" error={error}>
       <Select
-        placeholder="Choisir une agence"
+        placeholder={t("delivery.chooseAgency")}
         value={draft.agencyId}
         onChange={(event) => onChange({ agencyId: event.target.value })}
-        options={agencies.map((agency) => ({ value: agency.id, label: agency.name }))}
+        options={agencies.map((agency) => ({ value: agency.id, label: agency.name || t("unnamedAgency") }))}
       />
     </FormField>
   );
@@ -665,17 +685,26 @@ function ReviewStep({
   totals: SaleTotals;
   onEdit: (step: SaleStep) => void;
 }) {
+  const t = useTranslations("vendorOrders");
   const agencies = useSaleAgencies(draft.delivery === "shipping");
-  const agencyName = agencies.data?.find((agency) => agency.id === draft.agencyId)?.name ?? null;
+  const agency = agencies.data?.find((candidate) => candidate.id === draft.agencyId);
+  const agencyName = agency ? agency.name || t("sale.unnamedAgency") : null;
   const customer =
     draft.customerMode === "existing"
-      ? { name: draft.customer?.name ?? "—", contact: draft.customer?.phone ?? draft.customer?.email ?? null }
+      ? { name: draft.customer ? draft.customer.name || t("sale.unnamedCustomer") : "—", contact: draft.customer?.phone ?? draft.customer?.email ?? null }
       : { name: draft.newCustomer.name.trim() || "—", contact: draft.newCustomer.phone.trim() || null };
 
   return (
     <>
       <Card>
-        <Section title="Articles" actions={<Button size="compact" onClick={() => onEdit("items")}>Modifier</Button>}>
+        <Section
+          title={t("detail.items")}
+          actions={
+            <Button size="compact" onClick={() => onEdit("items")}>
+              {t("sale.review.edit")}
+            </Button>
+          }
+        >
           <ul className="divide-y divide-border">
             {draft.lines.map((line) => (
               <li key={line.productId} className="flex items-baseline justify-between gap-3 py-2 first:pt-0">
@@ -692,45 +721,59 @@ function ReviewStep({
       </Card>
 
       <Card>
-        <Section title="Client" actions={<Button size="compact" onClick={() => onEdit("customer")}>Modifier</Button>}>
+        <Section
+          title={t("detail.customer")}
+          actions={
+            <Button size="compact" onClick={() => onEdit("customer")}>
+              {t("sale.review.edit")}
+            </Button>
+          }
+        >
           <DescriptionList
             items={[
-              { label: draft.customerMode === "new" ? "Nouveau client" : "Client", value: customer.name },
-              ...(customer.contact ? [{ label: "Contact", value: <span className="tabular-nums">{customer.contact}</span> }] : []),
+              { label: draft.customerMode === "new" ? t("sale.customer.new") : t("detail.customer"), value: customer.name },
+              ...(customer.contact ? [{ label: t("sale.review.contact"), value: <span className="tabular-nums">{customer.contact}</span> }] : []),
             ]}
           />
         </Section>
       </Card>
 
       <Card>
-        <Section title="Livraison" actions={<Button size="compact" onClick={() => onEdit("delivery")}>Modifier</Button>}>
+        <Section
+          title={t("detail.delivery")}
+          actions={
+            <Button size="compact" onClick={() => onEdit("delivery")}>
+              {t("sale.review.edit")}
+            </Button>
+          }
+        >
           {draft.delivery === "pickup" ? (
             <DescriptionList
               items={[
-                { label: "Mode", value: "Vente au comptoir" },
-                { label: "Après enregistrement", value: "Commande livrée, paiement encaissé" },
-                ...(draft.note.trim() ? [{ label: "Note", value: draft.note.trim() }] : []),
+                { label: t("detail.deliveryFacts.mode"), value: t("detail.deliveryFacts.method.pickup") },
+                { label: t("sale.review.after"), value: t("sale.review.afterPickup") },
+                ...(draft.note.trim() ? [{ label: t("detail.deliveryFacts.note"), value: draft.note.trim() }] : []),
               ]}
             />
           ) : (
             <DescriptionList
               items={[
-                { label: "Mode", value: "Livraison par une agence" },
-                { label: "Agence", value: agencyName ?? "—" },
+                { label: t("detail.deliveryFacts.mode"), value: t("detail.deliveryFacts.method.shipping") },
+                { label: t("detail.deliveryFacts.agency"), value: agencyName ?? "—" },
                 {
-                  label: "Adresse",
+                  label: t("detail.deliveryFacts.address"),
                   value: [draft.addressLine.trim(), draft.addressCity.trim()].filter(Boolean).join(", ") || "—",
                 },
-                { label: "Après enregistrement", value: "Commande confirmée, paiement à la livraison" },
-                ...(draft.note.trim() ? [{ label: "Note", value: draft.note.trim() }] : []),
+                { label: t("sale.review.after"), value: t("sale.review.afterShipping") },
+                ...(draft.note.trim() ? [{ label: t("detail.deliveryFacts.note"), value: draft.note.trim() }] : []),
               ]}
             />
           )}
         </Section>
       </Card>
 
-      <Alert tone="info" title="Le stock sera mis à jour">
-        Les quantités vendues sont retirées du stock dès l&apos;enregistrement.
+      <Alert tone="info" title={t("sale.review.stock.title")}>
+        {t("sale.review.stock.body")}
       </Alert>
     </>
   );

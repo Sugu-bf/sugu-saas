@@ -1,1 +1,143 @@
-{}
+{
+  "form": {
+    "nothingToSave": "Aucune modification à enregistrer.",
+    "cancel": "Annuler",
+    "saveChanges": "Enregistrer les modifications",
+    "saving": "Enregistrement…",
+    "unsaved": "Modifications non enregistrées",
+    "allSaved": "Tout est enregistré",
+    "save": "Enregistrer"
+  },
+  "fields": {
+    "notProvided": "Non renseigné",
+    "locked": "Verrouillé"
+  },
+  "image": {
+    "wrongType": "Choisissez une image JPG, PNG ou WebP.",
+    "tooLarge": "L'image dépasse {size} Mo. Choisissez-en une plus légère.",
+    "uploadFailed": "L'image n'a pas pu être envoyée. Réessayez.",
+    "sending": "Envoi…"
+  },
+  "frame": {
+    "backToSettings": "Retour aux paramètres",
+    "title": "Paramètres",
+    "sectionsLabel": "Sections des paramètres",
+    "leaveTitle": "Quitter sans enregistrer ?",
+    "leaveDescription": "Vos modifications de cette section ne sont pas enregistrées. Si vous la quittez maintenant, elles seront perdues.",
+    "stay": "Rester",
+    "leave": "Quitter sans enregistrer"
+  },
+  "preferences": {
+    "title": "Langue, devise et fuseau horaire",
+    "description": "Choisissez la langue de l'interface, la devise d'affichage et l'heure de référence.",
+    "groupTitle": "Préférences régionales",
+    "independent": "Trois choix distincts, enregistrés chacun dès qu'il change : passer en anglais ne change ni la devise ni l'heure.",
+    "language": "Langue",
+    "languageHint": "Interface, e-mails, SMS et documents PDF.",
+    "currency": "Devise",
+    "currencyHint": "Équivalent indicatif affiché à côté du FCFA ; les paiements restent en FCFA.",
+    "timezone": "Fuseau horaire",
+    "timezoneHint": "Heure utilisée pour les dates et les horaires.",
+    "saved": "Préférence enregistrée.",
+    "failed": "La préférence n'a pas pu être enregistrée. Réessayez."
+  },
+  "security": {
+    "back": "Sécurité",
+    "twoFactor": "Authentification à deux facteurs",
+    "enabled": "Activée",
+    "disabled": "Désactivée",
+    "cancel": "Annuler",
+    "passwordLabel": "Mot de passe",
+    "passwordRequired": "Saisissez votre mot de passe.",
+    "password": {
+      "title": "Mot de passe",
+      "change": "Changer le mot de passe",
+      "changedOn": "Modifié le {date}",
+      "changeHint": "Changez-le si vous pensez qu'il est connu d'un tiers.",
+      "current": "Mot de passe actuel",
+      "next": "Nouveau mot de passe",
+      "nextHint": "8 caractères au moins.",
+      "confirmation": "Confirmation",
+      "changedToast": "Mot de passe modifié.",
+      "changedNotice": "Votre mot de passe a été modifié. Vos autres sessions ont été déconnectées.",
+      "errors": {
+        "currentRequired": "Saisissez votre mot de passe actuel.",
+        "tooShort": "Au moins 8 caractères.",
+        "sameAsCurrent": "Choisissez un mot de passe différent de l'actuel.",
+        "mismatch": "Les deux saisies ne correspondent pas."
+      }
+    },
+    "verification": {
+      "title": "Vérification en deux étapes",
+      "description": "À chaque connexion, après votre mot de passe, un code à usage unique vous est envoyé par e-mail.",
+      "checkInput": "Vérifiez votre saisie.",
+      "disabledToast": "Vérification en deux étapes désactivée.",
+      "enabledToast": "Vérification en deux étapes activée.",
+      "codeRequired": "Saisissez le code à chiffres reçu par e-mail.",
+      "unavailableTitle": "État indisponible",
+      "unavailableDescription": "L'état de la vérification n'a pas pu être lu.",
+      "enabledOn": "Activée le {date}. Le code est envoyé à {destination}.",
+      "accountAddress": "l'adresse de votre compte",
+      "willSendTo": "Le code sera envoyé à {destination}. Une personne qui connaîtrait votre mot de passe ne pourrait pas se connecter sans lui.",
+      "addEmail": "Ajoutez une adresse e-mail à votre compte pour l'activer : le code y est envoyé.",
+      "disable": "Désactiver",
+      "enable": "Activer",
+      "enterCode": "Saisissez le code reçu",
+      "disableTitle": "Désactiver la vérification",
+      "enableTitle": "Activer la vérification",
+      "codeSent": "Un code vient d'être envoyé à {destination}. Il est valable quelques minutes.",
+      "confirmWithPassword": "Confirmez avec votre mot de passe.",
+      "codeLabel": "Code reçu par e-mail",
+      "confirm": "Confirmer",
+      "receiveCode": "Recevoir le code"
+    },
+    "sessions": {
+      "title": "Sessions actives",
+      "description": "Les appareils connectés à votre compte.",
+      "count": "{count, plural, one {# session} other {# sessions}}",
+      "othersSignedOut": "Les autres sessions ont été déconnectées.",
+      "signedOut": "Session déconnectée.",
+      "alreadyClosed": "Cette session était déjà fermée. La liste a été actualisée.",
+      "signOutOthers": "Déconnecter les autres",
+      "unavailableTitle": "Sessions indisponibles",
+      "unavailableDescription": "La liste des sessions n'a pas pu être chargée.",
+      "emptyTitle": "Aucune session",
+      "emptyDescription": "Aucun appareil n'est enregistré pour ce compte.",
+      "thisDevice": "Cet appareil",
+      "activeOn": "Active le {date}",
+      "signOut": "Déconnecter",
+      "confirmOthersTitle": "Déconnecter les autres appareils ?",
+      "confirmOneTitle": "Déconnecter cet appareil ?",
+      "confirmOthersDescription": "Toutes les sessions sauf celle-ci seront fermées. Il faudra se reconnecter sur ces appareils.",
+      "confirmOneDescription": "La session « {device} » sera fermée."
+    },
+    "history": {
+      "title": "Historique de connexion",
+      "description": "Les dernières connexions réussies à votre compte depuis le web.",
+      "unavailableTitle": "Historique indisponible",
+      "unavailableDescription": "L'historique n'a pas pu être chargé.",
+      "emptyTitle": "Aucune connexion enregistrée",
+      "emptyDescription": "Les connexions sont enregistrées depuis octobre 2026 ; les suivantes apparaîtront ici.",
+      "unknownAddress": "Adresse inconnue",
+      "withCode": "avec code"
+    }
+  },
+  "closing": {
+    "title": "Supprimer le compte",
+    "description": "Une décision définitive : lisez ce qu'elle entraîne avant de confirmer.",
+    "definitive": "Cette action est définitive",
+    "checkFailedTitle": "Vérification impossible",
+    "checkFailedDescription": "Nous n'avons pas pu vérifier si votre compte peut être fermé. Réessayez.",
+    "blockedTitle": "Votre compte ne peut pas encore être fermé",
+    "passwordLabel": "Mot de passe",
+    "passwordRequired": "Saisissez votre mot de passe.",
+    "wordRequired": "Écrivez {word} en majuscules.",
+    "wrongPassword": "Mot de passe incorrect.",
+    "wordLabel": "Pour confirmer, écrivez {word}",
+    "submit": "Supprimer mon compte",
+    "confirmTitle": "Supprimer définitivement votre compte ?",
+    "confirmDescription": "Vous serez déconnecté et ne pourrez plus vous connecter avec ce compte.",
+    "confirmLabel": "Supprimer définitivement"
+  },
+  "loading": "Chargement des paramètres…"
+}

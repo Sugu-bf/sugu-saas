@@ -1,1 +1,368 @@
-{}
+{
+  "nav": {
+    "mainAria": "Main navigation",
+    "shellAria": "Feredia Partners navigation",
+    "homeAria": "Feredia Partners — Home",
+    "brandAria": "Feredia Partners",
+    "brandSuffix": "Partners",
+    "sellers": "Sellers",
+    "agencies": "Agencies",
+    "couriers": "Couriers",
+    "features": "Features",
+    "pricing": "Pricing",
+    "faq": "FAQ",
+    "login": "Sign in",
+    "logout": "Sign out",
+    "loggingOut": "Signing out...",
+    "mySpace": "My workspace",
+    "openPortal": "Get started with Feredia Partners",
+    "openMenu": "Open the menu",
+    "footerAria": "Feredia Partners public links",
+    "ecosystemAria": "Feredia ecosystem",
+    "marketplace": "Feredia Marketplace"
+  },
+  "seo": {
+    "siteName": "Feredia Partners",
+    "homeTitle": "The system behind every order",
+    "homeDescription": "Feredia Partners connects your store, orders, delivery, payments and revenue in one system for sellers and delivery teams.",
+    "ogImageAlt": "Feredia Partners — seller, agency and courier workspace",
+    "serviceType": "Sales, order and delivery management",
+    "serviceDescription": "Feredia Partners connects catalogue, orders, delivery, payments and revenue in a single professional workspace.",
+    "areaServed": "West Africa"
+  },
+  "landing": {
+    "hero": {
+      "kicker": "African commerce waits for no one.",
+      "title": "Every order has to move forward.",
+      "lead": "Feredia Partners connects your store, delivery, payments and revenue. One thread. Zero guesswork.",
+      "openStore": "Open my store",
+      "seeFlow": "See how it flows",
+      "avatarAlt": "{name}'s avatar",
+      "audience": "Built for <strong>sellers and delivery teams</strong> across West Africa",
+      "cardOrder": "Order",
+      "cardOnTheWay": "on the way",
+      "cardProduct": "Natural leather sandals",
+      "cardReceived": "received",
+      "cardDelivered": "delivered",
+      "cardPaid": "paid"
+    },
+    "marquee": {
+      "received": "order received",
+      "stock": "stock confirmed",
+      "courier": "courier assigned",
+      "reassured": "customer reassured",
+      "payment": "payment visible",
+      "revenue": "revenue tracked"
+    },
+    "flow": {
+      "title": "From first message to payment.",
+      "lead": "Orders no longer travel through your team like rumours. They move forward.",
+      "action": "Action",
+      "signal": "Signal",
+      "impact": "What it changes",
+      "steps": {
+        "received": {
+          "short": "Received",
+          "hint": "Product, customer, city.",
+          "title": "Order received",
+          "action": "Confirm the order",
+          "copy": "The seller sees the product, the customer and the city. Nothing starts in the dark.",
+          "signal": "customer identified",
+          "result": "The sale already exists in the system."
+        },
+        "prepared": {
+          "short": "Prepared",
+          "hint": "Stock confirmed.",
+          "title": "Order prepared",
+          "action": "Pack the parcel",
+          "copy": "Stock is confirmed. The team knows exactly what to do before delivery.",
+          "signal": "stock confirmed",
+          "result": "The seller no longer hunts for information."
+        },
+        "onTheWay": {
+          "short": "On the way",
+          "hint": "Courier assigned.",
+          "title": "Order on the way",
+          "action": "Track the courier",
+          "copy": "Delivery moves forward with a clear status. The customer is never left wondering.",
+          "signal": "courier active",
+          "result": "Trust travels with the parcel."
+        },
+        "paid": {
+          "short": "Paid",
+          "hint": "Revenue tracked.",
+          "title": "Order paid",
+          "action": "See the revenue",
+          "copy": "Payment, commission and history stay visible in the same thread.",
+          "signal": "revenue tracked",
+          "result": "The sale closes with total clarity."
+        }
+      }
+    },
+    "cockpit": {
+      "title": "One cockpit. Not a pile of tools.",
+      "lead": "The seller stays in control. Delivery keeps the pace. The customer keeps their trust.",
+      "tabsAria": "Feredia Partners modules",
+      "tabs": {
+        "orders": "Orders",
+        "delivery": "Delivery",
+        "money": "Money",
+        "signal": "Numbers"
+      },
+      "ordersTitle": "Everything lands here.",
+      "ordersNew": "New",
+      "ordersToPrepare": "To prepare",
+      "ordersOnTheWay": "On the way",
+      "deliveryTitle": "The route speaks for itself.",
+      "deliveryRoute": "Bamako → customer",
+      "moneyTitle": "Money comes out of the fog.",
+      "moneyPaid": "Paid",
+      "moneyPending": "Pending",
+      "signalTitle": "Sellers see what works."
+    },
+    "terrain": {
+      "title": "Built for the real world.",
+      "shopsTitle": "Stores",
+      "shopsText": "Clear products. Tracked orders.",
+      "whatsappTitle": "WhatsApp",
+      "whatsappText": "Sales move beyond the chat.",
+      "couriersTitle": "Couriers",
+      "couriersText": "One status. One route. One proof.",
+      "brandsTitle": "Brands",
+      "brandsText": "More sales. Less chaos.",
+      "roleSellersTitle": "Sellers",
+      "roleSellersText": "catalogue and orders",
+      "roleAgenciesTitle": "Agencies",
+      "roleAgenciesText": "team and deliveries",
+      "roleCouriersTitle": "Couriers",
+      "roleCouriersText": "missions and earnings",
+      "roleThreadTitle": "One single thread",
+      "roleThreadText": "from order to revenue"
+    },
+    "questions": {
+      "title": "The real questions, answered straight.",
+      "buyersQuestion": "Buyers: Can I check my parcel before paying the courier?",
+      "buyersAnswer": "Yes, absolutely. With Feredia, you inspect your product in front of the courier to make sure it matches your order. If everything is right, you pay and give the courier the validation code sent to your phone to complete the delivery.",
+      "sellersFeesQuestion": "Sellers: How much does Feredia Partners cost, and how do I withdraw my money?",
+      "sellersFeesAnswer": "Signing up and opening your store are completely free. We only take a flat 5% commission on successful sales. To collect your earnings, you can request a free withdrawal (0% fees) via Orange Money, Moov Money, Wave or bank transfer from 5,000 FCFA. The money goes straight to your phone.",
+      "sellersRefusalQuestion": "Sellers: What happens if a customer refuses the parcel or doesn't answer calls?",
+      "sellersRefusalAnswer": "If the customer changes their mind or can't be reached, the courier immediately brings your parcel back to your stock or to the partner agency. You don't lose your goods, and you can follow the return in real time right in your app.",
+      "agenciesQuestion": "Agencies: How does Feredia Partners help us win more deliveries and manage our couriers?",
+      "agenciesAnswer": "Once your delivery agency is connected to the platform, local stores can hand you their orders in one click. From your agency workspace, you follow your couriers on a live map, optimise their rounds and manage cash collection with ease.",
+      "couriersQuestion": "Couriers: How can I be sure I'll get paid for my deliveries?",
+      "couriersAnswer": "Every delivery is secured by a unique code. As soon as the customer confirms the order by giving you this code and you enter it in your app, the delivery is marked as successful and your delivery fee is instantly credited to your account. You can transfer your earnings to your Mobile Money account whenever you like."
+    },
+    "final": {
+      "title": "Your next order should never get lost.",
+      "lead": "Open Feredia Partners. Give your sales a clear thread.",
+      "cardTitle": "Join Feredia Partners",
+      "cardText": "Ready to take your business digital and track every order in real time?"
+    },
+    "modal": {
+      "title": "B2B portal: Wholesalers",
+      "close": "Close",
+      "imageAlt": "Feredia seller illustration",
+      "successTitle": "Request sent!",
+      "successText": "Thank you for your interest. Our onboarding team will contact you on WhatsApp very soon.",
+      "genericError": "Something went wrong.",
+      "fullName": "Full name",
+      "storeName": "Store / Company name",
+      "profilePlaceholder": "Business profile (required)",
+      "profileManufacturer": "Manufacturer / Local factory",
+      "profileImporter": "Major direct importer",
+      "profileWholesaler": "Main wholesaler",
+      "profileReseller": "Independent reseller",
+      "channelPlaceholder": "How do you sell today?",
+      "channelPhysical": "Physical store",
+      "channelWhatsapp": "WhatsApp / Social media",
+      "channelMarket": "Weekly market",
+      "channelPlatform": "Another online platform",
+      "channelNone": "I don't sell online yet",
+      "volumePlaceholder": "Logistics capacity / Volume",
+      "volumePallet": "Pallet / Small warehouse",
+      "volumeTruck": "Large stock / Semi-trailer",
+      "volumeContainer": "Full-container imports",
+      "countryPlaceholder": "Country",
+      "countries": {
+        "BF": "Burkina Faso",
+        "CI": "Côte d'Ivoire",
+        "SN": "Senegal",
+        "ML": "Mali",
+        "TG": "Togo",
+        "BJ": "Benin",
+        "NE": "Niger",
+        "GW": "Guinea-Bissau"
+      },
+      "gpsFound": "Location found",
+      "gpsUse": "Use my GPS (automatic)",
+      "gpsSearching": "Searching...",
+      "gpsUnknown": "Unknown",
+      "gpsError": "GPS error",
+      "gpsDenied": "GPS denied",
+      "city": "City",
+      "neighborhood": "Neighbourhood",
+      "phone": "Phone (WhatsApp)",
+      "email": "Email (optional)",
+      "description": "Describe your business in a few words (optional)",
+      "hasPhotos": "I already have photos of my products",
+      "hasRccm": "I hold a valid trade register (RCCM) and tax ID (NIF)",
+      "footerNote": "We will contact you to qualify your account.",
+      "submit": "Request my B2B access"
+    }
+  },
+  "shell": {
+    "breadcrumbAria": "Breadcrumb",
+    "buyOnFeredia": "Shop on Feredia",
+    "previewAlt": "Feredia Partners seller dashboard showing a stock alert, orders and the seven-day sales curve.",
+    "previewCaption": "Seller workspace · Demo data",
+    "enlarge": "Enlarge",
+    "enlargeSr": " the seller dashboard (new tab)",
+    "principleEyebrow": "The idea",
+    "principleTitle": "One thread for the whole operation.",
+    "outcomesEyebrow": "What you get",
+    "outcomesTitle": "Clearer for your team. More reliable for your customers.",
+    "faqTitle": "Frequently asked questions",
+    "readyEyebrow": "Ready to move forward?",
+    "readyTitle": "Give your next order a clear system.",
+    "footerTagline": "The professional system of the Feredia ecosystem for sales and delivery. Published by SCYENS SARL."
+  },
+  "pages": {
+    "sellers": {
+      "metaTitle": "Store management for sellers",
+      "eyebrow": "For sellers",
+      "title": "Run your Feredia store without losing the thread.",
+      "description": "Bring your catalogue, stock, orders, deliveries and revenue together in a professional workspace built for local commerce.",
+      "promise": "Feredia Partners turns every order into a clear journey, from listing the product to getting paid.",
+      "features": {
+        "catalog": { "title": "A catalogue under control", "description": "Create and update your products from a single place." },
+        "orders": { "title": "Orders at a glance", "description": "See the customer, the items and the status without digging for information." },
+        "delivery": { "title": "Connected delivery", "description": "Prepare the handover to the courier and follow the order's progress." },
+        "revenue": { "title": "Revenue you can track", "description": "Review the movements linked to your business and your orders." }
+      },
+      "outcomes": {
+        "fewerMisses": "Fewer operational slip-ups",
+        "alignedTeam": "A team aligned on the same status",
+        "predictable": "A more predictable customer experience"
+      },
+      "ctaLabel": "Go to my seller workspace"
+    },
+    "agencies": {
+      "metaTitle": "Management for delivery agencies",
+      "eyebrow": "For delivery agencies",
+      "title": "Coordinate deliveries, couriers and proof of delivery.",
+      "description": "Feredia Partners gives agencies a shared view to receive missions, assign couriers and track every delivery.",
+      "promise": "Field teams and back office work from the same order and the same status.",
+      "features": {
+        "assignment": { "title": "Structured assignment", "description": "Assign a delivery to an available courier straight from the dashboard." },
+        "tracking": { "title": "Mission tracking", "description": "See pending, in-progress and completed deliveries." },
+        "team": { "title": "Courier team", "description": "Manage your team's profiles, vehicles and access." },
+        "history": { "title": "Actionable history", "description": "Look back at past operations to steer your business better." }
+      },
+      "outcomes": {
+        "responsibilities": "Clearly assigned responsibilities",
+        "fewerCalls": "Fewer calls just to check a status",
+        "traceability": "Shared traceability"
+      },
+      "ctaLabel": "Go to the agency workspace"
+    },
+    "couriers": {
+      "metaTitle": "Delivery app for couriers",
+      "eyebrow": "For couriers",
+      "title": "Keep your missions, statuses and earnings in one place.",
+      "description": "The Feredia Partners courier workspace shows the essentials of every delivery in an interface designed for the road and the phone.",
+      "promise": "Every useful step stays visible: mission, destination, progress, validation and history.",
+      "features": {
+        "missions": { "title": "Missions at hand", "description": "See the deliveries assigned to you and their priority." },
+        "steps": { "title": "Guided steps", "description": "Update the status from pickup to handover." },
+        "validation": { "title": "Secure validation", "description": "Confirm the delivery with the safeguards set for the order." },
+        "earnings": { "title": "Visible earnings", "description": "Follow the income from your delivery work." }
+      },
+      "outcomes": {
+        "lessScattered": "Less scattered information",
+        "mobile": "A more direct mobile experience",
+        "history": "Your history, available anytime"
+      },
+      "ctaLabel": "Create my courier access"
+    },
+    "features": {
+      "metaTitle": "Commerce management features",
+      "eyebrow": "Feredia Partners features",
+      "title": "One continuous system, from sale to delivery.",
+      "description": "Discover the modules that bring sellers, agencies and couriers together around a single order cycle.",
+      "promise": "Feredia Partners closes the gaps between catalogue, order, parcel, payment and revenue.",
+      "features": {
+        "products": { "title": "Products and inventory", "description": "Details, prices, media and availability are managed in the same environment." },
+        "orders": { "title": "Orders", "description": "Every order keeps its items, its customer and its status changes." },
+        "delivery": { "title": "Delivery", "description": "Agencies and couriers get views dedicated to their responsibilities." },
+        "payments": { "title": "Payments and revenue", "description": "Financial operations stay tied to the sales journey." },
+        "messaging": { "title": "Messaging", "description": "Useful conversations stay close to the operations they concern." },
+        "stats": { "title": "Analytics", "description": "Dashboards sum up activity for each signed-in role." }
+      },
+      "outcomes": {
+        "truth": "A single source of truth",
+        "roles": "Clearly separated roles",
+        "mobile": "Tracking that works on mobile and desktop alike"
+      },
+      "ctaLabel": "Discover Feredia Partners"
+    },
+    "pricing": {
+      "metaTitle": "Pricing and terms",
+      "eyebrow": "Pricing",
+      "title": "Pricing explained before you go live.",
+      "description": "The applicable model depends on your role, your operations and the services you activate. The Feredia team walks you through the terms before launch.",
+      "promise": "No made-up generic figures: your setup is assessed and the matching terms are communicated clearly.",
+      "features": {
+        "seller": { "title": "Seller", "description": "The services you need to run your store and orders are scoped to your business." },
+        "agency": { "title": "Agency", "description": "Your team's organisation and delivery volume are taken into account." },
+        "courier": { "title": "Courier", "description": "Terms for missions and earnings are presented during onboarding." },
+        "support": { "title": "Guidance", "description": "The Feredia team clarifies the prerequisites and agreed scope before activation." }
+      },
+      "outcomes": {
+        "adapted": "Terms tailored to your role",
+        "scope": "A known scope before you start",
+        "contact": "A point of contact for commercial questions"
+      },
+      "ctaLabel": "Request the terms"
+    },
+    "faq": {
+      "metaTitle": "Frequently asked questions",
+      "eyebrow": "Frequently asked questions",
+      "title": "The essential answers before you start.",
+      "description": "Find out who Feredia Partners is for, how to access your workspace and how roles work together around an order.",
+      "promise": "A clear answer beats a vague promise. Here is what you need to know before signing up.",
+      "features": {
+        "sellers": { "title": "Sellers", "description": "Manage products, orders, delivery and business tracking." },
+        "agencies": { "title": "Agencies", "description": "Organise missions and courier teams." },
+        "couriers": { "title": "Couriers", "description": "View and carry out the deliveries entrusted to you." }
+      },
+      "outcomes": {
+        "perRole": "A workspace tailored to each role",
+        "protected": "Protected access",
+        "linked": "A journey connected to the Feredia marketplace"
+      },
+      "ctaLabel": "Go to Feredia Partners",
+      "faqs": {
+        "who": {
+          "question": "Who is Feredia Partners for?",
+          "answer": "Feredia Partners is designed for sellers on the Feredia marketplace, partner delivery agencies and their couriers."
+        },
+        "sameSpace": {
+          "question": "Can I use the same workspace for every role?",
+          "answer": "Each role has an interface and permissions suited to its responsibilities. Access is kept separate to protect operations."
+        },
+        "joinAgency": {
+          "question": "How does a courier join an agency?",
+          "answer": "The courier sign-up journey and the invitation mechanisms link the profile to the right organisation."
+        },
+        "replaceMarketplace": {
+          "question": "Does Feredia Partners replace the marketplace?",
+          "answer": "No. feredia.com is the public shopping space. Feredia Partners is the professional system used to run sales and deliveries."
+        },
+        "payments": {
+          "question": "Where are payments handled?",
+          "answer": "Payments for Feredia orders run on SuguPay. Feredia Partners surfaces the information you need to track your business."
+        }
+      }
+    }
+  }
+}

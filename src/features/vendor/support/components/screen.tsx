@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, ChevronLeft, ChevronRight, CircleX, Headset, LifeBuoy, MoreHorizontal, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -48,8 +49,8 @@ import {
   type TicketFilter,
   type TicketReply,
 } from "../contract";
-import { deskKinds, useSupportDesk } from "../desk";
-import { describeSupportFailure, useCloseTicket, useCreateTicket, useReplies, useSendReply, useTicket, useTickets } from "../hooks";
+import { deskKinds, kindLabel, useSupportDesk } from "../desk";
+import { useCloseTicket, useDescribeSupportFailure, useCreateTicket, useReplies, useSendReply, useTicket, useTickets } from "../hooks";
 
 // ============================================================
 // Support — the tickets of a seller, on one route.
@@ -72,6 +73,7 @@ function useDebounced(value: string, delay = 300): string {
 }
 
 export function SupportScreen() {
+  const t = useTranslations("vendor.support");
   const { route: ROUTE } = useSupportDesk();
   const router = useRouter();
   const pathname = usePathname();
@@ -132,12 +134,12 @@ export function SupportScreen() {
         <div className={cn(CARD, "hidden h-full items-center justify-center bg-surface md:flex")}>
           <EmptyState
             icon={LifeBuoy}
-            title="Choisissez un ticket"
-            description="Il s'ouvre ici, à côté de la liste."
+            title={t("pickTitle")}
+            description={t("pickDescription")}
             action={
               <Button asChild variant="primary" icon={Plus}>
                 <Link href={`${ROUTE}?new=1`} scroll={false}>
-                  Nouveau ticket
+                  {t("newTicket")}
                 </Link>
               </Button>
             }
@@ -163,42 +165,43 @@ interface TicketListProps {
 }
 
 function TicketList({ className, activeId, filter, onFilter, typed, onTyped, search, page, onPage }: TicketListProps) {
-  const { route: ROUTE, empty } = useSupportDesk();
+  const t = useTranslations("vendor.support");
+  const { route: ROUTE, id: deskId } = useSupportDesk();
   const tickets = useTickets({ filter, search, page });
   const data = tickets.data;
   const narrowed = filter !== "all" || search.trim() !== "";
 
   return (
-    <section aria-label="Support" className={cn("flex min-h-0 flex-col bg-surface", className)}>
+    <section aria-label={t("title")} className={cn("flex min-h-0 flex-col bg-surface", className)}>
       <header className="px-4 pt-4 pb-3">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-page-title text-foreground">Support</h1>
+          <h1 className="text-page-title text-foreground">{t("title")}</h1>
           <Button asChild variant="primary" icon={Plus} className="shrink-0">
             <Link href={`${ROUTE}?new=1`} scroll={false}>
-              Nouveau ticket
+              {t("newTicket")}
             </Link>
           </Button>
         </div>
-        <p className="mt-1 text-body text-foreground-muted">Soumettez et suivez vos demandes d&apos;assistance</p>
+        <p className="mt-1 text-body text-foreground-muted">{t("subtitle")}</p>
       </header>
 
       <div className="flex flex-col gap-2 px-4 pb-3">
         <div className="flex gap-2">
           <div className="min-w-0 flex-1">
-            <Input type="search" leadingIcon={Search} value={typed} onChange={(event) => onTyped(event.target.value)} placeholder="Rechercher…" aria-label="Rechercher un ticket" maxLength={80} />
+            <Input type="search" leadingIcon={Search} value={typed} onChange={(event) => onTyped(event.target.value)} placeholder={t("searchPlaceholder")} aria-label={t("searchLabel")} maxLength={80} />
           </div>
           <div className="hidden w-40 shrink-0 md:block">
-            <Select aria-label="Statut" value={filter} onChange={(event) => onFilter(event.target.value as TicketFilter)}>
+            <Select aria-label={t("statusLabel")} value={filter} onChange={(event) => onFilter(event.target.value as TicketFilter)}>
               {TICKET_FILTERS.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {t(`filters.${option.value}.label`)}
                 </option>
               ))}
             </Select>
           </div>
         </div>
 
-        <div role="group" aria-label="Filtrer les tickets" className="grid grid-cols-3 gap-1 rounded-pill bg-surface-subtle p-1 md:hidden">
+        <div role="group" aria-label={t("filterLabel")} className="grid grid-cols-3 gap-1 rounded-pill bg-surface-subtle p-1 md:hidden">
           {TICKET_FILTERS.map((option) => {
             const count = countOf(data?.counts, option.value);
             return (
@@ -209,7 +212,7 @@ function TicketList({ className, activeId, filter, onFilter, typed, onTyped, sea
                 onClick={() => onFilter(option.value)}
                 className={cn("h-touch rounded-pill text-label transition-colors duration-100", filter === option.value ? "bg-surface font-semibold text-primary shadow-raised" : "text-foreground-muted")}
               >
-                {option.short}
+                {t(`filters.${option.value}.short`)}
                 {count != null && <span className="tabular-nums"> ({count})</span>}
               </button>
             );
@@ -219,7 +222,7 @@ function TicketList({ className, activeId, filter, onFilter, typed, onTyped, sea
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain md:border-t md:border-border">
         {tickets.isLoading ? (
-          <ul aria-busy="true" aria-label="Chargement des tickets" className="divide-y divide-border">
+          <ul aria-busy="true" aria-label={t("loadingTickets")} className="divide-y divide-border">
             {Array.from({ length: 5 }, (_, index) => (
               <li key={index} className="flex items-center gap-3 px-4 py-3">
                 <Skeleton className="size-9 rounded-pill" />
@@ -231,12 +234,12 @@ function TicketList({ className, activeId, filter, onFilter, typed, onTyped, sea
             ))}
           </ul>
         ) : tickets.isError && !data ? (
-          <ErrorState title="Impossible de charger vos tickets" onRetry={() => void tickets.refetch()} retrying={tickets.isRefetching} />
+          <ErrorState title={t("listFailed")} onRetry={() => void tickets.refetch()} retrying={tickets.isRefetching} />
         ) : !data || data.rows.length === 0 ? (
           narrowed ? (
-            <EmptyState icon={Search} title="Aucun ticket ne correspond" description="Modifiez la recherche ou le statut." />
+            <EmptyState icon={Search} title={t("noMatchTitle")} description={t("noMatchDescription")} />
           ) : (
-            <EmptyState icon={Headset} title="Aucun ticket" description={empty} />
+            <EmptyState icon={Headset} title={t("emptyTitle")} description={t(`desk.${deskId}.empty`)} />
           )
         ) : (
           <>
@@ -249,12 +252,12 @@ function TicketList({ className, activeId, filter, onFilter, typed, onTyped, sea
             </ul>
             {data.lastPage > 1 && (
               // The pages are the server's. Buttons of full size: on a phone they are hit with a thumb.
-              <nav aria-label="Pages des tickets" className="flex items-center justify-between gap-3 border-t border-border px-4 py-2">
-                <IconButton icon={ChevronLeft} label="Page précédente" variant="secondary" disabled={data.page <= 1 || tickets.isFetching} onClick={() => onPage(data.page - 1)} />
+              <nav aria-label={t("pagesLabel")} className="flex items-center justify-between gap-3 border-t border-border px-4 py-2">
+                <IconButton icon={ChevronLeft} label={t("previousPage")} variant="secondary" disabled={data.page <= 1 || tickets.isFetching} onClick={() => onPage(data.page - 1)} />
                 <p className="text-label text-foreground-muted tabular-nums" aria-live="polite">
-                  Page {data.page} sur {data.lastPage}
+                  {t("pageOf", { page: data.page, last: data.lastPage })}
                 </p>
-                <IconButton icon={ChevronRight} label="Page suivante" variant="secondary" disabled={data.page >= data.lastPage || tickets.isFetching} onClick={() => onPage(data.page + 1)} />
+                <IconButton icon={ChevronRight} label={t("nextPage")} variant="secondary" disabled={data.page >= data.lastPage || tickets.isFetching} onClick={() => onPage(data.page + 1)} />
               </nav>
             )}
           </>
@@ -266,6 +269,7 @@ function TicketList({ className, activeId, filter, onFilter, typed, onTyped, sea
 
 function TicketRow({ ticket, active }: { ticket: Ticket; active: boolean }) {
   const { route: ROUTE } = useSupportDesk();
+  const locale = useLocale();
   return (
     <Link
       href={`${ROUTE}?ticket=${encodeURIComponent(ticket.id)}`}
@@ -283,7 +287,7 @@ function TicketRow({ ticket, active }: { ticket: Ticket; active: boolean }) {
       </span>
       <span className="flex shrink-0 flex-col items-end gap-1">
         <StatusBadge domain="ticket" code={ticket.status} />
-        <span className="text-meta text-foreground-subtle tabular-nums">{formatSince(ticket.lastActivityAt)}</span>
+        <span className="text-meta text-foreground-subtle tabular-nums">{formatSince(ticket.lastActivityAt, undefined, locale)}</span>
       </span>
     </Link>
   );
@@ -292,12 +296,13 @@ function TicketRow({ ticket, active }: { ticket: Ticket; active: boolean }) {
 // ── An open ticket ──────────────────────────────────────────
 
 function OpenTicket({ id }: { id: string }) {
+  const t = useTranslations("vendor.support");
   const { route: ROUTE } = useSupportDesk();
   const ticket = useTicket(id);
 
   if (ticket.isLoading) {
     return (
-      <div className={cn(CARD, "h-full space-y-4 bg-surface p-4")} aria-busy="true" aria-label="Chargement du ticket">
+      <div className={cn(CARD, "h-full space-y-4 bg-surface p-4")} aria-busy="true" aria-label={t("loadingTicket")}>
         <Skeleton className="h-6 w-48" />
         <Skeleton className="h-4 w-64" />
         <Skeleton className="h-24 w-full" />
@@ -310,13 +315,13 @@ function OpenTicket({ id }: { id: string }) {
     return (
       <div className={cn(CARD, "flex h-full flex-col items-center justify-center gap-3 bg-surface p-4")}>
         {missing ? (
-          <EmptyState icon={LifeBuoy} title="Ticket introuvable" description="Il n'existe pas, ou il n'est pas rattaché à votre boutique." />
+          <EmptyState icon={LifeBuoy} title={t("notFoundTitle")} description={t("notFoundDescription")} />
         ) : (
-          <ErrorState title="Impossible de charger le ticket" onRetry={() => void ticket.refetch()} retrying={ticket.isRefetching} />
+          <ErrorState title={t("ticketFailed")} onRetry={() => void ticket.refetch()} retrying={ticket.isRefetching} />
         )}
         <Button asChild>
           <Link href={ROUTE} scroll={false}>
-            Retour aux tickets
+            {t("backToTickets")}
           </Link>
         </Button>
       </div>
@@ -328,32 +333,34 @@ function OpenTicket({ id }: { id: string }) {
       <div className={cn(CARD, "h-full min-w-0")}>
         <TicketThread ticket={ticket.data} />
       </div>
-      <aside className={cn(CARD, "hidden h-full overflow-y-auto bg-surface min-[1400px]:block")} aria-label="Informations du ticket">
+      <aside className={cn(CARD, "hidden h-full overflow-y-auto bg-surface min-[1400px]:block")} aria-label={t("factsLabel")}>
         <TicketFacts ticket={ticket.data} />
       </aside>
     </div>
   );
 }
 
-function facts(ticket: Ticket): { label: string; value: ReactNode }[] {
-  const priority = priorityLabel(ticket.priority);
+function facts(ticket: Ticket, t: ReturnType<typeof useTranslations<"vendor.support.facts">>, locale: string): { label: string; value: ReactNode }[] {
+  const priority = priorityLabel(ticket.priority, locale);
   return [
-    { label: "Statut", value: <StatusBadge domain="ticket" code={ticket.status} /> },
-    { label: ticket.topic ? "Thème" : "Catégorie", value: ticketKindLabel(ticket) },
-    ...(priority ? [{ label: "Priorité", value: priority }] : []),
-    ...(ticket.order?.number ? [{ label: "Commande", value: <Link href={`/vendor/orders/${ticket.order.id}`} className="font-medium text-foreground underline underline-offset-2">{ticket.order.number}</Link> }] : []),
-    ...(ticket.openedBy ? [{ label: "Ouvert par", value: ticket.openedBy }] : []),
-    { label: "Date de création", value: formatFullDate(ticket.createdAt) },
-    { label: "Dernière activité", value: formatSince(ticket.lastActivityAt) },
+    { label: t("status"), value: <StatusBadge domain="ticket" code={ticket.status} /> },
+    { label: ticket.topic ? t("theme") : t("category"), value: ticketKindLabel(ticket, locale) },
+    ...(priority ? [{ label: t("priority"), value: priority }] : []),
+    ...(ticket.order?.number ? [{ label: t("order"), value: <Link href={`/vendor/orders/${ticket.order.id}`} className="font-medium text-foreground underline underline-offset-2">{ticket.order.number}</Link> }] : []),
+    ...(ticket.openedBy ? [{ label: t("openedBy"), value: ticket.openedBy }] : []),
+    { label: t("createdAt"), value: formatFullDate(ticket.createdAt, locale) },
+    { label: t("lastActivity"), value: formatSince(ticket.lastActivityAt, undefined, locale) },
   ];
 }
 
 function TicketFacts({ ticket }: { ticket: Ticket }) {
+  const t = useTranslations("vendor.support.facts");
+  const locale = useLocale();
   return (
     <div className="space-y-4 p-4" data-ticket-facts>
-      <h3 className="text-section-title text-foreground">Informations</h3>
+      <h3 className="text-section-title text-foreground">{t("title")}</h3>
       <dl className="space-y-3">
-        {facts(ticket).map((fact) => (
+        {facts(ticket, t, locale).map((fact) => (
           <div key={fact.label}>
             <dt className="text-meta text-foreground-subtle">{fact.label}</dt>
             <dd className="mt-0.5 text-body text-foreground">{fact.value}</dd>
@@ -365,7 +372,10 @@ function TicketFacts({ ticket }: { ticket: Ticket }) {
 }
 
 function TicketThread({ ticket }: { ticket: Ticket }) {
-  const { route: ROUTE, team } = useSupportDesk();
+  const t = useTranslations("vendor.support");
+  const locale = useLocale();
+  const describeSupportFailure = useDescribeSupportFailure();
+  const { route: ROUTE, id: deskId } = useSupportDesk();
   const replies = useReplies(ticket.id);
   const send = useSendReply(ticket.id);
   const close = useCloseTicket(ticket.id);
@@ -415,9 +425,9 @@ function TicketThread({ ticket }: { ticket: Ticket }) {
   };
 
   return (
-    <section aria-label={`Ticket ${ticket.number}`} className="flex h-full min-h-0 flex-col bg-surface" data-ticket-thread={ticket.id}>
+    <section aria-label={t("ticketLabel", { number: ticket.number })} className="flex h-full min-h-0 flex-col bg-surface" data-ticket-thread={ticket.id}>
       <header className="flex items-start gap-2 border-b border-border px-2 py-2 md:px-4 md:py-3">
-        <Link href={ROUTE} scroll={false} aria-label="Retour aux tickets" className={cn(buttonVariants({ variant: "quiet", iconOnly: true }), "md:hidden")}>
+        <Link href={ROUTE} scroll={false} aria-label={t("backToTickets")} className={cn(buttonVariants({ variant: "quiet", iconOnly: true }), "md:hidden")}>
           <ArrowLeft className="size-5" aria-hidden="true" />
         </Link>
         <div className="min-w-0 flex-1">
@@ -426,32 +436,38 @@ function TicketThread({ ticket }: { ticket: Ticket }) {
             <StatusBadge domain="ticket" code={ticket.status} />
           </div>
           <p className="mt-0.5 text-body font-medium break-words text-foreground">{ticket.subject}</p>
-          <p className="text-meta text-foreground-subtle">Créé le {formatFullDate(ticket.createdAt)}</p>
+          <p className="text-meta text-foreground-subtle">{t("createdOn", { date: formatFullDate(ticket.createdAt, locale) })}</p>
           {/* Below 1400px the side panel is not there: what it says is said here, in one line. */}
           <p className="mt-1 text-meta text-foreground-muted min-[1400px]:hidden">
-            {[ticketKindLabel(ticket), priorityLabel(ticket.priority) ? `Priorité ${priorityLabel(ticket.priority)!.toLowerCase()}` : null, ticket.openedBy ? `Ouvert par ${ticket.openedBy}` : null].filter(Boolean).join(" · ")}
+            {[
+              ticketKindLabel(ticket, locale),
+              priorityLabel(ticket.priority, locale) ? t("priorityInline", { priority: priorityLabel(ticket.priority, locale)!.toLowerCase() }) : null,
+              ticket.openedBy ? t("openedByInline", { name: ticket.openedBy }) : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </p>
         </div>
         {ticket.can.close && (
-          <DropdownMenu trigger={<IconButton icon={MoreHorizontal} label="Actions du ticket" variant="secondary" />}>
+          <DropdownMenu trigger={<IconButton icon={MoreHorizontal} label={t("ticketActions")} variant="secondary" />}>
             <DropdownMenuItem icon={CircleX} tone="danger" onSelect={() => setClosing(true)}>
-              Fermer le ticket
+              {t("closeTicket")}
             </DropdownMenuItem>
           </DropdownMenu>
         )}
       </header>
 
-      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3 md:px-4" tabIndex={0} role="log" aria-label="Échanges du ticket" aria-live="off" onScroll={(event) => {
+      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3 md:px-4" tabIndex={0} role="log" aria-label={t("threadLabel")} aria-live="off" onScroll={(event) => {
         const element = event.currentTarget;
         following.current = element.scrollHeight - element.scrollTop - element.clientHeight < 80;
       }}>
         {replies.isLoading ? (
-          <div className="space-y-4" aria-busy="true" aria-label="Chargement des échanges">
+          <div className="space-y-4" aria-busy="true" aria-label={t("loadingThread")}>
             <Skeleton className="h-16 w-4/5 rounded-panel" />
             <Skeleton className="h-12 w-3/5 rounded-panel" />
           </div>
         ) : replies.isError && all.length === 0 ? (
-          <ErrorState title="Impossible de charger les échanges" onRetry={() => void replies.refetch()} retrying={replies.isRefetching} />
+          <ErrorState title={t("threadFailed")} onRetry={() => void replies.refetch()} retrying={replies.isRefetching} />
         ) : (
           <div className="flex flex-col gap-3">
             {replies.hasNextPage && (
@@ -465,7 +481,7 @@ function TicketThread({ ticket }: { ticket: Ticket }) {
                     void replies.fetchNextPage();
                   }}
                 >
-                  Échanges précédents
+                  {t("earlier")}
                 </Button>
               </div>
             )}
@@ -476,7 +492,7 @@ function TicketThread({ ticket }: { ticket: Ticket }) {
                   {newDay && (
                     <p className="flex items-center gap-3 pb-2 text-meta text-foreground-subtle">
                       <span className="h-px flex-1 bg-border" aria-hidden="true" />
-                      <time dateTime={reply.at}>{formatDayHeading(reply.at)}</time>
+                      <time dateTime={reply.at}>{formatDayHeading(reply.at, undefined, locale)}</time>
                       <span className="h-px flex-1 bg-border" aria-hidden="true" />
                     </p>
                   )}
@@ -493,16 +509,16 @@ function TicketThread({ ticket }: { ticket: Ticket }) {
         <div role="alert" className="flex flex-wrap items-center justify-between gap-2 border-t border-danger-border bg-danger-bg px-4 py-2 text-label text-danger-fg">
           <span className="flex min-w-0 items-center gap-2">
             <DeliveryTick mark="failed" />
-            <span>Votre réponse n&apos;a pas été envoyée. {failed.message}</span>
+            <span>{t("replyFailed", { message: failed.message })}</span>
           </span>
           <span className="flex gap-2">
             {failed.retryable && (
               <Button size="compact" variant="outline" onClick={() => attempt(failed.reply)}>
-                Réessayer
+                {t("retry")}
               </Button>
             )}
             <Button size="compact" onClick={() => setFailed(null)}>
-              Abandonner
+              {t("discard")}
             </Button>
           </span>
         </div>
@@ -511,8 +527,8 @@ function TicketThread({ ticket }: { ticket: Ticket }) {
       {ticket.can.reply ? (
         <Composer
           onSend={(body, files) => attempt({ clientId: newClientId(), body: body.trim(), files })}
-          placeholder="Écrire une réponse…"
-          label="Votre réponse"
+          placeholder={t("replyPlaceholder")}
+          label={t("replyLabel")}
           maxLength={REPLY_MAX}
           limits={REPLY_FILE_LIMITS}
           bodyRequired
@@ -520,21 +536,21 @@ function TicketThread({ ticket }: { ticket: Ticket }) {
         />
       ) : (
         <p className="border-t border-border bg-surface-subtle px-4 py-3 text-center text-label text-foreground-muted" role="status">
-          Ce ticket est fermé : il ne reçoit plus de réponse. Pour une nouvelle demande, ouvrez un nouveau ticket.
+          {t("closedNotice")}
         </p>
       )}
 
       <ConfirmDialog
         open={closing}
         onOpenChange={setClosing}
-        title="Fermer ce ticket ?"
-        description={`Un ticket fermé ne reçoit plus de réponse, ni de vous ni de ${team}. Vous ne pourrez pas le rouvrir depuis le portail.`}
-        confirmLabel="Fermer le ticket"
+        title={t("closeTitle")}
+        description={t("closeDescription", { team: t(`desk.${deskId}.team`) })}
+        confirmLabel={t("closeTicket")}
         tone="danger"
         onConfirm={async () => {
           try {
             await close.mutateAsync();
-            toast.success("Ticket fermé.");
+            toast.success(t("closed"));
           } catch (error) {
             toast.error(describeSupportFailure(error).message);
             throw error;
@@ -546,15 +562,17 @@ function TicketThread({ ticket }: { ticket: Ticket }) {
 }
 
 function ReplyView({ reply }: { reply: TicketReply }) {
-  const name = reply.own ? "Moi" : reply.senderName;
+  const t = useTranslations("vendor.support");
+  const locale = useLocale();
+  const name = reply.own ? t("me") : reply.senderName;
   return (
     <div className="flex gap-3" data-reply={reply.id} data-own={reply.own}>
-      <Avatar name={reply.own ? "Moi" : reply.senderName} size="md" className="mt-0.5" />
+      <Avatar name={name} size="md" className="mt-0.5" />
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-baseline gap-x-2 text-label">
           <span className="font-semibold text-foreground">{name}</span>
           <time dateTime={reply.at} className="text-meta text-foreground-subtle tabular-nums">
-            {formatClock(reply.at)}
+            {formatClock(reply.at, locale)}
           </time>
         </p>
         <div className={cn("mt-1 space-y-2 rounded-panel px-3 py-2", reply.own ? "bg-brand-subtle" : "bg-surface-subtle")}>
@@ -568,19 +586,20 @@ function ReplyView({ reply }: { reply: TicketReply }) {
 
 /** On its way: shown as such, never as an exchange of the ticket. */
 function PendingReply({ reply }: { reply: OutgoingReply }) {
+  const t = useTranslations("vendor.support");
   return (
     <div className="flex gap-3 opacity-70" data-pending-reply>
-      <Avatar name="Moi" size="md" className="mt-0.5" />
+      <Avatar name={t("me")} size="md" className="mt-0.5" />
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-2 text-label">
-          <span className="font-semibold text-foreground">Moi</span>
+          <span className="font-semibold text-foreground">{t("me")}</span>
           <span className="flex items-center gap-1 text-meta text-foreground-subtle">
-            En cours d&apos;envoi <DeliveryTick mark="sending" />
+            {t("sending")} <DeliveryTick mark="sending" />
           </span>
         </p>
         <div className="mt-1 rounded-panel bg-brand-subtle px-3 py-2">
           <p className="text-body break-words whitespace-pre-wrap text-foreground">{reply.body}</p>
-          {reply.files.length > 0 && <p className="mt-1 text-meta text-foreground-muted">{reply.files.length === 1 ? reply.files[0].name : `${reply.files.length} fichiers`}</p>}
+          {reply.files.length > 0 && <p className="mt-1 text-meta text-foreground-muted">{reply.files.length === 1 ? reply.files[0].name : t("files", { count: reply.files.length })}</p>}
         </div>
       </div>
     </div>
@@ -592,6 +611,9 @@ function PendingReply({ reply }: { reply: OutgoingReply }) {
 const EMPTY_TICKET: NewTicket = { subject: "", category: "", description: "" };
 
 function NewTicketForm({ onCancel, onCreated }: { onCancel: () => void; onCreated: (id: string) => void }) {
+  const t = useTranslations("vendor.support");
+  const locale = useLocale();
+  const describeSupportFailure = useDescribeSupportFailure();
   const { data: user } = useSession();
   const desk = useSupportDesk();
   const kinds = deskKinds(desk, user);
@@ -618,7 +640,7 @@ function NewTicketForm({ onCancel, onCreated }: { onCancel: () => void; onCreate
     event.preventDefault();
     if (creating.current) return;
 
-    const found = validateNewTicket(values, kinds);
+    const found = validateNewTicket(values, kinds, locale);
     setErrors(found);
     setFailure(null);
     if (Object.keys(found).length > 0) return;
@@ -629,7 +651,7 @@ function NewTicketForm({ onCancel, onCreated }: { onCancel: () => void; onCreate
         creating.current = false;
       },
       onSuccess: (ticket) => {
-        toast.success(ticket.duplicate ? `Ce ticket existe déjà : #${ticket.number}.` : `Ticket #${ticket.number} créé.`);
+        toast.success(ticket.duplicate ? t("duplicate", { number: ticket.number }) : t("created", { number: ticket.number }));
         onCreated(ticket.id);
       },
       onError: (error) => {
@@ -644,57 +666,57 @@ function NewTicketForm({ onCancel, onCreated }: { onCancel: () => void; onCreate
   const summary = Object.entries(errors).filter((entry): entry is [string, string] => Boolean(entry[1]));
 
   return (
-    <form onSubmit={submit} noValidate className="flex h-full min-h-0 flex-col bg-surface" aria-label="Nouveau ticket" data-new-ticket>
+    <form onSubmit={submit} noValidate className="flex h-full min-h-0 flex-col bg-surface" aria-label={t("newTicket")} data-new-ticket>
       <header className="flex items-center gap-2 border-b border-border px-2 py-2 md:px-4 md:py-3">
-        <button type="button" onClick={onCancel} aria-label="Retour aux tickets" className={cn(buttonVariants({ variant: "quiet", iconOnly: true }), "md:hidden")}>
+        <button type="button" onClick={onCancel} aria-label={t("backToTickets")} className={cn(buttonVariants({ variant: "quiet", iconOnly: true }), "md:hidden")}>
           <ArrowLeft className="size-5" aria-hidden="true" />
         </button>
-        <h2 className="text-section-title text-foreground">Nouveau ticket</h2>
+        <h2 className="text-section-title text-foreground">{t("newTicket")}</h2>
       </header>
 
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
         {failure &&
           (summary.length > 0 ? (
-            <FormErrorSummary title={failure} errors={Object.fromEntries(summary)} fields={{ subject: { label: "Sujet" }, category: { label: desk.kindLabel }, description: { label: "Description" } }} />
+            <FormErrorSummary title={failure} errors={Object.fromEntries(summary)} fields={{ subject: { label: t("subject") }, category: { label: t(`desk.${desk.id}.kindLabel`) }, description: { label: t("description") } }} />
           ) : (
             <Alert tone="danger" title={failure} />
           ))}
 
-        <FormField label="Sujet" required error={errors.subject}>
-          <Input ref={subject} value={values.subject} onChange={(event) => set("subject", event.target.value)} maxLength={SUBJECT_MAX} placeholder="Problème de paiement" autoComplete="off" />
+        <FormField label={t("subject")} required error={errors.subject}>
+          <Input ref={subject} value={values.subject} onChange={(event) => set("subject", event.target.value)} maxLength={SUBJECT_MAX} placeholder={t("subjectPlaceholder")} autoComplete="off" />
         </FormField>
 
-        {desk.formNotice && (
-          <Alert tone="info" title="Avant d'écrire">
-            {desk.formNotice}
+        {desk.formNotice && desk.id === "lanabaga" && (
+          <Alert tone="info" title={t("beforeWriting")}>
+            {t("desk.lanabaga.formNotice")}
           </Alert>
         )}
-        <FormField label={desk.kindLabel} required error={errors.category}>
-          <Select value={values.category} onChange={(event) => set("category", event.target.value)} placeholder={desk.id === "lanabaga" ? "Choisir un thème" : "Choisir une catégorie"}>
+        <FormField label={t(`desk.${desk.id}.kindLabel`)} required error={errors.category}>
+          <Select value={values.category} onChange={(event) => set("category", event.target.value)} placeholder={t(`desk.${desk.id}.kindPlaceholder`)}>
             {kinds.map((category) => (
               <option key={category.value} value={category.value}>
-                {category.label}
+                {kindLabel(desk, category.value, locale)}
               </option>
             ))}
           </Select>
         </FormField>
 
-        <FormField label="Description" required error={errors.description} hint="Ce qui s'est passé, la commande concernée, ce que vous attendez.">
+        <FormField label={t("description")} required error={errors.description} hint={t("descriptionHint")}>
           <Textarea value={values.description} onChange={(event) => set("description", event.target.value)} rows={6} maxLength={DESCRIPTION_MAX} />
         </FormField>
         <p className="-mt-2 text-right text-meta text-foreground-subtle tabular-nums" aria-live="polite">
           {values.description.length} / {DESCRIPTION_MAX}
         </p>
 
-        <p className="text-meta text-foreground-muted">Vous pourrez joindre des fichiers dans vos réponses, une fois le ticket créé.</p>
+        <p className="text-meta text-foreground-muted">{t("attachLater")}</p>
       </div>
 
       <footer className="flex flex-col-reverse gap-2 border-t border-border px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:flex-row md:justify-end">
         <Button onClick={onCancel} className="hidden md:inline-flex">
-          Annuler
+          {t("cancel")}
         </Button>
         <Button type="submit" variant="primary" loading={create.isPending}>
-          Créer le ticket
+          {t("create")}
         </Button>
       </footer>
     </form>
@@ -702,8 +724,9 @@ function NewTicketForm({ onCancel, onCreated }: { onCancel: () => void; onCreate
 }
 
 export function SupportLoading() {
+  const t = useTranslations("vendor.support");
   return (
-    <div className="sugu-ui space-y-3" aria-busy="true" aria-label="Chargement du support">
+    <div className="sugu-ui space-y-3" aria-busy="true" aria-label={t("loadingSupport")}>
       <Skeleton className="h-8 w-40" />
       <Skeleton className="h-10 w-full" />
       {Array.from({ length: 4 }, (_, index) => (

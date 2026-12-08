@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, Download, Equal, ScrollText, SearchX } from "lucide-react";
 import { Alert, Button, Card, DataTable, PageHeader, StatusBadge, Toolbar, ToolbarFilter, ToolbarSearch, suguBoxMovementType, type DataTableColumn } from "@/design-system";
@@ -9,7 +10,9 @@ import { DayFilter } from "@/features/finance/components/history";
 import { exportMovements } from "../api";
 import type { Movement, MovementType } from "../contract";
 import { useBoardFilters, useListAddress, useMovements } from "../hooks";
-import { BOX, BOX_CRUMB, BinChip, BoxPage, FilterFigure, KpiGrid, PageFailure, ProductCell, SignedQuantity, describeFailure, formatDay, formatSigned, formatTime, formatUnits, plural } from "./bits";
+import { BOX, BOX_CRUMB, BinChip, BoxPage, FilterFigure, KpiGrid, PageFailure, ProductCell, SignedQuantity, useBoxFormat, useDescribeBoxFailure, type BoxFormat } from "./bits";
+
+type BoxT = ReturnType<typeof useTranslations<"vendorSugubox">>;
 
 // "Mouvements", after its mock-up: the journal of the warehouse for the
 // articles of the store. The quantity before and after is the one of the bin
@@ -22,35 +25,36 @@ const TYPE_PARAM: Record<string, MovementType> = { entrees: "inbound", sorties: 
 const paramOf = (type: string) => Object.keys(TYPE_PARAM).find((key) => TYPE_PARAM[key] === type) ?? "";
 
 const FIGURES = [
-  { type: "inbound", label: "Entrées", icon: ArrowDownToLine },
-  { type: "outbound", label: "Sorties", icon: ArrowUpFromLine },
-  { type: "adjustment", label: "Ajustements", icon: Equal },
-  { type: "transfer", label: "Transferts", icon: ArrowLeftRight },
+  { type: "inbound", icon: ArrowDownToLine },
+  { type: "outbound", icon: ArrowUpFromLine },
+  { type: "adjustment", icon: Equal },
+  { type: "transfer", icon: ArrowLeftRight },
 ] as const;
 
-const columns: DataTableColumn<Movement>[] = [
+function columnsOf(t: BoxT, f: BoxFormat): DataTableColumn<Movement>[] {
+  return [
   {
     id: "date",
-    header: "Date",
+    header: t("columns.date"),
     cell: (row) => (
       <time dateTime={row.at} className="block whitespace-nowrap">
-        <span className="block text-foreground">{formatDay(row.at)}</span>
-        <span className="block text-meta text-foreground-muted">{formatTime(row.at)}</span>
+        <span className="block text-foreground">{f.day(row.at)}</span>
+        <span className="block text-meta text-foreground-muted">{f.time(row.at)}</span>
       </time>
     ),
-    mobileCell: (row) => `${formatDay(row.at)} à ${formatTime(row.at)}`,
+    mobileCell: (row) => f.dayTime(row.at),
   },
-  { id: "product", header: "Produit", mobile: "title", cell: (row) => <ProductCell name={row.name} variant={row.variant} imageUrl={row.imageUrl} /> },
-  { id: "sku", header: "SKU", mobile: "subtitle", className: "hidden @5xl:table-cell", cell: (row) => <span className="whitespace-nowrap tabular-nums">{row.sku ?? "—"}</span> },
-  { id: "type", header: "Type", mobile: "badge", cell: (row) => <StatusBadge domain="suguBoxMovement" code={row.type} /> },
-  { id: "quantity", header: "Quantité", numeric: true, cell: (row) => <SignedQuantity value={row.quantity} /> },
-  { id: "before", header: "Avant", numeric: true, mobile: "detail", className: "hidden @3xl:table-cell", cell: (row) => (row.before === null ? "—" : formatUnits(row.before)) },
-  { id: "after", header: "Après", numeric: true, cell: (row) => (row.after === null ? "—" : formatUnits(row.after)) },
-  { id: "bin", header: "Emplacement", cell: (row) => (row.bin ? <BinChip code={row.bin} /> : <span className="text-foreground-muted">—</span>), mobileCell: (row) => row.bin },
-  { id: "by", header: "Utilisateur", mobile: "detail", className: "hidden @4xl:table-cell", cell: (row) => <span className="whitespace-nowrap">{row.by ?? "—"}</span>, mobileCell: (row) => row.by },
+  { id: "product", header: t("columns.product"), mobile: "title", cell: (row) => <ProductCell name={row.name} variant={row.variant} imageUrl={row.imageUrl} /> },
+  { id: "sku", header: t("columns.sku"), mobile: "subtitle", className: "hidden @5xl:table-cell", cell: (row) => <span className="whitespace-nowrap tabular-nums">{row.sku ?? "—"}</span> },
+  { id: "type", header: t("columns.type"), mobile: "badge", cell: (row) => <StatusBadge domain="suguBoxMovement" code={row.type} /> },
+  { id: "quantity", header: t("columns.quantity"), numeric: true, cell: (row) => <SignedQuantity value={row.quantity} /> },
+  { id: "before", header: t("columns.before"), numeric: true, mobile: "detail", className: "hidden @3xl:table-cell", cell: (row) => (row.before === null ? "—" : f.units(row.before)) },
+  { id: "after", header: t("columns.after"), numeric: true, cell: (row) => (row.after === null ? "—" : f.units(row.after)) },
+  { id: "bin", header: t("columns.location"), cell: (row) => (row.bin ? <BinChip code={row.bin} /> : <span className="text-foreground-muted">—</span>), mobileCell: (row) => row.bin },
+  { id: "by", header: t("columns.user"), mobile: "detail", className: "hidden @4xl:table-cell", cell: (row) => <span className="whitespace-nowrap">{row.by ?? "—"}</span>, mobileCell: (row) => row.by },
   {
     id: "reason",
-    header: "Motif",
+    header: t("columns.reason"),
     mobile: "detail",
     className: "hidden @4xl:table-cell",
     cell: (row) => (
@@ -65,9 +69,14 @@ const columns: DataTableColumn<Movement>[] = [
     ),
     mobileCell: (row) => [row.reason, row.document?.reference].filter(Boolean).join(" · ") || null,
   },
-];
+  ];
+}
 
 export function SuguBoxMovements() {
+  const t = useTranslations("vendorSugubox");
+  const f = useBoxFormat();
+  const describeFailure = useDescribeBoxFailure();
+  const columns = useMemo(() => columnsOf(t, f), [t, f]);
   const address = useListAddress(PAGE_SIZES);
   const typeParam = address.get("type") in TYPE_PARAM ? address.get("type") : "";
   const warehouse = address.get("entrepot");
@@ -91,7 +100,7 @@ export function SuguBoxMovements() {
     setExporting(true);
     try {
       await exportMovements(filters);
-      toast.success("Le fichier des mouvements a été téléchargé.");
+      toast.success(t("movements.exported"));
     } catch (failure) {
       toast.error(describeFailure(failure));
     } finally {
@@ -102,10 +111,10 @@ export function SuguBoxMovements() {
   return (
     <BoxPage aria-busy={isFetching || undefined}>
       <PageHeader
-        title="Mouvements"
-        description="Consultez tous les mouvements de stock de vos produits dans Feredia Box."
-        breadcrumbs={[BOX_CRUMB, { label: "Mouvements" }]}
-        secondaryActions={[{ label: "Exporter", icon: Download, onSelect: download, loading: exporting, disabled: !data || data.total === 0 }]}
+        title={t("movements.title")}
+        description={t("movements.description")}
+        breadcrumbs={[BOX_CRUMB, { label: t("movements.title") }]}
+        secondaryActions={[{ label: t("movements.export"), icon: Download, onSelect: download, loading: exporting, disabled: !data || data.total === 0 }]}
       />
 
       {isError && !data ? (
@@ -115,50 +124,50 @@ export function SuguBoxMovements() {
           <Card>
             <Toolbar
               collapseFilters="narrow"
-              search={<ToolbarSearch value={address.typed} onValueChange={address.setTyped} onSubmit={address.submitSearch} label="Produit, SKU, casier…" />}
+              search={<ToolbarSearch value={address.typed} onValueChange={address.setTyped} onSubmit={address.submitSearch} label={t("movements.search")} />}
               activeFilterCount={[typeParam, warehouse, user, address.from, address.to].filter(Boolean).length}
               onResetFilters={reset}
               filters={
                 <>
                   <ToolbarFilter
-                    label="Type de mouvement"
+                    label={t("movements.typeFilter")}
                     hideLabelInline
                     value={typeParam}
                     onValueChange={(value) => address.update({ type: value || null })}
-                    options={[{ value: "", label: "Tous les types" }, ...suguBoxMovementType.options().map((option) => ({ value: paramOf(String(option.value)), label: option.label }))]}
+                    options={[{ value: "", label: t("movements.allTypes") }, ...suguBoxMovementType.options().map((option) => ({ value: paramOf(String(option.value)), label: option.label }))]}
                   />
                   <ToolbarFilter
-                    label="Entrepôt"
+                    label={t("list.warehouse")}
                     hideLabelInline
                     value={warehouse}
                     onValueChange={(value) => address.update({ entrepot: value || null })}
-                    options={[{ value: "", label: "Tous les entrepôts" }, ...(options?.warehouses ?? []).map((entry) => ({ value: entry.id, label: entry.name }))]}
+                    options={[{ value: "", label: t("list.allWarehouses") }, ...(options?.warehouses ?? []).map((entry) => ({ value: entry.id, label: entry.name }))]}
                   />
                   <ToolbarFilter
-                    label="Utilisateur"
+                    label={t("movements.userFilter")}
                     hideLabelInline
                     value={user}
                     onValueChange={(value) => address.update({ par: value || null })}
-                    options={[{ value: "", label: "Tous les utilisateurs" }, ...(options?.users ?? []).map((entry) => ({ value: entry.id, label: entry.name ?? "Sans nom" }))]}
+                    options={[{ value: "", label: t("movements.allUsers") }, ...(options?.users ?? []).map((entry) => ({ value: entry.id, label: entry.name ?? t("movements.unnamedUser") }))]}
                   />
-                  <DayFilter label="Du" value={address.from} max={address.to || undefined} onValueChange={(value) => address.update({ du: value || null })} />
-                  <DayFilter label="Au" value={address.to} min={address.from || undefined} onValueChange={(value) => address.update({ au: value || null })} />
+                  <DayFilter label={t("list.from")} value={address.from} max={address.to || undefined} onValueChange={(value) => address.update({ du: value || null })} />
+                  <DayFilter label={t("list.to")} value={address.to} min={address.from || undefined} onValueChange={(value) => address.update({ au: value || null })} />
                 </>
               }
             />
           </Card>
 
-          <KpiGrid label="Mouvements par type" columns={4}>
-            {FIGURES.map(({ type, label, icon }) => {
+          <KpiGrid label={t("movements.kpis")} columns={4}>
+            {FIGURES.map(({ type, icon }) => {
               const total = data?.totals[type];
               const param = paramOf(type);
               return (
                 <FilterFigure
                   key={type}
                   icon={icon}
-                  label={label}
+                  label={t(`movements.figures.${type}`)}
                   value={total?.count}
-                  hint={total ? (type === "transfer" ? plural(total.units, "article déplacé", "articles déplacés") : `${formatSigned(total.units)} ${Math.abs(total.units) > 1 ? "articles" : "article"}`) : undefined}
+                  hint={total ? (type === "transfer" ? t("movements.moved", { count: total.units }) : t("movements.net", { figure: f.signed(total.units), count: Math.abs(total.units) })) : undefined}
                   loading={isPending}
                   onSelect={() => address.update({ type: typeParam === param ? null : param })}
                   pressed={typeParam === param}
@@ -167,10 +176,10 @@ export function SuguBoxMovements() {
             })}
           </KpiGrid>
 
-          {address.rangeError && <Alert tone="warning" title={address.rangeError} />}
+          {address.rangeError && <Alert tone="warning" title={t("filters.rangeError")} />}
 
           <DataTable
-            caption="Mouvements de stock"
+            caption={t("movements.caption")}
             density="compact"
             columns={columns}
             rows={data?.rows ?? []}
@@ -179,12 +188,12 @@ export function SuguBoxMovements() {
             refreshing={isFetching}
             empty={
               narrowed
-                ? { icon: SearchX, title: "Aucun mouvement ne correspond", description: "Modifiez la recherche, le type, l'utilisateur ou les dates.", action: <Button onClick={reset}>Tout afficher</Button> }
-                : { icon: ScrollText, title: "Aucun mouvement", description: "Chaque entrée, sortie, transfert ou ajustement de vos produits en entrepôt est inscrit ici." }
+                ? { icon: SearchX, title: t("movements.emptyFilteredTitle"), description: t("movements.emptyFilteredDescription"), action: <Button onClick={reset}>{t("list.showAll")}</Button> }
+                : { icon: ScrollText, title: t("movements.emptyTitle"), description: t("movements.emptyDescription") }
             }
             pagination={
               data && data.total > 0
-                ? { page: data.page, pageSize: data.pageSize, total: data.total, onPageChange: address.setPage, variant: "numbered", pageSizeOptions: [...PAGE_SIZES], onPageSizeChange: address.setPageSize, itemLabel: "mouvements" }
+                ? { page: data.page, pageSize: data.pageSize, total: data.total, onPageChange: address.setPage, variant: "numbered", pageSizeOptions: [...PAGE_SIZES], onPageSizeChange: address.setPageSize, itemLabel: t("movements.itemLabel") }
                 : undefined
             }
           />

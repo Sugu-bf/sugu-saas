@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { describeFailureWith, type Failure } from "@/lib/http/failure";
+import { errorsTranslator } from "@/lib/i18n/runtime";
 import { useUnsavedChanges } from "./frame";
 
 // ============================================================
@@ -99,22 +100,24 @@ export function useDraft<T extends object>(server: T, id = "form"): Draft<T> {
 
 /** What to tell the user when a setting is not saved: neutral sentences for the settings. */
 export function describeSettingsFailure(error: unknown, wording: Parameters<typeof describeFailureWith>[1] = {}): Failure {
+  const t = errorsTranslator();
   return describeFailureWith(error, {
-    validation: "Certaines informations sont à corriger.",
-    forbidden: "Votre compte ne peut pas modifier ce réglage.",
-    not_found: "Ce réglage n'existe plus. La page a été actualisée.",
-    conflict: "Ce réglage a changé entre-temps. Actualisez la page avant de réessayer.",
-    server: "L'enregistrement n'a pas abouti. Vos modifications sont conservées : réessayez dans un instant.",
-    network: "La connexion a été interrompue. Vos modifications sont conservées : réessayez.",
+    validation: t("settings.validation"),
+    forbidden: t("settings.forbidden"),
+    not_found: t("settings.not_found"),
+    conflict: t("settings.conflict"),
+    server: t("settings.server"),
+    network: t("settings.network"),
     ...wording,
   });
 }
 
 /** Load failure of a settings page. */
 export function describeSettingsLoadFailure(error: unknown): string {
+  const t = errorsTranslator();
   const failure = describeFailureWith(error);
-  if (failure.kind === "network") return "La connexion a été interrompue. Vérifiez votre réseau, puis réessayez.";
+  if (failure.kind === "network") return t("settings.loadNetwork");
   if (failure.kind === "throttled") return failure.message;
-  if (failure.kind === "forbidden") return "Votre compte n'a pas accès à ces paramètres.";
-  return "Vos paramètres n'ont pas pu être chargés. Réessayez dans un instant.";
+  if (failure.kind === "forbidden") return t("settings.loadForbidden");
+  return t("settings.loadFailed");
 }

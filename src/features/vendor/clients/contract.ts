@@ -131,18 +131,22 @@ export interface NewClient {
 
 export type NewClientErrors = Partial<Record<keyof NewClient, string>>;
 
+/** What the form finds wrong before asking the server: keys of `vendor.clients.create.errors`, translated at display. */
+export type NewClientProblem = "firstNameRequired" | "lastNameRequired" | "contactRequired" | "phoneInvalid" | "emailInvalid";
+export type NewClientProblems = Partial<Record<keyof NewClient, NewClientProblem>>;
+
 /**
  * What the form can tell before asking the server, which remains the
  * authority (duplicates, format of the number once normalised).
  */
-export function checkNewClient(values: NewClient): NewClientErrors {
-  const errors: NewClientErrors = {};
-  if (values.firstName.trim() === "") errors.firstName = "Indiquez le prénom.";
-  if (values.lastName.trim() === "") errors.lastName = "Indiquez le nom.";
+export function checkNewClient(values: NewClient): NewClientProblems {
+  const errors: NewClientProblems = {};
+  if (values.firstName.trim() === "") errors.firstName = "firstNameRequired";
+  if (values.lastName.trim() === "") errors.lastName = "lastNameRequired";
   const phone = values.phone.trim();
   const email = values.email.trim();
-  if (phone === "" && email === "") errors.phone = "Indiquez un téléphone ou un e-mail.";
-  if (phone !== "" && !/^\+?[\d\s().-]{6,20}$/.test(phone)) errors.phone = "Ce numéro n'est pas valide.";
-  if (email !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Cette adresse e-mail n'est pas valide.";
+  if (phone === "" && email === "") errors.phone = "contactRequired";
+  if (phone !== "" && !/^\+?[\d\s().-]{6,20}$/.test(phone)) errors.phone = "phoneInvalid";
+  if (email !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "emailInvalid";
   return errors;
 }

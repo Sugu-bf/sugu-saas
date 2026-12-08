@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useLocale } from "next-intl";
 import { CalendarDays } from "lucide-react";
 import { cn, formatMoneyFromFrancs } from "@/design-system";
 import { formatToday } from "../format";
@@ -18,10 +19,11 @@ export function AgencyPage({ children, className, ...props }: { children: ReactN
  * asked for.
  */
 export function TodayLabel({ now = new Date() }: { now?: Date }) {
+  const locale = useLocale();
   return (
     <p className="flex h-control items-center gap-2 rounded-button border border-border bg-surface px-3 text-label whitespace-nowrap text-foreground">
       <CalendarDays className="size-4 shrink-0 text-foreground-subtle" aria-hidden="true" />
-      <time dateTime={now.toISOString().slice(0, 10)}>{formatToday(now)}</time>
+      <time dateTime={now.toISOString().slice(0, 10)}>{formatToday(now, locale)}</time>
     </p>
   );
 }

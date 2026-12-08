@@ -1,12 +1,16 @@
 "use client";
 
+import { useMemo } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { CheckCircle2, Clock, Eye, PackageOpen, PackageSearch, ScanLine } from "lucide-react";
 import { Alert, Button, DataTable, PageHeader, StatusBadge, Toolbar, ToolbarFilter, ToolbarSearch, suguBoxInboundStatus, type DataTableColumn, type SortState } from "@/design-system";
 import { DayFilter } from "@/features/finance/components/history";
 import type { Reception } from "../contract";
 import { useBoardFilters, useListAddress, useReceptions } from "../hooks";
-import { BOX, BOX_CRUMB, BoxPage, FilterFigure, KpiGrid, PageFailure, Reference, formatDay, formatUnits, plural } from "./bits";
+import { BOX, BOX_CRUMB, BoxPage, FilterFigure, KpiGrid, PageFailure, Reference, useBoxFormat, type BoxFormat } from "./bits";
+
+type BoxT = ReturnType<typeof useTranslations<"vendorSugubox">>;
 
 // "Réceptions", after its mock-up: what the store sent to the warehouse and
 // where the check of each deposit stands. The warehouse records a reception;
@@ -27,17 +31,22 @@ const SORTS: Record<string, { server: string; state: SortState }> = {
 };
 const NEWEST: SortState = { columnId: "created", direction: "desc" };
 
-const columns: DataTableColumn<Reception>[] = [
-  { id: "reference", header: "Référence", mobile: "title", cell: (row) => <Link href={BOX.reception(row.id)} className="underline-offset-4 hover:underline"><Reference>{row.reference}</Reference></Link> },
-  { id: "warehouse", header: "Entrepôt", mobile: "subtitle", cell: (row) => row.warehouse?.name ?? "—", className: "hidden @4xl:table-cell" },
-  { id: "lines", header: "Articles", cell: (row) => <span className="whitespace-nowrap">{plural(row.lines, "article", "articles")}</span> },
-  { id: "units", header: "Quantité", numeric: true, cell: (row) => formatUnits(row.unitsExpected) },
-  { id: "status", header: "Statut", mobile: "badge", cell: (row) => <StatusBadge domain="suguBoxInbound" code={row.status} /> },
-  { id: "expected", header: "Date prévue", sortable: true, cell: (row) => <span className="whitespace-nowrap">{formatDay(row.expectedAt)}</span> },
-  { id: "created", header: "Créée le", sortable: true, mobile: "detail", cell: (row) => <span className="whitespace-nowrap">{formatDay(row.createdAt)}</span>, className: "hidden @3xl:table-cell" },
-];
+function columnsOf(t: BoxT, f: BoxFormat): DataTableColumn<Reception>[] {
+  return [
+  { id: "reference", header: t("columns.reference"), mobile: "title", cell: (row) => <Link href={BOX.reception(row.id)} className="underline-offset-4 hover:underline"><Reference>{row.reference}</Reference></Link> },
+  { id: "warehouse", header: t("columns.warehouse"), mobile: "subtitle", cell: (row) => row.warehouse?.name ?? "—", className: "hidden @4xl:table-cell" },
+  { id: "lines", header: t("columns.items"), cell: (row) => <span className="whitespace-nowrap">{t("count.items", { count: row.lines })}</span> },
+  { id: "units", header: t("columns.quantity"), numeric: true, cell: (row) => f.units(row.unitsExpected) },
+  { id: "status", header: t("columns.status"), mobile: "badge", cell: (row) => <StatusBadge domain="suguBoxInbound" code={row.status} /> },
+  { id: "expected", header: t("columns.expectedDate"), sortable: true, cell: (row) => <span className="whitespace-nowrap">{f.day(row.expectedAt)}</span> },
+  { id: "created", header: t("columns.createdOn"), sortable: true, mobile: "detail", cell: (row) => <span className="whitespace-nowrap">{f.day(row.createdAt)}</span>, className: "hidden @3xl:table-cell" },
+  ];
+}
 
 export function SuguBoxReceptions() {
+  const t = useTranslations("vendorSugubox");
+  const f = useBoxFormat();
+  const columns = useMemo(() => columnsOf(t, f), [t, f]);
   const address = useListAddress(PAGE_SIZES);
   const statusParam = address.get("statut") in STATUS_PARAM ? address.get("statut") : "";
   const warehouse = address.get("entrepot");
@@ -66,52 +75,52 @@ export function SuguBoxReceptions() {
   return (
     <BoxPage aria-busy={isFetching || undefined}>
       <PageHeader
-        title="Réceptions"
-        description="Suivez les marchandises que l'entrepôt Feredia Box reçoit de votre boutique."
-        breadcrumbs={[BOX_CRUMB, { label: "Réceptions" }]}
+        title={t("receptions.title")}
+        description={t("receptions.description")}
+        breadcrumbs={[BOX_CRUMB, { label: t("receptions.title") }]}
       />
 
       {isError && !data ? (
         <PageFailure error={error} onRetry={() => refetch()} retrying={isFetching} />
       ) : (
         <>
-          <KpiGrid label="Réceptions par situation" columns={3}>
-            <FilterFigure icon={Clock} label="En attente" value={data?.counts.pending} loading={isPending} onSelect={() => toggle("en-attente")} pressed={statusParam === "en-attente"} />
-            <FilterFigure icon={ScanLine} label="En cours de contrôle" value={data?.counts.inProgress} loading={isPending} onSelect={() => toggle("en-controle")} pressed={statusParam === "en-controle"} />
-            <FilterFigure icon={CheckCircle2} label="Terminées (30 derniers jours)" value={data?.counts.completedLast30Days} loading={isPending} />
+          <KpiGrid label={t("receptions.kpis")} columns={3}>
+            <FilterFigure icon={Clock} label={t("receptions.figures.pending")} value={data?.counts.pending} loading={isPending} onSelect={() => toggle("en-attente")} pressed={statusParam === "en-attente"} />
+            <FilterFigure icon={ScanLine} label={t("receptions.figures.inProgress")} value={data?.counts.inProgress} loading={isPending} onSelect={() => toggle("en-controle")} pressed={statusParam === "en-controle"} />
+            <FilterFigure icon={CheckCircle2} label={t("receptions.figures.completed")} value={data?.counts.completedLast30Days} loading={isPending} />
           </KpiGrid>
 
           <Toolbar
             collapseFilters="narrow"
-            search={<ToolbarSearch value={address.typed} onValueChange={address.setTyped} onSubmit={address.submitSearch} label="Rechercher une réception, un produit…" />}
+            search={<ToolbarSearch value={address.typed} onValueChange={address.setTyped} onSubmit={address.submitSearch} label={t("receptions.search")} />}
             activeFilterCount={[statusParam, warehouse, address.from, address.to].filter(Boolean).length}
             onResetFilters={reset}
             filters={
               <>
                 <ToolbarFilter
-                  label="Statut"
+                  label={t("list.status")}
                   hideLabelInline
                   value={statusParam}
                   onValueChange={(value) => address.update({ statut: value || null })}
-                  options={[{ value: "", label: "Tous les statuts" }, ...suguBoxInboundStatus.options().map((option) => ({ value: paramOf(String(option.value)), label: option.label }))]}
+                  options={[{ value: "", label: t("list.allStatuses") }, ...suguBoxInboundStatus.options().map((option) => ({ value: paramOf(String(option.value)), label: option.label }))]}
                 />
                 <ToolbarFilter
-                  label="Entrepôt"
+                  label={t("list.warehouse")}
                   hideLabelInline
                   value={warehouse}
                   onValueChange={(value) => address.update({ entrepot: value || null })}
-                  options={[{ value: "", label: "Tous les entrepôts" }, ...(options?.warehouses ?? []).map((entry) => ({ value: entry.id, label: entry.name }))]}
+                  options={[{ value: "", label: t("list.allWarehouses") }, ...(options?.warehouses ?? []).map((entry) => ({ value: entry.id, label: entry.name }))]}
                 />
-                <DayFilter label="Du" value={address.from} max={address.to || undefined} onValueChange={(value) => address.update({ du: value || null })} />
-                <DayFilter label="Au" value={address.to} min={address.from || undefined} onValueChange={(value) => address.update({ au: value || null })} />
+                <DayFilter label={t("list.from")} value={address.from} max={address.to || undefined} onValueChange={(value) => address.update({ du: value || null })} />
+                <DayFilter label={t("list.to")} value={address.to} min={address.from || undefined} onValueChange={(value) => address.update({ au: value || null })} />
               </>
             }
           />
 
-          {address.rangeError && <Alert tone="warning" title={address.rangeError} />}
+          {address.rangeError && <Alert tone="warning" title={t("filters.rangeError")} />}
 
           <DataTable
-            caption="Réceptions"
+            caption={t("receptions.caption")}
             columns={columns}
             rows={data?.rows ?? []}
             getRowId={(row) => row.id}
@@ -119,23 +128,23 @@ export function SuguBoxReceptions() {
             refreshing={isFetching}
             sort={SORTS[sortParam]?.state ?? NEWEST}
             onSortChange={onSort}
-            rowActionsLabel="Actions"
+            rowActionsLabel={t("list.actions")}
             mobileRowActions="footer"
             rowActions={(row) => (
               <Button asChild variant="outline" icon={Eye}>
-                <Link href={BOX.reception(row.id)} aria-label={`Voir la réception ${row.reference}`}>
-                  Voir
+                <Link href={BOX.reception(row.id)} aria-label={t("receptions.view", { reference: row.reference })}>
+                  {t("list.view")}
                 </Link>
               </Button>
             )}
             empty={
               narrowed
-                ? { icon: PackageSearch, title: "Aucune réception ne correspond", description: "Modifiez la recherche, le statut ou les dates.", action: <Button onClick={reset}>Tout afficher</Button> }
-                : { icon: PackageOpen, title: "Aucune réception", description: "Quand vous déposez des produits à l'entrepôt Feredia, la réception apparaît ici avec son contrôle." }
+                ? { icon: PackageSearch, title: t("receptions.emptyFilteredTitle"), description: t("receptions.emptyFilteredDescription"), action: <Button onClick={reset}>{t("list.showAll")}</Button> }
+                : { icon: PackageOpen, title: t("receptions.emptyTitle"), description: t("receptions.emptyDescription") }
             }
             pagination={
               data && data.total > 0
-                ? { page: data.page, pageSize: data.pageSize, total: data.total, onPageChange: address.setPage, variant: "numbered", pageSizeOptions: [...PAGE_SIZES], onPageSizeChange: address.setPageSize, itemLabel: "réceptions" }
+                ? { page: data.page, pageSize: data.pageSize, total: data.total, onPageChange: address.setPage, variant: "numbered", pageSizeOptions: [...PAGE_SIZES], onPageSizeChange: address.setPageSize, itemLabel: t("receptions.itemLabel") }
                 : undefined
             }
           />

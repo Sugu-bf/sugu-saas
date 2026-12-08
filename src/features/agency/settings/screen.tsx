@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { Bell, Building2, Car, CreditCard, Crown, MapPinned, ShieldCheck, User } from "lucide-react";
 import { Card, ErrorState } from "@/design-system";
@@ -24,18 +25,21 @@ import { ZonesSection } from "./zones-section";
 
 type AgencySection = "agency" | "account" | "vehicles" | "zones" | "payments" | "notifications" | "security" | "subscription";
 
+/** The sections, in order; `label` is a key of `agency.settings.sections`, translated when drawn. */
 export const AGENCY_SECTIONS: SettingsSection<AgencySection>[] = [
-  { key: "agency", label: "Mon agence", icon: Building2 },
-  { key: "account", label: "Mon compte", icon: User },
-  { key: "vehicles", label: "Véhicules & Flotte", icon: Car },
-  { key: "zones", label: "Zones de couverture", icon: MapPinned },
-  { key: "payments", label: "Paiements", icon: CreditCard },
-  { key: "notifications", label: "Notifications", icon: Bell },
-  { key: "security", label: "Sécurité", icon: ShieldCheck },
-  { key: "subscription", label: "Mon abonnement", icon: Crown },
+  { key: "agency", label: "agency", icon: Building2 },
+  { key: "account", label: "account", icon: User },
+  { key: "vehicles", label: "vehicles", icon: Car },
+  { key: "zones", label: "zones", icon: MapPinned },
+  { key: "payments", label: "payments", icon: CreditCard },
+  { key: "notifications", label: "notifications", icon: Bell },
+  { key: "security", label: "security", icon: ShieldCheck },
+  { key: "subscription", label: "subscription", icon: Crown },
 ];
 
 export function AgencySettingsScreen() {
+  const t = useTranslations("agency.settings");
+  const sections = AGENCY_SECTIONS.map((section) => ({ ...section, label: t(`sections.${section.key}`) }));
   const pathname = usePathname();
   const session = useSession();
   const agencyId = session.data?.delivery_partner_id ?? null;
@@ -48,8 +52,8 @@ export function AgencySettingsScreen() {
 
   return (
     <SettingsFrame
-      description="Gérez les paramètres de votre agence"
-      sections={AGENCY_SECTIONS}
+      description={t("description")}
+      sections={sections}
       render={(key) => {
         if (key === "notifications") return <AgencyNotificationsSection />;
         if (key === "security") return <AgencySecuritySection />;
@@ -60,7 +64,7 @@ export function AgencySettingsScreen() {
           if (session.isPending) return <SettingsLoading />;
           return (
             <Card>
-              <ErrorState title="Agence introuvable" description="Votre compte n'est rattaché à aucune agence." />
+              <ErrorState title={t("noAgency.title")} description={t("noAgency.description")} />
             </Card>
           );
         }
@@ -70,7 +74,7 @@ export function AgencySettingsScreen() {
         if (settings.isError) {
           return (
             <Card>
-              <ErrorState title="Paramètres indisponibles" description={describeSettingsLoadFailure(settings.error)} onRetry={() => settings.refetch()} retrying={settings.isFetching} />
+              <ErrorState title={t("unavailable")} description={describeSettingsLoadFailure(settings.error)} onRetry={() => settings.refetch()} retrying={settings.isFetching} />
             </Card>
           );
         }

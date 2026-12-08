@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { AuthCard } from "@/features/auth/components/auth-frame";
 import { ForgotPasswordForm } from "@/features/auth/forgot-password-form";
 
-export const metadata: Metadata = {
-  title: "Mot de passe oublié",
-  description: "Réinitialisez votre mot de passe Feredia Partenaires.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("auth.forgot");
+  return { title: t("metaTitle"), description: t("metaDescription") };
+}
 
-export default function ForgotPasswordPage() {
+export default async function ForgotPasswordPage() {
+  const t = await getTranslations("auth.forgot");
   return (
-    <AuthCard
-      title="Mot de passe oublié"
-      description="Recevez un code par e-mail, puis choisissez un nouveau mot de passe."
-    >
+    <AuthCard title={t("title")} description={t("description")}>
       <ForgotPasswordForm />
     </AuthCard>
   );

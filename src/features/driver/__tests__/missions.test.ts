@@ -20,7 +20,11 @@ import { courierMissionStatus } from "@/design-system";
 import { ApiError } from "@/lib/http/api-error";
 import { describeDriverFailure, isNotOperational } from "../errors";
 import { JOURNEY, MISSION_STAGES, can, collapseRepeatedSteps, collectionOf, isMissionOver, journeyOf, missionLabel, parseMission, parseMissionDetail, parseMissionList, parseOverview } from "../missions/contract";
-import { ACTION_DONE, ACTION_LABEL, blockedReason, failureLabel } from "../missions/wording";
+import { actionDone, actionLabel, blockedReason, failureLabel } from "../missions/wording";
+import { testTranslator } from "@/tests/intl";
+import type { DriverT } from "../i18n";
+
+const t = testTranslator("driver") as unknown as DriverT;
 import { parseHistory } from "../history/contract";
 
 // What `courier/deliveries*`, `courier/dashboard` and `courier/history`
@@ -113,8 +117,8 @@ describe("a mission, as the server answers it", () => {
   it("reads the reference with or without the number sign, and says so when there is none", () => {
     expect(parseMission(row({ reference: null })).reference).toBe("SU-2026-000206");
     expect(parseMission(row({ reference: null, order_id: null })).reference).toBeNull();
-    expect(missionLabel("SU-2026-000206")).toBe("Mission SU-2026-000206");
-    expect(missionLabel(null)).toBe("Mission");
+    expect(missionLabel("SU-2026-000206", t)).toBe("Mission SU-2026-000206");
+    expect(missionLabel(null, t)).toBe("Mission");
   });
 
   it("never turns an unknown distance or duration into a zero", () => {
@@ -142,22 +146,22 @@ describe("money of a mission: centimes, and what is taken at the door", () => {
   });
 
   it("says cash is to be collected only for a plain cash-on-delivery order", () => {
-    expect(collectionOf(parseMission(row()))).toEqual({ amount: 1250000, label: "À encaisser (COD)" });
+    expect(collectionOf(parseMission(row()), t)).toEqual({ amount: 1250000, label: "À encaisser (COD)" });
   });
 
   it("asks for no cash on an order paid online or in advance, and writes no amount that would look like one", () => {
-    expect(collectionOf(parseMission(row({ payment_mode: "online", cash_to_collect: 0 })))).toEqual({ amount: null, label: "Payée en ligne : rien à encaisser" });
-    expect(collectionOf(parseMission(row({ payment_mode: "cod_prepaid", cash_to_collect: 0 })))).toEqual({ amount: null, label: "Déjà payée : rien à encaisser" });
+    expect(collectionOf(parseMission(row({ payment_mode: "online", cash_to_collect: 0 })), t)).toEqual({ amount: null, label: "Payée en ligne : rien à encaisser" });
+    expect(collectionOf(parseMission(row({ payment_mode: "cod_prepaid", cash_to_collect: 0 })), t)).toEqual({ amount: null, label: "Déjà payée : rien à encaisser" });
   });
 
   it("never asks the courier to collect a COD Mixte: the customer pays by mobile money", () => {
     const unpaid = parseMission(row({ payment_mode: "cod_mixte", cash_to_collect: 0, codMixte: mixte(false, false) }));
-    expect(collectionOf(unpaid).amount).toBeNull();
-    expect(collectionOf(unpaid).label).toContain("COD Mixte");
-    expect(collectionOf(unpaid).label).not.toContain("encaisser");
+    expect(collectionOf(unpaid, t).amount).toBeNull();
+    expect(collectionOf(unpaid, t).label).toContain("COD Mixte");
+    expect(collectionOf(unpaid, t).label).not.toContain("encaisser");
 
     const paid = parseMission(row({ payment_mode: "cod_mixte", cash_to_collect: 0, codMixte: { ...mixte(true, true), productFeePaid: true } }));
-    expect(collectionOf(paid)).toEqual({ amount: null, label: "Payée par mobile money" });
+    expect(collectionOf(paid, t)).toEqual({ amount: null, label: "Payée par mobile money" });
   });
 
   it("keeps the two fees of a COD Mixte apart, each in centimes, and null for another order", () => {
@@ -172,7 +176,7 @@ describe("money of a mission: centimes, and what is taken at the door", () => {
   it("an unknown payment mode is not read as cash to collect", () => {
     const mission = parseMission(row({ payment_mode: "barter", cash_to_collect: 0 }));
     expect(mission.paymentMode).toBe("online");
-    expect(collectionOf(mission).amount).toBeNull();
+    expect(collectionOf(mission, t).amount).toBeNull();
   });
 });
 
@@ -180,7 +184,7 @@ describe("the four steps of a mission", () => {
   const at = (stage: string, extra: Record<string, unknown> = {}) => journeyOf(parseMission(row({ stage, ...extra })));
 
   it("makes the step reached last the current one", () => {
-    expect(JOURNEY.map((step) => step.label)).toEqual(["Assignée", "Collectée", "En transit", "Livrée"]);
+    expect(JOURNEY.map((step) => t(`journey.steps.${step.key}`))).toEqual(["Assignée", "Collectée", "En transit", "Livrée"]);
     expect(at("to_accept")).toEqual(["current", "upcoming", "upcoming", "upcoming"]);
     expect(at("to_collect")).toEqual(["current", "upcoming", "upcoming", "upcoming"]);
     expect(at("collected")).toEqual(["done", "current", "upcoming", "upcoming"]);
@@ -307,30 +311,30 @@ describe("lists, home and history", () => {
 describe("words and refusals", () => {
   it("has a button and a confirmation for every action the server can allow", () => {
     for (const action of ["accept", "refuse", "confirm_collection", "start_transit", "mark_arrived", "mark_delivered", "signal_delay", "mark_failed"] as const) {
-      expect(ACTION_LABEL[action]).toBeTruthy();
-      expect(ACTION_DONE[action]).toBeTruthy();
+      expect(actionLabel(action, t)).toBeTruthy();
+      expect(actionDone(action, t)).toBeTruthy();
     }
   });
 
   it("says what holds an action, with a sentence even for a code it does not know", () => {
-    expect(blockedReason("DELIVERY_FEE_UNPAID")).toContain("frais de livraison");
-    expect(blockedReason("FEES_UNPAID")).toContain("pas encore tout réglé");
-    expect(blockedReason("COLLECTION_PENDING")).toContain("collecte");
-    expect(blockedReason("SOMETHING_NEW")).toBe("Cette étape n'est pas possible pour le moment.");
-    expect(blockedReason(undefined)).toBeNull();
+    expect(blockedReason("DELIVERY_FEE_UNPAID", t)).toContain("frais de livraison");
+    expect(blockedReason("FEES_UNPAID", t)).toContain("pas encore tout réglé");
+    expect(blockedReason("COLLECTION_PENDING", t)).toContain("collecte");
+    expect(blockedReason("SOMETHING_NEW", t)).toBe("Cette étape n'est pas possible pour le moment.");
+    expect(blockedReason(undefined, t)).toBeNull();
   });
 
   it("names the reasons of a failure a courier can give", () => {
-    expect(failureLabel("CLIENT_REFUSED")).toBe("Le client refuse le colis");
-    expect(failureLabel("STATUS_CHANGE")).toBeNull();
-    expect(failureLabel(null)).toBeNull();
+    expect(failureLabel("CLIENT_REFUSED", t)).toBe("Le client refuse le colis");
+    expect(failureLabel("STATUS_CHANGE", t)).toBeNull();
+    expect(failureLabel(null, t)).toBeNull();
   });
 
   it("shows the sentence of a refusal by the server, and a neutral one for what it did not write for the user", () => {
-    expect(describeDriverFailure(new ApiError({ status: 422, message: "Le code de sécurité est invalide." })).message).toBe("Le code de sécurité est invalide.");
-    expect(describeDriverFailure(new ApiError({ status: 404, message: "Livraison introuvable." }))).toMatchObject({ kind: "not_found", message: "Cette mission est introuvable, ou n'est plus la vôtre." });
-    expect(describeDriverFailure(new ApiError({ status: 500, message: "SQLSTATE[23505]" })).message).not.toContain("SQLSTATE");
-    expect(describeDriverFailure(new ApiError({ status: 429, message: "Too Many Attempts." })).message).toContain("Patientez");
+    expect(describeDriverFailure(new ApiError({ status: 422, message: "Le code de sécurité est invalide." }), t).message).toBe("Le code de sécurité est invalide.");
+    expect(describeDriverFailure(new ApiError({ status: 404, message: "Livraison introuvable." }), t)).toMatchObject({ kind: "not_found", message: "Cette mission est introuvable, ou n'est plus la vôtre." });
+    expect(describeDriverFailure(new ApiError({ status: 500, message: "SQLSTATE[23505]" }), t).message).not.toContain("SQLSTATE");
+    expect(describeDriverFailure(new ApiError({ status: 429, message: "Too Many Attempts." }), t).message).toContain("Patientez");
   });
 
   it("tells a courier who cannot work from an expired session", () => {

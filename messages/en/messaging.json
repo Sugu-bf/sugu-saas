@@ -1,1 +1,235 @@
-{}
+{
+  "meta": {
+    "list": {
+      "title": "Messages · Seller space",
+      "description": "Your conversations with your store's customers."
+    },
+    "conversation": {
+      "title": "Conversation · Seller space",
+      "description": "Conversation with a customer of your store."
+    }
+  },
+  "format": {
+    "yesterday": "Yesterday",
+    "today": "Today",
+    "dateAtTime": "{date} at {time}",
+    "justNow": "Just now",
+    "minutesAgo": "{count} min ago",
+    "hoursAgo": "{count, plural, one {# hr ago} other {# hrs ago}}",
+    "bytes": "{size} B",
+    "kilobytes": "{size} KB",
+    "megabytes": "{size} MB"
+  },
+  "peers": {
+    "customer": "Customer",
+    "store": "Shop",
+    "courier": "Courier",
+    "lanabaga": "Lanabaga",
+    "unknown": "Conversation"
+  },
+  "preview": {
+    "none": "No messages",
+    "hidden": "Message hidden by moderation",
+    "mine": "You: {text}",
+    "product": "Shared product",
+    "photo": "Photo",
+    "attachment": "Attachment",
+    "message": "Message"
+  },
+  "presence": {
+    "online": "Online",
+    "recently": "Active less than an hour ago",
+    "today": "Active today",
+    "offline": "Offline"
+  },
+  "notice": {
+    "closed": "This conversation is closed. No messages can be sent.",
+    "blocked": "This conversation is blocked. No messages can be sent.",
+    "cannotWrite": "You cannot write in this conversation."
+  },
+  "system": "System",
+  "files": {
+    "tooMany": "{count, plural, one {At most # file per message.} other {At most # files per message.}}",
+    "typeRefused": "\"{name}\": this file type is not accepted.",
+    "tooLarge": "\"{name}\" exceeds {size} MB.",
+    "empty": "\"{name}\" is empty."
+  },
+  "delivery": {
+    "sending": "Sending",
+    "sent": "Sent",
+    "read": "Read",
+    "failed": "Not sent"
+  },
+  "unreadCount": "{count, plural, one {# unread message} other {# unread messages}}",
+  "attachment": {
+    "openImage": "Open image {name}",
+    "download": "Download {name}",
+    "unavailable": "Unavailable"
+  },
+  "product": {
+    "notForSale": "No longer for sale",
+    "outOfStock": "Out of stock",
+    "inStock": "In stock",
+    "priceAtSending": "Current price. When sent: <amount>{price}</amount>",
+    "view": "View product",
+    "sentOn": "Sent on {date}"
+  },
+  "connection": {
+    "offline": "Real-time updates unavailable: new messages are checked every 15 seconds."
+  },
+  "composer": {
+    "placeholder": "Write a message…",
+    "label": "Your message",
+    "files": "Files to send",
+    "remove": "Remove {name}",
+    "attachFile": "Attach a file",
+    "attachPhoto": "Attach a photo",
+    "send": "Send"
+  },
+  "list": {
+    "headings": {
+      "vendor": {
+        "title": "Messages",
+        "description": "Chat with your customers"
+      },
+      "courier": {
+        "title": "Messages",
+        "description": "Your conversations with the customers and stores of your missions"
+      },
+      "agency": {
+        "title": "Conversations",
+        "description": "Follow the conversations about your deliveries"
+      },
+      "lanabaga": {
+        "title": "Messages",
+        "description": "Talk with the sellers of the stores you support"
+      }
+    },
+    "searchPlaceholder": "Search…",
+    "searchLabel": "Search conversations",
+    "filterLabel": "Filter conversations",
+    "all": "All",
+    "unreadOption": "Unread",
+    "unreadTab": "Unread",
+    "refresh": "Refresh",
+    "courier": "Courier",
+    "allCouriers": "All couriers",
+    "loadError": "Unable to load conversations",
+    "noMatch": "No matching conversations",
+    "noMatchHint": "Change the search or the filter.",
+    "emptyTitle": "No conversations",
+    "empty": {
+      "vendor": "Messages from your customers will appear here.",
+      "courier": "Write to a customer or a store from a mission's page: the conversation will appear here.",
+      "agency": "Your couriers' conversations with the customers and stores of your deliveries will appear here.",
+      "lanabaga": "Write to the seller of an assigned store from \"My sellers\": the conversation will appear here."
+    },
+    "more": "Show more conversations",
+    "stale": "The list could not be refreshed. It may be out of date.",
+    "blocked": "Blocked",
+    "closed": "Closed",
+    "loading": "Loading conversations"
+  },
+  "share": {
+    "title": "Share a product",
+    "description": "The products your store has on sale. The customer receives a card with the name, photo and price.",
+    "searchPlaceholder": "Search for a product…",
+    "searchLabel": "Search for a product",
+    "loading": "Loading products",
+    "loadError": "Unable to load your products",
+    "noMatch": "No matching products",
+    "noProducts": "No products on sale",
+    "noMatchHint": "Change the search.",
+    "noProductsHint": "Only products that are online can be shared.",
+    "shareLabel": "Share {name}",
+    "share": "Share"
+  },
+  "report": {
+    "chooseReason": "Choose a reason.",
+    "success": "Message reported to the Feredia team.",
+    "title": "Report a message",
+    "description": "The message is sent to the Feredia team, who decide what happens next. The other person is not notified.",
+    "cancel": "Cancel",
+    "submit": "Report",
+    "reason": "Reason",
+    "reasonPlaceholder": "Choose a reason",
+    "note": "Details",
+    "noteHint": "Optional, 500 characters at most.",
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Harassment or threat",
+      "inappropriate": "Inappropriate content",
+      "fraud": "Fraud attempt",
+      "other": "Other reason"
+    }
+  },
+  "decision": {
+    "blockTitle": "Block this customer?",
+    "closeTitle": "Close the conversation?",
+    "blockDescription": "{name} will no longer be able to write to you, and you will no longer be able to write to them. This block cannot be lifted from the portal.",
+    "closeDescription": "No more messages can be sent in it. It reopens if the customer gets in touch again from your store.",
+    "blockConfirm": "Block",
+    "closeConfirm": "Close the conversation",
+    "blocked": "Customer blocked.",
+    "closed": "Conversation closed."
+  },
+  "thread": {
+    "contact": {
+      "phone": "phone numbers",
+      "email": "emails",
+      "link": "external links",
+      "notice": "For your safety, {list} are not passed on: the conversation stays on Feredia."
+    },
+    "label": "Conversation: {title}",
+    "back": "Back to conversations",
+    "call": "Call {name}",
+    "actions": "Conversation actions",
+    "viewProfile": "View customer profile",
+    "viewOrders": "View their orders",
+    "shareProduct": "Share a product",
+    "reportMessage": "Report a message",
+    "block": "Block this customer",
+    "close": "Close the conversation",
+    "readOnlyTitle": "Read only",
+    "readOnlyBody": "You are viewing this conversation for supervision. You cannot send messages.",
+    "pickMessage": "Choose the message to report.",
+    "cancel": "Cancel",
+    "writeTo": "Write to {name}",
+    "heard": "New message from {sender}: {text}",
+    "heardAttachment": "attachment",
+    "loadError": "Unable to load messages",
+    "log": "Messages",
+    "older": "Earlier messages",
+    "emptyAgency": "No messages in this conversation.",
+    "empty": "No messages yet. Write the first one.",
+    "typing": "{name} is typing…",
+    "typingFallback": "The other person",
+    "newMessages": "{count, plural, one {# new message} other {# new messages}}",
+    "latest": "Latest messages",
+    "masked": "· Contact details hidden",
+    "flagged": "· Reported",
+    "you": "You",
+    "reportThis": "Report this message",
+    "pendingProduct": "Product: {name}",
+    "files": "{count, plural, one {# file} other {# files}}",
+    "notSent": "This message was not sent.",
+    "retry": "Try again",
+    "discard": "Delete",
+    "loading": "Loading messages"
+  },
+  "workspace": {
+    "chooseTitle": "Choose a conversation",
+    "chooseDescription": "It opens here, next to the list.",
+    "notFoundTitle": "Conversation not found",
+    "notFoundDescription": "It does not exist, or you do not have access to it.",
+    "loadError": "Unable to load the conversation",
+    "loadingConversation": "Loading the conversation",
+    "loadingWorkspace": "Loading messages"
+  },
+  "failures": {
+    "not_found": "This conversation could not be found.",
+    "forbidden": "You cannot write in this conversation.",
+    "throttled": "Too many messages in a short time. Wait a minute, then try again."
+  },
+  "navBadge": ", {count, plural, one {# unread conversation} other {# unread conversations}}"
+}

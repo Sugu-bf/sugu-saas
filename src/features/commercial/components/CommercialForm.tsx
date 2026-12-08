@@ -10,6 +10,7 @@ import StepLocation from "./StepLocation";
 import StepReview from "./StepReview";
 import SuccessScreen from "./SuccessScreen";
 import { SectionCard, PillButton } from "@/components/shared/settings-ui";
+import { useTranslations } from "next-intl";
 import { AlertTriangle, ArrowLeft, ArrowRight, Save, ClipboardCheck, Store, MapPin, UserCheck, UserPlus } from "lucide-react";
 
 interface CommercialFormProps {
@@ -33,6 +34,7 @@ export default function CommercialForm({ categories, countries }: CommercialForm
     submit,
     reset,
   } = useCommercialForm();
+  const t = useTranslations("commercial");
 
   if (submitSuccess) {
     return (
@@ -85,11 +87,11 @@ export default function CommercialForm({ categories, countries }: CommercialForm
   };
 
   const stepsHeader = [
-    { number: 1, label: "Agent", icon: <UserCheck className="h-4 w-4" /> },
-    { number: 2, label: "Boutique", icon: <Store className="h-4 w-4" /> },
-    { number: 3, label: "Proprio", icon: <UserPlus className="h-4 w-4" /> },
-    { number: 4, label: "Adresse", icon: <MapPin className="h-4 w-4" /> },
-    { number: 5, label: "Code", icon: <ClipboardCheck className="h-4 w-4" /> },
+    { number: 1, label: t("steps.agent"), icon: <UserCheck className="h-4 w-4" /> },
+    { number: 2, label: t("steps.store"), icon: <Store className="h-4 w-4" /> },
+    { number: 3, label: t("steps.owner"), icon: <UserPlus className="h-4 w-4" /> },
+    { number: 4, label: t("steps.address"), icon: <MapPin className="h-4 w-4" /> },
+    { number: 5, label: t("steps.code"), icon: <ClipboardCheck className="h-4 w-4" /> },
   ];
 
   return (
@@ -175,7 +177,7 @@ export default function CommercialForm({ categories, countries }: CommercialForm
                   disabled={isSubmitting}
                 >
                   <ArrowLeft className="h-4 w-4 mr-1" />
-                  Retour
+                  {t("nav.back")}
                 </PillButton>
               ) : (
                 <div />
@@ -183,7 +185,7 @@ export default function CommercialForm({ categories, countries }: CommercialForm
 
               {currentStep < totalSteps ? (
                 <PillButton type="submit">
-                  Suivant
+                  {t("nav.next")}
                   <ArrowRight className="h-4 w-4 ml-1" />
                 </PillButton>
               ) : (
@@ -194,10 +196,10 @@ export default function CommercialForm({ categories, countries }: CommercialForm
                   className="bg-sugu-500 text-white shadow-lg shadow-sugu-500/10 hover:bg-sugu-600"
                 >
                   {isSubmitting ? (
-                    "Envoi en cours..."
+                    t("nav.submitting")
                   ) : (
                     <>
-                      Soumettre
+                      {t("nav.submit")}
                       <Save className="h-4 w-4 ml-1.5" />
                     </>
                   )}

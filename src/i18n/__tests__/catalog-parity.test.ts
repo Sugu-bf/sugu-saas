@@ -8,6 +8,17 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_LOCALE, LOCALES } from "@/i18n/locales";
 import { NAMESPACES } from "@/i18n/catalog";
+import {
+  isArgumentElement,
+  isDateElement,
+  isNumberElement,
+  isPluralElement,
+  isSelectElement,
+  isTagElement,
+  isTimeElement,
+  parse,
+  type MessageFormatElement,
+} from "@formatjs/icu-messageformat-parser";
 
 const root = path.resolve(__dirname, "../../../messages");
 
@@ -29,11 +40,27 @@ function leaves(value: Json, prefix = ""): Map<string, string> {
   return out;
 }
 
-/** Les noms de variables ICU : {name}, {count, plural, …}, <tag>. */
+/**
+ * Les noms de variables ICU ({name}, {count, plural, …}) et de balises
+ * (<link>), lus par le vrai analyseur ICU : une branche de pluriel d'un seul
+ * mot (« {Échecs} ») n'est pas une variable. Un message mal formé échoue.
+ */
 function icuArgs(message: string): string[] {
   const args = new Set<string>();
-  for (const m of message.matchAll(/\{\s*([a-zA-Z_][\w]*)\s*[,}]/g)) args.add(m[1]);
-  for (const m of message.matchAll(/<([a-zA-Z][\w]*)>/g)) args.add(`<${m[1]}>`);
+  const visit = (nodes: MessageFormatElement[]): void => {
+    for (const node of nodes) {
+      if (isTagElement(node)) {
+        args.add(`<${node.value}>`);
+        visit(node.children);
+      } else if (isPluralElement(node) || isSelectElement(node)) {
+        args.add(node.value);
+        for (const option of Object.values(node.options)) visit(option.value);
+      } else if (isArgumentElement(node) || isNumberElement(node) || isDateElement(node) || isTimeElement(node)) {
+        args.add(node.value);
+      }
+    }
+  };
+  visit(parse(message));
   return [...args].sort();
 }
 

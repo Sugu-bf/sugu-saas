@@ -221,20 +221,23 @@ export const parseGroupBuySummary = (payload: unknown): GroupBuySummary => summa
 
 // ── Countdown ───────────────────────────────────────────────
 
+/** The words of a countdown (`vendor.groupBuys.remaining.*`). */
+export type RemainingWords = (key: "remaining.minutes" | "remaining.hours" | "remaining.hoursMinutes" | "remaining.days" | "remaining.daysHours", values: Record<string, number>) => string;
+
 /**
  * What is left before a deadline, in words: "45 min", "2 h 30 min",
  * "3 jours 4 h". Counted up to the next minute, so that a group never
  * reads as over while it still runs. Null when the deadline is passed.
  */
-export function formatRemaining(ms: number): string | null {
+export function formatRemaining(ms: number, t: RemainingWords): string | null {
   if (!Number.isFinite(ms) || ms <= 0) return null;
   const minutes = Math.ceil(ms / 60_000);
-  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 60) return t("remaining.minutes", { minutes });
   const days = Math.floor(minutes / 1440);
   const hours = Math.floor((minutes % 1440) / 60);
   const rest = minutes % 60;
-  if (days > 0) return `${days} jour${days > 1 ? "s" : ""}${hours > 0 ? ` ${hours} h` : ""}`;
-  return rest > 0 ? `${hours} h ${rest} min` : `${hours} h`;
+  if (days > 0) return hours > 0 ? t("remaining.daysHours", { days, hours }) : t("remaining.days", { days });
+  return rest > 0 ? t("remaining.hoursMinutes", { hours, minutes: rest }) : t("remaining.hours", { hours });
 }
 
 /** Milliseconds left before an ISO date, at the server's "now"; null without a date. */

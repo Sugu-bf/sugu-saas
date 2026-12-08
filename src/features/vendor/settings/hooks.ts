@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { queryKeys } from "@/lib/query/keys";
 import { fetchRecentInvoices, fetchStoreCategories, fetchVendorSessions, fetchVendorSettings } from "./api";
 
@@ -20,7 +21,9 @@ export function useStoreCategoryOptions() {
 }
 
 export function useVendorSessions() {
-  return useQuery({ queryKey: vendorSettingsKeys.sessions(), queryFn: fetchVendorSessions, staleTime: 15_000 });
+  const t = useTranslations("vendor.settings.security");
+  const unknownDevice = t("unknownDevice");
+  return useQuery({ queryKey: vendorSettingsKeys.sessions(), queryFn: () => fetchVendorSessions(unknownDevice), staleTime: 15_000 });
 }
 
 export function useRecentInvoices() {

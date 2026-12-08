@@ -2,6 +2,9 @@
 
 import { useId } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { formatNumber } from "@/i18n/format";
+import type { Locale } from "@/i18n/locales";
 import { cn } from "../cn";
 import { Select } from "../forms/input";
 import { IconButton } from "./button";
@@ -29,7 +32,6 @@ export interface PaginationProps {
   className?: string;
 }
 
-const NUMBER = new Intl.NumberFormat("fr-FR");
 
 export function pageCountOf(total: number, pageSize: number): number {
   if (pageSize <= 0) return 1;
@@ -62,6 +64,9 @@ export function Pagination({
   className,
 }: PaginationProps) {
   const sizeId = useId();
+  const t = useTranslations("shell.ds.pagination");
+  const locale = useLocale() as Locale;
+  const NUMBER = { format: (value: number) => formatNumber(value, { locale }) };
   const pageCount = pageCountOf(total, pageSize);
   const current = Math.min(Math.max(1, page), pageCount);
   const from = total === 0 ? 0 : (current - 1) * pageSize + 1;
@@ -71,15 +76,15 @@ export function Pagination({
 
   const range =
     total === 0
-      ? `0 ${itemLabel ?? "résultat"}`
-      : numbered
-        ? `Affichage de ${NUMBER.format(from)} à ${NUMBER.format(to)} sur ${NUMBER.format(total)}${noun}`
-        : `${NUMBER.format(from)}–${NUMBER.format(to)} sur ${NUMBER.format(total)}${noun}`;
+      ? itemLabel
+        ? t("emptyNoun", { noun: itemLabel })
+        : t("empty")
+      : t(numbered ? "rangeLong" : "rangeShort", { from: NUMBER.format(from), to: NUMBER.format(to), total: NUMBER.format(total), noun });
 
   const previous = (
     <IconButton
       icon={ChevronLeft}
-      label="Page précédente"
+      label={t("previous")}
       variant="secondary"
       size="compact"
       tooltip={false}
@@ -90,7 +95,7 @@ export function Pagination({
   const next = (
     <IconButton
       icon={ChevronRight}
-      label="Page suivante"
+      label={t("next")}
       variant="secondary"
       size="compact"
       tooltip={false}
@@ -100,12 +105,12 @@ export function Pagination({
   );
   const position = (
     <span className={cn("min-w-24 px-1 text-center text-meta text-foreground-muted tabular-nums", numbered && "md:hidden")}>
-      Page {NUMBER.format(current)} sur {NUMBER.format(pageCount)}
+      {t("position", { current: NUMBER.format(current), count: NUMBER.format(pageCount) })}
     </span>
   );
 
   return (
-    <nav aria-label="Pagination" className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-2", className)}>
+    <nav aria-label={t("label")} className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-2", className)}>
       <p className={cn("text-foreground-muted tabular-nums", numbered ? "text-label font-normal" : "text-meta")} aria-live="polite">
         {range}
       </p>
@@ -113,7 +118,7 @@ export function Pagination({
         {pageSizeOptions && onPageSizeChange && (
           <>
             <label htmlFor={sizeId} className="sr-only">
-              Nombre de lignes par page
+              {t("rowsPerPage")}
             </label>
             <Select
               id={sizeId}
@@ -121,7 +126,7 @@ export function Pagination({
               value={String(pageSize)}
               disabled={disabled}
               onChange={(event) => onPageSizeChange(Number(event.target.value))}
-              options={pageSizeOptions.map((size) => ({ value: String(size), label: `${size} par page` }))}
+              options={pageSizeOptions.map((size) => ({ value: String(size), label: t("perPage", { size }) }))}
               className="w-auto min-w-32"
             />
           </>
@@ -140,7 +145,7 @@ export function Pagination({
                   <li key={entry}>
                     <button
                       type="button"
-                      aria-label={`Page ${NUMBER.format(entry)}`}
+                      aria-label={t("page", { page: NUMBER.format(entry) })}
                       aria-current={entry === current ? "page" : undefined}
                       disabled={disabled}
                       onClick={() => entry !== current && onPageChange(entry)}

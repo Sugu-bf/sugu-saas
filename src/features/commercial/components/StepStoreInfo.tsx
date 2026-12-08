@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { Store, Image as ImageIcon, Trash2, UploadCloud } from "lucide-react";
 import { Field, PillInput } from "@/components/shared/settings-ui";
 import type { CommercialFormData, CommercialCategory } from "../types/commercial.types";
@@ -11,6 +12,7 @@ interface StepStoreInfoProps {
 }
 
 export default function StepStoreInfo({ data, onChange, categories, errors }: StepStoreInfoProps) {
+  const t = useTranslations("commercial.store");
   const [logoPreview, setLogoPreview] = useState<string | null>(() => {
     return data.logo ? URL.createObjectURL(data.logo) : null;
   });
@@ -55,15 +57,15 @@ export default function StepStoreInfo({ data, onChange, categories, errors }: St
   return (
     <div className="space-y-4 animate-fade-in">
       <div className="text-center mb-6">
-        <h2 className="text-lg font-bold text-gray-900 dark:text-white">Informations de la Boutique</h2>
-        <p className="text-xs text-gray-500 dark:text-gray-400">Renseignez le nom, la description, les catégories et chargez les logos et couvertures.</p>
+        <h2 className="text-lg font-bold text-gray-900 dark:text-white">{t("title")}</h2>
+        <p className="text-xs text-gray-500 dark:text-gray-400">{t("subtitle")}</p>
       </div>
 
-      <Field label="Nom de la Boutique" required hint="Nom commercial unique de la boutique">
+      <Field label={t("nameLabel")} required hint={t("nameHint")}>
         <PillInput
           value={data.store_name}
           onChange={(v) => onChange("store_name", v)}
-          placeholder="Ex: Feredia Superette"
+          placeholder={t("namePlaceholder")}
           prefix={<Store className="h-4 w-4" />}
           className={errors.store_name ? "border-red-300 focus:border-red-500" : ""}
         />
@@ -72,18 +74,18 @@ export default function StepStoreInfo({ data, onChange, categories, errors }: St
         )}
       </Field>
 
-      <Field label="Description" hint="Brève présentation des articles vendus (max 1000 caractères)">
+      <Field label={t("descriptionLabel")} hint={t("descriptionHint")}>
         <textarea
           value={data.description}
           onChange={(e) => onChange("description", e.target.value)}
-          placeholder="Ex: Produits frais, fruits locaux, légumes bio et épices fines..."
+          placeholder={t("descriptionPlaceholder")}
           rows={3}
           maxLength={1000}
           className="w-full rounded-2xl border border-white/60 bg-white/50 px-4 py-2.5 text-sm text-gray-700 backdrop-blur transition-all placeholder:text-gray-400 focus:border-sugu-300 focus:outline-none focus:ring-2 focus:ring-sugu-500/20 dark:border-gray-700 dark:bg-gray-800/40 dark:text-gray-200 dark:focus:border-sugu-600"
         />
       </Field>
 
-      <Field label="Catégories (Sélectionnez de 1 à 5)" required hint="Choisissez les catégories principales d'activités">
+      <Field label={t("categoriesLabel")} required hint={t("categoriesHint")}>
         <div className="grid grid-cols-2 gap-2 max-h-[160px] overflow-y-auto p-2 border border-gray-100 dark:border-gray-800/50 rounded-xl bg-white/30 dark:bg-white/5">
           {categories.map((cat) => (
             <label
@@ -111,11 +113,11 @@ export default function StepStoreInfo({ data, onChange, categories, errors }: St
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Logo upload */}
-        <Field label="Logo (Optionnel)" hint="Format carré, max 2Mo">
+        <Field label={t("logoLabel")} hint={t("logoHint")}>
           {logoPreview ? (
             <div className="relative rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-800/50 aspect-square flex items-center justify-center bg-gray-50 dark:bg-gray-900/40 p-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={logoPreview} alt="Logo" className="max-h-full max-w-full object-contain rounded-lg" />
+              <img src={logoPreview} alt={t("logoAlt")} className="max-h-full max-w-full object-contain rounded-lg" />
               <button
                 type="button"
                 onClick={() => handleFileChange("logo", null)}
@@ -127,7 +129,7 @@ export default function StepStoreInfo({ data, onChange, categories, errors }: St
           ) : (
             <label className="border border-dashed border-gray-300 dark:border-gray-700 hover:border-sugu-400 hover:bg-sugu-50/10 dark:hover:bg-sugu-950/10 rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer transition-all aspect-square text-center">
               <UploadCloud className="h-8 w-8 text-gray-400 mb-2" />
-              <span className="text-xs font-semibold text-gray-600 dark:text-gray-400">Charger Logo</span>
+              <span className="text-xs font-semibold text-gray-600 dark:text-gray-400">{t("uploadLogo")}</span>
               <span className="text-[10px] text-gray-400 mt-1">PNG, JPG, WEBP</span>
               <input
                 type="file"
@@ -140,11 +142,11 @@ export default function StepStoreInfo({ data, onChange, categories, errors }: St
         </Field>
 
         {/* Cover upload */}
-        <Field label="Couverture (Optionnel)" hint="Format paysage, max 4Mo">
+        <Field label={t("coverLabel")} hint={t("coverHint")}>
           {coverPreview ? (
             <div className="relative rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-800/50 aspect-square flex items-center justify-center bg-gray-50 dark:bg-gray-900/40 p-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={coverPreview} alt="Couverture" className="max-h-full max-w-full object-contain rounded-lg" />
+              <img src={coverPreview} alt={t("coverAlt")} className="max-h-full max-w-full object-contain rounded-lg" />
               <button
                 type="button"
                 onClick={() => handleFileChange("cover", null)}
@@ -156,7 +158,7 @@ export default function StepStoreInfo({ data, onChange, categories, errors }: St
           ) : (
             <label className="border border-dashed border-gray-300 dark:border-gray-700 hover:border-sugu-400 hover:bg-sugu-50/10 dark:hover:bg-sugu-950/10 rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer transition-all aspect-square text-center">
               <ImageIcon className="h-8 w-8 text-gray-400 mb-2" />
-              <span className="text-xs font-semibold text-gray-600 dark:text-gray-400">Charger Couverture</span>
+              <span className="text-xs font-semibold text-gray-600 dark:text-gray-400">{t("uploadCover")}</span>
               <span className="text-[10px] text-gray-400 mt-1">PNG, JPG, WEBP</span>
               <input
                 type="file"

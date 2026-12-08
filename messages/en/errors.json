@@ -1,1 +1,40 @@
-{}
+{
+  "generic": "Something went wrong, please try again.",
+  "sugu": {
+    "SUGU-COD-MIXTE-FEES-UNPAID": "Both the delivery fee and the product amount must be paid before the order can be marked as delivered.",
+    "SUGU-DELIVERY-CODE-NOT-VERIFIED": "The delivery cannot be completed: the customer has not yet confirmed receipt with their delivery code.",
+    "SUGU-AGENCY-NOT-ACCEPTED": "Accept this delivery first: it cannot be assigned or changed before then.",
+    "SUGU-AGENCY-ALREADY-PROCESSED": "This delivery has already been accepted or declined.",
+    "SUGU-ASSIGN-INVALID-STATUS": "This delivery has already been collected, is on its way or is complete: its courier can no longer be chosen.",
+    "SUGU-REASSIGN-TOO-LATE": "The courier can no longer be changed: pickup is in progress or complete.",
+    "SUGU-STATUS-TRANSITION-INVALID": "This status change is not possible from the delivery's current state.",
+    "SUGU-PRICE-LOCKED": "The price can no longer be changed: the delivery has already been paid.",
+    "SUGU-PRICE-CEILING-EXCEEDED": "This amount is too far above the price quoted to the customer.",
+    "SUGU-COD-MIXTE-DELIVERY-FEE-UNPAID": "The customer must pay the delivery fee before the courier sets off.",
+    "SUGU-COURIER-SUSPENDED": "This courier's account is suspended: no delivery can be assigned to them.",
+    "SUGU-COURIER-NOT-VERIFIED": "This courier's documents have not been approved yet: no delivery can be assigned to them.",
+    "SUGU-COURIER-PAUSED": "This courier is on a break: no delivery can be assigned to them."
+  },
+  "failure": {
+    "network": "Unable to connect. Check your network and try again.",
+    "unauthorized": "Your session has expired. Please sign in again.",
+    "forbidden": "You are not allowed to perform this action.",
+    "not_found": "This item could not be found.",
+    "conflict": "The data has changed. Refresh the page before trying again.",
+    "validation": "Some information is incorrect.",
+    "refused": "This action is not possible right now.",
+    "throttled": "Too many requests in a short time. Wait a minute, then try again.",
+    "server": "The server ran into a problem. Try again in a moment."
+  },
+  "settings": {
+    "validation": "Some information needs to be corrected.",
+    "forbidden": "Your account cannot change this setting.",
+    "not_found": "This setting no longer exists. The page has been refreshed.",
+    "conflict": "This setting has changed in the meantime. Refresh the page before trying again.",
+    "server": "Saving did not go through. Your changes are kept: try again in a moment.",
+    "network": "The connection was interrupted. Your changes are kept: try again.",
+    "loadNetwork": "The connection was interrupted. Check your network, then try again.",
+    "loadForbidden": "Your account does not have access to these settings.",
+    "loadFailed": "Your settings could not be loaded. Try again in a moment."
+  }
+}

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { DashboardContent } from "./dashboard-content";
 
-export const metadata: Metadata = {
-  title: "Tableau de bord · Espace Lanabaga",
-  description: "Votre espace Lanabaga : vendeurs présentés, invitations en attente, actions à suivre et statut de votre compte.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("lanaya");
+  return { title: t("meta.dashboard.title"), description: t("meta.dashboard.description") };
+}
 
 export default function LanabagaDashboardPage() {
   return <DashboardContent />;

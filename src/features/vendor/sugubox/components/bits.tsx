@@ -1,11 +1,13 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
+import { useLocale, useTimeZone, useTranslations } from "next-intl";
 import Link from "next/link";
 import { Check, ChevronRight, type LucideIcon } from "lucide-react";
 import { Alert, Card, ErrorState, Skeleton, cn } from "@/design-system";
 import { ProductThumb } from "@/features/vendor/catalog/components/product-bits";
 import { ApiError } from "@/lib/http/api-error";
+import { formatDate, formatNumber } from "@/i18n/format";
 
 // Pieces the seven Sugu Box screens share. They follow their mock-ups
 // (docs/captures/references/v6-sugubox-*.png) on Foundation: no colour of
@@ -21,6 +23,7 @@ export const BOX = {
   movements: "/vendor/sugubox/movements",
 } as const;
 
+/** Brand name: the same in every language. */
 export const BOX_CRUMB = { label: "Feredia Box", href: BOX.overview } as const;
 
 /** Frame of a Sugu Box page: the Foundation scope, and the width its tables need. */
@@ -34,52 +37,69 @@ export function BoxPage({ children, ...props }: { children: ReactNode; "aria-bus
 
 // ── Words and numbers ───────────────────────────────────────
 
-const UNITS = new Intl.NumberFormat("fr-FR");
-const DAY = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" });
-const DAY_SHORT = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
-const TIME = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" });
-
-export const formatUnits = (value: number) => UNITS.format(value);
-/** `+50`, `-3`: a movement always says which way it went. */
-export const formatSigned = (value: number) => (value > 0 ? `+${UNITS.format(value)}` : UNITS.format(value).replace("-", "−"));
-
 /** A day the server gives without an hour (`2026-10-12`) is read as that day here, whatever the time zone. */
 function dateOf(value: string): Date | null {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T12:00:00`) : new Date(value);
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-export function formatDay(value: string | null | undefined): string {
-  const date = value ? dateOf(value) : null;
-  return date ? DAY.format(date) : "—";
+const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
+const DAY_SHORT: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
+const TIME: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" };
+
+/**
+ * Numbers and dates of the Sugu Box screens, in the language of the screen.
+ * `dayAt` joins a day and an hour ("12 oct. 2026 à 09:30").
+ */
+export function boxFormat(locale: string, timeZone: string | undefined, dayAt: (day: string, time: string) => string) {
+  const opts = { locale, timeZone };
+  const units = (value: number) => formatNumber(value, opts);
+  const at = (value: string | null | undefined, options: Intl.DateTimeFormatOptions) => {
+    const date = value ? dateOf(value) : null;
+    return date ? formatDate(date, opts, options) : null;
+  };
+  return {
+    units,
+    /** `+50`, `-3`: a movement always says which way it went. */
+    signed: (value: number) => (value > 0 ? `+${units(value)}` : units(value).replace("-", "−")),
+    day: (value: string | null | undefined) => at(value, DAY) ?? "—",
+    time: (value: string | null | undefined) => at(value, TIME) ?? "",
+    dayTime: (value: string | null | undefined) => {
+      const day = at(value, DAY);
+      return day ? dayAt(day, at(value, TIME) ?? "") : "—";
+    },
+    dayShortTime: (value: string | null | undefined) => {
+      const day = at(value, DAY_SHORT);
+      return day ? `${day} ${at(value, TIME) ?? ""}` : "—";
+    },
+  };
 }
 
-export function formatTime(value: string | null | undefined): string {
-  const date = value ? dateOf(value) : null;
-  return date ? TIME.format(date) : "";
+export type BoxFormat = ReturnType<typeof boxFormat>;
+
+export function useBoxFormat(): BoxFormat {
+  const locale = useLocale();
+  const timeZone = useTimeZone();
+  const t = useTranslations("vendorSugubox.format");
+  return useMemo(() => boxFormat(locale, timeZone, (day, time) => t("dayAt", { day, time })), [locale, timeZone, t]);
 }
 
-export function formatDayTime(value: string | null | undefined): string {
-  const date = value ? dateOf(value) : null;
-  return date ? `${DAY.format(date)} à ${TIME.format(date)}` : "—";
-}
+type FailureKey = "network" | "forbidden" | "throttled" | "server" | "other";
 
-export function formatDayShortTime(value: string | null | undefined): string {
-  const date = value ? dateOf(value) : null;
-  return date ? `${DAY_SHORT.format(date)} ${TIME.format(date)}` : "—";
+function failureKey(error: unknown): FailureKey {
+  if (error instanceof ApiError) {
+    if (error.status === 0) return "network";
+    if (error.status === 403) return "forbidden";
+    if (error.status === 429) return "throttled";
+    if (error.status >= 500) return "server";
+  }
+  return "other";
 }
-
-export const plural = (count: number, one: string, other: string) => `${formatUnits(count)} ${count > 1 ? other : one}`;
 
 /** What went wrong, in words a seller can act on. */
-export function describeFailure(error: unknown): string {
-  if (error instanceof ApiError) {
-    if (error.status === 0) return "La connexion a été interrompue. Vérifiez votre réseau, puis réessayez.";
-    if (error.status === 403) return "Votre compte n'a pas de boutique : Feredia Box est réservé aux vendeurs.";
-    if (error.status === 429) return "Trop de demandes en peu de temps. Patientez une minute, puis réessayez.";
-    if (error.status >= 500) return "Le service Feredia Box ne répond pas pour le moment. Réessayez dans un instant.";
-  }
-  return "Les données Feredia Box n'ont pas pu être chargées. Réessayez.";
+export function useDescribeBoxFailure(): (error: unknown) => string {
+  const t = useTranslations("vendorSugubox.failure");
+  return (error: unknown) => t(failureKey(error));
 }
 
 export const isNotFound = (error: unknown) => error instanceof ApiError && error.status === 404;
@@ -88,12 +108,13 @@ export const isNotFound = (error: unknown) => error instanceof ApiError && error
 
 /** A product in a row: its picture, its name, its variant under it. */
 export function ProductCell({ name, variant, imageUrl, sku }: { name: string; variant?: string | null; imageUrl: string | null; sku?: string | null }) {
+  const t = useTranslations("vendorSugubox");
   const second = [variant, sku].filter(Boolean).join(" · ");
   return (
     <span className="flex min-w-0 items-center gap-3">
       <ProductThumb src={imageUrl} />
       <span className="min-w-0">
-        <span className="block truncate font-medium text-foreground">{name || "Produit sans nom"}</span>
+        <span className="block truncate font-medium text-foreground">{name || t("unnamedProduct")}</span>
         {second && <span className="block truncate text-meta text-foreground-muted">{second}</span>}
       </span>
     </span>
@@ -111,7 +132,8 @@ export function Reference({ children }: { children: ReactNode }) {
 
 /** A quantity that moved: green in, red out, and a sign whatever the colour. */
 export function SignedQuantity({ value }: { value: number }) {
-  return <span className={cn("font-semibold tabular-nums", value > 0 ? "text-success-fg" : value < 0 ? "text-danger-fg" : "text-foreground-muted")}>{formatSigned(value)}</span>;
+  const f = useBoxFormat();
+  return <span className={cn("font-semibold tabular-nums", value > 0 ? "text-success-fg" : value < 0 ? "text-danger-fg" : "text-foreground-muted")}>{f.signed(value)}</span>;
 }
 
 // ── Key figures ─────────────────────────────────────────────
@@ -138,11 +160,12 @@ export function KpiGrid({ label, columns, children }: { label: string; columns: 
  * the label, the figure, what it counts, and the list behind it.
  */
 export function FigureCard({ icon: Icon, label, value, unit, link, loading }: { icon: LucideIcon; label: string; value: number | undefined; unit: string; link: { label: string; href: string }; loading: boolean }) {
+  const f = useBoxFormat();
   return (
     <Card className="flex min-w-0 flex-col p-3 md:p-4">
       <Icon className="size-5 text-foreground md:size-6" aria-hidden="true" />
       <p className="mt-2 text-label font-semibold text-foreground md:mt-3">{label}</p>
-      {loading || value === undefined ? <Skeleton className="mt-1 h-8 w-16" /> : <p className="mt-0.5 text-kpi text-foreground tabular-nums">{formatUnits(value)}</p>}
+      {loading || value === undefined ? <Skeleton className="mt-1 h-8 w-16" /> : <p className="mt-0.5 text-kpi text-foreground tabular-nums">{f.units(value)}</p>}
       <p className="text-meta text-foreground-muted">{unit}</p>
       <Link href={link.href} className="mt-2 inline-flex min-h-6 items-center gap-1 self-start text-label font-medium text-primary underline-offset-4 hover:underline md:mt-3">
         {link.label} <span aria-hidden="true">→</span>
@@ -157,6 +180,7 @@ export function FigureCard({ icon: Icon, label, value, unit, link, loading }: { 
  * list it counts. The icon stays plain: colour is kept for statuses.
  */
 export function FilterFigure({ icon: Icon, label, value, hint, onSelect, pressed = false, loading = false }: { icon: LucideIcon; label: string; value: number | undefined; hint?: string; onSelect?: () => void; pressed?: boolean; loading?: boolean }) {
+  const f = useBoxFormat();
   const labelClass = "block text-left text-label text-foreground-muted";
   return (
     <div
@@ -176,7 +200,7 @@ export function FilterFigure({ icon: Icon, label, value, hint, onSelect, pressed
         ) : (
           <span className={labelClass}>{label}</span>
         )}
-        {loading || value === undefined ? <Skeleton className="mt-1 h-7 w-12" /> : <span className="block text-kpi text-foreground tabular-nums">{formatUnits(value)}</span>}
+        {loading || value === undefined ? <Skeleton className="mt-1 h-7 w-12" /> : <span className="block text-kpi text-foreground tabular-nums">{f.units(value)}</span>}
         {hint && !loading && <span className="block text-meta text-foreground-muted">{hint}</span>}
       </div>
       {onSelect && <ChevronRight className="size-4 shrink-0 text-foreground-subtle max-md:hidden" aria-hidden="true" />}
@@ -195,7 +219,7 @@ export interface JourneyStep {
 
 /** The steps of a document, in a row; read as a list ("Contrôle : en cours"). */
 export function Journey({ label, steps }: { label: string; steps: JourneyStep[] }) {
-  const words = { done: "fait", current: "en cours", upcoming: "à venir" } as const;
+  const t = useTranslations("vendorSugubox.journey");
   return (
     <ol aria-label={label} className="flex w-full items-start">
       {steps.map((step, index) => (
@@ -214,8 +238,8 @@ export function Journey({ label, steps }: { label: string; steps: JourneyStep[] 
           </span>
           <span className={cn("mt-1.5 px-1 text-label", step.state === "upcoming" ? "text-foreground-muted" : "font-semibold text-foreground")}>{step.label}</span>
           <span className="px-1 text-meta text-foreground-muted">
-            {step.at ?? (step.state === "current" ? "En cours" : step.state === "upcoming" ? "En attente" : "")}
-            <span className="sr-only"> : {words[step.state]}</span>
+            {step.at ?? (step.state === "current" ? t("current") : step.state === "upcoming" ? t("waiting") : "")}
+            <span className="sr-only">{t("srState", { state: t(`state.${step.state}`) })}</span>
           </span>
         </li>
       ))}
@@ -226,16 +250,18 @@ export function Journey({ label, steps }: { label: string; steps: JourneyStep[] 
 // ── States of a whole page ──────────────────────────────────
 
 export function PageFailure({ error, onRetry, retrying }: { error: unknown; onRetry: () => void; retrying?: boolean }) {
+  const t = useTranslations("vendorSugubox.failure");
+  const describeFailure = useDescribeBoxFailure();
   if (error instanceof ApiError && error.status === 403) {
     return (
-      <Alert tone="warning" title="Accès réservé">
+      <Alert tone="warning" title={t("restricted")}>
         {describeFailure(error)}
       </Alert>
     );
   }
   return (
     <Card>
-      <ErrorState title="Chargement impossible" description={describeFailure(error)} onRetry={onRetry} retrying={retrying} />
+      <ErrorState title={t("loadTitle")} description={describeFailure(error)} onRetry={onRetry} retrying={retrying} />
     </Card>
   );
 }

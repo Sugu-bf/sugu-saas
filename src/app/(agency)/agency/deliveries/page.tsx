@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { DeliveriesContent } from "./deliveries-content";
 import DeliveriesLoading from "./loading";
 
-export const metadata: Metadata = {
-  title: "Livraisons · Espace agence",
-  description: "Suivez, filtrez et assignez les courses de votre agence.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("agency.deliveries.meta");
+  return { title: t("listTitle"), description: t("listDescription") };
+}
 
 export default function AgencyDeliveriesPage() {
   return (

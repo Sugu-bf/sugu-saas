@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "../cn";
 import { IconButton } from "./button";
 
@@ -44,6 +45,7 @@ export function SheetContent({
   onCloseAutoFocus,
   className,
 }: SheetContentProps) {
+  const t = useTranslations("shell.ds");
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="sugu-ui fixed inset-0 z-overlay bg-black/45 animate-ds-fade" />
@@ -66,7 +68,7 @@ export function SheetContent({
             )}
           </div>
           <DialogPrimitive.Close asChild>
-            <IconButton icon={X} label="Fermer" size="compact" tooltip={false} className="-mr-1" />
+            <IconButton icon={X} label={t("close")} size="compact" tooltip={false} className="-mr-1" />
           </DialogPrimitive.Close>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{children}</div>

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { DocumentsContent } from "./documents-content";
 
-export const metadata: Metadata = {
-  title: "Mes documents · Espace coursier",
-  description: "L'état de votre dossier et vos pièces justificatives.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("driver");
+  return { title: t("meta.documents.title"), description: t("meta.documents.description") };
+}
 
 export default function DriverDocumentsPage() {
   return <DocumentsContent />;

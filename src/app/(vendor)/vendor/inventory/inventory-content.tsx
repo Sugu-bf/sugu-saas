@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Boxes, Download, PackagePlus, Plus, SlidersHorizontal, X } from "lucide-react";
 import {
@@ -18,6 +19,7 @@ import {
   ToolbarFilter,
   ToolbarSearch,
   stockStatus,
+  useStatusTranslator,
   type DataTableColumn,
   type SortState,
 } from "@/design-system";
@@ -28,20 +30,21 @@ import { INVENTORY_PAGE_SIZE, exportInventoryCsv, type InventoryFilters, type In
 import { ProductThumb, StockCell, formatUnits } from "@/features/vendor/catalog/components/product-bits";
 import { StockAdjustDialog } from "@/features/vendor/catalog/components/stock-adjust-dialog";
 import { STOCK_LEVELS, type InventoryRow, type StockLevel } from "@/features/vendor/catalog/contract";
-import { describeFailure } from "@/features/vendor/catalog/errors";
+import { useDescribeCatalogFailure } from "@/features/vendor/catalog/errors";
+import type { CatalogT } from "@/features/vendor/catalog/i18n";
 import { useInventory, useProductCounts } from "@/features/vendor/catalog/hooks";
 import { variantLabel } from "@/features/vendor/catalog/stock";
 import { DEFAULT_LIST_STATE, readListState, writeListState, type ListState } from "./list-state";
 
 /** The orders offered by name: the only way to sort the cards of a phone. */
-const SORT_OPTIONS: { value: string; label: string; sort: InventorySortKey; direction: "asc" | "desc" }[] = [
-  { value: "updated-desc", label: "Mis à jour récemment", sort: "updated", direction: "desc" },
-  { value: "updated-asc", label: "Mis à jour il y a longtemps", sort: "updated", direction: "asc" },
-  { value: "stock-asc", label: "Stock croissant", sort: "stock", direction: "asc" },
-  { value: "stock-desc", label: "Stock décroissant", sort: "stock", direction: "desc" },
-  { value: "name-asc", label: "Nom, de A à Z", sort: "name", direction: "asc" },
-  { value: "name-desc", label: "Nom, de Z à A", sort: "name", direction: "desc" },
-];
+const SORT_OPTIONS = [
+  { value: "updated-desc", sort: "updated", direction: "desc" },
+  { value: "updated-asc", sort: "updated", direction: "asc" },
+  { value: "stock-asc", sort: "stock", direction: "asc" },
+  { value: "stock-desc", sort: "stock", direction: "desc" },
+  { value: "name-asc", sort: "name", direction: "asc" },
+  { value: "name-desc", sort: "name", direction: "desc" },
+] as const satisfies readonly { value: string; sort: InventorySortKey; direction: "asc" | "desc" }[];
 
 const SORT_COLUMN: Record<InventorySortKey, string> = { updated: "updated", name: "product", stock: "stock" };
 const SORT_KEY: Record<string, InventorySortKey> = { updated: "updated", product: "name", stock: "stock" };
@@ -51,26 +54,29 @@ const hasSeveralVariants = (row: InventoryRow) => (row.variants ?? []).length > 
 
 /** Stock of each variant. */
 function VariantStocks({ row }: { row: InventoryRow }) {
+  const t = useTranslations("vendorCatalog");
+  const locale = useLocale();
   const variants = row.variants ?? [];
   return (
     <ul className="flex flex-col gap-0.5 text-meta text-foreground-muted">
       {variants.map((variant) => (
         <li key={variant.id} className="flex items-baseline justify-between gap-3">
           <span className="min-w-0 break-words">
-            {variantLabel(variant)}
-            {!variant.isActive && " (désactivée)"}
+            {variantLabel(variant, t)}
+            {!variant.isActive && ` ${t("inventoryPage.inactive")}`}
           </span>
-          <span className="shrink-0 text-foreground tabular-nums">{formatUnits(variant.stock)}</span>
+          <span className="shrink-0 text-foreground tabular-nums">{formatUnits(variant.stock, locale)}</span>
         </li>
       ))}
     </ul>
   );
 }
 
-const COLUMNS: DataTableColumn<InventoryRow>[] = [
+function columns(t: CatalogT, locale: string): DataTableColumn<InventoryRow>[] {
+  return [
   {
     id: "product",
-    header: "Produit",
+    header: t("list.columns.product"),
     mobile: "title",
     sortable: true,
     cell: (row) => (
@@ -91,15 +97,15 @@ const COLUMNS: DataTableColumn<InventoryRow>[] = [
   // Tablet composition: product, stock, stock per variant and the action.
   {
     id: "category",
-    header: "Catégorie",
+    header: t("list.columns.category"),
     // On a phone the card is about the stock; the category is on the product page.
     mobile: "hidden",
     className: "hidden @5xl:table-cell",
-    cell: (row) => row.category ?? <span className="text-foreground-muted">Sans catégorie</span>,
+    cell: (row) => row.category ?? <span className="text-foreground-muted">{t("list.noCategory")}</span>,
   },
   {
     id: "stock",
-    header: "Stock",
+    header: t("list.columns.stock"),
     numeric: true,
     sortable: true,
     // The figure the page is about: top right of the phone card.
@@ -108,7 +114,7 @@ const COLUMNS: DataTableColumn<InventoryRow>[] = [
   },
   {
     id: "variants",
-    header: "Par variante",
+    header: t("inventoryPage.columns.variants"),
     className: "@2xl:min-w-44",
     cell: (row) => (hasSeveralVariants(row) ? <VariantStocks row={row} /> : <span className="text-foreground-subtle">—</span>),
     // A simple product has no line here: its stock is the figure above.
@@ -116,15 +122,21 @@ const COLUMNS: DataTableColumn<InventoryRow>[] = [
   },
   {
     id: "updated",
-    header: "Mis à jour",
+    header: t("inventoryPage.columns.updated"),
     sortable: true,
     mobile: "hidden",
     className: "hidden whitespace-nowrap @4xl:table-cell",
-    cell: (row) => <span className="tabular-nums">{formatOrderDateShort(row.updatedAt)}</span>,
+    cell: (row) => <span className="tabular-nums">{formatOrderDateShort(row.updatedAt, locale)}</span>,
   },
-];
+  ];
+}
 
 export function InventoryContent() {
+  const t = useTranslations("vendorCatalog");
+  const ts = useStatusTranslator();
+  const locale = useLocale();
+  const describeFailure = useDescribeCatalogFailure();
+  const tableColumns = useMemo(() => columns(t, locale), [t, locale]);
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -177,9 +189,9 @@ export function InventoryContent() {
     setExporting(true);
     try {
       await exportInventoryCsv();
-      toast.success("Export de l'inventaire téléchargé.");
+      toast.success(t("inventoryPage.exported"));
     } catch (error) {
-      toast.error(`Export impossible. ${describeFailure(error).message}`);
+      toast.error(t("inventoryPage.exportFailed", { reason: describeFailure(error).message }));
     } finally {
       setExporting(false);
     }
@@ -190,29 +202,27 @@ export function InventoryContent() {
   return (
     <div className="sugu-ui mx-auto flex w-full max-w-7xl flex-col gap-4">
       <PageHeader
-        title="Inventaire"
+        title={t("inventoryPage.title")}
         titleAddon={
           counts.data ? (
-            <span className="text-section-title font-normal text-foreground-muted tabular-nums">
-              ({formatUnits(counts.data.total)} produit{counts.data.total > 1 ? "s" : ""})
-            </span>
+            <span className="text-section-title font-normal text-foreground-muted tabular-nums">{t("list.size", { count: counts.data.total })}</span>
           ) : undefined
         }
-        description="Le stock de chaque produit et de ses variantes. Les ventes le diminuent automatiquement."
-        primaryAction={{ label: "Nouveau produit", icon: Plus, href: "/vendor/products/new" }}
+        description={t("inventoryPage.description")}
+        primaryAction={{ label: t("list.newProduct"), icon: Plus, href: "/vendor/products/new" }}
         secondaryActions={[
-          { label: "Exporter en CSV", icon: Download, onSelect: runExport, loading: exporting, disabled: exporting },
-          { label: "Produits", icon: Boxes, href: "/vendor/products" },
+          { label: t("inventoryPage.export"), icon: Download, onSelect: runExport, loading: exporting, disabled: exporting },
+          { label: t("list.title"), icon: Boxes, href: "/vendor/products" },
         ]}
       />
 
       <Tabs value={state.level || "all"} onValueChange={(value) => setState({ level: value === "all" ? "" : (value as StockLevel) })}>
-        <TabsList label="Filtrer l'inventaire par niveau de stock" variant="pills">
+        <TabsList label={t("inventoryPage.tabsLabel")} variant="pills">
           <TabsTrigger value="all" count={counts.data?.total}>
-            Tous
+            {t("list.all")}
           </TabsTrigger>
           {STOCK_LEVELS.map((level) => {
-            const status = stockStatus.resolve(level);
+            const status = stockStatus.resolve(level, ts);
             return (
               <TabsTrigger key={level} value={level} count={counts.data?.byStock[level]} tone={status.tone}>
                 {status.label}
@@ -225,7 +235,7 @@ export function InventoryContent() {
           <Toolbar
             search={
               <ToolbarSearch
-                label="Nom ou référence"
+                label={t("list.search")}
                 value={searchInput}
                 onValueChange={setSearchInput}
                 onSubmit={(value) => setState({ search: value.trim() })}
@@ -233,36 +243,36 @@ export function InventoryContent() {
             }
             filters={
               <ToolbarFilter
-                label="Trier par"
+                label={t("list.sortBy")}
                 value={`${state.sort}-${state.direction}`}
                 onValueChange={(value) => {
                   const option = SORT_OPTIONS.find((candidate) => candidate.value === value);
                   if (option) setState({ sort: option.sort, direction: option.direction });
                 }}
-                options={SORT_OPTIONS}
+                options={SORT_OPTIONS.map((option) => ({ value: option.value, label: t(`inventoryPage.sort.${option.value}`) }))}
               />
             }
             onResetFilters={() => setState({ sort: DEFAULT_LIST_STATE.sort, direction: DEFAULT_LIST_STATE.direction })}
             // The size of the catalogue is next to the title: this row counts what a filter leaves.
-            count={narrowed ? <ToolbarCount total={page?.total} noun={{ one: "produit", other: "produits" }} /> : undefined}
+            count={narrowed ? <ToolbarCount total={page?.total} noun={{ one: t("list.noun.one"), other: t("list.noun.other") }} /> : undefined}
             countAction={
               narrowed ? (
                 <Button variant="quiet" size="compact" icon={X} onClick={showAll}>
-                  Tout afficher
+                  {t("list.showAll")}
                 </Button>
               ) : undefined
             }
           />
 
           <DataTable
-            caption="Inventaire"
-            columns={COLUMNS}
+            caption={t("inventoryPage.title")}
+            columns={tableColumns}
             rows={page?.rows ?? []}
             getRowId={(row) => row.id}
             state={loadState}
             refreshing={inventory.isFetching && loadState === "ready"}
             error={{
-              title: "L'inventaire n'a pas pu être chargé",
+              title: t("inventoryPage.loadError"),
               description: describeFailure(inventory.error).message,
               onRetry: () => inventory.refetch(),
               retrying: inventory.isFetching,
@@ -270,21 +280,21 @@ export function InventoryContent() {
             empty={
               narrowed
                 ? {
-                    title: "Aucun produit ne correspond",
-                    description: "Modifiez la recherche ou le niveau de stock pour élargir les résultats.",
+                    title: t("list.noMatch"),
+                    description: t("inventoryPage.noMatchHint"),
                     action: (
                       <Button icon={X} onClick={showAll}>
-                        Tout afficher
+                        {t("list.showAll")}
                       </Button>
                     ),
                   }
                 : {
                     icon: PackagePlus,
-                    title: "Aucun produit en inventaire",
-                    description: "Le stock de vos produits apparaîtra ici dès que vous en aurez créé un.",
+                    title: t("inventoryPage.empty"),
+                    description: t("inventoryPage.emptyHint"),
                     action: (
                       <Button asChild variant="primary" icon={Plus}>
-                        <Link href="/vendor/products/new">Nouveau produit</Link>
+                        <Link href="/vendor/products/new">{t("list.newProduct")}</Link>
                       </Button>
                     ),
                   }
@@ -293,9 +303,9 @@ export function InventoryContent() {
             onSortChange={(next) => setState({ sort: SORT_KEY[next.columnId] ?? "updated", direction: next.direction })}
             mobileRowActions="footer"
             rowActions={(row) => (
-              <Button icon={SlidersHorizontal} aria-label={`Ajuster le stock de ${row.name}`} onClick={() => setAdjusting(row)}>
-                <span className="@2xl:hidden">Ajuster le stock</span>
-                <span className="hidden @2xl:inline">Ajuster</span>
+              <Button icon={SlidersHorizontal} aria-label={t("inventoryPage.adjustOf", { name: row.name })} onClick={() => setAdjusting(row)}>
+                <span className="@2xl:hidden">{t("stock.adjust.title")}</span>
+                <span className="hidden @2xl:inline">{t("inventoryPage.adjust")}</span>
               </Button>
             )}
             pagination={{
@@ -303,7 +313,7 @@ export function InventoryContent() {
               pageSize: page?.pageSize ?? INVENTORY_PAGE_SIZE,
               total: page?.total ?? 0,
               onPageChange: (next) => setState({ page: next }),
-              itemLabel: "produits",
+              itemLabel: t("list.noun.other"),
             }}
           />
         </TabsContent>

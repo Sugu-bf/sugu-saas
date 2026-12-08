@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { StatisticsLoading, StatisticsScreen } from "@/features/vendor/statistics/components/screen";
 
-export const metadata: Metadata = {
-  title: "Statistiques · Espace vendeur",
-  description: "Les ventes de votre boutique sur la période de votre choix.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("vendor.statistics.page");
+  return { title: t("title"), description: t("description") };
+}
 
 export default function Page() {
   // The screen reads its period from the address.

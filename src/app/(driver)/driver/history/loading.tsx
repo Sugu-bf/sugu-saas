@@ -1,11 +1,13 @@
+import { useTranslations } from "next-intl";
 import { Skeleton } from "@/design-system";
 import { DriverPage } from "@/features/driver/components/frame";
 
 export default function HistoryLoading() {
+  const t = useTranslations("driver");
   return (
     <DriverPage wide aria-busy>
       <p role="status" className="sr-only">
-        Chargement de l&apos;historique…
+        {t("loading.history")}
       </p>
       <Skeleton className="h-11 w-48" />
       <Skeleton className="h-10 rounded-panel" />

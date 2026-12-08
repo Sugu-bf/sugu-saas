@@ -80,7 +80,8 @@ export interface OrderListItem {
   customerName: string | null;
   customerPhone: string | null;
   itemCount: number;
-  itemsSummary: string;
+  /** First line of the order and how many other lines follow; null without lines. Worded by the screen. */
+  itemsPreview: ItemsPreview | null;
   totalFrancs: MoneyFrancs;
   status: string;
   paymentStatus: string | null;
@@ -100,11 +101,17 @@ export interface OrderListPage {
   pageSize: number;
 }
 
-function summarizeItems(items: { name: string | null; quantity?: number | null }[]): string {
+export interface ItemsPreview {
+  quantity: number;
+  /** null when the backend gave the line no name. */
+  name: string | null;
+  others: number;
+}
+
+function previewItems(items: { name: string | null; quantity?: number | null }[]): ItemsPreview | null {
   const [first, ...rest] = items;
-  if (!first) return "";
-  const head = `${first.quantity ?? 1} × ${first.name ?? "Article"}`;
-  return rest.length > 0 ? `${head} + ${rest.length} autre${rest.length > 1 ? "s" : ""}` : head;
+  if (!first) return null;
+  return { quantity: first.quantity ?? 1, name: first.name ?? null, others: rest.length };
 }
 
 function codFlowOf(isCod: boolean | null | undefined, flow: string | null): OrderListItem["codFlow"] {
@@ -122,7 +129,7 @@ export function parseOrderListItem(raw: unknown): OrderListItem {
     customerName: item.customer?.name ?? null,
     customerPhone: item.customer?.phone ?? null,
     itemCount: item.itemCount ?? items.length,
-    itemsSummary: summarizeItems(items),
+    itemsPreview: previewItems(items),
     totalFrancs: asFrancs(item.totalAmount),
     status: item.statusCode,
     paymentStatus: item.paymentStatusCode,

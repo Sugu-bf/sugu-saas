@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { useSession } from "@/features/auth/hooks";
 import type { MessagingScope } from "../api";
 import { useConversationCounts } from "../hooks";
@@ -13,6 +14,7 @@ import { useConversationCounts } from "../hooks";
  * taking part: it has nothing unread, and no badge.
  */
 export function UnreadMessagesBadge({ space = "own" }: { space?: "own" | "lanabaga" }) {
+  const t = useTranslations("messaging");
   const { data: user } = useSession();
   const scope = useMemo<MessagingScope | null>(() => {
     // The Lanabaga space of an account, whatever its main role (a seller may be a Lanabaga too).
@@ -30,7 +32,7 @@ export function UnreadMessagesBadge({ space = "own" }: { space?: "own" | "lanaba
   return (
     <span className="ml-auto inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-pill bg-primary px-1.5 text-meta font-semibold text-primary-foreground tabular-nums" data-unread-badge>
       <span aria-hidden="true">{unread > 99 ? "99+" : unread}</span>
-      <span className="sr-only">{unread === 1 ? ", 1 conversation non lue" : `, ${unread} conversations non lues`}</span>
+      <span className="sr-only">{t("navBadge", { count: unread })}</span>
     </span>
   );
 }

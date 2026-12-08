@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -9,6 +10,7 @@ import { BarChart3, Calculator, Crown, ExternalLink, Facebook, MapPin, MessageCi
 import { Alert, Badge, Button, DataTable, EmptyState, ErrorState, FormField, Input, Select, Skeleton, Switch, formatMoneyFromFrancs, asFrancs, type DataTableColumn } from "@/design-system";
 import { api } from "@/lib/http/client";
 import { env } from "@/lib/env";
+import { LOCALE_META, type Locale } from "@/i18n/locales";
 import { ClosingPanel, ReadOnlyValue, SecuritySection, SettingsForm, SettingsGroup, SettingsPanel, describeSettingsFailure, useDraft } from "@/features/settings";
 import {
   VENDOR_DELETION_CHECK,
@@ -58,6 +60,7 @@ interface OfferRow {
  * the buyer chooses does.
  */
 export function DeliverySection({ model }: { model: VendorSettingsModel }) {
+  const t = useTranslations("vendor.settings.delivery");
   const offers = useQuery({
     queryKey: ["checkout", "shipping-options", "BF"],
     queryFn: async () => shippingSchema.parse(await api.get<unknown>("checkout/shipping-options", { params: { country_code: "BF" } })).data.partners,
@@ -79,49 +82,48 @@ export function DeliverySection({ model }: { model: VendorSettingsModel }) {
     });
 
   const columns: DataTableColumn<OfferRow>[] = [
-    { id: "agency", header: "Agence", mobile: "title", cell: (row) => <span className="font-medium text-foreground">{row.agency}</span> },
-    { id: "zones", header: "Zones desservies", mobile: "subtitle", cell: (row) => <span className="line-clamp-2">{row.zones.join(", ") || "—"}</span> },
+    { id: "agency", header: t("columns.agency"), mobile: "title", cell: (row) => <span className="font-medium text-foreground">{row.agency}</span> },
+    { id: "zones", header: t("columns.zones"), mobile: "subtitle", cell: (row) => <span className="line-clamp-2">{row.zones.join(", ") || "—"}</span> },
     {
       id: "price",
-      header: "Tarif",
+      header: t("columns.price"),
       numeric: true,
       mobile: "field",
-      cell: (row) => (row.from === row.to ? formatMoneyFromFrancs(asFrancs(row.from)) : `${formatMoneyFromFrancs(asFrancs(row.from))} – ${formatMoneyFromFrancs(asFrancs(row.to))}`),
+      cell: (row) => (row.from === row.to ? formatMoneyFromFrancs(asFrancs(row.from)) : t("priceRange", { from: formatMoneyFromFrancs(asFrancs(row.from)), to: formatMoneyFromFrancs(asFrancs(row.to)) })),
     },
-    { id: "cod", header: "Paiement à la livraison", mobile: "badge", cell: (row) => <Badge tone={row.cod ? "success" : "neutral"}>{row.cod ? "Accepté" : "Non"}</Badge> },
+    { id: "cod", header: t("columns.cod"), mobile: "badge", cell: (row) => <Badge tone={row.cod ? "success" : "neutral"}>{row.cod ? t("codAccepted") : t("codNo")}</Badge> },
   ];
 
   const address = [model.contact.street, model.contact.city].filter(Boolean).join(", ");
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
-      <SettingsPanel title="Livraison" description="Où vos colis sont collectés, et par qui ils sont livrés.">
-        <SettingsGroup title="Adresse de collecte" description="Les livreurs viennent chercher vos colis à l'adresse de votre boutique.">
+      <SettingsPanel title={t("title")} description={t("description")}>
+        <SettingsGroup title={t("pickupTitle")} description={t("pickupDescription")}>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="min-w-0 flex-1">
-              <ReadOnlyValue value={address} placeholder="Adresse non renseignée" />
+              <ReadOnlyValue value={address} placeholder={t("addressMissing")} />
             </div>
             <Button asChild variant="secondary" size="compact" icon={MapPin}>
-              <Link href="?section=profile">Modifier dans Mon profil</Link>
+              <Link href="?section=profile">{t("editInProfile")}</Link>
             </Button>
           </div>
-          {!address && <Alert tone="warning" title="Ajoutez l'adresse de votre boutique">Sans elle, l&apos;agence ne sait pas où collecter vos commandes.</Alert>}
+          {!address && <Alert tone="warning" title={t("addAddressTitle")}>{t("addAddressBody")}</Alert>}
         </SettingsGroup>
-        <Alert tone="info" title="Le tarif et le délai sont ceux de l'agence">
-          Votre client choisit son agence au moment de commander ; le prix de la livraison est celui que cette agence a fixé pour sa zone. Les commandes en paiement à la livraison
-          suivent les règles de la plateforme.
+        <Alert tone="info" title={t("agencyRatesTitle")}>
+          {t("agencyRatesBody")}
         </Alert>
       </SettingsPanel>
 
-      <SettingsPanel title="Agences proposées à vos clients" description="Les agences actives et leurs tarifs au Burkina Faso, tels que le paiement les affiche.">
+      <SettingsPanel title={t("agenciesTitle")} description={t("agenciesDescription")}>
         {offers.isPending ? (
           <Skeleton className="h-40 w-full rounded-panel" />
         ) : offers.isError ? (
-          <ErrorState title="Agences indisponibles" description={describeSettingsFailure(offers.error).message} onRetry={() => offers.refetch()} retrying={offers.isFetching} />
+          <ErrorState title={t("agenciesUnavailable")} description={describeSettingsFailure(offers.error).message} onRetry={() => offers.refetch()} retrying={offers.isFetching} />
         ) : rows.length === 0 ? (
-          <EmptyState icon={Truck} title="Aucune agence active" description="Aucune agence ne propose de tarif pour le moment." />
+          <EmptyState icon={Truck} title={t("noAgencyTitle")} description={t("noAgencyDescription")} />
         ) : (
-          <DataTable columns={columns} rows={rows} getRowId={(row) => row.id} caption="Agences et tarifs" empty={{ title: "Aucune agence active", icon: Truck }} />
+          <DataTable columns={columns} rows={rows} getRowId={(row) => row.id} caption={t("caption")} empty={{ title: t("noAgencyTitle"), icon: Truck }} />
         )}
       </SettingsPanel>
     </div>
@@ -130,10 +132,11 @@ export function DeliverySection({ model }: { model: VendorSettingsModel }) {
 
 // ── Notifications ─────────────────────────────────────────────
 
-const CHANNELS: { key: Exclude<VendorChannel, "app">; label: string; reachable: (r: VendorSettingsModel["notifications"]["reachable"]) => boolean; off: string }[] = [
-  { key: "email", label: "E-mail", reachable: (r) => r.email, off: "Aucune adresse e-mail sur votre compte." },
-  { key: "push", label: "Application", reachable: (r) => r.push, off: "Installez l'application Feredia Partenaires et connectez-vous pour recevoir ces alertes." },
-  { key: "whatsapp", label: "WhatsApp", reachable: (r) => r.whatsapp, off: "WhatsApp n'est pas encore activé pour votre numéro." },
+// Label and "off" sentence: `vendor.settings.notifications.channels.<key>` and `.off.<key>`.
+const CHANNELS: { key: Exclude<VendorChannel, "app">; reachable: (r: VendorSettingsModel["notifications"]["reachable"]) => boolean }[] = [
+  { key: "email", reachable: (r) => r.email },
+  { key: "push", reachable: (r) => r.push },
+  { key: "whatsapp", reachable: (r) => r.whatsapp },
 ];
 
 const EVENT_ICONS = { new_order: Package, order_shipped: Truck, order_delivered: PackageCheck, order_cancelled: PackageX, low_stock: BarChart3 } as const;
@@ -148,6 +151,7 @@ function toMatrix(model: VendorSettingsModel): NotificationMatrix {
 }
 
 export function NotificationsSection({ model }: { model: VendorSettingsModel }) {
+  const t = useTranslations("vendor.settings.notifications");
   const client = useQueryClient();
   const draft = useDraft(toMatrix(model), "vendor-notifications");
   const [saving, setSaving] = useState(false);
@@ -164,7 +168,7 @@ export function NotificationsSection({ model }: { model: VendorSettingsModel }) 
       await saveNotifications(draft.values);
       draft.accept(draft.values);
       await client.invalidateQueries({ queryKey: vendorSettingsKeys.settings(), exact: true });
-      toast.success("Préférences de notification enregistrées.");
+      toast.success(t("saved"));
     } catch (error) {
       toast.error(describeSettingsFailure(error).message);
     } finally {
@@ -175,40 +179,40 @@ export function NotificationsSection({ model }: { model: VendorSettingsModel }) 
 
   return (
     <SettingsForm
-      title="Notifications"
-      description="Choisissez comment vous êtes prévenu. Seuls les événements et canaux réellement envoyés par Feredia sont listés."
+      title={t("title")}
+      description={t("description")}
       dirty={draft.dirty}
       saving={saving}
       onSubmit={submit}
       onReset={draft.reset}
     >
-      <SettingsGroup title="Canaux">
+      <SettingsGroup title={t("channelsTitle")}>
         <ul className="grid gap-2 sm:grid-cols-3">
           {CHANNELS.map((channel) => (
             <li key={channel.key} className="flex flex-col gap-1 rounded-control border border-border px-3 py-2.5">
               <span className="flex items-center justify-between gap-2 text-body font-medium text-foreground">
-                {channel.label}
-                <Badge tone={channel.reachable(reachable) ? "success" : "neutral"}>{channel.reachable(reachable) ? "Disponible" : "Indisponible"}</Badge>
+                {t(`channels.${channel.key}`)}
+                <Badge tone={channel.reachable(reachable) ? "success" : "neutral"}>{channel.reachable(reachable) ? t("available") : t("unavailable")}</Badge>
               </span>
-              {!channel.reachable(reachable) && <span className="text-meta text-foreground-muted">{channel.off}</span>}
+              {!channel.reachable(reachable) && <span className="text-meta text-foreground-muted">{t(`off.${channel.key}`)}</span>}
             </li>
           ))}
         </ul>
-        <p className="text-meta text-foreground-muted">Aucune alerte n&apos;est envoyée par SMS. Les messages promotionnels de Feredia ne passent pas par ces réglages.</p>
+        <p className="text-meta text-foreground-muted">{t("noSms")}</p>
       </SettingsGroup>
 
-      <SettingsGroup title="Événements">
+      <SettingsGroup title={t("eventsTitle")}>
         <div className="overflow-hidden rounded-panel border border-border">
           <table className="w-full text-body">
-            <caption className="sr-only">Notifications par événement et par canal</caption>
+            <caption className="sr-only">{t("caption")}</caption>
             <thead className="hidden bg-surface-subtle text-left text-label text-foreground-muted md:table-header-group">
               <tr>
                 <th scope="col" className="px-4 py-2.5 font-medium">
-                  Événement
+                  {t("eventColumn")}
                 </th>
                 {CHANNELS.map((channel) => (
                   <th key={channel.key} scope="col" className="w-28 px-2 py-2.5 text-center font-medium">
-                    {channel.label}
+                    {t(`channels.${channel.key}`)}
                   </th>
                 ))}
               </tr>
@@ -217,6 +221,7 @@ export function NotificationsSection({ model }: { model: VendorSettingsModel }) 
               {VENDOR_EVENTS.map((event) => {
                 const Icon = EVENT_ICONS[event.key];
                 const row = draft.values[event.key] ?? {};
+                const label = t(`events.${event.key}.label`);
                 return (
                   <tr key={event.key} className="flex flex-col gap-2 px-4 py-3 md:table-row md:p-0">
                     <th scope="row" className="text-left font-normal md:px-4 md:py-3">
@@ -225,30 +230,31 @@ export function NotificationsSection({ model }: { model: VendorSettingsModel }) 
                           <Icon className="size-4" aria-hidden="true" />
                         </span>
                         <span className="min-w-0">
-                          <span className="block font-medium text-foreground">{event.label}</span>
-                          <span className="block text-meta text-foreground-muted">{event.description}</span>
+                          <span className="block font-medium text-foreground">{label}</span>
+                          <span className="block text-meta text-foreground-muted">{t(`events.${event.key}.description`)}</span>
                         </span>
                       </span>
                     </th>
                     {(event.channels as readonly VendorChannel[]).includes("app") ? (
                       <td colSpan={3} className="md:px-2 md:py-3">
                         <label className="flex items-center justify-between gap-3 md:justify-center">
-                          <span className="text-meta text-foreground-muted">Dans l&apos;espace Pro</span>
-                          <Switch checked={row.app ?? true} onCheckedChange={(value) => toggle(event.key, "app", value)} aria-label={`${event.label} dans l'espace Pro`} />
+                          <span className="text-meta text-foreground-muted">{t("inProSpace")}</span>
+                          <Switch checked={row.app ?? true} onCheckedChange={(value) => toggle(event.key, "app", value)} aria-label={t("inProSpaceLabel", { event: label })} />
                         </label>
                       </td>
                     ) : (
                       CHANNELS.map((channel) => {
                         const offered = (event.channels as readonly VendorChannel[]).includes(channel.key);
+                        const channelLabel = t(`channels.${channel.key}`);
                         return (
                           <td key={channel.key} className="md:px-2 md:py-3 md:text-center">
                             {offered ? (
                               <label className="flex items-center justify-between gap-3 md:justify-center">
-                                <span className="text-meta text-foreground-muted md:sr-only">{channel.label}</span>
-                                <Switch checked={row[channel.key] ?? true} onCheckedChange={(value) => toggle(event.key, channel.key, value)} aria-label={`${event.label} par ${channel.label}`} />
+                                <span className="text-meta text-foreground-muted md:sr-only">{channelLabel}</span>
+                                <Switch checked={row[channel.key] ?? true} onCheckedChange={(value) => toggle(event.key, channel.key, value)} aria-label={t("byChannel", { event: label, channel: channelLabel })} />
                               </label>
                             ) : (
-                              <span className="hidden text-meta text-foreground-subtle md:inline" aria-label={`Pas d'envoi par ${channel.label}`}>
+                              <span className="hidden text-meta text-foreground-subtle md:inline" aria-label={t("notByChannel", { channel: channelLabel })}>
                                 —
                               </span>
                             )}
@@ -289,31 +295,33 @@ export function SecuritySettings({ model }: { model: VendorSettingsModel }) {
 
 // ── Intégrations ──────────────────────────────────────────────
 
+// Name and description: `vendor.settings.integrations.items.<key>`.
 const INTEGRATIONS = [
-  { name: "WhatsApp Business", description: "Répondre à vos clients depuis votre compte WhatsApp Business.", icon: MessageCircle },
-  { name: "Google Analytics", description: "Mesurer la fréquentation de votre boutique.", icon: BarChart3 },
-  { name: "Facebook Pixel", description: "Suivre vos campagnes publicitaires Facebook et Instagram.", icon: Facebook },
-  { name: "Comptabilité", description: "Exporter vos ventes vers un logiciel de comptabilité.", icon: Calculator },
-];
+  { key: "whatsapp", icon: MessageCircle },
+  { key: "analytics", icon: BarChart3 },
+  { key: "pixel", icon: Facebook },
+  { key: "accounting", icon: Calculator },
+] as const;
 
 export function IntegrationsSection() {
+  const t = useTranslations("vendor.settings.integrations");
   return (
-    <SettingsPanel primary title="Intégrations" description="Les services externes que vous pourrez relier à votre boutique.">
+    <SettingsPanel primary title={t("title")} description={t("description")}>
       <ul className="divide-y divide-border overflow-hidden rounded-panel border border-border">
-        {INTEGRATIONS.map(({ name, description, icon: Icon }) => (
-          <li key={name} className="flex items-center gap-3 px-4 py-3">
+        {INTEGRATIONS.map(({ key, icon: Icon }) => (
+          <li key={key} className="flex items-center gap-3 px-4 py-3">
             <span className="flex size-9 shrink-0 items-center justify-center rounded-control bg-surface-subtle text-foreground-muted">
               <Icon className="size-4" aria-hidden="true" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-body font-medium text-foreground">{name}</span>
-              <span className="block text-meta text-foreground-muted">{description}</span>
+              <span className="block text-body font-medium text-foreground">{t(`items.${key}.name`)}</span>
+              <span className="block text-meta text-foreground-muted">{t(`items.${key}.description`)}</span>
             </span>
-            <Badge tone="neutral">Bientôt disponible</Badge>
+            <Badge tone="neutral">{t("soon")}</Badge>
           </li>
         ))}
       </ul>
-      <p className="text-meta text-foreground-muted">Aucune de ces intégrations n&apos;est encore proposée : rien n&apos;est à configurer pour le moment.</p>
+      <p className="text-meta text-foreground-muted">{t("none")}</p>
     </SettingsPanel>
   );
 }
@@ -331,6 +339,8 @@ const TIMEZONES = [
 ];
 
 export function DisplaySection({ model }: { model: VendorSettingsModel }) {
+  const t = useTranslations("vendor.settings.display");
+  const locale = useLocale() as Locale;
   const client = useQueryClient();
   const draft = useDraft({ timezone: model.timezone }, "vendor-display");
   const [saving, setSaving] = useState(false);
@@ -342,7 +352,7 @@ export function DisplaySection({ model }: { model: VendorSettingsModel }) {
       await saveTimezone(draft.values.timezone);
       draft.accept(draft.values);
       await client.invalidateQueries({ queryKey: vendorSettingsKeys.settings(), exact: true });
-      toast.success("Fuseau horaire enregistré.");
+      toast.success(t("saved"));
     } catch (error) {
       toast.error(describeSettingsFailure(error).message);
     } finally {
@@ -351,26 +361,26 @@ export function DisplaySection({ model }: { model: VendorSettingsModel }) {
   };
 
   return (
-    <SettingsForm title="Préférences d'affichage" description="Comment les dates et les montants vous sont présentés." dirty={draft.dirty} saving={saving} onSubmit={submit} onReset={draft.reset}>
+    <SettingsForm title={t("title")} description={t("description")} dirty={draft.dirty} saving={saving} onSubmit={submit} onReset={draft.reset}>
       <div className="grid gap-4 md:grid-cols-2">
-        <FormField label="Fuseau horaire de la boutique" hint="Utilisé pour vos horaires et vos rapports.">
+        <FormField label={t("timezone")} hint={t("timezoneHint")}>
           <Select
             value={draft.values.timezone}
             onChange={(event) => draft.set("timezone", event.target.value)}
             options={[...TIMEZONES, ...(known ? [] : [{ value: draft.values.timezone, label: draft.values.timezone }])]}
           />
         </FormField>
-        <FormField label="Langue de l'espace Pro">
-          <ReadOnlyValue value="Français" locked />
+        <FormField label={t("language")}>
+          <ReadOnlyValue value={LOCALE_META[locale].label} locked />
         </FormField>
-        <FormField label="Devise">
-          <ReadOnlyValue value="Franc CFA (FCFA)" locked />
+        <FormField label={t("currency")}>
+          <ReadOnlyValue value={t("currencyValue")} locked />
         </FormField>
-        <FormField label="Format des dates et des montants">
-          <ReadOnlyValue value="14/10/2026 · 12 500 FCFA" locked />
+        <FormField label={t("format")}>
+          <ReadOnlyValue value={t("formatValue")} locked />
         </FormField>
       </div>
-      <p className="text-meta text-foreground-muted">L&apos;espace Pro s&apos;affiche en clair, en français, avec les formats du Burkina Faso. Ce sont les seuls proposés pour le moment.</p>
+      <p className="text-meta text-foreground-muted">{t("note")}</p>
     </SettingsForm>
   );
 }
@@ -378,20 +388,21 @@ export function DisplaySection({ model }: { model: VendorSettingsModel }) {
 // ── Mon abonnement ────────────────────────────────────────────
 
 export function SubscriptionSection() {
+  const t = useTranslations("vendor.settings.subscription");
   return (
-    <SettingsPanel primary title="Mon abonnement" description="Votre offre Feredia Partenaires.">
+    <SettingsPanel primary title={t("title")} description={t("description")}>
       <div className="flex flex-wrap items-center gap-3 rounded-panel border border-border p-4">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-surface-subtle text-foreground-muted">
           <Crown className="size-5" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-body font-semibold text-foreground">Offre standard</p>
-          <p className="text-meta text-foreground-muted">Toutes les fonctions de l&apos;espace vendeur sont incluses. Vous ne payez qu&apos;une commission sur vos ventes.</p>
+          <p className="text-body font-semibold text-foreground">{t("plan")}</p>
+          <p className="text-meta text-foreground-muted">{t("planBody")}</p>
         </div>
-        <Badge tone="success">Active</Badge>
+        <Badge tone="success">{t("active")}</Badge>
       </div>
-      <Alert tone="info" title="Pas d'abonnement payant pour le moment">
-        Feredia ne propose pas encore d&apos;offre payante : aucun renouvellement, aucune facture d&apos;abonnement. Vous serez informé avant toute nouvelle offre.
+      <Alert tone="info" title={t("noPaidTitle")}>
+        {t("noPaidBody")}
       </Alert>
     </SettingsPanel>
   );
@@ -399,31 +410,24 @@ export function SubscriptionSection() {
 
 // ── Mentions légales ──────────────────────────────────────────
 
-const LEGAL_STATUSES = [
-  { value: "Individual", label: "Particulier / entrepreneur individuel" },
-  { value: "EI", label: "Entreprise individuelle (EI)" },
-  { value: "SARL", label: "SARL" },
-  { value: "SARLU", label: "SARL unipersonnelle (SARLU)" },
-  { value: "SA", label: "Société anonyme (SA)" },
-  { value: "SAS", label: "SAS" },
-  { value: "GIE", label: "Groupement d'intérêt économique (GIE)" },
-  { value: "Cooperative", label: "Coopérative" },
-  { value: "Association", label: "Association" },
-];
+// Labels: `vendor.settings.legal.statuses.<value>`.
+const LEGAL_STATUSES = ["Individual", "EI", "SARL", "SARLU", "SA", "SAS", "GIE", "Cooperative", "Association"] as const;
 
+// Titles: `vendor.settings.legal.texts.<key>`.
 const PLATFORM_TEXTS = [
-  { title: "Conditions générales", path: "/conditions-generales" },
-  { title: "Politique de confidentialité", path: "/politique-de-confidentialite" },
-  { title: "Livraison et retours", path: "/politique-livraison-retours" },
-  { title: "Politique anti-fraude", path: "/politique-anti-fraude" },
-];
+  { key: "terms", path: "/conditions-generales" },
+  { key: "privacy", path: "/politique-de-confidentialite" },
+  { key: "delivery", path: "/politique-livraison-retours" },
+  { key: "antiFraud", path: "/politique-anti-fraude" },
+] as const;
 
 export function LegalSection({ model }: { model: VendorSettingsModel }) {
+  const t = useTranslations("vendor.settings.legal");
   const client = useQueryClient();
   const draft = useDraft(model.legal, "vendor-legal");
   const [saving, setSaving] = useState(false);
   const { values, set, errors } = draft;
-  const knownStatus = !values.legalStatus || LEGAL_STATUSES.some((status) => status.value === values.legalStatus);
+  const knownStatus = !values.legalStatus || (LEGAL_STATUSES as readonly string[]).includes(values.legalStatus);
 
   const submit = async () => {
     setSaving(true);
@@ -431,7 +435,7 @@ export function LegalSection({ model }: { model: VendorSettingsModel }) {
       await saveLegal(values);
       draft.accept(values);
       await client.invalidateQueries({ queryKey: vendorSettingsKeys.settings(), exact: true });
-      toast.success("Mentions légales enregistrées.");
+      toast.success(t("saved"));
     } catch (error) {
       const failure = describeSettingsFailure(error);
       draft.setErrors(failure.fields);
@@ -444,46 +448,46 @@ export function LegalSection({ model }: { model: VendorSettingsModel }) {
   return (
     <div className="flex min-w-0 flex-col gap-5">
       <SettingsForm
-        title="Mentions légales"
-        description="Les informations administratives de votre activité, telles que vous les déclarez."
+        title={t("title")}
+        description={t("description")}
         dirty={draft.dirty}
         saving={saving}
         onSubmit={submit}
         onReset={draft.reset}
       >
         <div className="grid gap-4 md:grid-cols-2">
-          <FormField label="Raison sociale" error={errors.businessName} hint="Le nom officiel de l'entreprise, s'il diffère du nom de la boutique.">
+          <FormField label={t("businessName")} error={errors.businessName} hint={t("businessNameHint")}>
             <Input value={values.businessName} onChange={(event) => set("businessName", event.target.value)} maxLength={255} />
           </FormField>
-          <FormField label="Forme juridique" error={errors.legalStatus}>
+          <FormField label={t("legalStatus")} error={errors.legalStatus}>
             <Select
               value={values.legalStatus}
               onChange={(event) => set("legalStatus", event.target.value)}
-              placeholder="Non renseignée"
-              options={[...LEGAL_STATUSES, ...(knownStatus ? [] : [{ value: values.legalStatus, label: values.legalStatus }])]}
+              placeholder={t("notProvided")}
+              options={[...LEGAL_STATUSES.map((status) => ({ value: status, label: t(`statuses.${status}`) })), ...(knownStatus ? [] : [{ value: values.legalStatus, label: values.legalStatus }])]}
             />
           </FormField>
-          <FormField label="Numéro RCCM" error={errors.rccm} hint="Registre du commerce, s'il vous a été attribué.">
+          <FormField label={t("rccm")} error={errors.rccm} hint={t("rccmHint")}>
             <Input value={values.rccm} onChange={(event) => set("rccm", event.target.value)} maxLength={50} spellCheck={false} />
           </FormField>
-          <FormField label="Numéro IFU" error={errors.taxId} hint="Identifiant financier unique, s'il vous a été attribué.">
+          <FormField label={t("taxId")} error={errors.taxId} hint={t("taxIdHint")}>
             <Input value={values.taxId} onChange={(event) => set("taxId", event.target.value)} maxLength={50} spellCheck={false} />
           </FormField>
           {(model.legal.ninea || values.ninea) && (
-            <FormField label="NINEA (Sénégal)" error={errors.ninea}>
+            <FormField label={t("ninea")} error={errors.ninea}>
               <Input value={values.ninea} onChange={(event) => set("ninea", event.target.value)} maxLength={50} spellCheck={false} />
             </FormField>
           )}
         </div>
-        <p className="text-meta text-foreground-muted">Ces informations sont celles que vous déclarez ; Feredia ne les vérifie pas et ne les complète pas. Laissez vide ce qui ne vous concerne pas.</p>
+        <p className="text-meta text-foreground-muted">{t("disclaimer")}</p>
       </SettingsForm>
 
-      <SettingsPanel title="Textes de la plateforme" description="Les règles de Feredia qui s'appliquent à votre activité.">
+      <SettingsPanel title={t("platformTitle")} description={t("platformDescription")}>
         <ul className="divide-y divide-border overflow-hidden rounded-panel border border-border">
           {PLATFORM_TEXTS.map((text) => (
             <li key={text.path}>
               <a href={`${marketplace()}${text.path}`} target="_blank" rel="noreferrer" className="flex min-h-touch items-center justify-between gap-3 px-4 py-3 text-body text-foreground hover:bg-surface-subtle">
-                {text.title}
+                {t(`texts.${text.key}`)}
                 <ExternalLink className="size-4 shrink-0 text-foreground-subtle" aria-hidden="true" />
               </a>
             </li>
@@ -497,14 +501,15 @@ export function LegalSection({ model }: { model: VendorSettingsModel }) {
 // ── Supprimer le compte ───────────────────────────────────────
 
 export function CloseVendorAccount() {
+  const t = useTranslations("vendor.settings.delete.consequences");
   return (
     <ClosingPanel
       checkPath={VENDOR_DELETION_CHECK}
       submit={deleteVendorAccount}
       consequences={[
-        "Votre boutique et vos produits sont retirés de Feredia.",
-        "Vous ne pourrez plus vous connecter avec ce compte.",
-        "Vos commandes, factures et mouvements d'argent passés sont conservés, comme la loi l'exige.",
+        t("shop"),
+        t("login"),
+        t("records"),
       ]}
     />
   );

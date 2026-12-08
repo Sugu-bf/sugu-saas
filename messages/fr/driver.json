@@ -1,1 +1,598 @@
-{}
+{
+  "common": {
+    "courier": "Coursier",
+    "backHome": "Retour à l'accueil",
+    "showAll": "Tout afficher",
+    "missionsItem": "missions",
+    "actions": "Actions",
+    "view": "Voir"
+  },
+  "meta": {
+    "dashboard": {
+      "title": "Accueil · Espace coursier",
+      "description": "Vos missions à accepter, en cours et terminées, et la prochaine mission à traiter."
+    },
+    "missions": {
+      "title": "Missions · Espace coursier",
+      "description": "Vos missions disponibles, en cours et terminées."
+    },
+    "mission": {
+      "title": "Mission · Espace coursier",
+      "description": "Avancement, collecte, livraison et paiement d'une mission."
+    },
+    "missionSteps": {
+      "title": "Mettre à jour la mission · Espace coursier",
+      "description": "Les étapes d'une mission : collecte, transit, arrivée, remise."
+    },
+    "documents": {
+      "title": "Mes documents · Espace coursier",
+      "description": "L'état de votre dossier et vos pièces justificatives."
+    },
+    "addDocument": {
+      "title": "Ajouter un document · Espace coursier",
+      "description": "Transmettre ou remplacer une pièce de votre dossier."
+    },
+    "earnings": {
+      "title": "Mes gains · Espace coursier",
+      "description": "Solde disponible, retraits en cours et dernières opérations."
+    },
+    "earningsHistory": {
+      "title": "Historique · Espace coursier",
+      "description": "Toutes les opérations de vos gains."
+    },
+    "earningsMethods": {
+      "title": "Méthodes de paiement · Espace coursier",
+      "description": "Les comptes sur lesquels vous recevez vos retraits."
+    },
+    "earningsWithdraw": {
+      "title": "Demander un retrait · Espace coursier",
+      "description": "Retirez vos fonds vers un compte mobile money ou bancaire."
+    },
+    "earningsWithdrawals": {
+      "title": "Demandes de retrait · Espace coursier",
+      "description": "Vos demandes de retrait et leur suivi."
+    },
+    "history": {
+      "title": "Historique des missions · Espace coursier",
+      "description": "Vos missions terminées : livrées ou en échec."
+    },
+    "inbox": {
+      "title": "Messages · Espace coursier",
+      "description": "Vos échanges avec les clients et les boutiques de vos missions."
+    },
+    "thread": {
+      "title": "Conversation · Espace coursier",
+      "description": "Conversation avec le client ou la boutique d'une mission."
+    },
+    "profile": {
+      "title": "Mon profil · Espace coursier",
+      "description": "Votre identité, la vérification de votre compte et vos réglages."
+    },
+    "settings": {
+      "title": "Paramètres · Espace coursier",
+      "description": "Votre profil, votre véhicule, vos notifications et la sécurité de votre compte."
+    }
+  },
+  "loading": {
+    "dashboard": "Chargement de l'accueil…",
+    "figures": "Chargement des indicateurs",
+    "missions": "Chargement des missions…",
+    "mission": "Chargement de la mission…",
+    "steps": "Chargement des étapes…",
+    "history": "Chargement de l'historique…"
+  },
+  "format": {
+    "minutes": "{minutes} min",
+    "hours": "{hours} h {minutes}",
+    "km": "{distance} km"
+  },
+  "errors": {
+    "notFound": "Cette mission est introuvable, ou n'est plus la vôtre.",
+    "conflict": "L'état de la mission a changé. Actualisez avant de réessayer.",
+    "refused": "Cette action n'est pas possible dans l'état actuel de la mission."
+  },
+  "vehicle": {
+    "moto": "Moto",
+    "velo": "Vélo",
+    "voiture": "Voiture",
+    "tricycle": "Tricycle"
+  },
+  "dashboard": {
+    "greeting": "Bonjour, {name}",
+    "greetingNoName": "Bonjour",
+    "online": "En ligne",
+    "onlineHint": "Votre compte est actif : votre agence peut vous confier des missions.",
+    "offline": "Hors ligne",
+    "loadError": "Impossible de charger votre accueil",
+    "figures": "Vos missions en chiffres",
+    "toAccept": "À accepter",
+    "inProgress": "En cours",
+    "done": "Terminées",
+    "failed": "{count, plural, =1 {Échec} other {Échecs}}",
+    "weekTotal": "Total cette semaine",
+    "nextMission": "Prochaine mission",
+    "seeAll": "Voir tout",
+    "seeDetails": "Voir les détails",
+    "emptyTitle": "Aucune mission pour le moment",
+    "emptyBody": "Les missions que votre agence vous confie apparaîtront ici.",
+    "activity": "Dernières activités"
+  },
+  "missions": {
+    "title": "Missions",
+    "refresh": "Actualiser les missions",
+    "lists": "Listes de missions",
+    "search": "Rechercher une mission",
+    "phaseLabel": "Étape de la mission",
+    "phase": {
+      "all": "Toutes",
+      "pickup": "Collecte",
+      "dropoff": "Livraison"
+    },
+    "scope": {
+      "offered": "Disponibles",
+      "in_progress": "En cours",
+      "done": "Terminées"
+    },
+    "section": {
+      "offered": "Missions disponibles",
+      "in_progress": "Missions en cours",
+      "done": "Missions terminées"
+    },
+    "empty": {
+      "offered": {
+        "title": "Aucune mission disponible",
+        "description": "Les missions que votre agence vous propose apparaîtront ici."
+      },
+      "in_progress": {
+        "title": "Aucune mission en cours",
+        "description": "Acceptez une mission disponible pour la retrouver ici."
+      },
+      "done": {
+        "title": "Aucune mission terminée",
+        "description": "Vos missions livrées ou en échec apparaîtront ici."
+      }
+    },
+    "loadError": "Impossible de charger vos missions",
+    "noMatch": "Aucune mission ne correspond",
+    "noMatchBody": "Modifiez la recherche ou le filtre.",
+    "confirmDelivery": "Confirmer la livraison",
+    "view": "Voir la mission",
+    "label": "Mission {reference}",
+    "labelNone": "Mission",
+    "collection": {
+      "cod": "À encaisser (COD)",
+      "mobileMoneyPaid": "Payée par mobile money",
+      "codMixte": "COD Mixte : paiement mobile money par le client",
+      "prepaid": "Déjà payée : rien à encaisser",
+      "online": "Payée en ligne : rien à encaisser"
+    },
+    "action": {
+      "accept": "Accepter",
+      "refuse": "Refuser la mission",
+      "confirm_collection": "Confirmer la collecte",
+      "start_transit": "Démarrer la livraison",
+      "mark_arrived": "Confirmer l'arrivée",
+      "mark_delivered": "J'ai livré le colis",
+      "signal_delay": "Signaler un retard",
+      "mark_failed": "Signaler un échec"
+    },
+    "done": {
+      "accept": "Mission acceptée.",
+      "refuse": "Mission refusée : elle est rendue à votre agence.",
+      "confirm_collection": "Collecte confirmée.",
+      "start_transit": "Livraison démarrée.",
+      "mark_arrived": "Arrivée confirmée.",
+      "mark_delivered": "Colis remis : la mission est terminée.",
+      "signal_delay": "Retard signalé à votre agence.",
+      "mark_failed": "Échec de livraison signalé."
+    },
+    "blocked": {
+      "COLLECTION_PENDING": "Confirmez d'abord la collecte auprès de chaque boutique.",
+      "DELIVERY_FEE_UNPAID": "Le client n'a pas encore réglé les frais de livraison : la course ne peut pas démarrer.",
+      "FEES_UNPAID": "Le client n'a pas encore tout réglé : le colis ne peut pas être remis.",
+      "ALREADY_COLLECTED": "Vous avez déjà collecté un colis : la mission ne peut plus être refusée.",
+      "default": "Cette étape n'est pas possible pour le moment."
+    },
+    "failure": {
+      "NO_ANSWER": "Le client ne répond pas",
+      "WRONG_ADDRESS": "Adresse introuvable ou incorrecte",
+      "CLIENT_REFUSED": "Le client refuse le colis",
+      "OUT_OF_COVERAGE": "Adresse hors de ma zone",
+      "RESCHEDULED": "Le client demande un autre jour"
+    }
+  },
+  "missionDetail": {
+    "back": "Retour aux missions",
+    "notFound": "Mission introuvable",
+    "loadError": "Impossible de charger la mission",
+    "moreActions": "Plus d'actions",
+    "acceptedAt": "Acceptée à {time}",
+    "failedTitle": "Livraison en échec",
+    "noFailureReason": "Aucun motif n'a été enregistré.",
+    "failedOn": "Signalé le {date}.",
+    "awaitingFee": "Le client doit régler les frais de livraison avant que la mission ne démarre.",
+    "info": "Informations",
+    "customerNote": "Consigne du client : ",
+    "directionsStore": "Itinéraire vers la boutique",
+    "directionsCustomer": "Itinéraire vers le client",
+    "toCollect": "Colis à collecter",
+    "collected": "Collecté",
+    "notCollected": "À collecter",
+    "tracking": "Suivi de la commande",
+    "allSteps": "Toutes les étapes de la mission",
+    "seeSteps": "Voir les étapes",
+    "contact": {
+      "button": "Contacter",
+      "call": "Appeler {name}",
+      "callCustomer": "Appeler le client",
+      "sms": "Envoyer un SMS",
+      "whatsapp": "WhatsApp du client",
+      "writeCustomer": "Écrire au client",
+      "writeStore": "Écrire à {name}",
+      "writeStoreFallback": "Écrire à la boutique"
+    },
+    "codMixte": {
+      "title": "Paiement COD Mixte",
+      "body": "Le client règle par mobile money, en deux fois. Vous n'encaissez rien en espèces.",
+      "deliveryFee": "Frais de livraison",
+      "products": "Produits",
+      "paidOn": "Payé le {date}",
+      "paid": "Payé",
+      "waiting": "En attente du client"
+    }
+  },
+  "missionSteps": {
+    "title": "Mettre à jour la mission",
+    "back": "Retour à la mission",
+    "steps": {
+      "accept": {
+        "title": "Accepter la mission",
+        "todo": "Votre agence vous l'a confiée.",
+        "done": "Vous avez accepté la mission."
+      },
+      "confirm_collection": {
+        "title": "Confirmer la collecte",
+        "todo": "Récupérez le colis auprès de la boutique.",
+        "done": "Vous avez récupéré le colis auprès de la boutique."
+      },
+      "start_transit": {
+        "title": "En transit",
+        "todo": "Démarrez la livraison une fois le colis en main.",
+        "done": "Le colis est en route vers le client."
+      },
+      "mark_arrived": {
+        "title": "Arrivé chez le client",
+        "todo": "Confirmez une fois sur place.",
+        "done": "Vous êtes sur place."
+      },
+      "mark_delivered": {
+        "title": "Remettre le colis",
+        "todo": "Saisissez le code de livraison que le client vous donne.",
+        "done": "Le colis est remis au client."
+      }
+    },
+    "failTitle": "Échec de livraison",
+    "failedBody": "La livraison a été signalée en échec.",
+    "failPrompt": "Signaler un problème.",
+    "state": {
+      "done": " : fait",
+      "current": " : à faire maintenant",
+      "upcoming": " : à venir"
+    }
+  },
+  "actions": {
+    "refuse": {
+      "title": "Refuser cette mission ?",
+      "body": "Elle est rendue à votre agence, qui la confiera à un autre livreur. Vous ne la verrez plus dans vos missions."
+    },
+    "collect": {
+      "title": "Confirmer la collecte",
+      "description": "Vérifiez le colis avec la boutique, puis saisissez le code qu'elle vous donne.",
+      "allCollected": "Tous les colis de cette mission sont collectés.",
+      "noItem": "Aucun article n'est rattaché à cette boutique : la collecte ne peut pas être confirmée d'ici. Contactez votre agence.",
+      "code": "Code de collecte",
+      "codeHint": "Donné par la boutique au moment de la remise."
+    },
+    "deliver": {
+      "title": "Remettre le colis",
+      "description": "Le client vous donne son code de livraison une fois le colis vérifié et payé.",
+      "noCode": "Aucun code n'a été émis pour cette livraison : elle ne peut pas être clôturée d'ici. Contactez votre agence.",
+      "atHandover": "À la remise",
+      "code": "Code de livraison",
+      "codeHint": "Demandez-le au client : il prouve que le colis lui a été remis.",
+      "submit": "Valider la livraison"
+    },
+    "fail": {
+      "title": "Signaler un échec de livraison",
+      "description": "La mission est clôturée en échec. Votre agence décide de la suite.",
+      "what": "Que s'est-il passé ?",
+      "choose": "Choisir un motif",
+      "details": "Précisions",
+      "detailsHint": "Facultatif. Lu par votre agence."
+    },
+    "delay": {
+      "title": "Signaler un retard",
+      "description": "Votre agence est prévenue. La mission continue.",
+      "reason": "Motif du retard",
+      "reasonHint": "Facultatif."
+    }
+  },
+  "place": {
+    "pickupPrefix": "Collecte : ",
+    "dropoffPrefix": "Livraison : ",
+    "pickupPoint": "Point de collecte",
+    "recipient": "Destinataire",
+    "recipientMissing": "Destinataire non renseigné",
+    "addressMissing": "Adresse non renseignée",
+    "collectedAt": "Collecté à {time}"
+  },
+  "journey": {
+    "label": "Avancement de la mission",
+    "steps": {
+      "assigned": "Assignée",
+      "collected": "Collectée",
+      "in_transit": "En transit",
+      "delivered": "Livrée"
+    },
+    "done": " : fait",
+    "current": " : en cours",
+    "upcoming": " : à venir"
+  },
+  "map": {
+    "pickup": "Carte du point de collecte : {name}",
+    "dropoff": "Carte de l'adresse de livraison : {name}",
+    "directions": "Voir l'itinéraire"
+  },
+  "history": {
+    "title": "Historique des missions",
+    "count": "({formatted} {count, plural, one {mission} other {missions}})",
+    "tabsLabel": "Missions par résultat",
+    "tabs": {
+      "all": "Toutes",
+      "delivered": "Terminées",
+      "failed": "Échecs"
+    },
+    "search": "Rechercher par référence, client ou adresse",
+    "from": "Du",
+    "to": "Au",
+    "rangeError": "La date de fin est avant la date de début.",
+    "caption": "Missions terminées",
+    "columns": {
+      "reference": "Référence",
+      "date": "Date",
+      "client": "Client",
+      "status": "Statut",
+      "amount": "Montant encaissé"
+    },
+    "clientMissing": "Client non renseigné",
+    "nothingCollected": "Rien à encaisser",
+    "openMission": "Voir la mission {reference}",
+    "openMissionNone": "Voir la mission",
+    "noMatch": "Aucune mission ne correspond",
+    "noMatchBody": "Modifiez la recherche, les dates ou le filtre.",
+    "emptyTitle": "Aucune mission terminée",
+    "emptyBody": "Vos missions livrées ou en échec apparaîtront ici."
+  },
+  "documents": {
+    "title": "Mes documents",
+    "back": "Retour au profil",
+    "loadError": "Impossible de charger vos documents",
+    "list": "Pièces du dossier",
+    "formats": "Formats acceptés : JPG, PNG, PDF (5 Mo au plus). Vos pièces ne sont lues que par votre agence et les équipes autorisées.",
+    "add": "Ajouter un document",
+    "rejected": "Cette pièce a été refusée : transmettez-la de nouveau.",
+    "rejectedWithReason": "Motif du refus : {reason}",
+    "lost": "Le fichier n'est plus sur le serveur. Transmettez de nouveau cette pièce.",
+    "viewFile": "Voir le fichier",
+    "viewFileOf": "Voir le fichier : {title}",
+    "replace": "Remplacer",
+    "replaceOf": "Remplacer : {title}",
+    "send": "Transmettre",
+    "sendOf": "Transmettre : {title}"
+  },
+  "addDocument": {
+    "title": "Ajouter un document",
+    "replaceTitle": "Remplacer un document",
+    "back": "Retour aux documents",
+    "type": "Type de document",
+    "chooseType": "Choisir un type",
+    "typeRequired": "Choisissez le type de document.",
+    "fileRequired": "Joignez le fichier de la pièce.",
+    "replaces": "Une pièce de ce type est déjà transmise : le nouveau fichier la remplace, et repasse en vérification.",
+    "file": "Fichier",
+    "pick": "Cliquez pour sélectionner un fichier",
+    "drop": "ou glissez-déposez ici",
+    "formats": "JPG, PNG ou PDF (5 Mo au plus)",
+    "preview": "Aperçu",
+    "remove": "Retirer ce fichier",
+    "submit": "Envoyer le document",
+    "sent": "{title} : document transmis. Votre agence va le vérifier."
+  },
+  "kyc": {
+    "checkStatus": "Vérifier mon statut",
+    "missing": "{count, plural, =1 {Pièce à transmettre} other {Pièces à transmettre}} : {documents}.",
+    "documentStatus": {
+      "verified": "Approuvé",
+      "pending": "En attente",
+      "rejected": "Refusé",
+      "not_uploaded": "À transmettre"
+    },
+    "state": {
+      "approved": "Approuvé",
+      "pending": "En vérification",
+      "incomplete": "Incomplet",
+      "rejected": "Refusé",
+      "paused": "En pause",
+      "suspended": "Suspendu",
+      "unknown": "État inconnu"
+    },
+    "line": {
+      "required": "Pièce obligatoire",
+      "optional": "Pièce facultative",
+      "sent": "Transmis",
+      "sentOn": "Transmis le {date}"
+    },
+    "documents": {
+      "id_card": {
+        "title": "Pièce d'identité",
+        "hint": "Carte nationale ou passeport"
+      },
+      "driver_license": {
+        "title": "Permis de conduire",
+        "hint": "En cours de validité"
+      },
+      "vehicle_registration": {
+        "title": "Carte grise",
+        "hint": "Du véhicule utilisé pour livrer"
+      },
+      "insurance": {
+        "title": "Attestation d'assurance",
+        "hint": "Du véhicule utilisé pour livrer"
+      }
+    },
+    "file": {
+      "wrongType": "Le fichier doit être une image (JPG, PNG) ou un PDF.",
+      "tooLarge": "Le fichier ne doit pas dépasser 5 Mo.",
+      "empty": "Ce fichier est vide.",
+      "megabytes": "{size} Mo",
+      "kilobytes": "{size} Ko"
+    },
+    "verification": {
+      "yourAgency": "votre agence",
+      "approved": {
+        "title": "Votre dossier est validé",
+        "body": "Vous pouvez recevoir et effectuer des livraisons."
+      },
+      "incomplete": {
+        "title": "Dossier incomplet",
+        "body": "Transmettez les pièces demandées : votre agence ne peut pas vérifier votre dossier sans elles."
+      },
+      "pending": {
+        "title": "Dossier en cours de vérification",
+        "body": "Vos pièces sont transmises. Vous pourrez livrer dès que {agency} les aura validées."
+      },
+      "rejected": {
+        "title": "Dossier refusé",
+        "body": "{agency} a refusé votre dossier. Transmettez de nouveau vos pièces, ou contactez-la.",
+        "withReason": "Motif donné par {agency} : {reason}"
+      },
+      "paused": {
+        "title": "Compte en pause",
+        "body": "{agency} a mis votre compte en pause : aucune mission ne vous est proposée pour le moment."
+      },
+      "suspended": {
+        "title": "Compte suspendu",
+        "body": "{agency} a suspendu votre compte. Contactez-la pour en savoir plus."
+      },
+      "unknown": {
+        "title": "État du dossier inconnu",
+        "body": "Actualisez la page. Si le message reste, contactez votre agence."
+      }
+    }
+  },
+  "profile": {
+    "title": "Mon profil",
+    "loadError": "Impossible de charger votre profil",
+    "identity": "Identité",
+    "account": "Mon compte",
+    "personal": "Informations personnelles",
+    "vehicle": "Véhicule",
+    "notProvided": "Non renseigné",
+    "documents": "Documents",
+    "earnings": "Gains",
+    "messages": "Messages",
+    "settings": "Paramètres",
+    "settingsDetail": "Notifications, sécurité",
+    "logout": "Se déconnecter",
+    "noDocuments": "Aucune pièce transmise",
+    "documentsVerified": "{verified} sur {sent} {verified, plural, one {validée} other {validées}}",
+    "verification": "Vérification de compte",
+    "completeFile": "Voir ou compléter mon dossier"
+  },
+  "settings": {
+    "description": "Gérez votre profil, votre véhicule et la sécurité de votre compte",
+    "unavailable": "Paramètres indisponibles",
+    "save": "Enregistrer",
+    "loadError": {
+      "title": "Impossible de charger les paramètres",
+      "description": "Une erreur est survenue lors du chargement de vos paramètres."
+    },
+    "sections": {
+      "profile": "Mon profil",
+      "vehicle": "Véhicule",
+      "notifications": "Notifications",
+      "security": "Sécurité",
+      "delete": "Supprimer le compte"
+    },
+    "profile": {
+      "title": "Mon profil",
+      "description": "Informations personnelles",
+      "firstNameRequired": "Indiquez votre prénom.",
+      "lastNameRequired": "Indiquez votre nom.",
+      "phoneInvalid": "Ce numéro n'est pas valide.",
+      "saved": "Profil enregistré.",
+      "photoAlt": "Votre photo",
+      "photoNote": "La photo de votre profil est celle que votre agence a enregistrée avec votre dossier.",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "phone": "Téléphone",
+      "email": "Email",
+      "emailHint": "L'adresse de connexion ne se modifie pas ici.",
+      "address": "Adresse",
+      "quarter": "Quartier",
+      "city": "Ville",
+      "lockedTitle": "Votre identité a été vérifiée",
+      "lockedBody": "Votre nom et votre numéro sont ceux que votre agence a vérifiés : demandez-lui de les modifier. Votre adresse reste modifiable ici.",
+      "openTitle": "Votre dossier n'est pas encore validé",
+      "openBody": "Vous pouvez corriger votre nom et votre numéro jusqu'à la validation de votre dossier par votre agence.",
+      "file": "Mon dossier",
+      "fileApproved": "Validé : vous pouvez livrer.",
+      "fileProgress": "{submitted} {submitted, plural, one {pièce envoyée} other {pièces envoyées}} sur {required}.",
+      "seeDocuments": "Voir mes documents"
+    },
+    "vehicle": {
+      "title": "Véhicule",
+      "description": "Informations sur votre véhicule de livraison",
+      "typeRequired": "Choisissez le type de véhicule.",
+      "saved": "Véhicule enregistré.",
+      "type": "Type de véhicule",
+      "brand": "Marque",
+      "brandPlaceholder": "Ex. Yamaha",
+      "model": "Modèle",
+      "modelPlaceholder": "Ex. YBR 125",
+      "plate": "Immatriculation",
+      "yours": "Votre véhicule",
+      "lockedTitle": "Véhicule validé avec votre dossier",
+      "lockedBody": "Le type et l'immatriculation sont ceux de la carte grise validée : pour en changer, adressez-vous à votre agence. La marque et le modèle restent modifiables.",
+      "openTitle": "Votre agence vérifie votre véhicule",
+      "openBody": "Ces informations seront vérifiées par votre agence avec votre carte grise. Les modifier ne valide rien automatiquement."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "description": "Ce que vous recevez, et ce que vous pouvez choisir.",
+      "emailOn": "Vous recevrez aussi un e-mail à chaque nouvelle mission.",
+      "emailOff": "Plus d'e-mail pour les nouvelles missions.",
+      "newMissions": "Nouvelles missions",
+      "newMissionsBody": "Recevez des alertes pour les nouvelles missions (application et espace).",
+      "essential": "Indispensable à votre travail : toujours activée.",
+      "changes": "Changements de mission",
+      "changesBody": "Échec de livraison ou mission retirée par votre agence.",
+      "alwaysOn": "Toujours activée.",
+      "email": "E-mail des nouvelles missions",
+      "emailBody": "En plus de l'application, un e-mail à {email}.",
+      "noEmail": "Aucune adresse e-mail sur votre compte.",
+      "messages": "Messages",
+      "messagesBody": "Nouveaux messages de vos conversations (application et espace).",
+      "noSms": "Aucune alerte n'est envoyée par SMS ou WhatsApp."
+    },
+    "security": {
+      "unknownDevice": "Appareil inconnu",
+      "active": "active {activity}"
+    },
+    "delete": {
+      "noMissions": "Vous ne recevrez plus de missions et ne pourrez plus vous connecter.",
+      "inactive": "Votre agence voit votre compte comme inactif.",
+      "kept": "Vos livraisons passées et vos gains restent enregistrés, pour la traçabilité."
+    }
+  }
+}

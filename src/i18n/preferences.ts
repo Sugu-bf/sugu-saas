@@ -13,6 +13,8 @@ export const TIME_ZONE_COOKIE = "sugu_tz";
 export const CURRENCY_COOKIE = "sugu_currency";
 /** Un choix de langue fait déconnecté, à enregistrer sur le compte à la connexion. */
 export const LOCALE_PENDING_COOKIE = "sugu_locale_pending";
+/** Une devise choisie déconnecté, à enregistrer sur le compte à la connexion. */
+export const CURRENCY_PENDING_COOKIE = "sugu_currency_pending";
 
 export interface AccountLocalePreferences {
   locale: string;

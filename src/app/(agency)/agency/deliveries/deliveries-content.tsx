@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
+import { useLocale, useTranslations } from "next-intl";
 import {
   CircleAlert,
   CircleCheck,
@@ -88,35 +89,20 @@ import {
 // ── What the page offers ────────────────────────────────────
 
 /** The groups counted above the list. Each figure is the size of the list its card filters. */
-const GROUPS: { scope: DeliveryScope; count: keyof DeliveryOverview; label: string; hint: string; icon: LucideIcon }[] = [
-  { scope: "to_assign", count: "toAssign", label: "À assigner", hint: "En attente d'un livreur", icon: Package },
-  { scope: "on_the_way", count: "onTheWay", label: "En cours", hint: "Chez un livreur ou en route", icon: Truck },
-  { scope: "delivered_today", count: "deliveredToday", label: "Livrées aujourd'hui", hint: "", icon: CircleCheck },
-  { scope: "failed", count: "failed", label: "Échecs", hint: "Tentatives à relancer", icon: CircleAlert },
-  { scope: "late", count: "late", label: "En retard", hint: "Heure annoncée dépassée", icon: Clock },
+/** Labels: `agency.deliveries.groups.<key>`. */
+const GROUPS: { scope: DeliveryScope; count: keyof DeliveryOverview; key: "toAssign" | "onTheWay" | "deliveredToday" | "failed" | "late"; icon: LucideIcon }[] = [
+  { scope: "to_assign", count: "toAssign", key: "toAssign", icon: Package },
+  { scope: "on_the_way", count: "onTheWay", key: "onTheWay", icon: Truck },
+  { scope: "delivered_today", count: "deliveredToday", key: "deliveredToday", icon: CircleCheck },
+  { scope: "failed", count: "failed", key: "failed", icon: CircleAlert },
+  { scope: "late", count: "late", key: "late", icon: Clock },
 ];
 
-const STATUS_OPTIONS = [
-  { value: "", label: "Tous les statuts" },
-  // What the dashboard lists first: late, to accept, to assign or failed.
-  { value: "needs_action", label: "À traiter en priorité" },
-  { value: "to_accept", label: agencyDeliveryStatus.resolve("to_accept").label },
-  ...DELIVERY_STATUS_CODES.map((code) => ({ value: code as string, label: agencyDeliveryStatus.resolve(code).label })),
-];
+/** Labels: `agency.deliveries.filters.dates.<value or all>`. */
+const DATE_FILTERS: (DeliveryDateFilter | "")[] = ["", "today", "yesterday", "week"];
 
-const DATE_OPTIONS: { value: DeliveryDateFilter | ""; label: string }[] = [
-  { value: "", label: "Toutes les dates" },
-  { value: "today", label: "Aujourd'hui" },
-  { value: "yesterday", label: "Hier" },
-  { value: "week", label: "Cette semaine" },
-];
-
-const PRIORITY_OPTIONS: { value: DeliveryPriorityFilter | ""; label: string }[] = [
-  { value: "", label: "Toutes les priorités" },
-  { value: "urgent", label: "Urgentes" },
-  { value: "normal", label: "Normales" },
-  { value: "low", label: "Basses" },
-];
+/** Labels: `agency.deliveries.filters.priorities.<value or all>`. */
+const PRIORITY_FILTERS: (DeliveryPriorityFilter | "")[] = ["", "urgent", "normal", "low"];
 
 /** Statuses a selection can be moved to at once; the server refuses, row by row, what a single change would. */
 const BULK_STATUSES = ["in_transit", "delivered", "delivery_failed", "pending"] as const;
@@ -127,13 +113,14 @@ const COLUMN_OF_SORT: Record<DeliverySortKey, string> = { status: "status", crea
 // ── Rows ────────────────────────────────────────────────────
 
 function CreatedAt({ iso }: { iso: string | null }) {
+  const locale = useLocale();
   const date = parseDate(iso);
   if (!date) return <span className="text-foreground-muted">—</span>;
   const today = new Date().toDateString() === date.toDateString();
   return (
     <span className="flex flex-col whitespace-nowrap tabular-nums">
-      <time dateTime={iso ?? undefined}>{formatTime(iso)}</time>
-      {!today && <span className="text-meta text-foreground-muted">{formatDay(iso)}</span>}
+      <time dateTime={iso ?? undefined}>{formatTime(iso, locale)}</time>
+      {!today && <span className="text-meta text-foreground-muted">{formatDay(iso, undefined, locale)}</span>}
     </span>
   );
 }
@@ -145,32 +132,34 @@ function CreatedAt({ iso }: { iso: string | null }) {
  */
 const NARROW_HIDDEN = "@2xl:hidden @[68rem]:table-cell";
 
-const COLUMNS: DataTableColumn<DeliveryRow>[] = [
+function columnsOf(t: (key: "number" | "client" | "address" | "status" | "courier" | "payment" | "time" | "amount" | "noRecipient") => string): DataTableColumn<DeliveryRow>[] {
+  return [
+
   {
     id: "reference",
-    header: "N°",
+    header: t("number"),
     mobile: "title",
     className: "whitespace-nowrap",
     cell: (delivery) => <DeliveryLink delivery={delivery} />,
   },
   {
     id: "client",
-    header: "Client",
+    header: t("client"),
     mobile: "subtitle",
     className: "@2xl:max-w-32",
     cell: (delivery) => <Recipient delivery={delivery} />,
-    mobileCell: (delivery) => delivery.recipient.name ?? "Destinataire non renseigné",
+    mobileCell: (delivery) => delivery.recipient.name ?? t("noRecipient"),
   },
   {
     id: "address",
-    header: "Adresse",
+    header: t("address"),
     className: "@2xl:max-w-36",
     cell: (delivery) => <Destination delivery={delivery} />,
     mobileCell: (delivery) => <Destination delivery={delivery} icon={false} wrap />,
   },
   {
     id: "status",
-    header: "Statut",
+    header: t("status"),
     sortable: true,
     mobile: "badge",
     cell: (delivery) => <DeliveryStatus delivery={delivery} late="icon" />,
@@ -178,7 +167,7 @@ const COLUMNS: DataTableColumn<DeliveryRow>[] = [
   },
   {
     id: "courier",
-    header: "Livreur",
+    header: t("courier"),
     className: "@2xl:max-w-32",
     // As the mock-up names a courier in this column: « Moussa K. ». The cards of a phone have room for the whole name.
     cell: (delivery) => <CourierIdentity courier={delivery.courier} short />,
@@ -186,14 +175,14 @@ const COLUMNS: DataTableColumn<DeliveryRow>[] = [
   },
   {
     id: "payment",
-    header: "Paiement",
+    header: t("payment"),
     mobile: "detail",
     className: NARROW_HIDDEN,
     cell: (delivery) => <DeliveryPayment delivery={delivery} />,
   },
   {
     id: "time",
-    header: "Heure",
+    header: t("time"),
     sortable: true,
     mobile: "detail",
     className: NARROW_HIDDEN,
@@ -201,16 +190,29 @@ const COLUMNS: DataTableColumn<DeliveryRow>[] = [
   },
   {
     id: "amount",
-    header: "Montant",
+    header: t("amount"),
     numeric: true,
     sortable: true,
     cell: (delivery) => <Money francs={delivery.feeFrancs} className="font-medium" />,
   },
-];
+  ];
+}
 
 // ── Page ────────────────────────────────────────────────────
 
 export function DeliveriesContent() {
+  const t = useTranslations("agency.deliveries");
+  const locale = useLocale();
+  const columns = useMemo(() => columnsOf((key) => t(`columns.${key}`)), [t]);
+  const statusOptions = [
+    { value: "", label: t("filters.allStatuses") },
+    // What the dashboard lists first: late, to accept, to assign or failed.
+    { value: "needs_action", label: t("filters.needsAction") },
+    { value: "to_accept", label: agencyDeliveryStatus.resolve("to_accept").label },
+    ...DELIVERY_STATUS_CODES.map((code) => ({ value: code as string, label: agencyDeliveryStatus.resolve(code).label })),
+  ];
+  const dateOptions = DATE_FILTERS.map((value) => ({ value, label: t(`filters.dates.${value || "all"}`) }));
+  const priorityOptions = PRIORITY_FILTERS.map((value) => ({ value, label: t(`filters.priorities.${value || "all"}`) }));
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const agencyId = useAgencyId();
@@ -267,12 +269,12 @@ export function DeliveriesContent() {
   const activeFilterCount = (statusSelectValue(state) ? 1 : 0) + (state.date ? 1 : 0) + (state.zone ? 1 : 0) + moreFilterCount;
 
   const zoneOptions = useMemo(
-    () => [{ value: "", label: "Toutes les zones" }, ...(page?.zones ?? []).map((zone) => ({ value: zone.id, label: `${zone.name} (${zone.count})` }))],
-    [page?.zones],
+    () => [{ value: "", label: t("filters.allZones") }, ...(page?.zones ?? []).map((zone) => ({ value: zone.id, label: `${zone.name} (${zone.count})` }))],
+    [page?.zones, t],
   );
   const courierOptions = useMemo(
-    () => [{ value: "", label: "Tous les livreurs" }, ...(couriers.data?.rows ?? []).map((courier) => ({ value: courier.userId, label: courier.name }))],
-    [couriers.data],
+    () => [{ value: "", label: t("filters.allCouriers") }, ...(couriers.data?.rows ?? []).map((courier) => ({ value: courier.userId, label: courier.name }))],
+    [couriers.data, t],
   );
 
   const clearFilters = () => setState({ ...CLEARED_FILTERS });
@@ -282,9 +284,9 @@ export function DeliveriesContent() {
     setExporting(scope);
     try {
       await exportDeliveriesCsv(agencyId, filters, scope === "selection" ? selectedIds : undefined);
-      toast.success(scope === "selection" ? "Sélection exportée." : "Export des livraisons téléchargé.");
+      toast.success(scope === "selection" ? t("export.selectionDone") : t("export.allDone"));
     } catch (error) {
-      toast.error(`Export impossible. ${describeAgencyFailure(error).message}`);
+      toast.error(t("export.failed", { reason: describeAgencyFailure(error, locale).message }));
     } finally {
       setExporting(null);
     }
@@ -292,23 +294,23 @@ export function DeliveriesContent() {
 
   /** Reports a change made to a selection: what was done, and what the server refused, one by one. */
   function reportBulk(outcome: BulkOutcome, done: (count: number) => string) {
-    const names = Object.fromEntries((page?.rows ?? []).map((row) => [row.id, deliveryLabel(row.reference)]));
+    const names = Object.fromEntries((page?.rows ?? []).map((row) => [row.id, deliveryLabel(row.reference, locale)]));
     if (outcome.rejected.length === 0) {
       toast.success(done(outcome.updatedCount));
     } else {
-      setRefused({ done: outcome.updatedCount > 0 ? done(outcome.updatedCount) : "Aucune livraison n'a été modifiée.", outcome, names });
+      setRefused({ done: outcome.updatedCount > 0 ? done(outcome.updatedCount) : t("bulk.noneChanged"), outcome, names });
     }
     // What was refused stays selected, to be handled otherwise.
     setSelectedIds(outcome.rejected.map((entry) => entry.id));
   }
 
   async function runBulkStatus(status: string) {
-    const action = statusActionOf(status);
+    const action = statusActionOf(status, locale);
     try {
       const outcome = await bulk.mutateAsync({ type: "status", ids: selectedIds, status });
-      reportBulk(outcome, (count) => `${count} livraison${count > 1 ? "s" : ""} : ${action?.done ?? "mise à jour"}.`);
+      reportBulk(outcome, (count) => (action ? action.doneMany(count) : t("bulk.updated", { count })));
     } catch (error) {
-      toast.error(describeAgencyFailure(error).message);
+      toast.error(describeAgencyFailure(error, locale).message);
     }
   }
 
@@ -318,18 +320,18 @@ export function DeliveriesContent() {
   const moreFilters = (
     <>
       <ToolbarFilter
-        label="Livreur"
+        label={t("filters.courier")}
         hideLabelInline
         value={state.courier}
         onValueChange={(value) => setState({ courier: value })}
         options={courierOptions}
       />
       <ToolbarFilter
-        label="Priorité"
+        label={t("filters.priority")}
         hideLabelInline
         value={state.priority}
         onValueChange={(value) => setState({ priority: value as DeliveryPriorityFilter | "" })}
-        options={PRIORITY_OPTIONS}
+        options={priorityOptions}
       />
     </>
   );
@@ -337,14 +339,14 @@ export function DeliveriesContent() {
   return (
     <AgencyPage>
       <PageHeader
-        title="Livraisons"
-        description="Suivez, filtrez et assignez vos courses."
+        title={t("title")}
+        description={t("description")}
         hideDescriptionOnPhone
         meta={<TodayLabel />}
-        primaryAction={{ label: "Nouvelle course", icon: Plus, href: "/agency/deliveries/new" }}
+        primaryAction={{ label: t("newDelivery"), icon: Plus, href: "/agency/deliveries/new" }}
       />
 
-      <KpiRow label="Livraisons par situation">
+      <KpiRow label={t("groupsLabel")}>
         {GROUPS.map((group) => {
           const value = overview?.[group.count];
           const delivered = group.scope === "delivered_today" && overview;
@@ -352,10 +354,10 @@ export function DeliveriesContent() {
             <Stat
               layout="figure"
               key={group.scope}
-              label={group.label}
+              label={t(`groups.${group.key}.label`)}
               icon={group.icon}
-              value={value === undefined ? "—" : formatCount(value)}
-              hint={delivered ? `Hier : ${formatCount(overview.deliveredYesterday)}` : group.hint}
+              value={value === undefined ? "—" : formatCount(value, locale)}
+              hint={delivered ? t("groups.yesterday", { count: formatCount(overview.deliveredYesterday, locale) }) : group.key === "deliveredToday" ? undefined : t(`groups.${group.key}.hint`)}
               loading={loadState === "loading"}
               pressed={state.scope === group.scope}
               onSelect={() => setState({ scope: state.scope === group.scope ? "" : group.scope, status: "" })}
@@ -368,14 +370,14 @@ export function DeliveriesContent() {
         <Alert
           tone="warning"
           actionsPlacement="end"
-          title={`${formatCount(overview.awaitingDecision)} demande${overview.awaitingDecision > 1 ? "s attendent" : " attend"} votre décision`}
+          title={t("awaiting.title", { count: overview.awaitingDecision, formatted: formatCount(overview.awaitingDecision, locale) })}
           actions={
             <Button size="compact" icon={ListFilter} onClick={() => setState({ ...CLEARED_FILTERS, scope: "awaiting_decision" })}>
-              Voir ces demandes
+              {t("awaiting.show")}
             </Button>
           }
         >
-          Acceptez-les pour leur assigner un livreur, ou refusez-les : l&apos;expéditeur choisira une autre agence.
+          {t("awaiting.body")}
         </Alert>
       )}
 
@@ -384,7 +386,7 @@ export function DeliveriesContent() {
         collapseFilters="narrow"
         search={
           <ToolbarSearch
-            label="N° de course, client, téléphone ou livreur"
+            label={t("filters.search")}
             value={searchInput}
             onValueChange={setSearchInput}
             onSubmit={(value) => setState({ search: value.trim() })}
@@ -393,22 +395,22 @@ export function DeliveriesContent() {
         filters={
           <>
             <ToolbarFilter
-              label="Statut"
+              label={t("filters.status")}
               hideLabelInline
               value={statusSelectValue(state)}
               onValueChange={(value) => setState(withStatusSelect(value, state))}
-              options={STATUS_OPTIONS}
+              options={statusOptions}
             />
             <ToolbarFilter
-              label="Date de création"
+              label={t("filters.createdAt")}
               hideLabelInline
               value={state.date}
               onValueChange={(value) => setState({ date: value as DeliveryDateFilter | "" })}
-              options={DATE_OPTIONS}
+              options={dateOptions}
             />
             {/* Offered only when the deliveries fall in zones: a filter with one choice filters nothing. */}
             {zoneOptions.length > 1 && (
-              <ToolbarFilter label="Zone" hideLabelInline value={state.zone} onValueChange={(value) => setState({ zone: value })} options={zoneOptions} />
+              <ToolbarFilter label={t("filters.zone")} hideLabelInline value={state.zone} onValueChange={(value) => setState({ zone: value })} options={zoneOptions} />
             )}
             {/* In the "Filtres" sheet of a narrow screen, every filter is there; on a wide one these two sit behind "Filtres avancés". */}
             <div className="flex flex-col gap-4 group-data-[inline]/filters:hidden">{moreFilters}</div>
@@ -421,24 +423,24 @@ export function DeliveriesContent() {
             <Sheet>
               <SheetTrigger asChild>
                 <Button icon={SlidersHorizontal}>
-                  Filtres avancés
+                  {t("filters.advanced")}
                   {moreFilterCount > 0 && (
                     <span className="rounded-pill bg-brand-subtle px-1.5 text-meta text-foreground tabular-nums">
                       {moreFilterCount}
-                      <span className="sr-only"> actifs</span>
+                      <span className="sr-only"> {t("filters.active")}</span>
                     </span>
                   )}
                 </Button>
               </SheetTrigger>
               <SheetContent
-                title="Filtres avancés"
+                title={t("filters.advanced")}
                 footer={
                   <>
                     <Button variant="quiet" icon={X} onClick={() => setState({ courier: "", priority: "" })}>
-                      Réinitialiser
+                      {t("filters.reset")}
                     </Button>
                     <SheetClose asChild>
-                      <Button variant="primary">Voir les résultats</Button>
+                      <Button variant="primary">{t("filters.showResults")}</Button>
                     </SheetClose>
                   </>
                 }
@@ -451,60 +453,60 @@ export function DeliveriesContent() {
         countAction={
           narrowed ? (
             <Button variant="quiet" size="compact" icon={X} onClick={clearFilters}>
-              Tout afficher
+              {t("showAll")}
             </Button>
           ) : undefined
         }
         count={
           narrowed ? (
             <p className="text-meta text-foreground-muted" aria-live="polite">
-              La liste est filtrée.
+              {t("filtered")}
             </p>
           ) : undefined
         }
       />
 
       <DataTable
-        caption="Livraisons"
+        caption={t("title")}
         header={{
-          title: page ? `${formatCount(page.total)} livraison${page.total > 1 ? "s" : ""}` : "Livraisons",
-          description: narrowed ? "Courses correspondant à la recherche et aux filtres." : "Liste de toutes les courses de l'agence.",
+          title: page ? t("table.count", { count: page.total, formatted: formatCount(page.total, locale) }) : t("title"),
+          description: narrowed ? t("table.narrowed") : t("table.all"),
           actions: (
             <Button icon={Download} loading={exporting === "all"} disabled={exporting !== null || !agencyId} onClick={() => runExport("all")}>
-              Exporter
+              {t("export.all")}
             </Button>
           ),
         }}
-        columns={COLUMNS}
+        columns={columns}
         rows={page?.rows ?? []}
         getRowId={(delivery) => delivery.id}
         state={loadState}
         refreshing={deliveries.isFetching && loadState === "ready"}
         loadingRowCount={state.pageSize}
         error={{
-          title: "Les livraisons n'ont pas pu être chargées",
-          description: describeAgencyFailure(deliveries.error).message,
+          title: t("table.loadError"),
+          description: describeAgencyFailure(deliveries.error, locale).message,
           onRetry: () => deliveries.refetch(),
           retrying: deliveries.isFetching,
         }}
         empty={
           narrowed
             ? {
-                title: "Aucune livraison ne correspond",
-                description: "Modifiez la recherche ou les filtres pour élargir les résultats.",
+                title: t("table.noMatch"),
+                description: t("table.noMatchHint"),
                 action: (
                   <Button icon={X} onClick={clearFilters}>
-                    Tout afficher
+                    {t("showAll")}
                   </Button>
                 ),
               }
             : {
                 icon: Package,
-                title: "Aucune livraison pour le moment",
-                description: "Les demandes de la marketplace et les courses que vous créez apparaîtront ici.",
+                title: t("table.empty"),
+                description: t("table.emptyHint"),
                 action: (
                   <Button asChild variant="primary" icon={Plus}>
-                    <Link href="/agency/deliveries/new">Nouvelle course</Link>
+                    <Link href="/agency/deliveries/new">{t("newDelivery")}</Link>
                   </Button>
                 ),
               }
@@ -514,28 +516,28 @@ export function DeliveriesContent() {
         selection={{
           selectedIds,
           onChange: setSelectedIds,
-          getRowLabel: (delivery) => `la livraison ${deliveryLabel(delivery.reference)}`,
+          getRowLabel: (delivery) => t("table.rowLabel", { name: deliveryLabel(delivery.reference, locale) }),
         }}
         bulkActions={() => (
           <>
             {tooMany && (
               <p className="text-meta text-foreground-muted" role="status">
-                {BULK_LIMIT} livraisons au plus par action groupée.
+                {t("bulk.limit", { count: BULK_LIMIT })}
               </p>
             )}
             <Button size="compact" variant="primary" icon={UserPlus} disabled={tooMany || bulk.isPending} onClick={() => setBulkAssignOpen(true)}>
-              Assigner
+              {t("bulk.assign")}
             </Button>
             <DropdownMenu
               trigger={
                 <Button size="compact" icon={Truck} disabled={tooMany} loading={bulk.isPending && !bulkAssignOpen}>
-                  Changer le statut
+                  {t("bulk.changeStatus")}
                 </Button>
               }
             >
-              <DropdownMenuLabel>Passer la sélection à</DropdownMenuLabel>
+              <DropdownMenuLabel>{t("bulk.moveTo")}</DropdownMenuLabel>
               {BULK_STATUSES.map((status) => {
-                const action = statusActionOf(status);
+                const action = statusActionOf(status, locale);
                 return (
                   action && (
                     <DropdownMenuItem key={status} icon={action.icon} onSelect={() => runBulkStatus(status)}>
@@ -546,11 +548,11 @@ export function DeliveriesContent() {
               })}
             </DropdownMenu>
             <Button size="compact" icon={Download} loading={exporting === "selection"} disabled={exporting !== null} onClick={() => runExport("selection")}>
-              Exporter la sélection
+              {t("export.selection")}
             </Button>
           </>
         )}
-        rowActionsLabel="Actions"
+        rowActionsLabel={t("table.actions")}
         density="compact"
         mobileRowActions="footer"
         rowActions={(delivery) => <DeliveryRowActions delivery={delivery} onIntent={setIntent} />}
@@ -559,7 +561,7 @@ export function DeliveriesContent() {
           pageSize: state.pageSize,
           total: page?.total ?? 0,
           onPageChange: (next) => setState({ page: next }),
-          itemLabel: "livraisons",
+          itemLabel: t("table.itemLabel"),
           variant: "numbered",
           pageSizeOptions: [...DELIVERY_PAGE_SIZES],
           onPageSizeChange: (pageSize) => setState({ pageSize }),
@@ -571,14 +573,14 @@ export function DeliveriesContent() {
       <AssignCourierDialog
         open={bulkAssignOpen}
         onOpenChange={setBulkAssignOpen}
-        title={`Assigner ${selectedIds.length} livraison${selectedIds.length > 1 ? "s" : ""}`}
-        description="Le livreur choisi reçoit chaque livraison que l'agence a acceptée et qui n'est pas encore partie. Les autres vous sont signalées."
+        title={t("bulk.assignTitle", { count: selectedIds.length })}
+        description={t("bulk.assignDescription")}
         onAssign={async (courier) => {
           try {
             const outcome = await bulk.mutateAsync({ type: "assign", ids: selectedIds, courierUserId: courier.userId });
-            reportBulk(outcome, (count) => `${count} livraison${count > 1 ? "s" : ""} confiée${count > 1 ? "s" : ""} à ${courier.name}.`);
+            reportBulk(outcome, (count) => t("bulk.assigned", { count, courier: courier.name }));
           } catch (error) {
-            toast.error(describeAgencyFailure(error).message);
+            toast.error(describeAgencyFailure(error, locale).message);
             throw error;
           }
         }}
@@ -586,18 +588,18 @@ export function DeliveriesContent() {
 
       <Dialog open={refused !== null} onOpenChange={(open) => !open && setRefused(null)}>
         <DialogContent
-          title="Certaines livraisons n'ont pas été modifiées"
+          title={t("bulk.refusedTitle")}
           description={refused?.done}
           footer={
             <DialogClose asChild>
-              <Button variant="primary">Compris</Button>
+              <Button variant="primary">{t("bulk.understood")}</Button>
             </DialogClose>
           }
         >
           <ul className="flex flex-col divide-y divide-border rounded-control border border-border">
             {refused?.outcome.rejected.map((entry) => (
               <li key={entry.id} className="flex flex-col gap-0.5 px-3 py-2">
-                <span className="text-body font-medium text-foreground tabular-nums">{refused.names[entry.id] ?? "Livraison hors de cette page"}</span>
+                <span className="text-body font-medium text-foreground tabular-nums">{refused.names[entry.id] ?? t("bulk.offPage")}</span>
                 <span className="text-body text-foreground-muted">{describeRejection(entry.reason)}</span>
               </li>
             ))}

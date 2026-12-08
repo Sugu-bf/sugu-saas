@@ -1,4 +1,7 @@
+import { useLocale } from "next-intl";
+import { intlLocale } from "@/i18n/locales";
 import { cn } from "../cn";
+import { MoneyEquivalent } from "./money-equivalent";
 
 /* ============================================================
    Money convention
@@ -12,6 +15,14 @@ import { cn } from "../cn";
 
    So the unit is part of every call: there is no `formatMoney(n)`.
    Pick the function that names the unit the endpoint really returns.
+
+   Display currency (docs/I18N.md, backend docs/CURRENCIES.md): FCFA
+   is the money of account and is always shown first. When the account
+   chose another currency, `<Money>` appends a muted indicative
+   equivalent ("≈ 15,20 $"). Financial screens (wallet, earnings,
+   withdrawals, payout methods, COD remittances, ledger, invoices and
+   slips) pass `equivalent={false}` and stay FCFA only. The plain
+   helpers below always return FCFA only.
    ============================================================ */
 
 declare const centsBrand: unique symbol;
@@ -37,22 +48,31 @@ export interface MoneyFormatOptions {
   fallback?: string;
   /** Prefix positive amounts with "+" (wallet movements). */
   showPlus?: boolean;
+  /** Language of the screen (digit grouping). Defaults to French: "50 000"; English gives "50,000". */
+  locale?: string;
 }
 
 const NBSP = " ";
 
-const FORMATTER = new Intl.NumberFormat("fr-FR", {
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 2,
-});
+const FORMATTERS = new Map<string, Intl.NumberFormat>();
+
+function formatter(locale: string | undefined): Intl.NumberFormat {
+  const tag = intlLocale(locale);
+  let found = FORMATTERS.get(tag);
+  if (!found) {
+    found = new Intl.NumberFormat(tag, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    FORMATTERS.set(tag, found);
+  }
+  return found;
+}
 
 function format(francs: number | null | undefined, options: MoneyFormatOptions): string {
-  const { currency = "FCFA", fallback = "—", showPlus = false } = options;
+  const { currency = "FCFA", fallback = "—", showPlus = false, locale } = options;
   // Missing is not zero: an absent amount must never read as "0 FCFA".
   if (francs === null || francs === undefined || !Number.isFinite(francs)) return fallback;
   // Intl groups with a narrow no-break space; normalise to U+00A0 so the
   // output is stable across runtimes and never wraps.
-  const digits = FORMATTER.format(Math.abs(francs)).replace(/[   ]/g, NBSP);
+  const digits = formatter(locale).format(Math.abs(francs)).replace(/[   ]/g, NBSP);
   const sign = francs < 0 ? "-" : showPlus && francs > 0 ? "+" : "";
   return `${sign}${digits}${currency ? `${NBSP}${currency}` : ""}`;
 }
@@ -68,14 +88,31 @@ export function formatMoneyFromFrancs(francs: number | null | undefined, options
   return format(francs, options);
 }
 
-type MoneyProps = MoneyFormatOptions & { className?: string } & (
+type MoneyProps = MoneyFormatOptions & {
+  className?: string;
+  /**
+   * Append the indicative equivalent in the display currency of the
+   * account (nothing when it is FCFA). `false` on financial screens, which
+   * stay FCFA only. Defaults to `true`.
+   */
+  equivalent?: boolean;
+} & (
     | { cents: number | null | undefined; francs?: never }
     | { francs: number | null | undefined; cents?: never }
   );
 
 /** Amount with tabular figures, never wrapped. Exactly one of `cents` / `francs`. */
-export function Money({ className, ...props }: MoneyProps) {
-  const { cents, francs, ...options } = props;
-  const text = "cents" in props ? formatMoneyFromCents(cents, options) : formatMoneyFromFrancs(francs, options);
-  return <span className={cn("whitespace-nowrap tabular-nums", className)}>{text}</span>;
+export function Money({ className, equivalent = true, ...props }: MoneyProps) {
+  const screenLocale = useLocale();
+  const { cents, francs, ...rest } = props;
+  const options = { locale: screenLocale, ...rest };
+  const inCents = "cents" in props;
+  const text = inCents ? formatMoneyFromCents(cents, options) : formatMoneyFromFrancs(francs, options);
+  const amountFrancs = inCents ? (cents === null || cents === undefined ? cents : cents / 100) : francs;
+  return (
+    <span className={cn("whitespace-nowrap tabular-nums", className)}>
+      {text}
+      {equivalent && <MoneyEquivalent francs={amountFrancs} />}
+    </span>
+  );
 }

@@ -14,7 +14,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { Tone } from "@/design-system";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { formatDayTime } from "../format";
+import { agencyText } from "../i18n";
 import { displayStatusOf, type DeliveryDetail, type JourneyStep } from "./contract";
 
 // ============================================================
@@ -51,123 +53,85 @@ export interface JourneyView {
 }
 
 /** Printed for a step known to be reached at a moment the backend did not record. */
-export const UNDATED_LABEL = "Date non enregistrée";
+export const undatedLabel = (locale: string = DEFAULT_LOCALE): string => agencyText(locale)("journey.undated");
+export const UNDATED_LABEL = undatedLabel();
 
 type Source = Pick<DeliveryDetail, "status" | "awaitingDecision" | "late" | "manual" | "courier" | "pickup" | "journey">;
+type T = ReturnType<typeof agencyText>;
 
-const HEADLINE: Record<string, { headline: string; summary: (delivery: Source) => string; icon: LucideIcon; tone: Tone }> = {
-  to_accept: {
-    headline: "Demande à accepter",
-    summary: () => "Cette demande attend votre décision : acceptez-la pour lui assigner un livreur, ou refusez-la.",
-    icon: Inbox,
-    tone: "warning",
-  },
-  pending: {
-    headline: "Livreur à assigner",
-    summary: () => "Aucun livreur n'est encore chargé de cette course.",
-    icon: UserPlus,
-    tone: "warning",
-  },
-  awaiting_fee_payment: {
-    headline: "Frais de livraison attendus",
-    summary: () => "Le client doit régler les frais de livraison avant le départ du livreur.",
-    icon: Hourglass,
-    tone: "warning",
-  },
+const HEADLINE: Record<string, { key: HeadlineKey; summary?: (delivery: Source, t: T) => string; icon: LucideIcon; tone: Tone }> = {
+  to_accept: { key: "toAccept", icon: Inbox, tone: "warning" },
+  pending: { key: "pending", icon: UserPlus, tone: "warning" },
+  awaiting_fee_payment: { key: "awaitingFeePayment", icon: Hourglass, tone: "warning" },
   assigned: {
-    headline: "Colis à ramasser",
-    summary: (delivery) => `${delivery.courier?.name ?? "Le livreur"} doit collecter le colis${delivery.pickup?.name ? ` auprès de ${delivery.pickup.name}` : ""}.`,
+    key: "assigned",
+    summary: (delivery, t) =>
+      delivery.pickup?.name
+        ? t("journey.headline.assigned.summaryFrom", { courier: delivery.courier?.name ?? t("journey.theCourier"), shop: delivery.pickup.name })
+        : t("journey.headline.assigned.summary", { courier: delivery.courier?.name ?? t("journey.theCourier") }),
     icon: UserCheck,
     tone: "info",
   },
-  picked_up: {
-    headline: "Colis collecté",
-    summary: () => "Le livreur a le colis et se met en route vers le client.",
-    icon: PackageCheck,
-    tone: "success",
-  },
-  in_transit: {
-    headline: "Colis en route",
-    summary: () => "Le livreur est en cours de livraison.",
-    icon: Truck,
-    tone: "success",
-  },
-  arrived: {
-    headline: "Livreur sur place",
-    summary: () => "Le livreur est arrivé chez le client : la remise est en cours.",
-    icon: MapPin,
-    tone: "success",
-  },
-  delivered: {
-    headline: "Colis livré",
-    summary: () => "Le colis a été remis au client.",
-    icon: CircleCheckBig,
-    tone: "success",
-  },
-  delivery_failed: {
-    headline: "Livraison échouée",
-    summary: () => "La tentative n'a pas abouti. Relancez la course, ou confiez-la à un autre livreur.",
-    icon: PackageX,
-    tone: "danger",
-  },
+  picked_up: { key: "pickedUp", icon: PackageCheck, tone: "success" },
+  in_transit: { key: "inTransit", icon: Truck, tone: "success" },
+  arrived: { key: "arrived", icon: MapPin, tone: "success" },
+  delivered: { key: "delivered", icon: CircleCheckBig, tone: "success" },
+  delivery_failed: { key: "deliveryFailed", icon: PackageX, tone: "danger" },
   returning: {
-    headline: "Retour vers le vendeur",
-    summary: (delivery) => `Le colis refusé repart vers ${delivery.pickup?.name ?? "la boutique"}, qui confirmera sa réception.`,
+    key: "returning",
+    summary: (delivery, t) => t("journey.headline.returning.summary", { shop: delivery.pickup?.name ?? t("journey.theShop") }),
     icon: Undo2,
     tone: "danger",
   },
-  returned: {
-    headline: "Retourné au vendeur",
-    summary: () => "Le vendeur a confirmé la réception du colis retourné. La livraison est close.",
-    icon: Undo2,
-    tone: "neutral",
-  },
-  canceled: {
-    headline: "Livraison annulée",
-    summary: () => "La commande a été annulée : il n'y a plus rien à livrer.",
-    icon: Ban,
-    tone: "neutral",
-  },
+  returned: { key: "returned", icon: Undo2, tone: "neutral" },
+  canceled: { key: "canceled", icon: Ban, tone: "neutral" },
 };
 
-function wording(step: JourneyStep, delivery: Source): { title: string; summary: string | null; icon: LucideIcon } {
+type HeadlineKey = "toAccept" | "pending" | "awaitingFeePayment" | "assigned" | "pickedUp" | "inTransit" | "arrived" | "delivered" | "deliveryFailed" | "returning" | "returned" | "canceled";
+
+function wording(step: JourneyStep, delivery: Source, t: T): { title: string; summary: string | null; icon: LucideIcon } {
   const upcoming = step.status === "upcoming";
+  const shop = delivery.pickup?.name;
   switch (step.key) {
     case "received":
       return delivery.manual
-        ? { title: "Course créée", summary: "Saisie par votre agence.", icon: Inbox }
-        : { title: "Demande reçue", summary: delivery.pickup?.name ? `Demande de livraison de ${delivery.pickup.name}.` : "Demande de livraison reçue de la marketplace.", icon: Inbox };
+        ? { title: t("journey.steps.received.manualTitle"), summary: t("journey.steps.received.manualSummary"), icon: Inbox }
+        : {
+            title: t("journey.steps.received.title"),
+            summary: shop ? t("journey.steps.received.summaryFrom", { shop }) : t("journey.steps.received.summary"),
+            icon: Inbox,
+          };
     case "accepted":
-      return { title: "Acceptée par l'agence", summary: upcoming ? "En attente de votre décision." : "Votre agence s'est engagée à livrer ce colis.", icon: BadgeCheck };
+      return { title: t("journey.steps.accepted.title"), summary: upcoming ? t("journey.steps.accepted.upcoming") : t("journey.steps.accepted.done"), icon: BadgeCheck };
     case "assigned":
       return {
-        title: "Livreur assigné",
-        summary: upcoming ? "Aucun livreur pour le moment." : delivery.courier ? `Course confiée à ${delivery.courier.name}.` : null,
+        title: t("journey.steps.assigned.title"),
+        summary: upcoming ? t("journey.steps.assigned.upcoming") : delivery.courier ? t("journey.steps.assigned.done", { courier: delivery.courier.name }) : null,
         icon: UserCheck,
       };
     case "picked_up":
       return {
-        title: "Colis collecté",
-        summary: upcoming ? "En attente de la collecte." : delivery.pickup?.name ? `Colis récupéré auprès de ${delivery.pickup.name}.` : "Colis récupéré chez l'expéditeur.",
+        title: t("journey.steps.pickedUp.title"),
+        summary: upcoming ? t("journey.steps.pickedUp.upcoming") : shop ? t("journey.steps.pickedUp.doneFrom", { shop }) : t("journey.steps.pickedUp.done"),
         icon: PackageCheck,
       };
     case "in_transit":
       return {
-        title: "En livraison",
-        summary: upcoming ? "Le livreur n'est pas encore parti." : delivery.status === "arrived" ? "Le livreur est arrivé chez le client." : "Le colis est en route vers le client.",
+        title: t("journey.steps.inTransit.title"),
+        summary: upcoming ? t("journey.steps.inTransit.upcoming") : delivery.status === "arrived" ? t("journey.steps.inTransit.arrived") : t("journey.steps.inTransit.done"),
         icon: Truck,
       };
     case "delivered":
-      return { title: "Livrée", summary: upcoming ? "En attente de la remise au client." : "Colis remis au client.", icon: CircleCheckBig };
+      return { title: t("journey.steps.delivered.title"), summary: upcoming ? t("journey.steps.delivered.upcoming") : t("journey.steps.delivered.done"), icon: CircleCheckBig };
     case "delivery_failed":
-      return { title: "Livraison échouée", summary: "La tentative de livraison n'a pas abouti.", icon: PackageX };
+      return { title: t("journey.steps.deliveryFailed.title"), summary: t("journey.steps.deliveryFailed.done"), icon: PackageX };
     case "returning":
-      return { title: "Retour vers le vendeur", summary: upcoming ? null : "Le colis repart vers la boutique.", icon: Undo2 };
+      return { title: t("journey.steps.returning.title"), summary: upcoming ? null : t("journey.steps.returning.done"), icon: Undo2 };
     case "returned":
-      return { title: "Retourné au vendeur", summary: upcoming ? "En attente de la confirmation du vendeur." : "Le vendeur a reçu le colis retourné.", icon: Undo2 };
+      return { title: t("journey.steps.returned.title"), summary: upcoming ? t("journey.steps.returned.upcoming") : t("journey.steps.returned.done"), icon: Undo2 };
     case "canceled":
     case "cancelled":
-      return { title: "Annulée", summary: "La commande a été annulée.", icon: Ban };
+      return { title: t("journey.steps.canceled.title"), summary: t("journey.steps.canceled.done"), icon: Ban };
     default:
       return { title: step.key, summary: null, icon: Inbox };
   }
@@ -184,7 +148,8 @@ function toneOf(step: JourneyStep, viewTone: Tone): Tone {
  * What the page shows of a delivery's way. Null when the backend sent no
  * journey: the page then draws no progress rather than inventing one.
  */
-export function buildJourneyView(delivery: Source): JourneyView | null {
+export function buildJourneyView(delivery: Source, locale: string = DEFAULT_LOCALE): JourneyView | null {
+  const t = agencyText(locale);
   const { journey } = delivery;
   if (!journey || journey.steps.length === 0) return null;
 
@@ -194,7 +159,7 @@ export function buildJourneyView(delivery: Source): JourneyView | null {
   const tone: Tone = delivery.late && journey.state === "in_progress" ? "warning" : state.tone;
 
   const steps = journey.steps.map((step): JourneyStepView => {
-    const words = wording(step, delivery);
+    const words = wording(step, delivery, t);
     const reached = step.status !== "upcoming";
     // A timestamp that does not parse is not a date: it is shown as not recorded.
     const dated = reached && step.at !== null && !Number.isNaN(new Date(step.at).getTime());
@@ -206,13 +171,13 @@ export function buildJourneyView(delivery: Source): JourneyView | null {
       status: step.status,
       tone: toneOf(step, tone),
       dateTime: dated ? step.at : null,
-      dateLabel: !reached ? null : dated ? formatDayTime(step.at) : UNDATED_LABEL,
+      dateLabel: !reached ? null : dated ? formatDayTime(step.at, undefined, locale) : undatedLabel(locale),
     };
   });
 
   return {
-    headline: state.headline,
-    summary: state.summary(delivery),
+    headline: t(`journey.headline.${state.key}.title`),
+    summary: state.summary ? state.summary(delivery, t) : t(`journey.headline.${state.key}.summary`),
     icon: state.icon,
     tone,
     steps,

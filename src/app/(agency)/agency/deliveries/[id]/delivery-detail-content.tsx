@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
   Ban,
@@ -83,17 +84,21 @@ import {
   relativeTime,
   telHref,
 } from "@/features/agency/format";
+import { formatNumber } from "@/i18n/format";
+
 import { useAgencyName } from "@/features/agency/session";
 
 const LIST = "/agency/deliveries";
 
+type DetailT = ReturnType<typeof useTranslations<"agency.deliveryDetail">>;
+
 /** The one thing the delivery asks of the agency now, if any. */
-function primaryIntentOf(delivery: DeliveryDetail): { label: string; icon: LucideIcon; intent: DeliveryIntent } | null {
-  if (delivery.awaitingDecision) return { label: "Accepter la livraison", icon: Check, intent: { kind: "accept", delivery } };
-  if (delivery.status === "delivery_failed" && delivery.canAssign) return { label: "Relancer la livraison", icon: RotateCw, intent: { kind: "assign", delivery } };
-  if (delivery.canAssign && !delivery.courier) return { label: "Assigner un livreur", icon: UserPlus, intent: { kind: "assign", delivery } };
+function primaryIntentOf(delivery: DeliveryDetail, t: DetailT, locale: string): { label: string; icon: LucideIcon; intent: DeliveryIntent } | null {
+  if (delivery.awaitingDecision) return { label: t("primary.accept"), icon: Check, intent: { kind: "accept", delivery } };
+  if (delivery.status === "delivery_failed" && delivery.canAssign) return { label: t("primary.retry"), icon: RotateCw, intent: { kind: "assign", delivery } };
+  if (delivery.canAssign && !delivery.courier) return { label: t("primary.assign"), icon: UserPlus, intent: { kind: "assign", delivery } };
   for (const status of ["delivered", "in_transit"]) {
-    const action = statusActionOf(status);
+    const action = statusActionOf(status, locale);
     if (action && delivery.nextStatuses.includes(status)) return { label: action.label, icon: action.icon, intent: { kind: "status", delivery, status } };
   }
   return null;
@@ -104,19 +109,25 @@ const ENDED_STATUSES = ["delivered", "delivery_failed", "returning", "returned",
 
 /** When the parcel is expected, as far as the delivery says. */
 function Expected({ delivery }: { delivery: DeliveryDetail }) {
+  const t = useTranslations("agency.deliveryDetail");
+  const locale = useLocale();
   const over = ENDED_STATUSES.includes(delivery.status);
   const eta = parseDate(delivery.eta);
   if (over || (!eta && !delivery.schedule)) return null;
 
   const sameDay = eta && eta.toDateString() === new Date().toDateString();
   const slot = delivery.schedule && [delivery.schedule.from, delivery.schedule.to].filter(Boolean).join(" – ");
-  const value = eta ? (sameDay ? formatTime(delivery.eta) : formatDayTime(delivery.eta)) : [delivery.schedule?.date ? formatLongDate(delivery.schedule.date) : null, slot].filter(Boolean).join(", ");
+  const value = eta
+    ? sameDay
+      ? formatTime(delivery.eta, locale)
+      : formatDayTime(delivery.eta, undefined, locale)
+    : [delivery.schedule?.date ? formatLongDate(delivery.schedule.date, locale) : null, slot].filter(Boolean).join(", ");
 
   return (
     <div className="flex items-center gap-2.5">
       <Clock className={cn("size-5 shrink-0", delivery.late ? "text-danger-icon" : "text-foreground-subtle")} aria-hidden="true" />
       <div>
-        <p className="text-meta text-foreground-muted">{delivery.late ? "Heure annoncée dépassée" : eta ? "Arrivée prévue" : "Créneau prévu"}</p>
+        <p className="text-meta text-foreground-muted">{delivery.late ? t("expected.late") : eta ? t("expected.eta") : t("expected.slot")}</p>
         <p className={cn("text-section-title tabular-nums", delivery.late ? "text-danger-fg" : "text-foreground")}>{value}</p>
       </div>
     </div>
@@ -128,6 +139,8 @@ function Empty({ children }: { children: React.ReactNode }) {
 }
 
 export function DeliveryDetailContent({ id }: { id: string }) {
+  const t = useTranslations("agency.deliveryDetail");
+  const locale = useLocale();
   const router = useRouter();
   const query = useDelivery(id);
   const agencyName = useAgencyName();
@@ -143,13 +156,13 @@ export function DeliveryDetailContent({ id }: { id: string }) {
   const [returnReason, setReturnReason] = useState("");
 
   if (query.isError) {
-    const failure = describeAgencyFailure(query.error);
+    const failure = describeAgencyFailure(query.error, locale);
     return (
       <AgencyPage>
-        <PageHeader title="Livraison" back={{ label: "Retour aux livraisons", href: LIST }} />
+        <PageHeader title={t("title")} back={{ label: t("back"), href: LIST }} />
         <div className="rounded-panel border border-border bg-surface">
           <ErrorState
-            title={failure.kind === "not_found" ? "Cette livraison est introuvable" : "La livraison n'a pas pu être chargée"}
+            title={failure.kind === "not_found" ? t("notFound") : t("loadFailed")}
             description={failure.message}
             onRetry={failure.kind === "not_found" ? undefined : () => query.refetch()}
             retrying={query.isFetching}
@@ -162,10 +175,11 @@ export function DeliveryDetailContent({ id }: { id: string }) {
   if (!query.isSuccess) return <DeliveryDetailSkeleton />;
 
   const delivery = query.data;
-  const name = deliveryLabel(delivery.reference);
-  const view = buildJourneyView(delivery);
-  const primary = primaryIntentOf(delivery);
-  const cod = codMixteSummaryOf(delivery);
+  const name = deliveryLabel(delivery.reference, locale);
+  const view = buildJourneyView(delivery, locale);
+  const primary = primaryIntentOf(delivery, t, locale);
+  const cod = codMixteSummaryOf(delivery, locale);
+  const method = paymentMethodLabel(delivery.paymentMethod, locale);
   const address = [delivery.recipient.address, delivery.addressLine2, delivery.zone?.name, delivery.recipient.city].filter(Boolean).join(", ");
   const { courier, position } = delivery;
   // Nothing is priced any more once the parcel is delivered, on its way back, or its order cancelled.
@@ -174,14 +188,14 @@ export function DeliveryDetailContent({ id }: { id: string }) {
   const primaryStatus = primary?.intent.kind === "status" ? primary.intent.status : null;
   const secondaryActions: PageAction[] = [
     // Beside « Relancer la livraison »: the other way out of a failed attempt.
-    ...(delivery.canReturnToVendor ? [{ label: "Retourner au vendeur", icon: Undo2, onSelect: () => setReturnOpen(true) }] : []),
-    { label: "Imprimer le bon", icon: Printer, onSelect: () => window.print() },
-    ...(delivery.recipient.phone ? [{ label: "Appeler le client", icon: Phone, href: telHref(delivery.recipient.phone) }] : []),
-    ...(delivery.canReassign && courier ? [{ label: "Réassigner", icon: Repeat, onSelect: () => setIntent({ kind: "assign", delivery }) }] : []),
-    ...(address ? [{ label: "Ouvrir la carte", icon: MapIcon, href: mapsSearchHref(address) }] : []),
+    ...(delivery.canReturnToVendor ? [{ label: t("actions.returnToVendor"), icon: Undo2, onSelect: () => setReturnOpen(true) }] : []),
+    { label: t("actions.print"), icon: Printer, onSelect: () => window.print() },
+    ...(delivery.recipient.phone ? [{ label: t("actions.callCustomer"), icon: Phone, href: telHref(delivery.recipient.phone) }] : []),
+    ...(delivery.canReassign && courier ? [{ label: t("actions.reassign"), icon: Repeat, onSelect: () => setIntent({ kind: "assign", delivery }) }] : []),
+    ...(address ? [{ label: t("actions.openMap"), icon: MapIcon, href: mapsSearchHref(address) }] : []),
   ];
   const moreActions: PageAction[] = [
-    ...statusActionsFor(delivery)
+    ...statusActionsFor(delivery, locale)
       .filter(({ status }) => status !== primaryStatus)
       .map(({ status, action }) => ({
         label: action.label,
@@ -189,26 +203,26 @@ export function DeliveryDetailContent({ id }: { id: string }) {
         tone: action.tone,
         onSelect: () => setIntent({ kind: "status", delivery, status }),
       })),
-    ...(closed ? [] : [{ label: "Modifier le prix", icon: PenLine, onSelect: () => setIntent({ kind: "price", delivery }) }]),
-    ...(delivery.awaitingDecision ? [{ label: "Refuser la livraison", icon: Ban, tone: "danger" as const, onSelect: () => setIntent({ kind: "refuse", delivery }) }] : []),
+    ...(closed ? [] : [{ label: t("actions.editPrice"), icon: PenLine, onSelect: () => setIntent({ kind: "price", delivery }) }]),
+    ...(delivery.awaitingDecision ? [{ label: t("actions.refuse"), icon: Ban, tone: "danger" as const, onSelect: () => setIntent({ kind: "refuse", delivery }) }] : []),
   ];
 
   const parcel: DescriptionItem[] = [
     {
-      label: "N° de livraison",
+      label: t("parcel.number"),
       value: (
         <span className="inline-flex items-center gap-1">
           <span className="font-semibold tabular-nums">{name}</span>
-          {delivery.reference && <CopyButton value={delivery.reference} label="Copier le numéro de livraison" />}
+          {delivery.reference && <CopyButton value={delivery.reference} label={t("parcel.copyNumber")} />}
         </span>
       ),
     },
-    { label: "Origine", value: delivery.manual ? "Saisie par votre agence" : "Marketplace Feredia" },
-    ...(delivery.pickup?.name ? [{ label: "Expéditeur", value: delivery.pickup.name }] : []),
-    ...(delivery.items.length > 0 ? [{ label: "Contenu", value: delivery.items.map((item) => (item.quantity > 1 ? `${item.quantity} × ${item.name}` : item.name)).join(", ") }] : []),
-    { label: "Quantité", value: `${formatCount(delivery.itemsCount)} article${delivery.itemsCount > 1 ? "s" : ""}` },
-    { label: "Valeur des articles", value: <Money francs={delivery.goodsFrancs} /> },
-    { label: "Priorité", value: priorityLabel(delivery.priority) },
+    { label: t("parcel.origin"), value: delivery.manual ? t("parcel.manual") : t("parcel.marketplace") },
+    ...(delivery.pickup?.name ? [{ label: t("parcel.sender"), value: delivery.pickup.name }] : []),
+    ...(delivery.items.length > 0 ? [{ label: t("parcel.content"), value: delivery.items.map((item) => (item.quantity > 1 ? `${item.quantity} × ${item.name}` : item.name)).join(", ") }] : []),
+    { label: t("parcel.quantity"), value: t("parcel.items", { count: delivery.itemsCount, formatted: formatCount(delivery.itemsCount, locale) }) },
+    { label: t("parcel.goodsValue"), value: <Money francs={delivery.goodsFrancs} /> },
+    { label: t("parcel.priority"), value: priorityLabel(delivery.priority, locale) },
   ];
 
   // A second click before the button is drawn disabled sends nothing more: the mutation is in flight once (single-flight).
@@ -216,25 +230,25 @@ export function DeliveryDetailContent({ id }: { id: string }) {
     event.preventDefault();
     const memo = note.trim();
     if (memo === "") {
-      setNoteError("Écrivez la note avant de l'enregistrer.");
+      setNoteError(t("note.required"));
       return;
     }
     try {
       await noteAction.mutateAsync({ type: "note", id: delivery.id, memo });
-      toast.success("Note ajoutée.");
+      toast.success(t("note.added"));
       setNote("");
       setNoteOpen(false);
     } catch (error) {
-      toast.error(describeAgencyFailure(error).message);
+      toast.error(describeAgencyFailure(error, locale).message);
     }
   }
 
   async function resetCode() {
     try {
       await codeAction.mutateAsync({ type: "reset_code", id: delivery.id });
-      toast.success("Nouveau code de livraison envoyé au client.");
+      toast.success(t("code.reset"));
     } catch (error) {
-      toast.error(describeAgencyFailure(error).message);
+      toast.error(describeAgencyFailure(error, locale).message);
       // Keeps the dialog open: the page is refetched by the mutation.
       throw error;
     }
@@ -244,11 +258,11 @@ export function DeliveryDetailContent({ id }: { id: string }) {
     event.preventDefault();
     try {
       await returnAction.mutateAsync({ type: "return_to_vendor", id: delivery.id, reason: returnReason.trim() || undefined });
-      toast.success(`Livraison ${name} : retour vers le vendeur lancé.`);
+      toast.success(t("return.done", { name }));
       setReturnReason("");
       setReturnOpen(false);
     } catch (error) {
-      toast.error(describeAgencyFailure(error).message);
+      toast.error(describeAgencyFailure(error, locale).message);
     }
   }
 
@@ -256,23 +270,23 @@ export function DeliveryDetailContent({ id }: { id: string }) {
     <AgencyPage>
       <div className="flex flex-col gap-4 print:hidden">
         <PageHeader
-          title={`Livraison ${name}`}
-          back={{ label: "Retour aux livraisons", href: LIST }}
+          title={t("titleOf", { name })}
+          back={{ label: t("back"), href: LIST }}
           titleAddon={
             <>
               <DeliveryStatus delivery={delivery} />
               {delivery.codMixte && (
-                <Badge tone="warning" icon={Coins} title="Le client règle la livraison, puis les produits, en deux temps.">
-                  COD mixte
+                <Badge tone="warning" icon={Coins} title={t("codMixteHint")}>
+                  {t("codMixte")}
                 </Badge>
               )}
             </>
           }
           description={
             <>
-              Créée le {formatLongDateTime(delivery.createdAt)}
+              {t("createdOn", { date: formatLongDateTime(delivery.createdAt, locale) })}
               <span aria-hidden="true"> · </span>
-              {delivery.manual ? "Par votre agence" : delivery.pickup?.name ? `Demande de ${delivery.pickup.name}` : "Demande de la marketplace"}
+              {delivery.manual ? t("byAgency") : delivery.pickup?.name ? t("requestFrom", { shop: delivery.pickup.name }) : t("requestMarketplace")}
             </>
           }
           primaryAction={primary ? { label: primary.label, icon: primary.icon, onSelect: () => setIntent(primary.intent) } : undefined}
@@ -282,7 +296,7 @@ export function DeliveryDetailContent({ id }: { id: string }) {
         />
 
         {delivery.refusalReason && (
-          <Alert tone="danger" title="Livraison refusée par l'agence">
+          <Alert tone="danger" title={t("refusedTitle")}>
             {delivery.refusalReason}
           </Alert>
         )}
@@ -290,24 +304,24 @@ export function DeliveryDetailContent({ id }: { id: string }) {
         {delivery.deliveryCodeLocked && (
           <Alert
             tone="warning"
-            title="Code de livraison bloqué après 3 essais"
+            title={t("code.lockedTitle")}
             actionsPlacement="end"
             actions={
               delivery.canResetDeliveryCode && (
                 <Button icon={KeyRound} onClick={() => setResetOpen(true)}>
-                  Réinitialiser le code
+                  {t("code.resetAction")}
                 </Button>
               )
             }
           >
-            {`Le livreur a saisi un code erroné ${delivery.deliveryCodeAttempts > 0 ? `${delivery.deliveryCodeAttempts} fois` : "trop de fois"} : la remise du colis est bloquée.`}
-            {delivery.canResetDeliveryCode ? " Après vérification auprès du client, générez un nouveau code." : " Contactez le responsable de votre agence pour générer un nouveau code."}
+            {t("code.locked", { attempts: Math.max(0, delivery.deliveryCodeAttempts) })}
+            {delivery.canResetDeliveryCode ? t("code.canReset") : t("code.cannotReset")}
           </Alert>
         )}
 
         {delivery.status === "returning" && (
-          <Alert tone="info" title="Retour vers le vendeur en cours">
-            Le colis repart vers la boutique. La livraison sera close dès que le vendeur aura confirmé sa réception.
+          <Alert tone="info" title={t("return.inProgressTitle")}>
+            {t("return.inProgress")}
           </Alert>
         )}
 
@@ -321,7 +335,7 @@ export function DeliveryDetailContent({ id }: { id: string }) {
                   <Button asChild icon={Navigation}>
                     {/* The last point his phone sent, not a parcel followed live: said as what it is. */}
                     <a href={mapsPointHref(position.lat, position.lng)} target="_blank" rel="noreferrer">
-                      Voir la dernière position
+                      {t("lastPosition")}
                     </a>
                   </Button>
                 )}
@@ -338,28 +352,28 @@ export function DeliveryDetailContent({ id }: { id: string }) {
           )}
         >
           <Panel
-            title="Client destinataire"
+            title={t("client.title")}
             icon={User}
             tone="info"
             className="[grid-area:client]"
             actions={
               delivery.recipient.phone && (
                 <Button asChild size="compact">
-                  <Link href={`${LIST}?q=${encodeURIComponent(delivery.recipient.phone)}`}>Ses livraisons</Link>
+                  <Link href={`${LIST}?q=${encodeURIComponent(delivery.recipient.phone)}`}>{t("client.deliveries")}</Link>
                 </Button>
               )
             }
           >
             <div className="flex items-center gap-3">
-              <Avatar name={delivery.recipient.name ?? "Client"} size="lg" />
+              <Avatar name={delivery.recipient.name ?? t("client.avatarFallback")} size="lg" />
               <div className="min-w-0">
-                <p className="truncate text-section-title text-foreground">{delivery.recipient.name ?? "Destinataire non renseigné"}</p>
+                <p className="truncate text-section-title text-foreground">{delivery.recipient.name ?? t("client.noName")}</p>
                 {delivery.recipient.phone && (
                   <p className="flex items-center gap-1 text-body text-foreground tabular-nums">
                     <a href={telHref(delivery.recipient.phone)} className="rounded-compact underline-offset-2 hover:underline">
                       {delivery.recipient.phone}
                     </a>
-                    <CopyButton value={delivery.recipient.phone} label="Copier le téléphone du client" />
+                    <CopyButton value={delivery.recipient.phone} label={t("client.copyPhone")} />
                   </p>
                 )}
               </div>
@@ -371,7 +385,7 @@ export function DeliveryDetailContent({ id }: { id: string }) {
                   ...(delivery.recipientRecord.email
                     ? [
                         {
-                          label: "E-mail",
+                          label: t("client.email"),
                           value: (
                             <a href={`mailto:${delivery.recipientRecord.email}`} className="rounded-compact break-all underline-offset-2 hover:underline">
                               {delivery.recipientRecord.email}
@@ -381,8 +395,8 @@ export function DeliveryDetailContent({ id }: { id: string }) {
                       ]
                     : []),
                   {
-                    label: "Historique",
-                    value: `${formatCount(delivery.recipientRecord.deliveriesCount)} livraison${delivery.recipientRecord.deliveriesCount > 1 ? "s" : ""} avec votre agence`,
+                    label: t("client.history"),
+                    value: t("client.historyValue", { count: delivery.recipientRecord.deliveriesCount, formatted: formatCount(delivery.recipientRecord.deliveriesCount, locale) }),
                   },
                 ]}
               />
@@ -390,14 +404,14 @@ export function DeliveryDetailContent({ id }: { id: string }) {
           </Panel>
 
           <Panel
-            title="Adresse de livraison"
+            title={t("address.title")}
             icon={MapPin}
             className="[grid-area:address]"
             actions={
               address && (
                 <Button asChild size="compact">
                   <a href={mapsSearchHref(address)} target="_blank" rel="noreferrer">
-                    Itinéraire
+                    {t("address.route")}
                   </a>
                 </Button>
               )
@@ -411,13 +425,13 @@ export function DeliveryDetailContent({ id }: { id: string }) {
                 {delivery.recipient.city && <span className="block">{delivery.recipient.city}</span>}
               </address>
             ) : (
-              <Empty>L&apos;adresse de livraison n&apos;est pas renseignée.</Empty>
+              <Empty>{t("address.none")}</Empty>
             )}
             {delivery.directions && (
               <p className="mt-3 flex gap-2.5 rounded-control bg-surface-subtle p-3 text-body text-foreground">
                 <Landmark className="mt-0.5 size-4 shrink-0 text-foreground-subtle" aria-hidden="true" />
                 <span>
-                  <span className="block text-meta font-medium text-foreground-muted">Point de repère</span>
+                  <span className="block text-meta font-medium text-foreground-muted">{t("address.landmark")}</span>
                   {delivery.directions}
                 </span>
               </p>
@@ -426,7 +440,7 @@ export function DeliveryDetailContent({ id }: { id: string }) {
               <p className="mt-3 flex gap-2.5 border-t border-border pt-3 text-body text-foreground">
                 <Store className="mt-0.5 size-4 shrink-0 text-foreground-subtle" aria-hidden="true" />
                 <span className="min-w-0">
-                  <span className="block text-meta font-medium text-foreground-muted">Collecte</span>
+                  <span className="block text-meta font-medium text-foreground-muted">{t("address.pickup")}</span>
                   {delivery.pickup.name && <span className="block font-medium">{delivery.pickup.name}</span>}
                   {delivery.pickup.address && <span className="block">{delivery.pickup.address}</span>}
                   {delivery.pickup.phone && (
@@ -440,13 +454,13 @@ export function DeliveryDetailContent({ id }: { id: string }) {
           </Panel>
 
           <Panel
-            title="Livreur assigné"
+            title={t("courier.title")}
             icon={Bike}
             className="[grid-area:courier]"
             actions={
               (delivery.canReassign || (delivery.canAssign && !delivery.awaitingDecision)) && (
                 <Button size="compact" icon={courier ? Repeat : UserPlus} onClick={() => setIntent({ kind: "assign", delivery })}>
-                  {assignLabelOf(delivery)}
+                  {assignLabelOf(delivery, locale)}
                 </Button>
               )
             }
@@ -464,55 +478,55 @@ export function DeliveryDetailContent({ id }: { id: string }) {
                         <a href={telHref(courier.phone)} className="rounded-compact underline-offset-2 hover:underline">
                           {courier.phone}
                         </a>
-                        <CopyButton value={courier.phone} label="Copier le téléphone du livreur" />
+                        <CopyButton value={courier.phone} label={t("courier.copyPhone")} />
                         <WhatsAppLink phone={courier.phone} name={courier.name} />
                       </p>
                     )}
                   </div>
                 </div>
-                <ul aria-label="Le livreur en chiffres" className="mt-3 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-3">
+                <ul aria-label={t("courier.figures")} className="mt-3 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-3">
                   <li className="flex min-w-0 items-start gap-2">
                     <Truck className="mt-0.5 size-4 shrink-0 text-foreground-subtle" aria-hidden="true" />
                     <p className="min-w-0">
-                      <span className="sr-only">Véhicule : </span>
-                      <span className="block text-body font-medium whitespace-nowrap text-foreground">{vehicleLabel(courier.vehicleType) ?? "Non renseigné"}</span>
+                      <span className="sr-only">{t("courier.vehicle")}</span>
+                      <span className="block text-body font-medium whitespace-nowrap text-foreground">{vehicleLabel(courier.vehicleType, locale) ?? t("courier.notProvided")}</span>
                       {courier.vehiclePlate && <span className="block text-meta whitespace-nowrap text-foreground-muted tabular-nums">{courier.vehiclePlate}</span>}
                     </p>
                   </li>
                   <li className="min-w-0">
                     <span className="block text-body font-medium whitespace-nowrap text-foreground tabular-nums">
-                      {courier.totalDeliveries === null ? "Livraisons : —" : `${formatCount(courier.totalDeliveries)} livraison${courier.totalDeliveries > 1 ? "s" : ""}`}
+                      {courier.totalDeliveries === null ? t("courier.noDeliveries") : t("courier.deliveries", { count: courier.totalDeliveries, formatted: formatCount(courier.totalDeliveries, locale) })}
                     </span>
                     <span className="block text-meta whitespace-nowrap text-foreground-muted tabular-nums">
-                      {courier.successRate === null ? "Pas encore de taux" : `Réussite ${formatRate(courier.successRate)}`}
+                      {courier.successRate === null ? t("courier.noRate") : t("courier.rate", { rate: formatRate(courier.successRate, locale) })}
                     </span>
                   </li>
                   <li className="flex min-w-0 items-start gap-2">
                     <Star className="mt-0.5 size-4 shrink-0 text-warning-icon" aria-hidden="true" />
                     <p className="min-w-0">
-                      <span className="sr-only">Note : </span>
-                      <span className="block text-body font-medium text-foreground tabular-nums">{courier.rating === null ? "—" : String(courier.rating).replace(".", ",")}</span>
+                      <span className="sr-only">{t("courier.rating")}</span>
+                      <span className="block text-body font-medium text-foreground tabular-nums">{courier.rating === null ? "—" : formatNumber(courier.rating, { locale })}</span>
                       <span className="block text-meta whitespace-nowrap text-foreground-muted tabular-nums">
-                        {courier.ratingCount ? `${formatCount(courier.ratingCount)} avis` : "Aucun avis"}
+                        {courier.ratingCount ? t("courier.reviews", { count: courier.ratingCount, formatted: formatCount(courier.ratingCount, locale) }) : t("courier.noReviews")}
                       </span>
                     </p>
                   </li>
                 </ul>
               </>
             ) : (
-              <Empty>{delivery.awaitingDecision ? "Acceptez la livraison pour pouvoir lui assigner un livreur." : "Aucun livreur n'est encore assigné à cette livraison."}</Empty>
+              <Empty>{delivery.awaitingDecision ? t("courier.acceptFirst") : t("courier.none")}</Empty>
             )}
           </Panel>
 
           <Panel
-            title="Suivi de livraison"
+            title={t("tracking.title")}
             icon={Clock}
             className="[grid-area:tracking]"
             actions={
               position && (
                 <Button asChild size="compact">
                   <a href={mapsPointHref(position.lat, position.lng)} target="_blank" rel="noreferrer">
-                    Voir sur la carte
+                    {t("tracking.seeMap")}
                   </a>
                 </Button>
               )
@@ -531,37 +545,37 @@ export function DeliveryDetailContent({ id }: { id: string }) {
                     >
                       <MapPin className="size-4 shrink-0 text-success-icon" aria-hidden="true" />
                       <span className="min-w-0 flex-1">
-                        {position.distanceKm !== null ? `Le livreur est à ${String(position.distanceKm).replace(".", ",")} km du client` : "Dernière position connue du livreur"}
-                        {relativeTime(position.recordedAt) && <span className="text-foreground-muted"> · {relativeTime(position.recordedAt)?.toLowerCase()}</span>}
+                        {position.distanceKm !== null ? t("tracking.distance", { distance: formatNumber(position.distanceKm, { locale }) }) : t("tracking.lastKnown")}
+                        {relativeTime(position.recordedAt, undefined, locale) && <span className="text-foreground-muted"> · {relativeTime(position.recordedAt, undefined, locale)?.toLowerCase()}</span>}
                       </span>
                     </a>
                   )
                 }
               />
             ) : (
-              <Empty>Le suivi de cette livraison n&apos;est pas disponible.</Empty>
+              <Empty>{t("tracking.unavailable")}</Empty>
             )}
           </Panel>
 
-          <Panel title="Informations du colis" icon={Package} className="[grid-area:parcel]">
+          <Panel title={t("parcel.title")} icon={Package} className="[grid-area:parcel]">
             <DescriptionList items={parcel} className="-my-2" />
             {delivery.instructions && (
               <p className="mt-3 rounded-control bg-surface-subtle p-3 text-body text-foreground">
-                <span className="block text-meta font-medium text-foreground-muted">Consigne pour le livreur</span>
+                <span className="block text-meta font-medium text-foreground-muted">{t("parcel.instructions")}</span>
                 {delivery.instructions}
               </p>
             )}
           </Panel>
 
           <Panel
-            title="Informations de paiement"
+            title={t("payment.title")}
             icon={Banknote}
             tone="warning"
             className="[grid-area:payment]"
             actions={
               delivery.codMixte && (
                 <Badge tone="warning" icon={Coins}>
-                  COD mixte
+                  {t("codMixte")}
                 </Badge>
               )
             }
@@ -574,40 +588,40 @@ export function DeliveryDetailContent({ id }: { id: string }) {
                     label: line.label,
                     value: (
                       <span className="inline-flex flex-wrap items-center justify-end gap-2">
-                        <Money francs={line.francs} />
-                        <Badge tone={line.paid ? "success" : "warning"}>{line.paid ? "Payé" : "À régler"}</Badge>
+                        <Money equivalent={false} francs={line.francs} />
+                        <Badge tone={line.paid ? "success" : "warning"}>{line.paid ? t("payment.paid") : t("payment.due")}</Badge>
                       </span>
                     ),
                   })),
-                  { label: "Montant déjà payé", value: <Money francs={cod.paidFrancs} className="font-semibold text-success-fg" /> },
-                  { label: "Reste à encaisser", value: <Money francs={cod.dueFrancs} className={cn("font-semibold", cod.dueFrancs > 0 && "text-danger-fg")} /> },
-                  { label: "Statut", value: <DeliveryPayment delivery={delivery} /> },
+                  { label: t("payment.alreadyPaid"), value: <Money equivalent={false} francs={cod.paidFrancs} className="font-semibold text-success-fg" /> },
+                  { label: t("payment.left"), value: <Money equivalent={false} francs={cod.dueFrancs} className={cn("font-semibold", cod.dueFrancs > 0 && "text-danger-fg")} /> },
+                  { label: t("payment.status"), value: <DeliveryPayment delivery={delivery} /> },
                 ]}
               />
             ) : (
               <DescriptionList
                 className="-my-2"
                 items={[
-                  { label: "Prix de la livraison", value: <Money francs={delivery.feeFrancs} className="font-semibold" /> },
-                  { label: "Valeur des articles", value: <Money francs={delivery.goodsFrancs} /> },
+                  { label: t("payment.fee"), value: <Money francs={delivery.feeFrancs} className="font-semibold" /> },
+                  { label: t("payment.goodsValue"), value: <Money francs={delivery.goodsFrancs} /> },
                   // The total of a marketplace order also holds the delivery its customer pays: said apart, not passed for goods.
-                  ...(delivery.orderTotalFrancs !== delivery.goodsFrancs ? [{ label: "Total de la commande", value: <Money francs={delivery.orderTotalFrancs} /> }] : []),
-                  ...(paymentMethodLabel(delivery.paymentMethod) ? [{ label: "Mode de paiement", value: paymentMethodLabel(delivery.paymentMethod) }] : []),
-                  { label: "Statut", value: <DeliveryPayment delivery={delivery} /> },
+                  ...(delivery.orderTotalFrancs !== delivery.goodsFrancs ? [{ label: t("payment.orderTotal"), value: <Money francs={delivery.orderTotalFrancs} /> }] : []),
+                  ...(method ? [{ label: t("payment.method"), value: method }] : []),
+                  { label: t("payment.status"), value: <DeliveryPayment delivery={delivery} /> },
                 ]}
               />
             )}
-            {cod && paymentMethodLabel(delivery.paymentMethod) && <p className="mt-3 text-meta text-foreground-muted">Mode de paiement : {paymentMethodLabel(delivery.paymentMethod)}</p>}
+            {cod && method && <p className="mt-3 text-meta text-foreground-muted">{t("payment.methodLine", { method })}</p>}
           </Panel>
 
           <Panel
-            title="Notes internes"
+            title={t("notes.title")}
             icon={StickyNote}
             tone="neutral"
             className="[grid-area:notes]"
             actions={
               <Button size="compact" icon={Plus} onClick={() => setNoteOpen(true)}>
-                Ajouter une note
+                {t("notes.add")}
               </Button>
             }
           >
@@ -620,7 +634,7 @@ export function DeliveryDetailContent({ id }: { id: string }) {
                       <p className="flex flex-wrap items-baseline justify-between gap-x-3">
                         <span className="text-body font-medium text-foreground">{entry.author}</span>
                         <time dateTime={entry.at} className="text-meta text-foreground-muted tabular-nums">
-                          {formatDayTime(entry.at)}
+                          {formatDayTime(entry.at, undefined, locale)}
                         </time>
                       </p>
                       <p className="mt-0.5 text-body break-words whitespace-pre-line text-foreground">{entry.text}</p>
@@ -629,7 +643,7 @@ export function DeliveryDetailContent({ id }: { id: string }) {
                 ))}
               </ul>
             ) : (
-              <Empty>Aucune note. Les notes ne sont vues que par votre agence et ses livreurs.</Empty>
+              <Empty>{t("notes.empty")}</Empty>
             )}
           </Panel>
         </div>
@@ -647,9 +661,9 @@ export function DeliveryDetailContent({ id }: { id: string }) {
       <ConfirmDialog
         open={resetOpen}
         onOpenChange={setResetOpen}
-        title={`Réinitialiser le code de la livraison ${name} ?`}
-        description="Un nouveau code de livraison est généré et envoyé au client. L'ancien code ne fonctionne plus, et le compteur d'essais repart de zéro."
-        confirmLabel="Réinitialiser le code"
+        title={t("code.resetTitle", { name })}
+        description={t("code.resetDescription")}
+        confirmLabel={t("code.resetAction")}
         confirmIcon={KeyRound}
         onConfirm={resetCode}
       />
@@ -657,27 +671,27 @@ export function DeliveryDetailContent({ id }: { id: string }) {
       <Dialog open={returnOpen} onOpenChange={(open) => !returnAction.isPending && setReturnOpen(open)}>
         <DialogContent
           size="sm"
-          title={`Retourner la livraison ${name} au vendeur ?`}
-          description="Le colis refusé repart vers la boutique. Le vendeur est prévenu et confirme sa réception : la livraison ne pourra plus être relancée."
+          title={t("return.title", { name })}
+          description={t("return.description")}
           footer={
             <>
               <DialogClose asChild>
-                <Button disabled={returnAction.isPending}>Annuler</Button>
+                <Button disabled={returnAction.isPending}>{t("return.cancel")}</Button>
               </DialogClose>
               <Button type="submit" form="delivery-return-form" variant="destructive" icon={Undo2} loading={returnAction.isPending}>
-                Retourner au vendeur
+                {t("return.confirm")}
               </Button>
             </>
           }
         >
           <form id="delivery-return-form" onSubmit={submitReturn} noValidate>
-            <FormField label="Motif du retour" hint="Facultatif. Il est transmis au vendeur.">
+            <FormField label={t("return.reason")} hint={t("return.reasonHint")}>
               <Textarea
                 rows={3}
                 maxLength={500}
                 value={returnReason}
                 onChange={(event) => setReturnReason(event.target.value)}
-                placeholder="Colis refusé par le client, client injoignable…"
+                placeholder={t("return.placeholder")}
               />
             </FormField>
           </form>
@@ -687,21 +701,21 @@ export function DeliveryDetailContent({ id }: { id: string }) {
       <Dialog open={noteOpen} onOpenChange={(open) => !noteAction.isPending && setNoteOpen(open)}>
         <DialogContent
           size="sm"
-          title="Ajouter une note"
-          description={`Sur la livraison ${name}. Elle n'est pas montrée au client.`}
+          title={t("note.title")}
+          description={t("note.description", { name })}
           footer={
             <>
               <DialogClose asChild>
-                <Button disabled={noteAction.isPending}>Annuler</Button>
+                <Button disabled={noteAction.isPending}>{t("note.cancel")}</Button>
               </DialogClose>
               <Button type="submit" form="delivery-note-form" variant="primary" icon={Check} loading={noteAction.isPending}>
-                Enregistrer la note
+                {t("note.save")}
               </Button>
             </>
           }
         >
           <form id="delivery-note-form" onSubmit={submitNote} noValidate>
-            <FormField label="Note" required error={noteError}>
+            <FormField label={t("note.label")} required error={noteError}>
               <Textarea
                 rows={4}
                 maxLength={1000}
@@ -710,7 +724,7 @@ export function DeliveryDetailContent({ id }: { id: string }) {
                   setNote(event.target.value);
                   setNoteError(null);
                 }}
-                placeholder="Le client préfère un appel avant le passage…"
+                placeholder={t("note.placeholder")}
               />
             </FormField>
           </form>
@@ -721,10 +735,11 @@ export function DeliveryDetailContent({ id }: { id: string }) {
 }
 
 export function DeliveryDetailSkeleton() {
+  const t = useTranslations("agency.deliveryDetail");
   return (
     <AgencyPage aria-busy>
       <p role="status" className="sr-only">
-        Chargement de la livraison…
+        {t("loading")}
       </p>
       <Skeleton className="h-5 w-40" />
       <div className="flex flex-wrap items-center justify-between gap-4">

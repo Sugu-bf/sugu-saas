@@ -1,15 +1,17 @@
 "use client";
 
 import { useState, type FormEvent, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Check, PackageCheck } from "lucide-react";
 import { Alert, Button, ConfirmDialog, Dialog, DialogContent, FormField, Input, Select, Textarea, formatMoneyFromCents } from "@/design-system";
 import { useOneAtATime } from "@/features/agency/single-flight";
 import { describeDriverFailure } from "../errors";
+import { driverReference } from "../i18n";
 import { FAILURE_CODES, type FailureCode } from "../missions/api";
 import { collectionOf, type Mission, type MissionAction, type MissionDetail, type PickupStop } from "../missions/contract";
 import { useMissionCommand, type MissionCommand } from "../missions/hooks";
-import { ACTION_DONE, ACTION_LABEL, FAILURE_LABEL } from "../missions/wording";
+import { actionDone, actionLabel, failureReason } from "../missions/wording";
 
 // What a courier does to a mission, and the dialogs that ask what the server
 // needs for it: the code a boutique or a customer tells, the reason of a
@@ -35,6 +37,7 @@ export interface MissionActions {
  * (the page of the mission has them; a list card opens the page instead).
  */
 export function useMissionActions(mission: Mission | MissionDetail, options: { onDone?: (action: MissionAction) => void } = {}): MissionActions {
+  const t = useTranslations("driver");
   const command = useMissionCommand();
   const [intent, setIntent] = useState<Intent>(null);
   const [busy, setBusy] = useState<MissionAction | null>(null);
@@ -46,12 +49,12 @@ export function useMissionActions(mission: Mission | MissionDetail, options: { o
     setRefusal(null);
     try {
       await command.mutateAsync(request);
-      toast.success(ACTION_DONE[request.type]);
+      toast.success(actionDone(request.type, t));
       setIntent(null);
       options.onDone?.(request.type);
       return true;
     } catch (error) {
-      const message = describeDriverFailure(error).message;
+      const message = describeDriverFailure(error, t).message;
       // In a dialog the refusal is written where the courier is looking.
       if (DIRECT.includes(request.type)) toast.error(message);
       else setRefusal(message);
@@ -118,14 +121,14 @@ export function useMissionActions(mission: Mission | MissionDetail, options: { o
       <ConfirmDialog
         open={intent === "refuse"}
         onOpenChange={close}
-        title="Refuser cette mission ?"
+        title={t("actions.refuse.title")}
         description={
           <>
-            Elle est rendue à votre agence, qui la confiera à un autre livreur. Vous ne la verrez plus dans vos missions.
+            {t("actions.refuse.body")}
             {refusal && <span className="mt-2 block text-danger-fg">{refusal}</span>}
           </>
         }
-        confirmLabel={ACTION_LABEL.refuse}
+        confirmLabel={actionLabel("refuse", t)}
         tone="danger"
         onConfirm={async () => {
           if (!(await send({ type: "refuse", id: mission.id }))) throw new Error("refused");
@@ -140,15 +143,16 @@ export function useMissionActions(mission: Mission | MissionDetail, options: { o
 // ── Dialogs ─────────────────────────────────────────────────
 
 function CollectDialog({ pickups, busy, refusal, onConfirm }: { pickups: PickupStop[]; busy: boolean; refusal: string | null; onConfirm: (productId: string, pickupCode: string) => void }) {
+  const t = useTranslations("driver");
   const [codes, setCodes] = useState<Record<string, string>>({});
   const [asked, setAsked] = useState<string | null>(null);
   const toCollect = pickups.filter((pickup) => !pickup.collected);
 
   return (
-    <DialogContent title="Confirmer la collecte" description="Vérifiez le colis avec la boutique, puis saisissez le code qu'elle vous donne.">
+    <DialogContent title={t("actions.collect.title")} description={t("actions.collect.description")}>
       <div className="flex flex-col gap-4">
         {refusal && <Alert tone="danger" title={refusal} />}
-        {toCollect.length === 0 && <Alert tone="success" title="Tous les colis de cette mission sont collectés." />}
+        {toCollect.length === 0 && <Alert tone="success" title={t("actions.collect.allCollected")} />}
         {toCollect.map((pickup) => {
           const product = pickup.products[0];
           const code = codes[pickup.id] ?? "";
@@ -165,7 +169,7 @@ function CollectDialog({ pickups, busy, refusal, onConfirm }: { pickups: PickupS
               }}
             >
               <div className="min-w-0">
-                <p className="text-body font-medium text-foreground">{pickup.name ?? "Point de collecte"}</p>
+                <p className="text-body font-medium text-foreground">{pickup.name ?? t("place.pickupPoint")}</p>
                 {pickup.address && <p className="text-label font-normal text-foreground-muted">{pickup.address}</p>}
               </div>
               {pickup.products.length > 0 && (
@@ -182,11 +186,11 @@ function CollectDialog({ pickups, busy, refusal, onConfirm }: { pickups: PickupS
                 </ul>
               )}
               {!product ? (
-                <Alert tone="warning" title="Aucun article n'est rattaché à cette boutique : la collecte ne peut pas être confirmée d'ici. Contactez votre agence." />
+                <Alert tone="warning" title={t("actions.collect.noItem")} />
               ) : (
                 <>
                   {pickup.codeRequired && (
-                    <FormField label="Code de collecte" hint="Donné par la boutique au moment de la remise." required>
+                    <FormField label={t("actions.collect.code")} hint={t("actions.collect.codeHint")} required>
                       <Input
                         value={code}
                         onChange={(event) => setCodes((current) => ({ ...current, [pickup.id]: event.target.value.toUpperCase() }))}
@@ -199,7 +203,7 @@ function CollectDialog({ pickups, busy, refusal, onConfirm }: { pickups: PickupS
                     </FormField>
                   )}
                   <Button type="submit" variant="primary" icon={PackageCheck} loading={busy && asked === pickup.id} disabled={missingCode || (busy && asked !== pickup.id)} className="h-touch w-full">
-                    {ACTION_LABEL.confirm_collection}
+                    {actionLabel("confirm_collection", t)}
                   </Button>
                 </>
               )}
@@ -212,12 +216,13 @@ function CollectDialog({ pickups, busy, refusal, onConfirm }: { pickups: PickupS
 }
 
 function DeliverDialog({ mission, codeIssued, busy, refusal, onConfirm }: { mission: Mission; codeIssued: boolean; busy: boolean; refusal: string | null; onConfirm: (code: string) => void }) {
+  const t = useTranslations("driver");
   const [code, setCode] = useState("");
-  const { amount, label } = collectionOf(mission);
+  const { amount, label } = collectionOf(mission, t);
   const ready = code.trim().length >= 4 && codeIssued;
 
   return (
-    <DialogContent title="Remettre le colis" description="Le client vous donne son code de livraison une fois le colis vérifié et payé.">
+    <DialogContent title={t("actions.deliver.title")} description={t("actions.deliver.description")}>
       <form
         className="flex flex-col gap-4"
         onSubmit={(event: FormEvent) => {
@@ -226,15 +231,15 @@ function DeliverDialog({ mission, codeIssued, busy, refusal, onConfirm }: { miss
         }}
       >
         {refusal && <Alert tone="danger" title={refusal} />}
-        {!codeIssued && <Alert tone="warning" title="Aucun code n'a été émis pour cette livraison : elle ne peut pas être clôturée d'ici. Contactez votre agence." />}
+        {!codeIssued && <Alert tone="warning" title={t("actions.deliver.noCode")} />}
 
         <div className="rounded-panel border border-border bg-surface-subtle p-3">
-          <p className="text-label text-foreground-muted">À la remise</p>
+          <p className="text-label text-foreground-muted">{t("actions.deliver.atHandover")}</p>
           {amount !== null && <p className="text-section-title font-semibold text-foreground tabular-nums">{formatMoneyFromCents(amount)}</p>}
           <p className="text-body text-foreground">{label}</p>
         </div>
 
-        <FormField label="Code de livraison" hint="Demandez-le au client : il prouve que le colis lui a été remis." required>
+        <FormField label={t("actions.deliver.code")} hint={t("actions.deliver.codeHint")} required>
           <Input
             value={code}
             onChange={(event) => setCode(event.target.value.toUpperCase())}
@@ -248,7 +253,7 @@ function DeliverDialog({ mission, codeIssued, busy, refusal, onConfirm }: { miss
         </FormField>
 
         <Button type="submit" variant="primary" icon={Check} loading={busy} disabled={!ready} className="h-touch w-full">
-          Valider la livraison
+          {t("actions.deliver.submit")}
         </Button>
       </form>
     </DialogContent>
@@ -256,27 +261,29 @@ function DeliverDialog({ mission, codeIssued, busy, refusal, onConfirm }: { miss
 }
 
 function FailDialog({ busy, refusal, onConfirm }: { busy: boolean; refusal: string | null; onConfirm: (code: FailureCode, reason: string) => void }) {
+  const t = useTranslations("driver");
   const [code, setCode] = useState<FailureCode | "">("");
   const [reason, setReason] = useState("");
 
   return (
-    <DialogContent title="Signaler un échec de livraison" description="La mission est clôturée en échec. Votre agence décide de la suite.">
+    <DialogContent title={t("actions.fail.title")} description={t("actions.fail.description")}>
       <form
         className="flex flex-col gap-4"
         onSubmit={(event: FormEvent) => {
           event.preventDefault();
-          if (code) onConfirm(code, reason.trim() || FAILURE_LABEL[code]);
+          // Without details, the agency reads the reason in the French of the reference catalogue, as before.
+          if (code) onConfirm(code, reason.trim() || failureReason(code, driverReference));
         }}
       >
         {refusal && <Alert tone="danger" title={refusal} />}
-        <FormField label="Que s'est-il passé ?" required>
-          <Select value={code} onChange={(event) => setCode(event.target.value as FailureCode | "")} placeholder="Choisir un motif" options={FAILURE_CODES.map((value) => ({ value, label: FAILURE_LABEL[value] }))} />
+        <FormField label={t("actions.fail.what")} required>
+          <Select value={code} onChange={(event) => setCode(event.target.value as FailureCode | "")} placeholder={t("actions.fail.choose")} options={FAILURE_CODES.map((value) => ({ value, label: failureReason(value, t) }))} />
         </FormField>
-        <FormField label="Précisions" hint="Facultatif. Lu par votre agence.">
+        <FormField label={t("actions.fail.details")} hint={t("actions.fail.detailsHint")}>
           <Textarea value={reason} onChange={(event) => setReason(event.target.value)} maxLength={500} rows={3} />
         </FormField>
         <Button type="submit" variant="destructive" loading={busy} disabled={!code} className="h-touch w-full">
-          {ACTION_LABEL.mark_failed}
+          {actionLabel("mark_failed", t)}
         </Button>
       </form>
     </DialogContent>
@@ -284,10 +291,11 @@ function FailDialog({ busy, refusal, onConfirm }: { busy: boolean; refusal: stri
 }
 
 function DelayDialog({ busy, refusal, onConfirm }: { busy: boolean; refusal: string | null; onConfirm: (reason: string) => void }) {
+  const t = useTranslations("driver");
   const [reason, setReason] = useState("");
 
   return (
-    <DialogContent title="Signaler un retard" description="Votre agence est prévenue. La mission continue.">
+    <DialogContent title={t("actions.delay.title")} description={t("actions.delay.description")}>
       <form
         className="flex flex-col gap-4"
         onSubmit={(event: FormEvent) => {
@@ -296,11 +304,11 @@ function DelayDialog({ busy, refusal, onConfirm }: { busy: boolean; refusal: str
         }}
       >
         {refusal && <Alert tone="danger" title={refusal} />}
-        <FormField label="Motif du retard" hint="Facultatif.">
+        <FormField label={t("actions.delay.reason")} hint={t("actions.delay.reasonHint")}>
           <Textarea value={reason} onChange={(event) => setReason(event.target.value)} maxLength={500} rows={3} />
         </FormField>
         <Button type="submit" variant="primary" loading={busy} className="h-touch w-full">
-          {ACTION_LABEL.signal_delay}
+          {actionLabel("signal_delay", t)}
         </Button>
       </form>
     </DialogContent>

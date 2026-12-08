@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { asFrancs, type MoneyFrancs } from "@/design-system";
 import { api } from "@/lib/http/client";
+import type { OrdersT } from "./i18n";
 
 // ============================================================
 // Manual sale — contract with `POST sellers/sales` (Laravel:
@@ -78,7 +79,8 @@ export async function searchSaleCustomers(query: string): Promise<SaleCustomer[]
     .parse(response.data ?? [])
     .map((customer) => ({
       id: customer.id,
-      name: customer.fullName?.trim() || "Client sans nom",
+      // Empty when the backend has no name: the screen words the fallback.
+      name: customer.fullName?.trim() || "",
       phone: customer.phone || null,
       email: customer.email || null,
     }));
@@ -110,7 +112,7 @@ export async function fetchSaleAgencies(): Promise<SaleAgency[]> {
     .array(agencySchema)
     .parse(response.data?.partners ?? [])
     .filter((agency) => agency.isActive !== false)
-    .map((agency) => ({ id: agency.id, name: agency.name || agency.code || "Agence" }));
+    .map((agency) => ({ id: agency.id, name: agency.name || agency.code || "" }));
 }
 
 // ── Draft and amounts ───────────────────────────────────────
@@ -214,47 +216,47 @@ export const SALE_FIELD_STEP: Record<string, SaleStep> = {
 const digits = (value: string) => value.replace(/\D/g, "");
 
 /** Errors of one step, or of the whole draft when `step` is omitted. */
-export function validateSale(draft: SaleDraft, step?: SaleStep): Record<string, string> {
+export function validateSale(draft: SaleDraft, t: OrdersT, step?: SaleStep): Record<string, string> {
   const errors: Record<string, string> = {};
   const wants = (candidate: SaleStep) => !step || step === candidate || step === "review";
 
   if (wants("items")) {
     if (draft.lines.length === 0) {
-      errors.lines = "Ajoutez au moins un article.";
+      errors.lines = t("sale.errors.noLines");
     } else {
       const over = draft.lines.find((line) => line.quantity > line.stock);
-      if (over) errors.lines = `Stock insuffisant pour « ${over.name} » (${over.stock} disponible).`;
+      if (over) errors.lines = t("sale.errors.overStock", { name: over.name, stock: over.stock });
     }
 
     const typed = parseWholeNumber(draft.discountInput);
     const subtotal = draft.lines.reduce((sum, line) => sum + line.unitPriceFrancs * line.quantity, 0);
     if (typed === null) {
-      errors.discount = "Saisissez un nombre entier.";
+      errors.discount = t("sale.errors.wholeNumber");
     } else if (draft.discountKind === "percent" && typed > 100) {
-      errors.discount = "La remise ne peut pas dépasser 100 %.";
+      errors.discount = t("sale.errors.percentOver");
     } else if (draft.discountKind === "amount" && typed > subtotal) {
-      errors.discount = "La remise ne peut pas dépasser le sous-total.";
+      errors.discount = t("sale.errors.amountOver");
     }
   }
 
   if (wants("customer")) {
     if (draft.customerMode === "existing") {
-      if (!draft.customer) errors.customer = "Choisissez un client.";
+      if (!draft.customer) errors.customer = t("sale.errors.customer");
     } else {
-      if (!draft.newCustomer.name.trim()) errors.customerName = "Indiquez le nom du client.";
+      if (!draft.newCustomer.name.trim()) errors.customerName = t("sale.errors.customerName");
       if (digits(draft.newCustomer.phone).length < 8) {
-        errors.customerPhone = "Indiquez un numéro de téléphone d'au moins 8 chiffres.";
+        errors.customerPhone = t("sale.errors.customerPhone");
       }
       const email = draft.newCustomer.email.trim();
       if (email && !z.string().email().safeParse(email).success) {
-        errors.customerEmail = "Cette adresse e-mail n'est pas valide.";
+        errors.customerEmail = t("sale.errors.customerEmail");
       }
     }
   }
 
   if (wants("delivery") && draft.delivery === "shipping") {
-    if (!draft.agencyId) errors.agency = "Choisissez une agence de livraison.";
-    if (!draft.addressLine.trim()) errors.addressLine = "Indiquez l'adresse de livraison.";
+    if (!draft.agencyId) errors.agency = t("sale.errors.agency");
+    if (!draft.addressLine.trim()) errors.addressLine = t("sale.errors.addressLine");
   }
 
   return errors;

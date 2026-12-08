@@ -1,1 +1,354 @@
-{}
+{
+  "bits": {
+    "noNumber": "Sans numéro",
+    "twoStepPayment": "Paiement en deux temps",
+    "cashOnDelivery": "Espèces à la livraison",
+    "directSale": "Vente directe"
+  },
+  "codStep": {
+    "awaiting_vendor": "Votre confirmation est attendue",
+    "awaiting_negotiation": "Prix de livraison en discussion",
+    "awaiting_delivery_payment": "Frais de livraison à régler par le client",
+    "awaiting_pickup": "Ramassage par le coursier",
+    "awaiting_inspection": "Vérification du colis par le client",
+    "awaiting_product_payment": "Produit à régler par le client",
+    "awaiting_code": "Code de livraison attendu",
+    "completed": "Parcours terminé"
+  },
+  "tracking": {
+    "status": {
+      "done": "Terminé",
+      "current": "En cours",
+      "upcoming": "À venir"
+    },
+    "state": {
+      "inProgress": "Étape en cours",
+      "completed": "Parcours terminé",
+      "interrupted": "Parcours interrompu"
+    },
+    "undated": "Date non enregistrée",
+    "bannerLabel": "Étape en cours de la commande",
+    "stepOf": "Étape {done} sur {total}",
+    "progressLabel": "Progression de la commande",
+    "next": "Prochaine étape : {title}.",
+    "stepsLabel": "Étapes de la commande"
+  },
+  "transitions": {
+    "confirm": {
+      "label": "Confirmer la commande",
+      "question": "Confirmer cette commande ?",
+      "consequence": "Vous confirmez que les articles sont disponibles. La commande passe à « Confirmée » et le client en est informé.",
+      "done": "Commande confirmée."
+    },
+    "requestDelivery": {
+      "label": "Demander la livraison",
+      "question": "Demander la livraison ?",
+      "consequence": "Une demande de livraison est ouverte pour cette commande, qui passe à « En préparation ». Préparez le colis pour le coursier.",
+      "done": "Demande de livraison envoyée."
+    },
+    "markShipped": {
+      "label": "Marquer comme expédiée",
+      "question": "Marquer la commande comme expédiée ?",
+      "consequence": "À faire lorsque le colis a quitté votre boutique. La commande passe à « Expédiée » et le client en est informé.",
+      "done": "Commande marquée comme expédiée."
+    },
+    "markDelivered": {
+      "label": "Marquer comme livrée",
+      "question": "Marquer la commande comme livrée ?",
+      "consequence": "À faire lorsque le client a reçu ses articles. La commande passe à « Livrée ».",
+      "done": "Commande marquée comme livrée."
+    },
+    "confirmReturn": {
+      "label": "Confirmer la réception du retour",
+      "question": "Confirmer la réception du colis retourné ?",
+      "consequence": "À faire lorsque le colis refusé par le client est de retour dans votre boutique. La commande passe à « Retournée » et la livraison est close.",
+      "done": "Réception du retour confirmée."
+    },
+    "cancel": {
+      "label": "Annuler la commande",
+      "question": "Annuler cette commande ?",
+      "consequence": "La commande passe à « Annulée » et le client en est informé. Cette action est définitive.",
+      "done": "Commande annulée."
+    }
+  },
+  "guidance": {
+    "returning": {
+      "title": "Colis refusé, en retour vers votre boutique",
+      "body": "Le client a refusé le colis. Confirmez sa réception dès qu'il est de retour dans votre boutique."
+    },
+    "confirm": {
+      "title": "Cette commande attend votre confirmation",
+      "body": "Vérifiez que les articles sont disponibles, puis confirmez la commande."
+    },
+    "unpaid": {
+      "title": "Expédiée, paiement du client en attente",
+      "body": "Le client doit encore régler {waiting, select, both {les frais de livraison et le produit} deliveryFee {les frais de livraison} other {le produit}}. La commande ne peut pas être déclarée livrée avant."
+    },
+    "inDelivery": {
+      "title": "Livraison en cours",
+      "body": "La commande passera à « Livrée » lorsque le client aura validé son code de livraison auprès du coursier. Vous n'avez rien à faire."
+    }
+  },
+  "errors": {
+    "notFound": "Cette commande est introuvable.",
+    "conflict": "L'état de la commande a changé. Actualisez la page avant de réessayer.",
+    "refused": "Cette action n'est pas possible dans l'état actuel de la commande."
+  },
+  "sale": {
+    "errors": {
+      "noLines": "Ajoutez au moins un article.",
+      "overStock": "Stock insuffisant pour « {name} » ({stock} disponible).",
+      "wholeNumber": "Saisissez un nombre entier.",
+      "percentOver": "La remise ne peut pas dépasser 100 %.",
+      "amountOver": "La remise ne peut pas dépasser le sous-total.",
+      "customer": "Choisissez un client.",
+      "customerName": "Indiquez le nom du client.",
+      "customerPhone": "Indiquez un numéro de téléphone d'au moins 8 chiffres.",
+      "customerEmail": "Cette adresse e-mail n'est pas valide.",
+      "agency": "Choisissez une agence de livraison.",
+      "addressLine": "Indiquez l'adresse de livraison."
+    },
+    "unnamedCustomer": "Client sans nom",
+    "unnamedAgency": "Agence",
+    "meta": {
+      "title": "Nouvelle vente · Espace vendeur",
+      "description": "Enregistrez une vente directe : articles, client, remise ou livraison."
+    },
+    "loading": "Chargement…",
+    "steps": {
+      "items": "Articles",
+      "customer": "Client",
+      "delivery": "Livraison",
+      "review": "Récapitulatif"
+    },
+    "fields": {
+      "lines": "Articles",
+      "discount": "Remise",
+      "customer": "Client",
+      "customerName": "Nom du client",
+      "customerPhone": "Téléphone",
+      "customerEmail": "E-mail",
+      "agency": "Agence",
+      "addressLine": "Adresse de livraison"
+    },
+    "savedWithReference": "Vente {reference} enregistrée.",
+    "saved": "Vente enregistrée.",
+    "description": "Enregistrez une vente faite en boutique, par téléphone ou sur les réseaux.",
+    "stepsLabel": "Étapes de la vente",
+    "submitFailed": "La vente n'a pas été enregistrée",
+    "amount": "Montant",
+    "submit": "Enregistrer la vente",
+    "totals": {
+      "items": "Articles ({count})",
+      "toCollect": "Total à encaisser"
+    },
+    "searchFailed": "La recherche a échoué",
+    "searching": "Recherche en cours",
+    "items": {
+      "addTitle": "Ajouter des articles",
+      "addDescription": "Recherchez dans le catalogue de votre boutique.",
+      "searchLabel": "Rechercher un produit",
+      "searchPlaceholder": "Nom ou référence du produit",
+      "noMatch": "Aucun produit ne correspond à « {search} ».",
+      "outOfStock": "Rupture de stock",
+      "inStock": "{count} en stock",
+      "addProduct": "Ajouter {name}",
+      "added": "Ajouté",
+      "add": "Ajouter",
+      "linesTitle": "Articles de la vente",
+      "noLines": "Aucun article pour le moment.",
+      "unitPrice": "<price></price> l'unité · {stock} en stock",
+      "decrease": "Retirer un {name}",
+      "quantity": "Quantité de {name} : {quantity}",
+      "increase": "Ajouter un {name}",
+      "remove": "Supprimer {name} de la vente"
+    },
+    "discount": {
+      "description": "Facultative. Elle s'applique au total de la vente.",
+      "kind": "Type de remise",
+      "amount": "Montant en FCFA",
+      "percent": "Pourcentage"
+    },
+    "customer": {
+      "question": "Ce client est-il déjà dans votre fichier ?",
+      "existing": "Client existant",
+      "new": "Nouveau client",
+      "newDescription": "Il sera ajouté à votre fichier clients.",
+      "noContact": "Aucune coordonnée enregistrée",
+      "change": "Changer",
+      "searchLabel": "Rechercher un client",
+      "searchPlaceholder": "Nom, téléphone ou e-mail",
+      "noMatch": "Aucun client ne correspond à « {search} ». Choisissez « Nouveau client » pour le créer.",
+      "chooseNamed": "Choisir {name}",
+      "choose": "Choisir",
+      "fullName": "Nom complet",
+      "phoneHint": "Numéro du Burkina Faso, sans l'indicatif."
+    },
+    "delivery": {
+      "question": "Comment le client reçoit-il ses articles ?",
+      "pickupDescription": "Le client repart avec ses articles. La vente est enregistrée comme livrée et encaissée.",
+      "shippingDescription": "La commande est créée « Confirmée », à payer à la livraison. Les frais de livraison sont fixés ensuite avec l'agence.",
+      "agenciesFailed": "Les agences n'ont pas pu être chargées",
+      "agenciesLoading": "Chargement des agences",
+      "noAgency": {
+        "title": "Aucune agence de livraison disponible",
+        "body": "Aucune agence active n'est proposée pour le moment. Choisissez « Vente au comptoir » ou réessayez plus tard."
+      },
+      "addressHint": "Quartier, rue, repère.",
+      "city": "Ville",
+      "noteHint": "Facultative. Visible sur la commande et sur le bon de livraison.",
+      "chooseAgency": "Choisir une agence"
+    },
+    "review": {
+      "edit": "Modifier",
+      "contact": "Contact",
+      "after": "Après enregistrement",
+      "afterPickup": "Commande livrée, paiement encaissé",
+      "afterShipping": "Commande confirmée, paiement à la livraison",
+      "stock": {
+        "title": "Le stock sera mis à jour",
+        "body": "Les quantités vendues sont retirées du stock dès l'enregistrement."
+      }
+    }
+  },
+  "list": {
+    "columns": {
+      "order": "Commande",
+      "customer": "Client",
+      "date": "Date",
+      "items": "Articles",
+      "status": "Statut",
+      "payment": "Paiement",
+      "amount": "Montant"
+    },
+    "noCustomer": "Client non renseigné",
+    "itemsPreview": "{quantity} × {name}{others, plural, =0 {} one { + # autre} other { + # autres}}",
+    "unnamedItem": "Article",
+    "itemCount": "{count} article(s)",
+    "exportSelectionDone": "Sélection exportée.",
+    "exportDone": "Export des commandes téléchargé.",
+    "exportFailed": "Export impossible. {reason}",
+    "slipFailed": "Bon de livraison indisponible. {reason}",
+    "confirmed": "Commande {reference} confirmée.",
+    "title": "Commandes",
+    "description": "Commandes de la marketplace et ventes directes de votre boutique.",
+    "newSale": "Nouvelle vente",
+    "exportCsv": "Exporter en CSV",
+    "tabsLabel": "Filtrer les commandes par statut",
+    "allTab": "Toutes",
+    "searchLabel": "Numéro, client ou téléphone",
+    "period": {
+      "label": "Période",
+      "all": "Toutes les dates",
+      "today": "Aujourd'hui",
+      "last7": "7 derniers jours",
+      "last30": "30 derniers jours",
+      "thisMonth": "Ce mois-ci"
+    },
+    "origin": {
+      "label": "Origine",
+      "all": "Toutes",
+      "marketplace": "Marketplace",
+      "direct": "Vente directe"
+    },
+    "noun": {
+      "one": "commande",
+      "other": "commandes"
+    },
+    "showAll": "Tout afficher",
+    "loadError": "Les commandes n'ont pas pu être chargées",
+    "emptyFiltered": {
+      "title": "Aucune commande ne correspond",
+      "description": "Modifiez la recherche ou les filtres pour élargir les résultats."
+    },
+    "empty": {
+      "title": "Aucune commande pour le moment",
+      "description": "Les commandes de la marketplace et vos ventes directes apparaîtront ici."
+    },
+    "rowLabel": "la commande {reference}",
+    "exportSelection": "Exporter la sélection",
+    "rowActions": "Actions pour la commande {reference}",
+    "open": "Ouvrir la commande",
+    "slip": "Bon de livraison (PDF)",
+    "confirmTitle": "Confirmer la commande {reference} ?",
+    "meta": {
+      "title": "Commandes · Espace vendeur",
+      "description": "Gérez vos commandes clients : suivi, filtrage par statut, détails et export."
+    },
+    "loading": "Chargement des commandes…"
+  },
+  "detail": {
+    "meta": {
+      "title": "Détail commande · Espace vendeur",
+      "description": "Détails de la commande : articles, client, livraison, paiement et timeline."
+    },
+    "slipUnavailable": "Bon de livraison indisponible.",
+    "invoiceLinkCopied": "Lien de la facture copié.",
+    "invoiceUnavailable": "Facture indisponible.",
+    "whatsappInvoice": "Bonjour{named, select, yes { {name}} other {}}, voici la facture de votre commande {reference} : {url}",
+    "title": "Commande {reference}",
+    "placedOn": "Passée le {date}",
+    "items": "Articles",
+    "itemsFromShop": "{count, plural, one {# article de votre boutique} other {# articles de votre boutique}}",
+    "amounts": "Montants",
+    "delivery": "Livraison",
+    "discount": "Remise",
+    "taxes": "Taxes",
+    "customerTotal": "Total à payer par le client",
+    "yourItemsTotal": "Total de vos articles",
+    "sharedOrder": "Cette commande contient aussi des articles d'autres boutiques : le total porte sur toute la commande, la ligne « Articles » sur les vôtres.",
+    "tracking": "Suivi de la commande",
+    "noTracking": "Aucun suivi n'a été transmis pour cette commande.",
+    "customer": "Client",
+    "call": "Appeler",
+    "noPhone": "Aucun numéro de téléphone n'est enregistré.",
+    "payment": "Paiement",
+    "deliveryFee": "Frais de livraison",
+    "product": "Produit",
+    "pickupCodes": "{count, plural, one {Code de collecte} other {Codes de collecte}}",
+    "pickupHint": "À communiquer au coursier lorsqu'il vient chercher le colis.",
+    "pickupUnavailable": "Code de collecte indisponible",
+    "retry": "Réessayer",
+    "pickupLoadError": "Le code de collecte n'a pas pu être chargé.",
+    "documents": "Documents",
+    "copyInvoiceLink": "Copier le lien de la facture",
+    "sendInvoiceWhatsapp": "Envoyer la facture par WhatsApp",
+    "otherActions": "Autres actions",
+    "keepOrder": "Garder la commande",
+    "cancel": "Annuler",
+    "handoff": {
+      "confirmed": "Remise au coursier confirmée",
+      "waiting": "En attente du coursier",
+      "confirmItem": "Confirmer la remise au coursier de {name}",
+      "done": "Remise au coursier confirmée.",
+      "confirm": "Confirmer la remise au coursier"
+    },
+    "copyFailed": "Copie impossible sur cet appareil.",
+    "copied": "Copié",
+    "copy": "Copier",
+    "paid": "Réglé",
+    "toPay": "À régler",
+    "deliveryFacts": {
+      "mode": "Mode",
+      "method": {
+        "pickup": "Vente au comptoir",
+        "shipping": "Livraison par une agence"
+      },
+      "agency": "Agence",
+      "tracking": "Suivi",
+      "courier": "Coursier",
+      "address": "Adresse",
+      "note": "Note",
+      "none": "Aucune information de livraison n'est enregistrée pour cette commande.",
+      "noAddress": "Aucune adresse de livraison n'est enregistrée."
+    },
+    "notFound": {
+      "title": "Commande introuvable",
+      "description": "Cette commande n'existe pas ou n'appartient pas à votre boutique."
+    },
+    "forbidden": "Accès refusé",
+    "loadError": "La commande n'a pas pu être chargée",
+    "back": "Retour aux commandes",
+    "loading": "Chargement de la commande…"
+  }
+}

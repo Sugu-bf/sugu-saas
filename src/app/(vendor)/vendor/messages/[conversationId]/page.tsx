@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = {
-  title: "Conversation · Espace vendeur",
-  description: "Conversation avec un client de votre boutique.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("messaging");
+  return { title: t("meta.conversation.title"), description: t("meta.conversation.description") };
+}
 
 /** The screen is drawn by the layout of the segment, from the address. */
 export default function VendorConversationPage() {

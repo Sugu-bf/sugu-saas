@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { SuguBoxOverview } from "@/features/vendor/sugubox/components/overview";
 import { SuguBoxLoading } from "@/features/vendor/sugubox/components/loading";
 
-export const metadata: Metadata = {
-  title: "Feredia Box · Espace vendeur",
-  description: "Stock, réceptions, expéditions et alertes de votre espace Feredia Box.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("vendorSugubox.overview.meta");
+  return { title: t("title"), description: t("description") };
+}
 
 export default function Page() {
   // The screen reads its filters and its page from the address.

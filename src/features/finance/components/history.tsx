@@ -3,12 +3,13 @@
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { ListChecks, Receipt } from "lucide-react";
 import { Alert, Button, Card, Input, Pagination, Tabs, TabsContent, TabsList, TabsTrigger, Toolbar, ToolbarSearch } from "@/design-system";
 import type { FinanceProfile } from "../api";
 import { ENTRY_KINDS, type EntryKind, type WalletEntry } from "../contract";
 import { useEntries, useFinanceScope } from "../hooks";
-import { FINANCE_SPACES, financePaths } from "../spaces";
+import { FINANCE_SPACES, financePaths, spaceWording } from "../spaces";
 import { describeFinanceFailure, isForbidden, kindWording } from "../wording";
 import { EntrySheet, FinanceHeader, FinancePage, OperationList, useReturnFocus } from "./bits";
 
@@ -34,6 +35,8 @@ export function FinanceHistory({ profile }: { profile: FinanceProfile }) {
   const space = FINANCE_SPACES[profile];
   const paths = financePaths(space);
   const scope = useFinanceScope(profile);
+  const t = useTranslations("finance");
+  const words = spaceWording(profile, t);
 
   const router = useRouter();
   const pathname = usePathname();
@@ -78,7 +81,7 @@ export function FinanceHistory({ profile }: { profile: FinanceProfile }) {
   }, [typed, search]);
 
   // A range whose end is before its start is not asked of the server: it would refuse it.
-  const rangeError = from && to && to < from ? "La date de fin est avant la date de début." : null;
+  const rangeError = from && to && to < from ? t("history.rangeError") : null;
   const { data, isError, error, refetch, isFetching } = useEntries(scope, { kind, search, from: rangeError ? undefined : from, to: rangeError ? undefined : to, page, pageSize });
 
   const filters = [search, from, to].filter(Boolean).length;
@@ -93,9 +96,9 @@ export function FinanceHistory({ profile }: { profile: FinanceProfile }) {
   if (isError && !data && isForbidden(error)) {
     return (
       <FinancePage>
-        <FinanceHeader title={space.historyTitle} back={{ label: `Retour : ${space.title}`, href: paths.overview }} />
-        <Alert tone="warning" title="Accès réservé">
-          {describeFinanceFailure(error).message}
+        <FinanceHeader title={words.historyTitle} back={{ label: t("common.back", { title: words.title }), href: paths.overview }} />
+        <Alert tone="warning" title={t("common.restricted")}>
+          {describeFinanceFailure(error, t).message}
         </Alert>
       </FinancePage>
     );
@@ -104,42 +107,42 @@ export function FinanceHistory({ profile }: { profile: FinanceProfile }) {
   return (
     <FinancePage>
       <FinanceHeader
-        title={space.historyTitle}
-        back={{ label: `Retour : ${space.title}`, href: paths.overview }}
+        title={words.historyTitle}
+        back={{ label: t("common.back", { title: words.title }), href: paths.overview }}
         actions={
           <Button asChild variant="secondary" size="compact" icon={ListChecks}>
-            <Link href={paths.withdrawals}>Mes retraits</Link>
+            <Link href={paths.withdrawals}>{t("history.myWithdrawals")}</Link>
           </Button>
         }
       />
 
       <Tabs value={kind ?? "all"} onValueChange={(value) => update({ type: value === "all" ? null : KIND_PARAM[value as EntryKind], page: null })}>
-        <TabsList label="Opérations par type" variant="pills">
+        <TabsList label={t("history.byType")} variant="pills">
           <TabsTrigger value="all" count={data?.counts.all}>
-            Toutes
+            {t("common.all")}
           </TabsTrigger>
           {shown.map((entry) => (
             <TabsTrigger key={entry} value={entry} count={data?.counts[entry]}>
-              {kindWording(entry, profile).filter}
+              {kindWording(entry, profile, t).filter}
             </TabsTrigger>
           ))}
         </TabsList>
 
         <TabsContent value={kind ?? "all"} className="mt-4 flex flex-col gap-4">
           <Toolbar
-            search={<ToolbarSearch value={typed} onValueChange={setTyped} onSubmit={(value) => update({ q: value.trim() || null, page: null })} label="Rechercher une opération par numéro de commande" />}
+            search={<ToolbarSearch value={typed} onValueChange={setTyped} onSubmit={(value) => update({ q: value.trim() || null, page: null })} label={t("history.search")} />}
             activeFilterCount={[from, to].filter(Boolean).length}
             onResetFilters={reset}
             filters={
               <>
-                <DayFilter label="Du" value={from} max={to || undefined} onValueChange={(value) => update({ du: value || null, page: null })} />
-                <DayFilter label="Au" value={to} min={from || undefined} onValueChange={(value) => update({ au: value || null, page: null })} />
+                <DayFilter label={t("history.from")} value={from} max={to || undefined} onValueChange={(value) => update({ du: value || null, page: null })} />
+                <DayFilter label={t("history.to")} value={to} min={from || undefined} onValueChange={(value) => update({ au: value || null, page: null })} />
               </>
             }
             countAction={
               filters > 0 ? (
                 <Button variant="quiet" size="compact" onClick={reset}>
-                  Tout afficher
+                  {t("history.showAll")}
                 </Button>
               ) : undefined
             }
@@ -149,16 +152,16 @@ export function FinanceHistory({ profile }: { profile: FinanceProfile }) {
 
           <Card className="py-1" aria-busy={isFetching || undefined}>
             <OperationList
-              label={space.historyTitle}
+              label={words.historyTitle}
               detailed
               entries={data?.rows ?? []}
               profile={profile}
               onOpen={open}
-              load={{ loading: !data && !isError, failed: isError && !data, errorMessage: describeFinanceFailure(error).message, onRetry: () => refetch() }}
+              load={{ loading: !data && !isError, failed: isError && !data, errorMessage: describeFinanceFailure(error, t).message, onRetry: () => refetch() }}
               empty={{
                 icon: Receipt,
-                title: filters > 0 || kind ? "Aucune opération ne correspond" : "Aucune opération",
-                description: filters > 0 || kind ? "Modifiez la recherche, les dates ou le type." : "Vos ventes, vos gains et vos retraits apparaîtront ici.",
+                title: filters > 0 || kind ? t("history.noMatchTitle") : t("overview.emptyTitle"),
+                description: filters > 0 || kind ? t("history.noMatchText") : t("overview.emptyText"),
               }}
             />
           </Card>
@@ -173,7 +176,7 @@ export function FinanceHistory({ profile }: { profile: FinanceProfile }) {
               variant="numbered"
               pageSizeOptions={[...ENTRY_PAGE_SIZES]}
               onPageSizeChange={(size) => update({ lignes: size === ENTRY_PAGE_SIZES[0] ? null : String(size), page: null })}
-              itemLabel="opérations"
+              itemLabel={t("history.itemLabel")}
             />
           )}
         </TabsContent>

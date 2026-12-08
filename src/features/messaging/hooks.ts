@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData, type QueryClient } from "@tanstack/react-query";
+import { useLocale } from "next-intl";
 import { describeFailureWith, type Failure } from "@/lib/http/failure";
+import { runtimeLocale } from "@/lib/i18n/runtime";
 import {
   blockConversation,
   channelOf,
@@ -26,6 +28,7 @@ import {
 } from "./api";
 import type { Conversation, ConversationPage, Message, MessagePage } from "./contract";
 import { mergeMessages, newClientId, stillPending, type PendingMessage } from "./outbox";
+import { messagingText } from "./i18n";
 import { useMessagingChannel, useSocketState } from "./realtime";
 
 // ============================================================
@@ -47,13 +50,15 @@ export const messagingKeys = {
 /** How often the API is asked while the socket is not there to say that something happened. */
 const FALLBACK_POLL_MS = 15_000;
 
-const WORDING = {
-  not_found: "Cette conversation est introuvable.",
-  forbidden: "Vous ne pouvez pas écrire dans cette conversation.",
-  throttled: "Trop de messages en peu de temps. Patientez une minute, puis réessayez.",
-};
-
-export const describeMessagingFailure = (error: unknown): Failure => describeFailureWith(error, WORDING);
+/** What a failure says, in the language of the screen (that of the page by default). */
+export function describeMessagingFailure(error: unknown, locale: string = runtimeLocale()): Failure {
+  const t = messagingText(locale);
+  return describeFailureWith(error, {
+    not_found: t("failures.not_found"),
+    forbidden: t("failures.forbidden"),
+    throttled: t("failures.throttled"),
+  });
+}
 
 /** True once the scope names who is reading (an agency account whose agency is not known yet reads nothing). */
 export const scopeReady = (scope: MessagingScope): boolean => basePath(scope) !== null;
@@ -235,6 +240,7 @@ export interface Thread {
 }
 
 export function useThread(scope: MessagingScope, conversationId: string, viewerId: string | null): Thread {
+  const locale = useLocale();
   const queryClient = useQueryClient();
   const socket = useSocketState();
   const key = outboxKey(scope, conversationId);
@@ -346,7 +352,7 @@ export function useThread(scope: MessagingScope, conversationId: string, viewerI
     },
     onTyping: (event) => {
       if (event.conversationId !== conversationId || event.userId === viewerId) return;
-      setTypingName(event.userName ?? "Votre correspondant");
+      setTypingName(event.userName ?? messagingText(locale)("thread.typingFallback"));
       if (typingTimer.current) clearTimeout(typingTimer.current);
       typingTimer.current = setTimeout(() => setTypingName(null), 4_000);
     },
@@ -370,7 +376,7 @@ export function useThread(scope: MessagingScope, conversationId: string, viewerI
         writeOutbox(key, (current) => current.filter((waitingMessage) => waitingMessage.clientId !== message.clientId));
         refreshLists(queryClient, scope);
       } catch (error) {
-        const failure = describeMessagingFailure(error);
+        const failure = describeMessagingFailure(error, locale);
         writeOutbox(key, (current) =>
           current.map((waitingMessage) =>
             waitingMessage.clientId === message.clientId
@@ -387,7 +393,7 @@ export function useThread(scope: MessagingScope, conversationId: string, viewerI
         inFlight.delete(message.clientId);
       }
     },
-    [scope, conversationId, queryClient, key, refresh],
+    [scope, conversationId, queryClient, key, refresh, locale],
   );
 
   const enqueue = useCallback(

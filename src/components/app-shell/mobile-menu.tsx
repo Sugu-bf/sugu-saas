@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ArrowLeftRight, LogOut } from "lucide-react";
 import { Button, Sheet, SheetContent } from "@/design-system";
 import { NavList } from "./nav-list";
@@ -44,6 +45,7 @@ export function MobileMenu({
   onLogout,
   loggingOut,
 }: MobileMenuProps) {
+  const t = useTranslations("shell");
   return (
     <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
       <SheetContent
@@ -58,7 +60,7 @@ export function MobileMenu({
           }
         }}
       >
-        <nav aria-label={side === "left" ? "Navigation principale" : "Autres rubriques"}>
+        <nav aria-label={side === "left" ? t("mainNavigation") : t("otherSections")}>
           <NavList groups={groups} activeId={activeId} touch onNavigate={onClose} />
         </nav>
         <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
@@ -77,7 +79,7 @@ export function MobileMenu({
             </Button>
           ))}
           <Button icon={LogOut} onClick={onLogout} loading={loggingOut} className="w-full">
-            Se déconnecter
+            {t("signOut")}
           </Button>
         </div>
       </SheetContent>

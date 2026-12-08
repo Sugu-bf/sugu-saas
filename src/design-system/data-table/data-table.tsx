@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { ArrowDown, ArrowUp, ChevronDown, ChevronsUpDown, X, type LucideIcon } from "lucide-react";
 import { cn } from "../cn";
 import { Checkbox } from "../forms/choice";
@@ -154,6 +155,7 @@ export function DataTable<Row>({
   loadingRowCount = 8,
   className,
 }: DataTableProps<Row>) {
+  const t = useTranslations("shell.ds.table");
   const compact = density === "compact";
   const cellPadding = compact ? "px-2" : "px-3";
   // Phone cards opened with "Voir plus".
@@ -240,17 +242,17 @@ export function DataTable<Row>({
       {heading}
       {loading && (
         <p role="status" className="sr-only">
-          Chargement…
+          {t("loading")}
         </p>
       )}
 
       {selection && selectedCount > 0 && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-brand-subtle px-3 py-2">
           <p className="text-label text-foreground tabular-nums" role="status">
-            {selectedCount} sélectionné{selectedCount > 1 ? "s" : ""}
+            {t("selected", { count: selectedCount })}
           </p>
           <Button variant="quiet" size="compact" icon={X} onClick={() => selection.onChange([])}>
-            Tout désélectionner
+            {t("clearSelection")}
           </Button>
           {bulkActions && (
             <div className="ml-auto flex flex-wrap items-center gap-2">{bulkActions([...selectedSet])}</div>
@@ -274,7 +276,7 @@ export function DataTable<Row>({
               {selection && (
                 <th scope="col" className={compact ? "w-8 pr-1 pl-3" : "w-10 px-3"}>
                   <Checkbox
-                    aria-label="Sélectionner toutes les lignes de cette page"
+                    aria-label={t("selectPage")}
                     checked={allOnPageSelected}
                     indeterminate={selectedOnPage.length > 0 && !allOnPageSelected}
                     disabled={loading || selectableIds.length === 0}
@@ -334,7 +336,7 @@ export function DataTable<Row>({
                   </th>
                 ) : (
                   <th scope="col" className="w-12 px-3">
-                    <span className="sr-only">Actions</span>
+                    <span className="sr-only">{t("actions")}</span>
                   </th>
                 ))}
             </tr>
@@ -364,7 +366,7 @@ export function DataTable<Row>({
                       {selection && (
                         <td className={compact ? "pr-1 pl-3" : "px-3"}>
                           <Checkbox
-                            aria-label={`Sélectionner ${selection.getRowLabel(row)}`}
+                            aria-label={t("selectRow", { label: selection.getRowLabel(row) })}
                             checked={selected}
                             disabled={!(selection.isRowSelectable?.(row) ?? true)}
                             onChange={(event) => toggleRow(id, event.target.checked)}
@@ -431,7 +433,7 @@ export function DataTable<Row>({
                     {selection && (
                       <Checkbox
                         className="mt-0.5"
-                        aria-label={`Sélectionner ${selection.getRowLabel(row)}`}
+                        aria-label={t("selectRow", { label: selection.getRowLabel(row) })}
                         checked={selected}
                         disabled={!(selection.isRowSelectable?.(row) ?? true)}
                         onChange={(event) => toggleRow(id, event.target.checked)}
@@ -486,7 +488,7 @@ export function DataTable<Row>({
                                 shownFields.length > 0 && "border-t border-border",
                               )}
                             >
-                              {open ? "Voir moins" : "Voir plus"}
+                              {open ? t("showLess") : t("showMore")}
                               <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} aria-hidden="true" />
                             </button>
                           )}

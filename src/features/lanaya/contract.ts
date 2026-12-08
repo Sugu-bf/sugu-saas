@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { API_PROXY_PREFIX, apiFetch, apiRequest } from "@/lib/http/client";
 import { ApiError } from "@/lib/http/api-error";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+import { lanayaText } from "./i18n";
 
 // ============================================================
 // SUGU Lanaya — contrat du portail avec /api/v1/lanaya (Lot 1)
@@ -314,9 +316,10 @@ export async function withdrawApplication(): Promise<void> {
 export const ACCEPTED_FILES = ".pdf,.jpg,.jpeg,.png";
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
-export function fileRefusal(file: File): string | null {
-  if (file.size > MAX_FILE_BYTES) return "Le fichier dépasse 5 Mo.";
-  if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) return "Formats acceptés : PDF, JPG ou PNG.";
+export function fileRefusal(file: File, locale: string = DEFAULT_LOCALE): string | null {
+  const t = lanayaText(locale);
+  if (file.size > MAX_FILE_BYTES) return t("errors.fileTooLarge");
+  if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) return t("errors.fileFormat");
   return null;
 }
 
@@ -392,9 +395,10 @@ export async function declineInvitation(token: string): Promise<void> {
 }
 
 /** The fixed SUGU text of an invitation, completed by the personal note (no link, no phone: the server removes them). */
-export function invitationShareText(companyName: string, link: string, note?: string | null): string {
-  const lines = [`Bonjour, je vous présente Feredia pour ${companyName}.`];
+export function invitationShareText(companyName: string, link: string, note?: string | null, locale: string = DEFAULT_LOCALE): string {
+  const t = lanayaText(locale);
+  const lines = [t("share.greeting", { company: companyName })];
   if (note) lines.push(note);
-  lines.push(`Ouvrez l'invitation officielle de Feredia : ${link}`);
+  lines.push(t("share.open", { link }));
   return lines.join("\n\n");
 }

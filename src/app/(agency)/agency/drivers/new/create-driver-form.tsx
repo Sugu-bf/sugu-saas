@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Bike, FileText, KeyRound, Plus, Trash2, User, UserPlus } from "lucide-react";
 import {
@@ -21,11 +22,13 @@ import { CourierIdentityFields, CourierVehicleFields } from "@/features/agency/c
 import { AgencyPage } from "@/features/agency/components/page";
 import { Panel } from "@/features/agency/components/panel";
 import { addCourierDocument } from "@/features/agency/couriers/api";
-import { DOCUMENT_TYPE_LABEL, documentLabel } from "@/features/agency/couriers/contract";
+import { DOCUMENT_TYPES, documentLabel } from "@/features/agency/couriers/contract";
 import {
   COURIER_FIELDS,
   COURIER_SERVER_FIELD,
   COURIER_STEPS,
+  courierFields,
+  courierSteps,
   EMPTY_COURIER_FORM,
   registerRequestOf,
   validateCourierForm,
@@ -35,11 +38,10 @@ import {
 import { useRegisterCourier } from "@/features/agency/couriers/hooks";
 import { describeAgencyFailure } from "@/features/agency/errors";
 import { useOneAtATime } from "@/features/agency/single-flight";
+import { agencyText } from "@/features/agency/i18n";
 import { useAgencyId } from "@/features/agency/session";
 
 const LIST = "/agency/drivers";
-const STEPS = COURIER_STEPS.map((step) => ({ id: step.id, label: step.label }));
-const DOCUMENT_TYPES = Object.entries(DOCUMENT_TYPE_LABEL).map(([value, label]) => ({ value, label }));
 /** The backend takes pictures and PDF up to 5 MB each (AddCourierKycDocumentRequest). */
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const MAX_DOCUMENTS = 4;
@@ -56,16 +58,21 @@ interface PendingDocument {
 }
 
 /** What is wrong with the file of a document row, or null. A row without a file is not sent. */
-function fileProblem(file: File | null): string | null {
+function fileProblem(file: File | null, locale: string): string | null {
   if (!file) return null;
-  if (file.size > MAX_FILE_BYTES) return "Ce fichier dépasse 5 Mo.";
-  return /\.(jpe?g|png|pdf)$/i.test(file.name) ? null : "Formats acceptés : JPG, PNG ou PDF.";
+  const t = agencyText(locale);
+  if (file.size > MAX_FILE_BYTES) return t("courierForm.create.fileTooLarge");
+  return /\.(jpe?g|png|pdf)$/i.test(file.name) ? null : t("courierForm.create.fileFormats");
 }
 
 export function CreateDriverForm() {
   const router = useRouter();
   const agencyId = useAgencyId();
   const register = useRegisterCourier();
+  const t = useTranslations("agency.courierForm.create");
+  const locale = useLocale();
+  const steps = courierSteps(locale);
+  const documentTypes = DOCUMENT_TYPES.map((value) => ({ value, label: documentLabel(value, locale) }));
   const [form, setForm] = useState<CourierForm>(EMPTY_COURIER_FORM);
   const [stepIndex, setStepIndex] = useState(0);
   const [errors, setErrors] = useState<Errors>({});
@@ -101,7 +108,7 @@ export function CreateDriverForm() {
   }
 
   function next() {
-    const found = validateCourierForm(form, "register", step.id);
+    const found = validateCourierForm(form, "register", step.id, undefined, locale);
     if (Object.keys(found).length > 0) showErrors(found);
     else {
       setErrors({});
@@ -114,13 +121,13 @@ export function CreateDriverForm() {
 
   // One at a time: a second click joins the registration under way.
   const submit = useOneAtATime(async () => {
-    const found = validateCourierForm(form, "register");
+    const found = validateCourierForm(form, "register", undefined, undefined, locale);
     if (Object.keys(found).length > 0) {
       showErrors(found);
       return;
     }
     // A file that the server would refuse is said before the account is created.
-    const checked = documents.map((document) => ({ ...document, error: fileProblem(document.file) }));
+    const checked = documents.map((document) => ({ ...document, error: fileProblem(document.file, locale) }));
     if (checked.some((document) => document.error)) {
       setDocuments(checked);
       return;
@@ -130,7 +137,7 @@ export function CreateDriverForm() {
     try {
       ({ courierId } = await register.mutateAsync(registerRequestOf(form)));
     } catch (error) {
-      const failure = describeAgencyFailure(error);
+      const failure = describeAgencyFailure(error, locale);
       const fromServer: Errors = {};
       for (const [name, message] of Object.entries(failure.fields)) {
         const local = COURIER_SERVER_FIELD[name];
@@ -150,7 +157,7 @@ export function CreateDriverForm() {
         try {
           await addCourierDocument(agencyId, courierId, {
             type: document.type,
-            name: documentLabel(document.type),
+            name: documentLabel(document.type, locale),
             number: document.number.trim() || undefined,
             expiresOn: document.expiresOn || undefined,
             file: document.file!,
@@ -164,9 +171,9 @@ export function CreateDriverForm() {
 
     const name = `${form.firstName.trim()} ${form.lastName.trim()}`;
     if (failed > 0) {
-      toast.warning(`${name} est enregistré, mais ${failed} pièce${failed > 1 ? "s n'ont" : " n'a"} pas pu être envoyée${failed > 1 ? "s" : ""}. Ajoutez-${failed > 1 ? "les" : "la"} depuis sa fiche.`);
+      toast.warning(t("savedWithFailures", { name, count: failed }));
     } else {
-      toast.success(`${name} est enregistré. Son compte est à vérifier.`);
+      toast.success(t("saved", { name }));
     }
     router.push(`${LIST}/${courierId}${toSend.length > 0 || failed > 0 ? "#pieces" : ""}`);
   });
@@ -175,14 +182,14 @@ export function CreateDriverForm() {
     <AgencyPage className="max-w-3xl">
       <div ref={top} className="scroll-mt-4" />
       <PageHeader
-        title="Nouveau livreur"
-        description="Créez son compte et rattachez-le à votre agence. Il pourra recevoir des courses une fois ses pièces validées."
-        back={{ label: "Retour aux livreurs", href: LIST }}
+        title={t("title")}
+        description={t("description")}
+        back={{ label: t("backToList"), href: LIST }}
       />
 
-      <Stepper steps={STEPS} currentStep={stepIndex} errorSteps={errorSteps} label="Étapes du nouveau livreur" />
+      <Stepper steps={steps} currentStep={stepIndex} errorSteps={errorSteps} label={t("stepsLabel")} />
 
-      <FormErrorSummary errors={errors as Record<string, string>} fields={COURIER_FIELDS} />
+      <FormErrorSummary errors={errors as Record<string, string>} fields={courierFields(locale)} />
 
       <form
         noValidate
@@ -194,13 +201,13 @@ export function CreateDriverForm() {
         }}
       >
         {step.id === "identity" && (
-          <Panel title="Identité" icon={User} tone="info" description="Qui il est, et comment le joindre.">
+          <Panel title={t("identityTitle")} icon={User} tone="info" description={t("identityDescription")}>
             <CourierIdentityFields form={form} set={set} errors={errors} mode="register" />
           </Panel>
         )}
 
         {step.id === "vehicle" && (
-          <Panel title="Véhicule" icon={Bike} description="Ce avec quoi il livre.">
+          <Panel title={t("vehicleTitle")} icon={Bike} description={t("vehicleDescription")}>
             <CourierVehicleFields form={form} set={set} errors={errors} mode="register" />
           </Panel>
         )}
@@ -208,36 +215,36 @@ export function CreateDriverForm() {
         {step.id === "access" && (
           <>
             <Panel
-              title="Pièces justificatives"
+              title={t("documentsTitle")}
               icon={FileText}
               tone="warning"
-              description="Facultatif ici : vous pourrez les ajouter depuis sa fiche. Photo ou PDF, 5 Mo au plus."
+              description={t("documentsDescription")}
             >
               <div className="flex flex-col gap-3">
-                {documents.length === 0 && <p className="text-body text-foreground-muted">Aucune pièce jointe pour le moment.</p>}
+                {documents.length === 0 && <p className="text-body text-foreground-muted">{t("noDocuments")}</p>}
                 {documents.map((document, index) => (
                   <fieldset key={document.key} className="flex flex-col gap-3 rounded-control border border-border p-3" disabled={busy}>
-                    <legend className="sr-only">Pièce {index + 1}</legend>
+                    <legend className="sr-only">{t("documentLegend", { number: index + 1 })}</legend>
                     <div className="flex items-start gap-2">
                       <div className="grid min-w-0 flex-1 gap-3 md:grid-cols-3">
-                        <FormField label="Type de pièce">
-                          <Select value={document.type} onChange={(event) => patchDocument(document.key, { type: event.target.value })} options={DOCUMENT_TYPES} />
+                        <FormField label={t("documentType")}>
+                          <Select value={document.type} onChange={(event) => patchDocument(document.key, { type: event.target.value })} options={documentTypes} />
                         </FormField>
-                        <FormField label="Numéro">
+                        <FormField label={t("documentNumber")}>
                           <Input value={document.number} onChange={(event) => patchDocument(document.key, { number: event.target.value })} maxLength={100} autoComplete="off" />
                         </FormField>
-                        <FormField label="Expire le">
+                        <FormField label={t("expiresOn")}>
                           <Input type="date" value={document.expiresOn} onChange={(event) => patchDocument(document.key, { expiresOn: event.target.value })} />
                         </FormField>
                       </div>
-                      <IconButton icon={Trash2} label={`Retirer la pièce ${index + 1}`} className="mt-6" onClick={() => setDocuments((current) => current.filter((entry) => entry.key !== document.key))} />
+                      <IconButton icon={Trash2} label={t("removeDocument", { number: index + 1 })} className="mt-6" onClick={() => setDocuments((current) => current.filter((entry) => entry.key !== document.key))} />
                     </div>
                     {/* A native file field: wired to its label and error by hand. */}
                     <FormField
                       id={`courier-document-file-${document.key}`}
-                      label="Fichier"
+                      label={t("file")}
                       error={document.error}
-                      hint={document.file ? undefined : "Sans fichier, cette pièce n'est pas envoyée."}
+                      hint={document.file ? undefined : t("noFileHint")}
                     >
                       <input
                         id={`courier-document-file-${document.key}`}
@@ -247,7 +254,7 @@ export function CreateDriverForm() {
                         accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
                         onChange={(event) => {
                           const file = event.target.files?.[0] ?? null;
-                          patchDocument(document.key, { file, error: fileProblem(file) });
+                          patchDocument(document.key, { file, error: fileProblem(file, locale) });
                         }}
                         className="block w-full text-body text-foreground file:mr-3 file:h-control file:cursor-pointer file:rounded-button file:border file:border-solid file:border-border-strong file:bg-surface file:px-3 file:text-label file:font-medium file:text-foreground hover:file:bg-surface-subtle"
                       />
@@ -266,28 +273,24 @@ export function CreateDriverForm() {
                       ])
                     }
                   >
-                    Joindre une pièce
+                    {t("addDocument")}
                   </Button>
                 )}
               </div>
             </Panel>
 
-            <Panel title="Accès" icon={KeyRound} tone="neutral">
+            <Panel title={t("accessTitle")} icon={KeyRound} tone="neutral">
               <div className="flex flex-col gap-4">
                 <p className="text-body text-foreground">
-                  Le livreur se connecte à l&apos;application avec son numéro de téléphone et un code à usage unique : il n&apos;a pas de mot de passe à retenir.
+                  {t("accessText")}
                 </p>
                 <div id={COURIER_FIELDS.sendInvitation.id}>
                   <Checkbox
                     checked={form.sendInvitation}
                     onChange={(event) => set("sendInvitation", event.target.checked)}
                     disabled={form.email.trim() === "" || busy}
-                    label="Lui envoyer aussi une invitation par e-mail"
-                    description={
-                      form.email.trim() === ""
-                        ? "Indiquez son adresse e-mail à l'étape Identité pour pouvoir l'inviter."
-                        : `Un lien pour définir un mot de passe est envoyé à ${form.email.trim()}.`
-                    }
+                    label={t("inviteLabel")}
+                    description={form.email.trim() === "" ? t("inviteNeedsEmail") : t("inviteSentTo", { email: form.email.trim() })}
                   />
                   {errors.sendInvitation && (
                     <p role="alert" className="mt-1 text-meta text-danger-fg">
@@ -295,8 +298,8 @@ export function CreateDriverForm() {
                     </p>
                   )}
                 </div>
-                <Alert tone="info" title="Son compte sera « À vérifier »">
-                  Il ne reçoit aucune course tant que vous n&apos;avez pas validé ses pièces depuis sa fiche.
+                <Alert tone="info" title={t("toVerifyTitle")}>
+                  {t("toVerifyText")}
                 </Alert>
               </div>
             </Panel>
@@ -309,7 +312,7 @@ export function CreateDriverForm() {
           onPrevious={() => goTo(stepIndex - 1)}
           onNext={next}
           onSubmit={submit}
-          submitLabel="Enregistrer le livreur"
+          submitLabel={t("submit")}
           submitIcon={UserPlus}
           submitting={busy}
           sticky

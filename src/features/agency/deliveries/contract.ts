@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { asCents, asFrancs, centsToFrancs, type MoneyFrancs } from "@/design-system";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+import { agencyText } from "../i18n";
 
 // ============================================================
 // Agency deliveries — contract with `agencies/{id}/shipments/*`
@@ -259,8 +261,8 @@ export function displayStatusOf(row: Pick<DeliveryRow, "status" | "awaitingDecis
 }
 
 /** What to call a delivery when the backend gave it no number. */
-export function deliveryLabel(reference: string | null): string {
-  return reference ?? "Sans numéro";
+export function deliveryLabel(reference: string | null, locale: string = DEFAULT_LOCALE): string {
+  return reference ?? agencyText(locale)("deliveries.noReference");
 }
 
 // ── List ────────────────────────────────────────────────────

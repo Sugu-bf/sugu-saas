@@ -1,1 +1,1169 @@
-{}
+{
+  "settings": {
+    "meta": {
+      "title": "Settings · Seller space",
+      "description": "Your shop's profile, payments, delivery, notifications and security."
+    },
+    "error": {
+      "title": "Unable to load settings",
+      "description": "Something went wrong while loading your settings. Please try again."
+    },
+    "description": "Manage your shop settings",
+    "sections": {
+      "profile": "My profile",
+      "payments": "Payments & Billing",
+      "delivery": "Delivery",
+      "group-buying": "Group buying",
+      "notifications": "Notifications",
+      "security": "Security",
+      "integrations": "Integrations",
+      "display": "Display preferences",
+      "subscription": "My subscription",
+      "legal": "Legal information",
+      "delete": "Delete account"
+    },
+    "unavailable": "Settings unavailable",
+    "loading": "Loading settings…",
+    "profile": {
+      "parts": {
+        "identity": "the shop information",
+        "contact": "the contact details and links",
+        "owner": "the manager's name",
+        "links": "the display of links on the shop"
+      },
+      "errors": {
+        "name": "Enter the shop name.",
+        "category": "Choose the shop category.",
+        "slug": "Lowercase letters, numbers and hyphens only (e.g. tech-shop).",
+        "phone": "Enter the shop phone number.",
+        "phoneInvalid": "This number is not valid.",
+        "email": "Enter the shop contact email.",
+        "emailInvalid": "This email address is not valid.",
+        "website": "This address is not valid."
+      },
+      "fixErrors": "Some information needs correcting.",
+      "saved": "Profile saved.",
+      "notice": {
+        "partialTitle": "Partially saved",
+        "nothingTitle": "Nothing was saved",
+        "saved": "Saved: {parts}.",
+        "failed": "Not saved: {parts}",
+        "failedItem": "{part} — {message}",
+        "pending": "Not sent: {parts}.",
+        "kept": "Your entries have been kept."
+      },
+      "copyFailed": "The link could not be copied.",
+      "title": "My profile",
+      "subtitle": "Your shop's public information and contact details",
+      "shopGroup": "Shop information",
+      "logo": "Shop logo",
+      "logoHint": "PNG, JPG (max. 2 MB)",
+      "changeLogo": "Change logo",
+      "logoSaved": "Logo saved.",
+      "cover": "Shop banner",
+      "coverHint": "PNG, JPG (max. 5 MB)",
+      "changeCover": "Change banner",
+      "coverSaved": "Banner saved.",
+      "upload": {
+        "network": "The connection was interrupted. Please try again.",
+        "rejected": "This image is not accepted (JPG, PNG or WebP).",
+        "throttled": "Too many uploads in a short time. Please wait a minute.",
+        "failed": "The image could not be saved. Please try again."
+      },
+      "name": "Shop name",
+      "category": "Category",
+      "categoriesFailed": "The list of categories could not be loaded.",
+      "loadingOptions": "Loading…",
+      "chooseCategory": "Choose a category",
+      "description": "Description",
+      "descriptionHint": "Shown on your shop page.",
+      "contactGroup": "Contact information",
+      "firstName": "Manager's first name",
+      "lastName": "Manager's last name",
+      "phone": "Phone",
+      "phoneHint": "Shown to customers on your shop.",
+      "email": "Email",
+      "emailHint": "Your account's sign-in address ({email}) does not change.",
+      "emailNotProvided": "not provided",
+      "address": "Shop address",
+      "addressHint": "This is where couriers collect your parcels.",
+      "city": "City",
+      "urlGroup": "Shop address on Feredia",
+      "urlDescription": "The link to your public page. Changing it makes the old link unusable.",
+      "slug": "Handle",
+      "copied": "Copied",
+      "copy": "Copy",
+      "viewShop": "View shop",
+      "socialGroup": "Social networks and links",
+      "socialDescription": "Shown on your shop if you choose.",
+      "website": "Website",
+      "facebookPlaceholder": "facebook.com/your-shop",
+      "instagramPlaceholder": "instagram.com/your-shop",
+      "showSocial": "Show these links on the shop page"
+    },
+    "payments": {
+      "columns": {
+        "number": "Invoice no.",
+        "date": "Date",
+        "order": "Order",
+        "amount": "Amount",
+        "status": "Status",
+        "action": "Action"
+      },
+      "downloadFailed": "The invoice could not be downloaded. Please try again.",
+      "download": "Download",
+      "methodsTitle": "Withdrawal methods",
+      "methodsDescription": "Your funds are paid into the account below when you request it.",
+      "methodsUnavailable": "Methods unavailable",
+      "primary": "Primary",
+      "edit": "Edit",
+      "addMethod": "Add a withdrawal method",
+      "payoutTitle": "Payout settings",
+      "frequency": "Payout frequency",
+      "frequencyHint": "You request each withdrawal from your wallet.",
+      "onDemand": "On request",
+      "minimum": "Minimum amount",
+      "minimumHint": "Set by Feredia for each withdrawal.",
+      "minimumUnavailable": "Unavailable for now",
+      "onDemandTitle": "Payouts are made on request",
+      "onDemandBody": "Delivered sales join your balance 72 hours after delivery. You then request a withdrawal from <link>your wallet</link>; Feredia pays it into your verified primary method. No automatic transfer is scheduled.",
+      "invoicesTitle": "Invoice history",
+      "invoicesDescription": "The invoices issued for your shop's orders.",
+      "invoicesUnavailable": "Invoices unavailable",
+      "noInvoices": "No invoices",
+      "noInvoicesDescription": "Invoices appear here as soon as you issue one from an order.",
+      "shownOf": "{shown} of {total}",
+      "caption": "Recent invoices",
+      "invoicesHint": "Invoices are created from an order's details."
+    },
+    "delivery": {
+      "columns": {
+        "agency": "Agency",
+        "zones": "Areas served",
+        "price": "Rate",
+        "cod": "Cash on delivery"
+      },
+      "codAccepted": "Accepted",
+      "codNo": "No",
+      "priceRange": "{from} – {to}",
+      "title": "Delivery",
+      "description": "Where your parcels are collected, and who delivers them.",
+      "pickupTitle": "Pickup address",
+      "pickupDescription": "Couriers collect your parcels at your shop's address.",
+      "addressMissing": "Address not provided",
+      "editInProfile": "Edit in My profile",
+      "addAddressTitle": "Add your shop's address",
+      "addAddressBody": "Without it, the agency does not know where to collect your orders.",
+      "agencyRatesTitle": "Rates and lead times are set by the agency",
+      "agencyRatesBody": "Your customer chooses their agency when ordering; the delivery price is the one that agency has set for its area. Cash-on-delivery orders follow the platform's rules.",
+      "agenciesTitle": "Agencies offered to your customers",
+      "agenciesDescription": "Active agencies and their rates in Burkina Faso, as shown at checkout.",
+      "agenciesUnavailable": "Agencies unavailable",
+      "noAgencyTitle": "No active agency",
+      "noAgencyDescription": "No agency offers a rate at the moment.",
+      "caption": "Agencies and rates"
+    },
+    "groupBuying": {
+      "steps": {
+        "launch": {
+          "title": "A customer starts a group",
+          "text": "On a product with quantity pricing, then shares it with friends and family, on WhatsApp for example."
+        },
+        "price": {
+          "title": "The price drops for everyone",
+          "text": "Each tier reached lowers the price for the whole group. The discount comes from your own tiers."
+        },
+        "order": {
+          "title": "Everyone orders their share",
+          "text": "When the group closes, everyone orders at the price reached and pays as usual, on delivery or by mobile money. You receive regular orders."
+        }
+      },
+      "title": "Group buying",
+      "description": "Your customers team up to reach your quantity prices.",
+      "viewGroups": "View groups",
+      "loading": "Loading setting…",
+      "unavailable": "Setting unavailable",
+      "noStoreTitle": "No shop",
+      "noStoreDescription": "Group buying is set shop by shop: your account does not have one yet.",
+      "howTitle": "How it works",
+      "enabled": "Group buying is enabled for this shop.",
+      "disabled": "Group buying is disabled for this shop.",
+      "sharedOn": "The shared minimum order is enabled.",
+      "sharedOff": "The shared minimum order is disabled.",
+      "allowTitle": "Allow group buying",
+      "allowDescription": "Your customers team up to reach your quantity prices. Turning it off stops groups that are still open, at no cost to buyers; those that already reached their price go through with their orders.",
+      "sharedTitle": "Shared minimum order",
+      "sharedDescription": "For a product with a high minimum quantity: everyone orders their share, and the minimum counts against the group's total. Without this option, these products are not offered for group buying.",
+      "sharedLocked": "Enable group buying first.",
+      "products": "{count, plural, one {# product has quantity pricing: it can be bought as a group.} other {# products have quantity pricing: they can be bought as a group.}}",
+      "noTiersTitle": "No product has quantity pricing",
+      "viewProducts": "View my products",
+      "noTiersBody": "Add quantity pricing to your products so they can be bought as a group.",
+      "confirmTitle": "Disable group buying?",
+      "confirmDescription": "Groups still open on {store}'s products will be stopped, at no cost to buyers, who are notified. Those that have already reached their price continue: their members can still order.",
+      "confirmLabel": "Disable"
+    },
+    "notifications": {
+      "channels": {
+        "email": "Email",
+        "push": "App",
+        "whatsapp": "WhatsApp"
+      },
+      "off": {
+        "email": "No email address on your account.",
+        "push": "Install the Feredia Partners app and sign in to receive these alerts.",
+        "whatsapp": "WhatsApp is not yet enabled for your number."
+      },
+      "events": {
+        "new_order": {
+          "label": "New order",
+          "description": "An order comes in and awaits your confirmation."
+        },
+        "order_shipped": {
+          "label": "Order shipped",
+          "description": "The parcel has left your shop."
+        },
+        "order_delivered": {
+          "label": "Order delivered",
+          "description": "The customer has received their order."
+        },
+        "order_cancelled": {
+          "label": "Order cancelled",
+          "description": "The customer or the platform cancelled an order."
+        },
+        "low_stock": {
+          "label": "Low stock",
+          "description": "A product falls below its alert threshold (in your Pro space)."
+        }
+      },
+      "saved": "Notification preferences saved.",
+      "title": "Notifications",
+      "description": "Choose how you are notified. Only the events and channels Feredia actually sends are listed.",
+      "channelsTitle": "Channels",
+      "available": "Available",
+      "unavailable": "Unavailable",
+      "noSms": "No alerts are sent by SMS. Feredia's promotional messages are not covered by these settings.",
+      "eventsTitle": "Events",
+      "caption": "Notifications by event and channel",
+      "eventColumn": "Event",
+      "inProSpace": "In the Pro space",
+      "inProSpaceLabel": "{event} in the Pro space",
+      "byChannel": "{event} by {channel}",
+      "notByChannel": "Not sent by {channel}"
+    },
+    "security": {
+      "unknownDevice": "Unknown device"
+    },
+    "integrations": {
+      "title": "Integrations",
+      "description": "The external services you will be able to connect to your shop.",
+      "soon": "Coming soon",
+      "none": "None of these integrations is available yet: there is nothing to configure for now.",
+      "items": {
+        "whatsapp": {
+          "name": "WhatsApp Business",
+          "description": "Reply to your customers from your WhatsApp Business account."
+        },
+        "analytics": {
+          "name": "Google Analytics",
+          "description": "Measure your shop's traffic."
+        },
+        "pixel": {
+          "name": "Facebook Pixel",
+          "description": "Track your Facebook and Instagram ad campaigns."
+        },
+        "accounting": {
+          "name": "Accounting",
+          "description": "Export your sales to accounting software."
+        }
+      }
+    },
+    "display": {
+      "saved": "Time zone saved.",
+      "title": "Display preferences",
+      "description": "How dates and amounts are presented to you.",
+      "timezone": "Shop time zone",
+      "timezoneHint": "Used for your opening hours and reports.",
+      "language": "Pro space language",
+      "currency": "Currency",
+      "currencyValue": "CFA franc (FCFA)",
+      "format": "Date and amount format",
+      "formatValue": "14/10/2026 · FCFA 12,500",
+      "note": "The Pro space is displayed in light mode, with Burkina Faso's date and amount conventions. These are the only ones offered for now."
+    },
+    "subscription": {
+      "title": "My subscription",
+      "description": "Your Feredia Partners plan.",
+      "plan": "Standard plan",
+      "planBody": "All seller space features are included. You only pay a commission on your sales.",
+      "active": "Active",
+      "noPaidTitle": "No paid subscription for now",
+      "noPaidBody": "Feredia does not offer a paid plan yet: no renewals, no subscription invoices. You will be informed before any new plan."
+    },
+    "legal": {
+      "statuses": {
+        "Individual": "Individual / sole trader",
+        "EI": "Sole proprietorship (EI)",
+        "SARL": "SARL (limited liability company)",
+        "SARLU": "Single-member SARL (SARLU)",
+        "SA": "Public limited company (SA)",
+        "SAS": "SAS (simplified joint-stock company)",
+        "GIE": "Economic interest group (GIE)",
+        "Cooperative": "Cooperative",
+        "Association": "Association"
+      },
+      "saved": "Legal information saved.",
+      "title": "Legal information",
+      "description": "Your business's administrative details, as you declare them.",
+      "businessName": "Registered business name",
+      "businessNameHint": "The company's official name, if it differs from the shop name.",
+      "legalStatus": "Legal form",
+      "notProvided": "Not provided",
+      "rccm": "RCCM number",
+      "rccmHint": "Trade register number, if you have been assigned one.",
+      "taxId": "IFU number",
+      "taxIdHint": "Unique tax identifier, if you have been assigned one.",
+      "ninea": "NINEA (Senegal)",
+      "disclaimer": "This information is as you declare it; Feredia neither checks nor completes it. Leave blank anything that does not apply to you.",
+      "platformTitle": "Platform documents",
+      "platformDescription": "The Feredia rules that apply to your business.",
+      "texts": {
+        "terms": "Terms and conditions",
+        "privacy": "Privacy policy",
+        "delivery": "Delivery and returns",
+        "antiFraud": "Anti-fraud policy"
+      }
+    },
+    "delete": {
+      "consequences": {
+        "shop": "Your shop and products are removed from Feredia.",
+        "login": "You will no longer be able to sign in with this account.",
+        "records": "Your past orders, invoices and money movements are kept, as required by law."
+      }
+    }
+  },
+  "support": {
+    "meta": {
+      "title": "Support · Seller space",
+      "description": "Your support requests to the Feredia team: tracking, replies and attachments."
+    },
+    "error": {
+      "title": "Loading error",
+      "description": "Unable to load tickets."
+    },
+    "categories": {
+      "order": "Order",
+      "payment": "Payment",
+      "delivery": "Delivery",
+      "refund": "Refund",
+      "product": "Product",
+      "account": "Account",
+      "vendor": "Shop",
+      "other": "Other"
+    },
+    "categoryNotProvided": "Not provided",
+    "programme": "LanayaFere programme",
+    "programmeTopic": "LanayaFere programme – {topic}",
+    "programmeKinds": {
+      "my_lanabaga": "my Lanabaga",
+      "conduct": "report a behaviour"
+    },
+    "topics": {
+      "application": "My application",
+      "documents": "Documents and identity",
+      "agreement": "Agreement",
+      "stores": "Assigned shops",
+      "orders": "Tracked orders",
+      "account": "Account and access",
+      "conduct": "Report a behaviour",
+      "other": "Other question"
+    },
+    "priorities": {
+      "low": "Low",
+      "medium": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "filters": {
+      "all": {
+        "label": "All statuses",
+        "short": "All"
+      },
+      "active": {
+        "label": "Open",
+        "short": "Open"
+      },
+      "done": {
+        "label": "Resolved and closed",
+        "short": "Resolved"
+      }
+    },
+    "validation": {
+      "subject": "Enter the subject of your request.",
+      "tooLong": "{max} characters maximum.",
+      "category": "Choose a category.",
+      "theme": "Choose the topic of your request.",
+      "description": "Describe your request."
+    },
+    "attachment": "Attachment",
+    "unknownSender": "Unknown",
+    "failures": {
+      "notFound": "This ticket cannot be found.",
+      "forbidden": "You do not have access to this ticket.",
+      "throttled": "Too many requests in a short time. Wait a minute, then try again.",
+      "unknownStore": "Unknown shop."
+    },
+    "desk": {
+      "seller": {
+        "team": "the Feredia team",
+        "kindLabel": "Category",
+        "empty": "A question, a payment or delivery problem? Write to the Feredia team.",
+        "kindPlaceholder": "Choose a category"
+      },
+      "lanabaga": {
+        "team": "the LanayaFere team",
+        "kindLabel": "Topic",
+        "empty": "A question about your application, your documents, your agreement or an assigned shop? Write to the LanayaFere team.",
+        "kindPlaceholder": "Choose a topic",
+        "formNotice": "Never send your ID document here: upload it in “Documents”, where it is protected. A behaviour report is read first."
+      }
+    },
+    "pickTitle": "Choose a ticket",
+    "pickDescription": "It opens here, next to the list.",
+    "newTicket": "New ticket",
+    "title": "Support",
+    "subtitle": "Submit and track your support requests",
+    "searchPlaceholder": "Search…",
+    "searchLabel": "Search for a ticket",
+    "statusLabel": "Status",
+    "filterLabel": "Filter tickets",
+    "loadingTickets": "Loading tickets",
+    "listFailed": "Unable to load your tickets",
+    "noMatchTitle": "No matching tickets",
+    "noMatchDescription": "Change the search or the status.",
+    "emptyTitle": "No tickets",
+    "pagesLabel": "Ticket pages",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "pageOf": "Page {page} of {last}",
+    "loadingTicket": "Loading ticket",
+    "notFoundTitle": "Ticket not found",
+    "notFoundDescription": "It does not exist, or it is not linked to your shop.",
+    "ticketFailed": "Unable to load the ticket",
+    "backToTickets": "Back to tickets",
+    "factsLabel": "Ticket information",
+    "facts": {
+      "title": "Information",
+      "status": "Status",
+      "theme": "Topic",
+      "category": "Category",
+      "priority": "Priority",
+      "order": "Order",
+      "openedBy": "Opened by",
+      "createdAt": "Created on",
+      "lastActivity": "Last activity"
+    },
+    "ticketLabel": "Ticket {number}",
+    "createdOn": "Created on {date}",
+    "priorityInline": "{priority} priority",
+    "openedByInline": "Opened by {name}",
+    "ticketActions": "Ticket actions",
+    "closeTicket": "Close ticket",
+    "threadLabel": "Ticket conversation",
+    "loadingThread": "Loading conversation",
+    "threadFailed": "Unable to load the conversation",
+    "earlier": "Earlier messages",
+    "replyFailed": "Your reply was not sent. {message}",
+    "retry": "Try again",
+    "discard": "Discard",
+    "replyPlaceholder": "Write a reply…",
+    "replyLabel": "Your reply",
+    "closedNotice": "This ticket is closed: it no longer accepts replies. For a new request, open a new ticket.",
+    "closeTitle": "Close this ticket?",
+    "closeDescription": "A closed ticket no longer receives replies, neither from you nor from {team}. You will not be able to reopen it from the portal.",
+    "closed": "Ticket closed.",
+    "me": "Me",
+    "sending": "Sending",
+    "files": "{count, plural, one {# file} other {# files}}",
+    "duplicate": "This ticket already exists: #{number}.",
+    "created": "Ticket #{number} created.",
+    "subject": "Subject",
+    "subjectPlaceholder": "Payment problem",
+    "beforeWriting": "Before you write",
+    "description": "Description",
+    "descriptionHint": "What happened, the order concerned, what you expect.",
+    "attachLater": "You can attach files in your replies once the ticket is created.",
+    "cancel": "Cancel",
+    "create": "Create ticket",
+    "loadingSupport": "Loading support"
+  },
+  "groupBuys": {
+    "meta": {
+      "title": "Group buys · Seller area",
+      "description": "Groups of customers buying your products together, at your tier prices."
+    },
+    "error": {
+      "title": "Loading error",
+      "description": "Group buys could not be loaded."
+    },
+    "header": {
+      "title": "Group buys",
+      "description": "Your customers team up to reach your quantity prices: each tier reached lowers the price for the whole group.",
+      "settings": "Settings"
+    },
+    "disabled": {
+      "title": "Group buying is turned off",
+      "action": "Turn on group buying",
+      "body": "Your customers cannot start a group on your products."
+    },
+    "summary": {
+      "error": "The figures for the last 30 days could not be loaded.",
+      "retry": "Try again",
+      "heading": "Last 30 days",
+      "groupsStarted": "Groups started",
+      "groupsLocked": "Prices obtained",
+      "running": "Running",
+      "runningHint": "right now",
+      "orders": "Orders",
+      "units": "Units ordered",
+      "revenue": "Revenue"
+    },
+    "tabs": {
+      "label": "Groups",
+      "running": "Running",
+      "past": "Ended"
+    },
+    "list": {
+      "runningLabel": "Running groups",
+      "pastLabel": "Ended groups",
+      "loading": "Loading groups…",
+      "errorTitle": "Groups unavailable",
+      "nextPageError": "The next groups could not be loaded. Try again.",
+      "refetchError": "The list could not be refreshed: it may be out of date.",
+      "more": "Show more groups"
+    },
+    "empty": {
+      "pastTitle": "No ended groups",
+      "pastDescription": "Closed groups, whether or not they obtained their price, remain visible here.",
+      "runningTitle": "No running groups",
+      "offDescription": "Group buying is turned off: your customers cannot team up on your products yet.",
+      "noTiersDescription": "Add quantity prices to your products so they can be bought as a group.",
+      "noTiersAction": "View my products",
+      "defaultDescription": "A customer starts a group from the page of a product with quantity prices, then shares it with friends and family. Running groups will appear here."
+    },
+    "loadFailure": {
+      "network": "The connection was interrupted. Check your network, then try again.",
+      "forbidden": "Your account does not have access to group buys.",
+      "throttled": "Too many requests in a short time. Wait a minute, then try again.",
+      "generic": "Group buys could not be loaded. Try again in a moment."
+    },
+    "card": {
+      "productRemoved": "Product no longer on sale",
+      "members": "Members",
+      "groupedBadge": "Grouped delivery",
+      "groupedTitle": "The person who started the group orders for everyone, in a single parcel.",
+      "viewPage": "View the group page",
+      "newTab": "{name}, in a new tab",
+      "launchedByOn": "Started by {name} on {day}",
+      "launchedBy": "Started by {name}",
+      "launchedOn": "Started on {day}"
+    },
+    "gauge": {
+      "reserved": "{count, plural, one {unit reserved} other {units reserved}}",
+      "label": "Quantity reserved",
+      "valueText": "{reserved} of {max}",
+      "nextTier": "Next tier: {quantity}",
+      "nextCaption": "{missing, plural, one {# more unit} other {# more units}} to reach {price} per unit.",
+      "bestReached": "Best price reached: it will not go any lower.",
+      "tierReached": "Tier of {quantity, plural, one {# unit} other {# units}} reached.",
+      "firstTier": "First tier: {quantity}",
+      "noTier": "No tier reached."
+    },
+    "facts": {
+      "priceObtained": "Price obtained",
+      "priceCurrent": "Current price",
+      "priceProvisional": "Provisional price",
+      "priceGroup": "Group price",
+      "priceReached": "Price reached",
+      "notReached": "Not reached",
+      "noTier": "No tier",
+      "saving": "−{percent}% (instead of {price})",
+      "normalNoTier": "Regular price: no tier reached",
+      "recalculated": "Recalculated on the large paid reservations",
+      "normalPrice": "Regular price: {price}",
+      "orders": "Orders placed",
+      "afterClose": "After closing",
+      "bigReservations": "Large reservations, paid online",
+      "oneOrder": "A single order for the whole group",
+      "orderedOf": "{ordered} of {members}",
+      "closesIn": "Closes in",
+      "closing": "Closing",
+      "confirmLeft": "Confirmation time left",
+      "computing": "Being calculated",
+      "ordersEndIn": "Orders close in",
+      "ordersClosedOn": "Orders closed on",
+      "closedOn": "Closed on"
+    },
+    "remaining": {
+      "minutes": "{minutes} min",
+      "hours": "{hours} h",
+      "hoursMinutes": "{hours} h {minutes} min",
+      "days": "{days, plural, one {# day} other {# days}}",
+      "daysHours": "{days, plural, one {# day} other {# days}} {hours} h"
+    }
+  },
+  "marketing": {
+    "meta": {
+      "title": "Marketing · Seller area",
+      "description": "The promo codes and product promotions of your store."
+    },
+    "error": {
+      "title": "Loading error",
+      "description": "Marketing data could not be loaded."
+    },
+    "header": {
+      "title": "Marketing",
+      "description": "Create promotions and build customer loyalty",
+      "createCode": "Create a code",
+      "createPromotion": "Create a promotion"
+    },
+    "loading": "Loading…",
+    "unavailable": "Marketing unavailable",
+    "charge": {
+      "title": "You bear the cost of these discounts",
+      "body": "The coupons and promotions you create are deducted from your share at settlement."
+    },
+    "tabs": {
+      "label": "Marketing sections",
+      "codes": "Promo codes",
+      "promotions": "Product promotions"
+    },
+    "kpis": {
+      "codesLabel": "Your promo codes in figures",
+      "activeCodes": "Active codes",
+      "upcoming": "Upcoming",
+      "expiredCodes": "Expired",
+      "totalUses": "Total uses",
+      "promotionsLabel": "Your product promotions in figures",
+      "productsOnPromotion": "Products on promotion",
+      "activePromotions": "Active",
+      "expiredPromotions": "Expired"
+    },
+    "columns": {
+      "code": "Code",
+      "type": "Type",
+      "reduction": "Discount",
+      "conditions": "Conditions",
+      "uses": "Uses",
+      "status": "Status",
+      "period": "Period",
+      "product": "Product",
+      "currentPrice": "Current price",
+      "promoPrice": "Promo price"
+    },
+    "actions": {
+      "label": "Actions",
+      "forCode": "Actions for code {code}",
+      "forPromotion": "Actions for the promotion on {name}",
+      "deactivate": "Deactivate",
+      "reactivate": "Reactivate",
+      "copyCode": "Copy code",
+      "edit": "Edit",
+      "openProduct": "Open product page",
+      "delete": "Delete"
+    },
+    "toasts": {
+      "codeOff": "Code {code} is deactivated.",
+      "codeOn": "Code {code} is reactivated.",
+      "codeCopied": "Code {code} copied.",
+      "copyFailed": "The code could not be copied.",
+      "promotionOff": "The promotion on {name} is deactivated.",
+      "promotionOn": "The promotion on {name} is reactivated.",
+      "promotionDeleted": "The promotion on {name} is deleted."
+    },
+    "empty": {
+      "codesTitle": "No promo codes",
+      "codesDescription": "A code gives a discount on your store's items to anyone who enters it in their cart.",
+      "promotionsTitle": "No product promotions",
+      "promotionsDescription": "A promotion lowers the price of one of your products on sale, between two dates."
+    },
+    "promotionSavings": "{amount} in discounts granted on {orders, plural, one {# order} other {# orders}}, counted at order time.",
+    "couponSavings": "{amount} in discounts granted by your codes, counted at order time.",
+    "truncated": "The 200 most recent items are shown.",
+    "remove": {
+      "title": "Delete this promotion?",
+      "description": "{name} goes back to {price} right away, on the marketplace and at checkout. The promotion leaves this list.",
+      "confirm": "Delete the promotion"
+    },
+    "conditions": {
+      "minimum": "Min. {amount}",
+      "noMinimum": "No minimum",
+      "perCustomer": "{count, plural, one {once per customer} other {# times per customer}}"
+    },
+    "notApplied": {
+      "one": "Code {code} is not applied at checkout.",
+      "many": "{count} codes are not applied at checkout.",
+      "body": "Free shipping is not supported by marketplace checkout: these codes give the buyer no discount. Deactivate them."
+    },
+    "types": {
+      "percentOff": "Percentage",
+      "amountOff": "Fixed amount",
+      "freeShipping": "Free shipping"
+    },
+    "period": {
+      "since": "From {date}, no end date",
+      "until": "Until {date}",
+      "none": "No date limit"
+    },
+    "percentOff": "−{value}%",
+    "loadFailure": {
+      "network": "The connection was interrupted. Check your network, then try again.",
+      "throttled": "Too many requests in a short time. Wait a minute, then try again.",
+      "generic": "Your codes and promotions could not be loaded. Try again in a moment."
+    },
+    "changeFailure": {
+      "notFound": "This item no longer exists. The list has been refreshed.",
+      "validation": "Some details need to be corrected.",
+      "forbidden": "This product does not belong to your store."
+    },
+    "validation": {
+      "codeTooShort": "The code must be at least 3 characters long.",
+      "codeCharacters": "Letters, numbers and dashes only, no spaces.",
+      "wholePercent": "Enter a whole percentage.",
+      "wholeFrancs": "Enter an amount in whole francs.",
+      "percentMax": "The percentage cannot exceed 100.",
+      "wholeNumber": "Enter a whole number.",
+      "atLeastOne": "At least 1, or leave empty.",
+      "chooseProduct": "Choose the product to put on promotion.",
+      "reductionTooHigh": "The discount must stay below the product price.",
+      "startRequired": "Enter the start date.",
+      "endRequired": "Enter the end date.",
+      "endBeforeStart": "The end date is before the start date.",
+      "endPassed": "The end date has already passed."
+    },
+    "form": {
+      "cancel": "Cancel",
+      "type": "Discount type",
+      "value": "Value",
+      "amountSuffix": "FCFA",
+      "startsAt": "Start date",
+      "endsAt": "End date"
+    },
+    "coupon": {
+      "title": "Create a promo code",
+      "submit": "Create the code",
+      "created": "Code {code} is created.",
+      "code": "Code",
+      "codeHint": "Letters and numbers, no spaces. It is saved in capitals.",
+      "valueHintPercent": "From 1 to 100.",
+      "valueHintAmount": "In whole francs.",
+      "minimum": "Minimum order",
+      "minimumHint": "Optional. Purchase amount in your store.",
+      "usageLimit": "Usage limit",
+      "usageLimitHint": "Optional. Total number of uses.",
+      "perCustomer": "Limit per customer",
+      "perCustomerHint": "Optional. Leave empty for no limit.",
+      "endsAtHint": "The code is valid until the end of that day.",
+      "percentReduction": "{value}% off",
+      "amountReduction": "{amount} off",
+      "summary": "{reduction} the items of your store. The customer enters the code in their cart.",
+      "summaryWithMinimum": "{reduction} the items of your store, from {minimum} spent with you. The customer enters the code in their cart.",
+      "summaryEmpty": "The customer enters the code in their cart; the discount applies to the items of your store."
+    },
+    "promotion": {
+      "createTitle": "Create a product promotion",
+      "editTitle": "Edit the promotion",
+      "create": "Create the promotion",
+      "save": "Save",
+      "updated": "The promotion is updated.",
+      "created": "{name} is on promotion.",
+      "createdUnnamed": "The product is on promotion.",
+      "product": "Product",
+      "valueHintPercent": "From 1 to 99.",
+      "valueHintAmount": "In whole francs, below the product price.",
+      "endsAtHint": "The promotion is valid until the end of that day.",
+      "preview": "Preview",
+      "currentPrice": "Current price",
+      "reduction": "Discount",
+      "promoPrice": "Promotional price",
+      "choosePrompt": "Choose a product to see its promotional price.",
+      "serverNote": "The price shown on the marketplace and charged to the buyer is the one the server calculates when saving.",
+      "change": "Change",
+      "productHint": "Only your products on sale can be put on promotion.",
+      "searchPlaceholder": "Search by name or reference",
+      "listLabel": "Products on sale",
+      "loadError": "Your products could not be loaded. Close and reopen this window.",
+      "noMatch": "No product on sale matches.",
+      "noProducts": "You do not have any product on sale yet.",
+      "shown": "{shown} products shown out of {total}: refine the search."
+    }
+  },
+  "dashboard": {
+    "page": {
+      "title": "Dashboard · Seller area",
+      "description": "What is happening in your store, what needs your attention and where to act: orders, stock, messages, sales for the period.",
+      "error": {
+        "title": "Dashboard error",
+        "description": "The dashboard could not be loaded. Please try again."
+      }
+    },
+    "title": "Dashboard",
+    "unavailable": "Dashboard unavailable",
+    "failure": {
+      "offline": "The connection was interrupted. Check your network, then try again.",
+      "invalidPeriod": "This period is not valid. Choose another one.",
+      "tooMany": "Too many requests in a short time. Wait a minute, then try again.",
+      "generic": "Your dashboard could not be loaded. Try again in a moment."
+    },
+    "welcome": "Welcome to Feredia Partners!",
+    "hello": "Hello, {name}",
+    "helloAnonymous": "Hello",
+    "subtitles": {
+      "new": "You are ready to start selling. Here are the next steps.",
+      "alerts": "Several items need your attention.",
+      "active": "Here is an overview of your sales activity."
+    },
+    "storefront": {
+      "view": "View my store",
+      "newTab": " (new tab)",
+      "pending": "Your store will be visible on the marketplace once it is approved."
+    },
+    "priorities": {
+      "heading": "To do now",
+      "none": "No urgent action for now.",
+      "toConfirm": "{count, plural, one {# order to handle} other {# orders to handle}}",
+      "toPrepare": "{count, plural, one {# order to prepare} other {# orders to prepare}}",
+      "outOfStock": "{count, plural, one {# product out of stock} other {# products out of stock}}",
+      "lowStock": "{count, plural, one {# product low on stock} other {# products low on stock}}",
+      "unreadMessages": "{count, plural, one {# unread message} other {# unread messages}}",
+      "tickets": "{count, plural, one {1 ticket to handle} other {# tickets waiting}}",
+      "actions": {
+        "orders": "View orders",
+        "stock": "View stock",
+        "catalog": "View catalogue",
+        "messages": "View messages",
+        "support": "View support"
+      }
+    },
+    "trend": {
+      "stable": "Stable",
+      "up": "Up",
+      "down": "Down",
+      "vsPrevious": " compared with the previous period"
+    },
+    "kpis": {
+      "label": "Figures for the period",
+      "revenue": "Sales for the period",
+      "orders": "Orders",
+      "units": "Products sold",
+      "toPrepare": "To prepare"
+    },
+    "chart": {
+      "title": "Sales trend",
+      "metricLabel": "Chart measure",
+      "revenue": "Revenue",
+      "orders": "Orders",
+      "periodGroup": "Chart period",
+      "days": "{count} days",
+      "short": "{count}d",
+      "perDay": "{name} per day",
+      "summary": "{name} from {from} to {to}: {total}.",
+      "note": "Revenue: delivered orders, your items only. Orders: placed during the period, excluding cancelled ones."
+    },
+    "noSales": {
+      "title": "No sales yet",
+      "description": "Your sales will appear here as soon as you receive your first orders."
+    },
+    "recent": {
+      "title": "Recent orders",
+      "seeAll": "View all",
+      "empty": "No orders yet.",
+      "customer": "Customer"
+    },
+    "top": {
+      "title": "Best-selling products",
+      "seeAll": "View all",
+      "empty": "No products delivered in this period.",
+      "sales": "{count, plural, one {# sale} other {# sales}}"
+    },
+    "stockAlerts": {
+      "title": "Products needing attention",
+      "seeStock": "View stock"
+    },
+    "stock": {
+      "out": "Out of stock",
+      "low": "Low stock",
+      "left": "{count, plural, one {# left} other {# left}}"
+    },
+    "quick": {
+      "title": "Quick actions",
+      "addProduct": "Add a product",
+      "allOrders": "View all orders",
+      "catalog": "Manage my catalogue",
+      "messages": "View messages",
+      "statistics": "View statistics",
+      "publicStore": "View my public store"
+    },
+    "recommended": {
+      "title": "Recommended actions",
+      "addProduct": "Add a product",
+      "delivery": "Set up delivery",
+      "store": "View my store",
+      "marketing": "Discover marketing"
+    },
+    "onboarding": {
+      "title": "Launch your store",
+      "progress": "{completed} of {total} steps completed",
+      "progressLabel": "Steps completed",
+      "done": " (done)",
+      "validating": "Awaiting approval",
+      "steps": {
+        "profile": {
+          "label": "Complete your store profile",
+          "action": "Complete"
+        },
+        "product": {
+          "label": "Add your first product",
+          "action": "Add a product"
+        },
+        "delivery": {
+          "label": "Set your delivery details",
+          "action": "Set up"
+        },
+        "publish": {
+          "label": "View your public store"
+        }
+      }
+    },
+    "orderPills": {
+      "pending": "To confirm",
+      "awaiting_payment": "Awaiting payment",
+      "confirmed": "To prepare",
+      "processing": "Being prepared",
+      "packed": "Packed",
+      "shipped": "Out for delivery",
+      "delivered": "Delivered",
+      "canceled": "Cancelled",
+      "cancelled": "Cancelled",
+      "returned": "Returned",
+      "failed": "Failed",
+      "unknown": "Unknown status"
+    },
+    "timeAgo": {
+      "now": "Just now",
+      "minutes": "{count} min ago",
+      "hours": "{count} h ago",
+      "days": "{count} d ago"
+    },
+    "loading": "Loading the dashboard…",
+    "period": {
+      "names": {
+        "7j": "Last 7 days",
+        "30j": "Last 30 days",
+        "90j": "Last 90 days"
+      },
+      "button": "Period: {label}",
+      "choose": "Choose the period",
+      "heading": "Period",
+      "custom": "Custom period",
+      "from": "From",
+      "to": "To",
+      "apply": "Apply",
+      "endBeforeStart": "The end date is before the start date.",
+      "endInFuture": "The end date is in the future."
+    }
+  },
+  "statistics": {
+    "page": {
+      "title": "Statistics · Seller area",
+      "description": "Your store's sales over the period of your choice.",
+      "error": {
+        "title": "Loading error",
+        "description": "The statistics could not be loaded."
+      }
+    },
+    "title": "Statistics",
+    "description": "Analyse your store's performance",
+    "kpisLabel": "Figures for the period",
+    "orders": "Orders",
+    "revenue": "Revenue",
+    "newCustomers": "New customers",
+    "averageBasket": "Average basket",
+    "loading": "Loading statistics…",
+    "unavailable": "Statistics unavailable",
+    "failure": {
+      "offline": "The connection was interrupted. Check your network, then try again.",
+      "invalidPeriod": "This period is not valid. Choose another one.",
+      "tooMany": "Too many requests in a short time. Wait a minute, then try again.",
+      "generic": "Your statistics could not be loaded. Try again in a moment."
+    },
+    "periodLine": "<strong>{span}</strong> ({days, plural, one {# day} other {# days}}), compared with the previous period ({before}).",
+    "note": "Orders placed during the period, excluding cancelled, failed, returned and awaiting-payment orders. Revenue and average basket: delivered orders ({delivered}), your items only, after discounts, excluding delivery fees.",
+    "inProgress": "{amount} of orders are still in progress and will be added once delivered.",
+    "canceled": "{count, plural, one {# order cancelled} other {# orders cancelled}} during the period.",
+    "returning": "{count, plural, one {# customer had} other {# customers had}} already ordered from you.",
+    "empty": {
+      "title": "No orders in this period",
+      "description": "Sales appear here as soon as an order is placed in your store. Try a longer period."
+    },
+    "sales": {
+      "title": "Sales",
+      "hint": "Delivered revenue, by order date · {span}",
+      "chartLabel": "Sales per day, {span}",
+      "summary": "Sales for {span}: {revenue} in revenue for {orders, plural, one {# order} other {# orders}}."
+    },
+    "categories": {
+      "title": "Breakdown by category",
+      "hint": "Share of delivered revenue",
+      "empty": "No delivered sales in this period.",
+      "caption": "Revenue by category: {list}.",
+      "item": "{name} {percent}%"
+    },
+    "top": {
+      "title": "Best-selling products",
+      "hint": "By delivered revenue",
+      "seeAll": "View all",
+      "empty": "No products delivered in this period.",
+      "sales": "{count, plural, one {<strong>#</strong> sale} other {<strong>#</strong> sales}}"
+    },
+    "cities": {
+      "title": "Delivery cities",
+      "hint": "Share of the period's orders whose city is known",
+      "value": "{orders, plural, one {# order} other {# orders}} · {percent}%"
+    }
+  },
+  "clients": {
+    "page": {
+      "title": "My customers · Seller area",
+      "description": "Your store's customers: search, statuses, orders and amounts spent.",
+      "error": {
+        "title": "Loading error",
+        "description": "The customers could not be loaded."
+      }
+    },
+    "failure": {
+      "offline": "The connection was interrupted. Check your network, then try again.",
+      "noStore": "Your account has no store: customers are reserved for sellers.",
+      "tooMany": "Too many requests in a short time. Wait a minute, then try again.",
+      "loadFailed": "The customers could not be loaded. Try again in a moment.",
+      "exportFailed": "The customers could not be exported. Try again in a moment."
+    },
+    "list": {
+      "title": "My customers",
+      "description": "Manage and follow your customers",
+      "count": "{count, plural, one {# customer} other {# customers}}",
+      "add": "Add a customer",
+      "export": "Export",
+      "exported": "Your customers have been exported.",
+      "exportedFiltered": "The customers shown have been exported.",
+      "unavailable": "Customers unavailable",
+      "search": "Search for a customer (name, phone, email)",
+      "status": "Status",
+      "allStatuses": "All statuses",
+      "city": "City",
+      "allCities": "All cities",
+      "figures": "Your customers in figures",
+      "total": "Total customers",
+      "newOnes": "New ({days} days)",
+      "loyal": "Loyal customers",
+      "vip": "VIP customers",
+      "filterByStatus": "Filter customers by status",
+      "all": "All",
+      "caption": "Store customers",
+      "columns": {
+        "client": "Customer",
+        "segment": "Status",
+        "orders": "Orders",
+        "spent": "Total spent",
+        "lastOrder": "Last order",
+        "city": "City"
+      },
+      "ordersSpent": "{orders, plural, one {# order} other {# orders}} · {spent}",
+      "viewSheetOf": "View the profile of {name}",
+      "actions": "Actions",
+      "view": "View",
+      "moreActions": "More actions for {name}",
+      "openSheet": "Open profile",
+      "seeOrders": "View their orders",
+      "call": "Call",
+      "noMatch": {
+        "title": "No matching customers",
+        "description": "Change the search or the filters.",
+        "action": "Show all"
+      },
+      "empty": {
+        "title": "No customers yet",
+        "description": "Your buyers appear here from their first order. You can also record a customer yourself."
+      },
+      "itemLabel": "customers",
+      "rules": "VIP: {vipSpent} spent or {vipOrders} orders. Loyal: {loyalOrders} orders or more. New: customer for {newDays} days at most. Inactive: no order for {inactiveDays} days.",
+      "spentNote": "Total spent counts delivered orders."
+    },
+    "sheet": {
+      "back": "Back to customers",
+      "title": "Customer profile",
+      "figures": "Customer figures",
+      "orders": "Orders",
+      "spent": "Total spent",
+      "averageBasket": "Average basket",
+      "lastOrder": "Last order",
+      "loading": "Loading the profile…",
+      "notFound": {
+        "title": "Customer not found",
+        "description": "This profile does not exist, or this person is not a customer of your store.",
+        "action": "Back to the list"
+      },
+      "unavailable": "Profile unavailable",
+      "since": "Customer since {date}",
+      "info": "Details",
+      "fullName": "Full name",
+      "phone": "Phone",
+      "email": "Email",
+      "city": "City",
+      "sinceLabel": "Customer since",
+      "status": "Status",
+      "notProvided": "Not provided",
+      "notProvidedCity": "Not provided",
+      "cityHint": "City of their last delivery",
+      "firstOrderHint": "Date of their first order",
+      "recordedHint": "Recorded by you",
+      "history": "Order history",
+      "seeAll": "View all",
+      "noOrders": {
+        "title": "No orders",
+        "description": "This customer has not ordered from your store yet."
+      },
+      "lastShown": "The last {count} orders are shown.",
+      "actions": "Actions",
+      "seeOrders": "View their orders",
+      "call": "Call",
+      "writeEmail": "Send an email",
+      "note": "Orders excluding cancellations. Total spent and average basket: delivered orders ({delivered}), in your store only.",
+      "sections": "Profile sections",
+      "overview": "Overview",
+      "ordersTab": "Orders",
+      "allOrders": "View all orders"
+    },
+    "create": {
+      "title": "Add a customer",
+      "description": "A customer you record yourself, for example after an in-store sale.",
+      "cancel": "Cancel",
+      "submit": "Add the customer",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "phone": "Phone",
+      "phoneHint": "A number without a country code is recorded in Burkina Faso (+226).",
+      "email": "Email",
+      "emailHint": "Optional if you entered a phone number. A welcome message is sent to them.",
+      "added": "{name} has been added to your customers.",
+      "validation": "Some details need to be corrected.",
+      "errors": {
+        "firstNameRequired": "Enter the first name.",
+        "lastNameRequired": "Enter the last name.",
+        "contactRequired": "Enter a phone number or an email.",
+        "phoneInvalid": "This number is not valid.",
+        "emailInvalid": "This email address is not valid."
+      }
+    }
+  }
+}

@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { useLocale, useTranslations } from "next-intl";
 import { Ban, Check, CircleAlert, PackageCheck, Truck, Undo2, type LucideIcon } from "lucide-react";
 import { Button, ConfirmDialog, Dialog, DialogClose, DialogContent, FormField, Input, Textarea } from "@/design-system";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { deliveryLabel, type DeliveryRow } from "../deliveries/contract";
 import { useDeliveryAction } from "../deliveries/hooks";
 import { describeAgencyFailure } from "../errors";
+import { agencyText } from "../i18n";
 import { useOneAtATime } from "../single-flight";
 import { AssignCourierDialog } from "./assign-courier-dialog";
 
@@ -31,58 +34,53 @@ interface StatusAction {
   icon: LucideIcon;
   /** What will happen, said before it does. */
   consequence: string;
-  done: string;
+  /** The toast once done, for one delivery. */
+  doneOne: (name: string) => string;
+  /** The toast once done, for a selection. */
+  doneMany: (count: number) => string;
   tone?: "danger";
   /** Asks why: the reason is kept in the notes of the delivery. */
   withReason?: boolean;
 }
 
+type StatusKey = "inTransit" | "delivered" | "deliveryFailed" | "pending";
+
 /** The status changes an agency makes by hand. `assigned` is not one: it comes with the choice of a courier. */
-const STATUS_ACTIONS: Record<string, StatusAction> = {
-  in_transit: {
-    label: "Marquer en livraison",
-    icon: Truck,
-    consequence: "Le livreur est parti vers le client avec le colis. La collecte est datée de maintenant.",
-    done: "en livraison",
-  },
-  delivered: {
-    label: "Marquer comme remise",
-    icon: PackageCheck,
-    consequence: "Vous confirmez que le colis a été remis au client. La livraison est terminée.",
-    done: "remise au client",
-  },
-  delivery_failed: {
-    label: "Déclarer un échec",
-    icon: CircleAlert,
-    consequence: "La tentative est enregistrée comme échouée. Vous pourrez relancer la livraison ou la confier à un autre livreur.",
-    done: "déclarée en échec",
-    tone: "danger",
-    withReason: true,
-  },
-  pending: {
-    label: "Remettre à assigner",
-    icon: Undo2,
-    consequence: "La livraison revient parmi celles qui attendent un livreur. Son livreur actuel en est déchargé.",
-    done: "remise à assigner",
-  },
+const STATUS_ACTIONS: Record<string, { key: StatusKey; icon: LucideIcon; tone?: "danger"; withReason?: boolean }> = {
+  in_transit: { key: "inTransit", icon: Truck },
+  delivered: { key: "delivered", icon: PackageCheck },
+  delivery_failed: { key: "deliveryFailed", icon: CircleAlert, tone: "danger", withReason: true },
+  pending: { key: "pending", icon: Undo2 },
 };
 
-export function statusActionOf(status: string): StatusAction | null {
-  return STATUS_ACTIONS[status] ?? null;
+export function statusActionOf(status: string, locale: string = DEFAULT_LOCALE): StatusAction | null {
+  const entry = STATUS_ACTIONS[status];
+  if (!entry) return null;
+  const t = agencyText(locale);
+  return {
+    label: t(`deliveryActions.status.${entry.key}.label`),
+    icon: entry.icon,
+    consequence: t(`deliveryActions.status.${entry.key}.consequence`),
+    doneOne: (name) => t(`deliveryActions.status.${entry.key}.doneOne`, { name }),
+    doneMany: (count) => t(`deliveryActions.status.${entry.key}.doneMany`, { count }),
+    tone: entry.tone,
+    withReason: entry.withReason,
+  };
 }
 
 /** The status changes to offer for a delivery, in the order the server allows them. */
-export function statusActionsFor(delivery: Pick<DeliveryRow, "nextStatuses">): { status: string; action: StatusAction }[] {
+export function statusActionsFor(delivery: Pick<DeliveryRow, "nextStatuses">, locale: string = DEFAULT_LOCALE): { status: string; action: StatusAction }[] {
   return delivery.nextStatuses.flatMap((status) => {
-    const action = statusActionOf(status);
+    const action = statusActionOf(status, locale);
     return action ? [{ status, action }] : [];
   });
 }
 
 /** How the choice of a courier is called for this delivery: a first choice, a change, or a new attempt. */
-export function assignLabelOf(delivery: Pick<DeliveryRow, "status" | "courier">): string {
-  if (delivery.status === "delivery_failed") return "Relancer";
-  return delivery.courier ? "Réassigner" : "Assigner";
+export function assignLabelOf(delivery: Pick<DeliveryRow, "status" | "courier">, locale: string = DEFAULT_LOCALE): string {
+  const t = agencyText(locale);
+  if (delivery.status === "delivery_failed") return t("deliveryActions.assign.retry");
+  return delivery.courier ? t("deliveryActions.assign.reassign") : t("deliveryActions.assign.assign");
 }
 
 const REASON_FORM = "delivery-reason-form";
@@ -93,6 +91,7 @@ const PRICE_FORM = "delivery-price-form";
  * one, so the field always starts empty.
  */
 function ReasonForm({ label, placeholder, hint, required, onSubmit }: { label: string; placeholder: string; hint?: string; required: boolean; onSubmit: (reason: string) => void }) {
+  const t = useTranslations("agency.deliveryActions");
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   return (
@@ -102,7 +101,7 @@ function ReasonForm({ label, placeholder, hint, required, onSubmit }: { label: s
       onSubmit={(event) => {
         event.preventDefault();
         const text = reason.trim();
-        if (required && text === "") setError("Indiquez le motif du refus : il est transmis à l'expéditeur.");
+        if (required && text === "") setError(t("refuse.reasonRequired"));
         else onSubmit(text);
       }}
     >
@@ -123,6 +122,7 @@ function ReasonForm({ label, placeholder, hint, required, onSubmit }: { label: s
 }
 
 function PriceForm({ francs, onSubmit }: { francs: number; onSubmit: (francs: number) => void }) {
+  const t = useTranslations("agency.deliveryActions");
   const [amount, setAmount] = useState(String(francs));
   const [error, setError] = useState<string | null>(null);
   return (
@@ -132,11 +132,11 @@ function PriceForm({ francs, onSubmit }: { francs: number; onSubmit: (francs: nu
       onSubmit={(event) => {
         event.preventDefault();
         const value = Number(amount.replace(/\s/g, "").replace(",", "."));
-        if (!Number.isFinite(value) || value <= 0) setError("Saisissez un montant supérieur à zéro.");
+        if (!Number.isFinite(value) || value <= 0) setError(t("price.invalid"));
         else onSubmit(value);
       }}
     >
-      <FormField label="Prix de la livraison" required error={error}>
+      <FormField label={t("price.label")} required error={error}>
         <Input
           inputMode="numeric"
           suffix="FCFA"
@@ -160,11 +160,14 @@ export interface DeliveryActionDialogsProps {
 }
 
 export function DeliveryActionDialogs({ intent, onClose, onDone }: DeliveryActionDialogsProps) {
+  const t = useTranslations("agency.deliveryActions");
+  const locale = useLocale();
   const action = useDeliveryAction();
 
   const delivery = intent?.delivery ?? null;
-  const name = deliveryLabel(delivery?.reference ?? null);
-  const statusAction = intent?.kind === "status" ? statusActionOf(intent.status) : null;
+  const name = deliveryLabel(delivery?.reference ?? null, locale);
+  const statusAction = intent?.kind === "status" ? statusActionOf(intent.status, locale) : null;
+  const statusDone = statusAction ? statusAction.doneOne(name) : t("updatedOne", { name });
   const refusing = intent?.kind === "refuse";
   const reasoned = refusing || (intent?.kind === "status" && Boolean(statusAction?.withReason));
 
@@ -176,7 +179,7 @@ export function DeliveryActionDialogs({ intent, onClose, onDone }: DeliveryActio
       toast.success(done);
       onDone?.(intent);
     } catch (error) {
-      toast.error(describeAgencyFailure(error).message);
+      toast.error(describeAgencyFailure(error, locale).message);
       throw error;
     }
   });
@@ -191,24 +194,24 @@ export function DeliveryActionDialogs({ intent, onClose, onDone }: DeliveryActio
       <ConfirmDialog
         open={intent?.kind === "accept"}
         onOpenChange={(open) => !open && onClose()}
-        title={`Accepter la livraison ${name} ?`}
-        description="Votre agence s'engage à la livrer. Vous pourrez ensuite lui assigner un livreur."
-        confirmLabel="Accepter la livraison"
+        title={t("accept.title", { name })}
+        description={t("accept.description")}
+        confirmLabel={t("accept.confirm")}
         confirmIcon={Check}
-        onConfirm={() => (delivery ? run({ type: "accept", id: delivery.id }, `Livraison ${name} acceptée.`) : undefined)}
+        onConfirm={() => (delivery ? run({ type: "accept", id: delivery.id }, t("accept.done", { name })) : undefined)}
       />
 
       <ConfirmDialog
         open={intent?.kind === "status" && statusAction !== null && !statusAction.withReason}
         onOpenChange={(open) => !open && onClose()}
-        title={`${statusAction?.label ?? "Changer le statut"} : livraison ${name} ?`}
+        title={t("statusConfirmTitle", { action: statusAction?.label ?? t("changeStatus"), name })}
         description={statusAction?.consequence ?? ""}
-        confirmLabel={statusAction?.label ?? "Confirmer"}
+        confirmLabel={statusAction?.label ?? t("confirm")}
         confirmIcon={statusAction?.icon}
         tone={statusAction?.tone === "danger" ? "danger" : "default"}
         onConfirm={() =>
           delivery && intent?.kind === "status"
-            ? run({ type: "status", id: delivery.id, status: intent.status }, `Livraison ${name} ${statusAction?.done ?? "mise à jour"}.`)
+            ? run({ type: "status", id: delivery.id, status: intent.status }, statusDone)
             : undefined
         }
       />
@@ -216,31 +219,29 @@ export function DeliveryActionDialogs({ intent, onClose, onDone }: DeliveryActio
       <Dialog open={reasoned} onOpenChange={(open) => !open && !action.isPending && onClose()}>
         <DialogContent
           size="sm"
-          title={refusing ? `Refuser la livraison ${name} ?` : `${statusAction?.label ?? ""} : livraison ${name}`}
-          description={
-            refusing ? "La demande retourne à l'expéditeur, qui devra choisir une autre agence. Cette décision ne se rattrape pas." : statusAction?.consequence
-          }
+          title={refusing ? t("refuse.title", { name }) : t("statusReasonTitle", { action: statusAction?.label ?? "", name })}
+          description={refusing ? t("refuse.description") : statusAction?.consequence}
           footer={
             <>
               <DialogClose asChild>
-                <Button disabled={action.isPending}>Annuler</Button>
+                <Button disabled={action.isPending}>{t("cancel")}</Button>
               </DialogClose>
               <Button type="submit" form={REASON_FORM} variant="destructive" icon={refusing ? Ban : statusAction?.icon} loading={action.isPending}>
-                {refusing ? "Refuser la livraison" : statusAction?.label}
+                {refusing ? t("refuse.confirm") : statusAction?.label}
               </Button>
             </>
           }
         >
           <ReasonForm
-            label={refusing ? "Motif du refus" : "Motif de l'échec"}
+            label={refusing ? t("refuse.reasonLabel") : t("failure.reasonLabel")}
             required={refusing}
-            hint={refusing ? undefined : "Facultatif. Il est conservé dans les notes de la livraison."}
-            placeholder={refusing ? "Zone non desservie, aucun livreur disponible…" : "Client absent, adresse introuvable…"}
+            hint={refusing ? undefined : t("failure.reasonHint")}
+            placeholder={refusing ? t("refuse.reasonPlaceholder") : t("failure.reasonPlaceholder")}
             onSubmit={(reason) => {
               if (!delivery || !intent) return;
-              if (intent.kind === "refuse") submit({ type: "refuse", id: delivery.id, reason }, `Livraison ${name} refusée.`);
+              if (intent.kind === "refuse") submit({ type: "refuse", id: delivery.id, reason }, t("refuse.done", { name }));
               else if (intent.kind === "status") {
-                submit({ type: "status", id: delivery.id, status: intent.status, memo: reason || undefined }, `Livraison ${name} ${statusAction?.done ?? "mise à jour"}.`);
+                submit({ type: "status", id: delivery.id, status: intent.status, memo: reason || undefined }, statusDone);
               }
             }}
           />
@@ -250,22 +251,22 @@ export function DeliveryActionDialogs({ intent, onClose, onDone }: DeliveryActio
       <Dialog open={intent?.kind === "price"} onOpenChange={(open) => !open && !action.isPending && onClose()}>
         <DialogContent
           size="sm"
-          title={`Prix de la livraison ${name}`}
-          description="Ce que le client paie pour la livraison. Le serveur refuse un montant trop éloigné du prix annoncé, et tout changement une fois la livraison payée."
+          title={t("price.title", { name })}
+          description={t("price.description")}
           footer={
             <>
               <DialogClose asChild>
-                <Button disabled={action.isPending}>Annuler</Button>
+                <Button disabled={action.isPending}>{t("cancel")}</Button>
               </DialogClose>
               <Button type="submit" form={PRICE_FORM} variant="primary" icon={Check} loading={action.isPending}>
-                Enregistrer le prix
+                {t("price.save")}
               </Button>
             </>
           }
         >
           <PriceForm
             francs={delivery?.feeFrancs ?? 0}
-            onSubmit={(francs) => delivery && submit({ type: "price", id: delivery.id, francs }, `Prix de la livraison ${name} mis à jour.`)}
+            onSubmit={(francs) => delivery && submit({ type: "price", id: delivery.id, francs }, t("price.done", { name }))}
           />
         </DialogContent>
       </Dialog>
@@ -273,16 +274,12 @@ export function DeliveryActionDialogs({ intent, onClose, onDone }: DeliveryActio
       <AssignCourierDialog
         open={intent?.kind === "assign"}
         onOpenChange={(open) => !open && onClose()}
-        title={`${delivery ? assignLabelOf(delivery) : "Assigner"} la livraison ${name}`}
-        description={
-          delivery?.courier
-            ? `Actuellement confiée à ${delivery.courier.name}. Les codes de collecte et de remise sont renouvelés pour le nouveau livreur.`
-            : "Le livreur choisi est prévenu et reçoit les codes de collecte et de remise."
-        }
+        title={t("assign.title", { action: delivery ? assignLabelOf(delivery, locale) : t("assign.assign"), name })}
+        description={delivery?.courier ? t("assign.currently", { courier: delivery.courier.name }) : t("assign.description")}
         currentCourierUserId={delivery?.status === "delivery_failed" ? null : (delivery?.courier?.userId ?? null)}
-        confirmLabel={delivery ? assignLabelOf(delivery) : "Assigner"}
+        confirmLabel={delivery ? assignLabelOf(delivery, locale) : t("assign.assign")}
         onAssign={(courier) =>
-          delivery ? run({ type: "assign", id: delivery.id, courierUserId: courier.userId }, `Livraison ${name} confiée à ${courier.name}.`) : undefined
+          delivery ? run({ type: "assign", id: delivery.id, courierUserId: courier.userId }, t("assign.done", { name, courier: courier.name })) : undefined
         }
       />
     </>

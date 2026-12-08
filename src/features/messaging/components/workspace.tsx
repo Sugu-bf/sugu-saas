@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { MessagesSquare } from "lucide-react";
 import { Button, EmptyState, ErrorState, Skeleton, cn } from "@/design-system";
 import { ApiError } from "@/lib/http/api-error";
@@ -68,6 +69,7 @@ function useVisibleViewport(target: React.RefObject<HTMLElement | null>) {
 const CARD = "md:overflow-hidden md:rounded-panel md:border md:border-border";
 
 export function MessagingWorkspace({ scope, viewerId, conversationId, couriers, useExtras }: MessagingWorkspaceProps) {
+  const t = useTranslations("messaging");
   const open = conversationId !== null;
 
   if (!scopeReady(scope)) {
@@ -98,7 +100,7 @@ export function MessagingWorkspace({ scope, viewerId, conversationId, couriers, 
       ) : (
         <NoThread>
           <div className={cn(CARD, "flex size-full items-center justify-center")}>
-            <EmptyState icon={MessagesSquare} title="Choisissez une conversation" description="Elle s'ouvre ici, à côté de la liste." />
+            <EmptyState icon={MessagesSquare} title={t("workspace.chooseTitle")} description={t("workspace.chooseDescription")} />
           </div>
         </NoThread>
       )}
@@ -128,6 +130,7 @@ export function Cover({ children }: { children: ReactNode }) {
 }
 
 function OpenConversation({ scope, viewerId, conversationId, useExtras }: { scope: MessagingScope; viewerId: string | null; conversationId: string; useExtras: MessagingWorkspaceProps["useExtras"] }) {
+  const t = useTranslations("messaging");
   const conversation = useConversation(scope, conversationId);
 
   if (conversation.isLoading) {
@@ -145,19 +148,19 @@ function OpenConversation({ scope, viewerId, conversationId, useExtras }: { scop
         {missing ? (
           <EmptyState
             icon={MessagesSquare}
-            title="Conversation introuvable"
-            description="Elle n'existe pas, ou vous n'y avez pas accès."
+            title={t("workspace.notFoundTitle")}
+            description={t("workspace.notFoundDescription")}
             action={
               <Button asChild>
-                <Link href={routeOf(scope.profile)}>Retour aux conversations</Link>
+                <Link href={routeOf(scope.profile)}>{t("thread.back")}</Link>
               </Button>
             }
           />
         ) : (
           <>
-            <ErrorState title="Impossible de charger la conversation" onRetry={() => void conversation.refetch()} retrying={conversation.isRefetching} />
+            <ErrorState title={t("workspace.loadError")} onRetry={() => void conversation.refetch()} retrying={conversation.isRefetching} />
             <Button asChild variant="quiet">
-              <Link href={routeOf(scope.profile)}>Retour aux conversations</Link>
+              <Link href={routeOf(scope.profile)}>{t("thread.back")}</Link>
             </Button>
           </>
         )}
@@ -182,8 +185,9 @@ function WithExtras({ scope, viewerId, conversation, useExtras }: { scope: Messa
 }
 
 function ThreadSkeleton() {
+  const t = useTranslations("messaging");
   return (
-    <div className="flex h-full flex-col bg-surface" aria-busy="true" aria-label="Chargement de la conversation">
+    <div className="flex h-full flex-col bg-surface" aria-busy="true" aria-label={t("workspace.loadingConversation")}>
       <div className="flex items-center gap-3 border-b border-border px-4 py-3">
         <Skeleton className="size-10 rounded-pill" />
         <Skeleton className="h-4 w-40" />
@@ -198,8 +202,9 @@ function ThreadSkeleton() {
 }
 
 function WorkspaceSkeleton() {
+  const t = useTranslations("messaging");
   return (
-    <div className="space-y-3" aria-busy="true" aria-label="Chargement de la messagerie">
+    <div className="space-y-3" aria-busy="true" aria-label={t("workspace.loadingWorkspace")}>
       <Skeleton className="h-8 w-48" />
       <Skeleton className="h-10 w-full" />
       {Array.from({ length: 5 }, (_, index) => (

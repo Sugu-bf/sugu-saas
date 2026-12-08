@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { User, Mail, Phone } from "lucide-react";
 import { Field, PillInput } from "@/components/shared/settings-ui";
 import type { CommercialFormData } from "../types/commercial.types";
@@ -9,18 +10,19 @@ interface StepOwnerInfoProps {
 }
 
 export default function StepOwnerInfo({ data, onChange, errors }: StepOwnerInfoProps) {
+  const t = useTranslations("commercial.owner");
   return (
     <div className="space-y-4 animate-fade-in">
       <div className="text-center mb-6">
-        <h2 className="text-lg font-bold text-gray-900 dark:text-white">Propriétaire de la Boutique</h2>
-        <p className="text-xs text-gray-500 dark:text-gray-400">Renseignez les coordonnées personnelles du vendeur. Il recevra ses accès par email.</p>
+        <h2 className="text-lg font-bold text-gray-900 dark:text-white">{t("title")}</h2>
+        <p className="text-xs text-gray-500 dark:text-gray-400">{t("subtitle")}</p>
       </div>
 
-      <Field label="Nom Complet du Vendeur" required hint="Nom et prénom du propriétaire">
+      <Field label={t("nameLabel")} required hint={t("nameHint")}>
         <PillInput
           value={data.owner_name}
           onChange={(v) => onChange("owner_name", v)}
-          placeholder="Ex: Alassane Sawadogo"
+          placeholder={t("namePlaceholder")}
           prefix={<User className="h-4 w-4" />}
           className={errors.owner_name ? "border-red-300 focus:border-red-500" : ""}
         />
@@ -29,12 +31,12 @@ export default function StepOwnerInfo({ data, onChange, errors }: StepOwnerInfoP
         )}
       </Field>
 
-      <Field label="Adresse Email du Vendeur" required hint="Sert d'identifiant de connexion pour le vendeur">
+      <Field label={t("emailLabel")} required hint={t("emailHint")}>
         <PillInput
           value={data.owner_email}
           onChange={(v) => onChange("owner_email", v)}
           type="email"
-          placeholder="Ex: alassane@example.com"
+          placeholder={t("emailPlaceholder")}
           prefix={<Mail className="h-4 w-4" />}
           className={errors.owner_email ? "border-red-300 focus:border-red-500" : ""}
         />
@@ -43,11 +45,11 @@ export default function StepOwnerInfo({ data, onChange, errors }: StepOwnerInfoP
         )}
       </Field>
 
-      <Field label="Numéro de Téléphone du Vendeur" required hint="Format international (ex: +22670998877)">
+      <Field label={t("phoneLabel")} required hint={t("phoneHint")}>
         <PillInput
           value={data.owner_phone}
           onChange={(v) => onChange("owner_phone", v)}
-          placeholder="Ex: +22670998877"
+          placeholder={t("phonePlaceholder")}
           prefix={<Phone className="h-4 w-4" />}
           className={errors.owner_phone ? "border-red-300 focus:border-red-500" : ""}
         />

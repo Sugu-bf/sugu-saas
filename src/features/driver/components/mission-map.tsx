@@ -1,4 +1,5 @@
 import { MapPin, Navigation, Store } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/design-system";
 import { StaticMap } from "@/features/agency/components/static-map";
 import type { MissionDetail } from "../missions/contract";
@@ -28,6 +29,8 @@ function Pin({ kind }: { kind: "pickup" | "dropoff" }) {
 }
 
 export function MissionMap({ mission }: { mission: MissionDetail }) {
+  const t = useTranslations("driver");
+  const locale = useLocale();
   const next = nextStopOf(mission);
   const { pickup, dropoff } = mission.positions;
   // Centred on where the courier goes next; the other place is drawn when it falls in the frame.
@@ -36,13 +39,16 @@ export function MissionMap({ mission }: { mission: MissionDetail }) {
 
   const centreKind: "pickup" | "dropoff" = centre === pickup ? "pickup" : "dropoff";
   const other = centreKind === "pickup" ? dropoff : pickup;
-  const caption = centreKind === "pickup" ? { title: mission.pickup.name ?? "Point de collecte", line: pickupLine(mission) } : { title: mission.recipient.name ?? "Destinataire", line: addressLine(mission) };
+  const caption =
+    centreKind === "pickup"
+      ? { title: mission.pickup.name ?? t("place.pickupPoint"), line: pickupLine(mission, t, locale) }
+      : { title: mission.recipient.name ?? t("place.recipient"), line: addressLine(mission, t) };
 
   return (
     <StaticMap
       lat={centre.lat}
       lng={centre.lng}
-      label={centreKind === "pickup" ? `Carte du point de collecte : ${caption.title}` : `Carte de l'adresse de livraison : ${caption.title}`}
+      label={centreKind === "pickup" ? t("map.pickup", { name: caption.title }) : t("map.dropoff", { name: caption.title })}
       marker={<Pin kind={centreKind} />}
       others={other ? [{ ...other, marker: <Pin kind={centreKind === "pickup" ? "dropoff" : "pickup"} /> }] : []}
       className="h-56 rounded-panel"
@@ -59,7 +65,7 @@ export function MissionMap({ mission }: { mission: MissionDetail }) {
           className="mt-2 inline-flex h-control items-center gap-1.5 rounded-button border border-border bg-surface px-3 text-label text-info-fg hover:bg-surface-subtle touch:h-touch"
         >
           <Navigation className="size-3.5" aria-hidden="true" />
-          Voir l&apos;itinéraire
+          {t("map.directions")}
         </a>
       )}
     </StaticMap>

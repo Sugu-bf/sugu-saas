@@ -1,1 +1,1679 @@
-{}
+{
+  "format": {
+    "dateAtTime": "{date} à {time}",
+    "justNow": "À l'instant",
+    "minutesAgo": "Il y a {count} min",
+    "hoursAgo": "Il y a {count} h",
+    "daysAgo": "Il y a {count} j",
+    "sinceLessThanMonth": "Depuis moins d'un mois",
+    "sinceMonths": "Depuis {count} mois",
+    "sinceYears": "{count, plural, one {Depuis # an} other {Depuis # ans}}",
+    "rate": "{value} %"
+  },
+  "errors": {
+    "notFound": "Cet élément est introuvable, ou n'appartient pas à votre agence.",
+    "conflict": "L'état de la livraison a changé. Actualisez la page avant de réessayer.",
+    "refused": "Cette action n'est pas possible dans l'état actuel de la livraison.",
+    "forbidden": "Cette action est réservée au responsable de l'agence."
+  },
+  "vehicles": {
+    "moto": "Moto",
+    "velo": "Vélo",
+    "voiture": "Voiture",
+    "tricycle": "Tricycle",
+    "foot": "À pied"
+  },
+  "documentTypes": {
+    "id_card": "Pièce d'identité",
+    "driver_license": "Permis de conduire",
+    "vehicle_registration": "Carte grise",
+    "insurance": "Assurance",
+    "other": "Autre document",
+    "fallback": "Document"
+  },
+  "deliveries": {
+    "noReference": "Sans numéro",
+    "meta": {
+      "listTitle": "Livraisons · Espace agence",
+      "listDescription": "Suivez, filtrez et assignez les courses de votre agence.",
+      "detailTitle": "Livraison · Espace agence",
+      "detailDescription": "Avancement, destinataire, livreur, paiement et notes d'une livraison.",
+      "newTitle": "Nouvelle course · Espace agence",
+      "newDescription": "Saisissez une livraison que votre agence prend en charge elle-même."
+    },
+    "error": {
+      "title": "Impossible de charger les livraisons",
+      "description": "Une erreur est survenue lors du chargement des données de livraison."
+    },
+    "loading": {
+      "list": "Chargement des livraisons…",
+      "kpis": "Chargement des indicateurs",
+      "form": "Chargement du formulaire…"
+    },
+    "title": "Livraisons",
+    "description": "Suivez, filtrez et assignez vos courses.",
+    "newDelivery": "Nouvelle course",
+    "groupsLabel": "Livraisons par situation",
+    "groups": {
+      "toAssign": {
+        "label": "À assigner",
+        "hint": "En attente d'un livreur"
+      },
+      "onTheWay": {
+        "label": "En cours",
+        "hint": "Chez un livreur ou en route"
+      },
+      "deliveredToday": {
+        "label": "Livrées aujourd'hui"
+      },
+      "failed": {
+        "label": "Échecs",
+        "hint": "Tentatives à relancer"
+      },
+      "late": {
+        "label": "En retard",
+        "hint": "Heure annoncée dépassée"
+      },
+      "yesterday": "Hier : {count}"
+    },
+    "awaiting": {
+      "title": "{count, plural, one {{formatted} demande attend votre décision} other {{formatted} demandes attendent votre décision}}",
+      "show": "Voir ces demandes",
+      "body": "Acceptez-les pour leur assigner un livreur, ou refusez-les : l'expéditeur choisira une autre agence."
+    },
+    "filters": {
+      "search": "N° de course, client, téléphone ou livreur",
+      "status": "Statut",
+      "allStatuses": "Tous les statuts",
+      "needsAction": "À traiter en priorité",
+      "createdAt": "Date de création",
+      "dates": {
+        "all": "Toutes les dates",
+        "today": "Aujourd'hui",
+        "yesterday": "Hier",
+        "week": "Cette semaine"
+      },
+      "priority": "Priorité",
+      "priorities": {
+        "all": "Toutes les priorités",
+        "urgent": "Urgentes",
+        "normal": "Normales",
+        "low": "Basses"
+      },
+      "zone": "Zone",
+      "allZones": "Toutes les zones",
+      "courier": "Livreur",
+      "allCouriers": "Tous les livreurs",
+      "advanced": "Filtres avancés",
+      "active": "actifs",
+      "reset": "Réinitialiser",
+      "showResults": "Voir les résultats"
+    },
+    "showAll": "Tout afficher",
+    "filtered": "La liste est filtrée.",
+    "columns": {
+      "number": "N°",
+      "client": "Client",
+      "noRecipient": "Destinataire non renseigné",
+      "address": "Adresse",
+      "status": "Statut",
+      "courier": "Livreur",
+      "payment": "Paiement",
+      "time": "Heure",
+      "amount": "Montant"
+    },
+    "table": {
+      "count": "{count, plural, one {{formatted} livraison} other {{formatted} livraisons}}",
+      "narrowed": "Courses correspondant à la recherche et aux filtres.",
+      "all": "Liste de toutes les courses de l'agence.",
+      "loadError": "Les livraisons n'ont pas pu être chargées",
+      "noMatch": "Aucune livraison ne correspond",
+      "noMatchHint": "Modifiez la recherche ou les filtres pour élargir les résultats.",
+      "empty": "Aucune livraison pour le moment",
+      "emptyHint": "Les demandes de la marketplace et les courses que vous créez apparaîtront ici.",
+      "rowLabel": "la livraison {name}",
+      "actions": "Actions",
+      "itemLabel": "livraisons"
+    },
+    "export": {
+      "all": "Exporter",
+      "selection": "Exporter la sélection",
+      "selectionDone": "Sélection exportée.",
+      "allDone": "Export des livraisons téléchargé.",
+      "failed": "Export impossible. {reason}"
+    },
+    "bulk": {
+      "noneChanged": "Aucune livraison n'a été modifiée.",
+      "updated": "{count, plural, one {# livraison : mise à jour.} other {# livraisons : mise à jour.}}",
+      "limit": "{count} livraisons au plus par action groupée.",
+      "assign": "Assigner",
+      "changeStatus": "Changer le statut",
+      "moveTo": "Passer la sélection à",
+      "assignTitle": "{count, plural, one {Assigner # livraison} other {Assigner # livraisons}}",
+      "assignDescription": "Le livreur choisi reçoit chaque livraison que l'agence a acceptée et qui n'est pas encore partie. Les autres vous sont signalées.",
+      "assigned": "{count, plural, one {# livraison confiée à {courier}.} other {# livraisons confiées à {courier}.}}",
+      "refusedTitle": "Certaines livraisons n'ont pas été modifiées",
+      "understood": "Compris",
+      "offPage": "Livraison hors de cette page"
+    },
+    "bits": {
+      "lateTitle": "En retard : l'heure annoncée au client est dépassée.",
+      "late": "En retard",
+      "lateHint": "L'heure annoncée au client est dépassée.",
+      "noRecipient": "Destinataire non renseigné",
+      "noAddress": "Adresse non renseignée",
+      "unassigned": "Non assigné"
+    }
+  },
+  "journey": {
+    "undated": "Date non enregistrée",
+    "theCourier": "Le livreur",
+    "theShop": "la boutique",
+    "headline": {
+      "toAccept": {
+        "title": "Demande à accepter",
+        "summary": "Cette demande attend votre décision : acceptez-la pour lui assigner un livreur, ou refusez-la."
+      },
+      "pending": {
+        "title": "Livreur à assigner",
+        "summary": "Aucun livreur n'est encore chargé de cette course."
+      },
+      "awaitingFeePayment": {
+        "title": "Frais de livraison attendus",
+        "summary": "Le client doit régler les frais de livraison avant le départ du livreur."
+      },
+      "assigned": {
+        "title": "Colis à ramasser",
+        "summary": "{courier} doit collecter le colis.",
+        "summaryFrom": "{courier} doit collecter le colis auprès de {shop}."
+      },
+      "pickedUp": {
+        "title": "Colis collecté",
+        "summary": "Le livreur a le colis et se met en route vers le client."
+      },
+      "inTransit": {
+        "title": "Colis en route",
+        "summary": "Le livreur est en cours de livraison."
+      },
+      "arrived": {
+        "title": "Livreur sur place",
+        "summary": "Le livreur est arrivé chez le client : la remise est en cours."
+      },
+      "delivered": {
+        "title": "Colis livré",
+        "summary": "Le colis a été remis au client."
+      },
+      "deliveryFailed": {
+        "title": "Livraison échouée",
+        "summary": "La tentative n'a pas abouti. Relancez la course, ou confiez-la à un autre livreur."
+      },
+      "returning": {
+        "title": "Retour vers le vendeur",
+        "summary": "Le colis refusé repart vers {shop}, qui confirmera sa réception."
+      },
+      "returned": {
+        "title": "Retourné au vendeur",
+        "summary": "Le vendeur a confirmé la réception du colis retourné. La livraison est close."
+      },
+      "canceled": {
+        "title": "Livraison annulée",
+        "summary": "La commande a été annulée : il n'y a plus rien à livrer."
+      }
+    },
+    "steps": {
+      "received": {
+        "manualTitle": "Course créée",
+        "manualSummary": "Saisie par votre agence.",
+        "title": "Demande reçue",
+        "summaryFrom": "Demande de livraison de {shop}.",
+        "summary": "Demande de livraison reçue de la marketplace."
+      },
+      "accepted": {
+        "title": "Acceptée par l'agence",
+        "upcoming": "En attente de votre décision.",
+        "done": "Votre agence s'est engagée à livrer ce colis."
+      },
+      "assigned": {
+        "title": "Livreur assigné",
+        "upcoming": "Aucun livreur pour le moment.",
+        "done": "Course confiée à {courier}."
+      },
+      "pickedUp": {
+        "title": "Colis collecté",
+        "upcoming": "En attente de la collecte.",
+        "doneFrom": "Colis récupéré auprès de {shop}.",
+        "done": "Colis récupéré chez l'expéditeur."
+      },
+      "inTransit": {
+        "title": "En livraison",
+        "upcoming": "Le livreur n'est pas encore parti.",
+        "arrived": "Le livreur est arrivé chez le client.",
+        "done": "Le colis est en route vers le client."
+      },
+      "delivered": {
+        "title": "Livrée",
+        "upcoming": "En attente de la remise au client.",
+        "done": "Colis remis au client."
+      },
+      "deliveryFailed": {
+        "title": "Livraison échouée",
+        "done": "La tentative de livraison n'a pas abouti."
+      },
+      "returning": {
+        "title": "Retour vers le vendeur",
+        "done": "Le colis repart vers la boutique."
+      },
+      "returned": {
+        "title": "Retourné au vendeur",
+        "upcoming": "En attente de la confirmation du vendeur.",
+        "done": "Le vendeur a reçu le colis retourné."
+      },
+      "canceled": {
+        "title": "Annulée",
+        "done": "La commande a été annulée."
+      }
+    },
+    "bannerLabel": "Avancement de la livraison",
+    "stepsLabel": "Étapes de la livraison",
+    "stepStatus": {
+      "done": " : terminée",
+      "current": " : en cours",
+      "upcoming": " : à venir"
+    }
+  },
+  "payment": {
+    "codLines": {
+      "deliveryFee": "Frais de livraison",
+      "products": "Produits"
+    },
+    "words": {
+      "paid": "payée",
+      "partial": "payée en partie",
+      "cod_pending": "à encaisser à la livraison",
+      "pending": "paiement en attente",
+      "unpaid": "non réglée",
+      "hold": "paiement en vérification",
+      "refunded": "remboursée",
+      "failed": "non payée",
+      "unknown": "paiement à confirmer"
+    },
+    "methods": {
+      "cash": "Espèces",
+      "cod": "Espèces à la livraison",
+      "mobileMoney": "Mobile Money",
+      "orangeMoney": "Orange Money",
+      "moovMoney": "Moov Money",
+      "wave": "Wave",
+      "card": "Carte bancaire",
+      "bankTransfer": "Virement",
+      "wallet": "Portefeuille Feredia"
+    },
+    "priority": {
+      "urgent": "Urgente",
+      "normal": "Normale",
+      "low": "Basse"
+    }
+  },
+  "courierForm": {
+    "steps": {
+      "identity": "Identité",
+      "vehicle": "Véhicule",
+      "access": "Pièces et accès"
+    },
+    "fields": {
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "phone": "Téléphone",
+      "email": "E-mail",
+      "dateOfBirth": "Date de naissance",
+      "gender": "Genre",
+      "quartier": "Quartier",
+      "address": "Adresse",
+      "emergencyContactName": "Personne à prévenir",
+      "emergencyContactPhone": "Téléphone de cette personne",
+      "vehicleType": "Type de véhicule",
+      "vehicleMake": "Marque et modèle",
+      "vehiclePlate": "Immatriculation",
+      "vehicleColor": "Couleur",
+      "vehicleYear": "Année",
+      "sendInvitation": "Invitation par e-mail"
+    },
+    "vehicleOptions": {
+      "moto": {
+        "label": "Moto",
+        "description": "Deux-roues motorisé."
+      },
+      "velo": {
+        "label": "Vélo",
+        "description": "Petits colis, courtes distances."
+      },
+      "tricycle": {
+        "label": "Tricycle",
+        "description": "Colis volumineux."
+      },
+      "voiture": {
+        "label": "Voiture",
+        "description": "Colis fragiles ou nombreux."
+      }
+    },
+    "errors": {
+      "firstNameShort": "Le prénom compte au moins 2 caractères.",
+      "lastNameShort": "Le nom compte au moins 2 caractères.",
+      "atMost": "{count} caractères au plus.",
+      "phoneRequired": "Indiquez son numéro : il s'en sert pour se connecter.",
+      "phoneShort": "Ce numéro est trop court.",
+      "emailInvalid": "Cette adresse e-mail n'est pas valide.",
+      "dateInvalid": "Cette date n'est pas valide.",
+      "tooYoung": "Un livreur doit avoir au moins 16 ans.",
+      "vehicleRequired": "Choisissez son véhicule.",
+      "yearInvalid": "Une année sur quatre chiffres, par exemple 2022.",
+      "invitationNeedsEmail": "Une invitation demande son adresse e-mail (étape Identité)."
+    },
+    "gender": {
+      "unspecified": "Non précisé",
+      "female": "Femme",
+      "male": "Homme"
+    },
+    "hints": {
+      "phone": "Avec l'indicatif, par exemple +226 70 12 34 56. Il s'en sert pour se connecter.",
+      "optional": "Facultatif.",
+      "dateOfBirth": "Facultatif. Un livreur a au moins 16 ans.",
+      "quartier": "Sa zone habituelle : elle sert de filtre dans la liste des livreurs.",
+      "emergencyContactName": "Facultatif. En cas d'accident.",
+      "vehicleMake": "Facultatif. Par exemple Yamaha YBR 125.",
+      "vehiclePlate": "Facultatif pour un vélo."
+    },
+    "edit": {
+      "title": "Modifier le livreur",
+      "backToList": "Retour aux livreurs",
+      "notFound": "Ce livreur est introuvable",
+      "loadFailed": "La fiche du livreur n'a pas pu être chargée",
+      "loading": "Chargement de la fiche du livreur…",
+      "saved": "Fiche du livreur enregistrée.",
+      "titleOf": "Modifier {name}",
+      "description": "Sa fiche : identité, coordonnées, véhicule. La pause, la suspension, ses pièces et son taux se gèrent depuis sa page.",
+      "backToProfile": "Retour à la fiche",
+      "identityPanel": "Identité et coordonnées",
+      "vehiclePanel": "Véhicule",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "metaTitle": "Modifier le livreur · Espace agence"
+    },
+    "create": {
+      "fileTooLarge": "Ce fichier dépasse 5 Mo.",
+      "fileFormats": "Formats acceptés : JPG, PNG ou PDF.",
+      "savedWithFailures": "{name} est enregistré, mais {count, plural, one {# pièce n'a pas pu être envoyée. Ajoutez-la} other {# pièces n'ont pas pu être envoyées. Ajoutez-les}} depuis sa fiche.",
+      "saved": "{name} est enregistré. Son compte est à vérifier.",
+      "title": "Nouveau livreur",
+      "description": "Créez son compte et rattachez-le à votre agence. Il pourra recevoir des courses une fois ses pièces validées.",
+      "backToList": "Retour aux livreurs",
+      "stepsLabel": "Étapes du nouveau livreur",
+      "identityTitle": "Identité",
+      "identityDescription": "Qui il est, et comment le joindre.",
+      "vehicleTitle": "Véhicule",
+      "vehicleDescription": "Ce avec quoi il livre.",
+      "documentsTitle": "Pièces justificatives",
+      "documentsDescription": "Facultatif ici : vous pourrez les ajouter depuis sa fiche. Photo ou PDF, 5 Mo au plus.",
+      "noDocuments": "Aucune pièce jointe pour le moment.",
+      "documentLegend": "Pièce {number}",
+      "documentType": "Type de pièce",
+      "documentNumber": "Numéro",
+      "expiresOn": "Expire le",
+      "removeDocument": "Retirer la pièce {number}",
+      "file": "Fichier",
+      "noFileHint": "Sans fichier, cette pièce n'est pas envoyée.",
+      "addDocument": "Joindre une pièce",
+      "accessTitle": "Accès",
+      "accessText": "Le livreur se connecte à l'application avec son numéro de téléphone et un code à usage unique : il n'a pas de mot de passe à retenir.",
+      "inviteLabel": "Lui envoyer aussi une invitation par e-mail",
+      "inviteNeedsEmail": "Indiquez son adresse e-mail à l'étape Identité pour pouvoir l'inviter.",
+      "inviteSentTo": "Un lien pour définir un mot de passe est envoyé à {email}.",
+      "toVerifyTitle": "Son compte sera « À vérifier »",
+      "toVerifyText": "Il ne reçoit aucune course tant que vous n'avez pas validé ses pièces depuis sa fiche.",
+      "submit": "Enregistrer le livreur",
+      "loading": "Chargement du formulaire…",
+      "metaTitle": "Nouveau livreur · Espace agence",
+      "metaDescription": "Créez le compte d'un livreur et rattachez-le à votre agence."
+    }
+  },
+  "invitation": {
+    "title": "Code de recrutement",
+    "description": "Un livreur le saisit à son inscription pour rejoindre votre agence.",
+    "copyFailed": "La copie n'a pas été possible. Affichez le code pour le recopier.",
+    "generated": "Nouveau code de recrutement généré.",
+    "generateFailed": "Le code n'a pas pu être généré. Réessayez dans un instant.",
+    "loadFailed": "Le code n'a pas pu être chargé.",
+    "none": "Votre agence n'a pas encore de code de recrutement.",
+    "generate": "Générer un code",
+    "hide": "Masquer le code",
+    "show": "Afficher le code",
+    "copyCode": "Copier le code",
+    "codeCopied": "Code copié.",
+    "linkCopied": "Lien d'inscription copié.",
+    "copyLink": "Copier le lien d'inscription",
+    "replace": "Remplacer le code",
+    "replaceTitle": "Remplacer le code de recrutement ?",
+    "replaceDescription": "L'ancien code et le lien qui le contient ne fonctionneront plus. Les livreurs déjà inscrits ne sont pas concernés."
+  },
+  "newDelivery": {
+    "title": "Nouvelle course",
+    "description": "Une livraison que votre agence saisit elle-même : elle n'a pas à être acceptée, et peut être confiée à un livreur tout de suite.",
+    "back": "Retour aux livraisons",
+    "stepsLabel": "Étapes de la nouvelle course",
+    "steps": {
+      "parcel": "Colis",
+      "addresses": "Adresses",
+      "courier": "Livreur et options",
+      "summary": "Récapitulatif"
+    },
+    "fields": {
+      "vendorName": "Expéditeur",
+      "itemsCount": "Nombre d'articles",
+      "orderTotal": "Valeur des articles",
+      "paymentStatus": "Paiement de la commande",
+      "paymentMethod": "Mode de paiement",
+      "orderNotes": "Consigne pour le livreur",
+      "pickupAddress": "Adresse de collecte",
+      "pickupPhone": "Téléphone de l'expéditeur",
+      "deliveryAddress": "Adresse de livraison",
+      "deliveryInstructions": "Point de repère",
+      "clientName": "Nom du destinataire",
+      "clientPhone": "Téléphone du destinataire",
+      "clientEmail": "E-mail du destinataire",
+      "courierUserId": "Livreur",
+      "priority": "Priorité",
+      "shippingAmount": "Prix de la livraison",
+      "deliveryDate": "Date de livraison",
+      "timeFrom": "Début du créneau",
+      "timeTo": "Fin du créneau"
+    },
+    "errors": {
+      "maxLength": "{max} caractères au plus.",
+      "vendorName": "Indiquez qui envoie le colis.",
+      "itemsCount": "Indiquez un nombre d'articles, au moins 1.",
+      "orderTotal": "Indiquez la valeur des articles ; 0 si le colis n'a pas de valeur marchande.",
+      "amount": "Saisissez un montant en chiffres.",
+      "max2000": "2 000 caractères au plus.",
+      "pickupAddress": "Indiquez où collecter le colis.",
+      "phoneShort": "Ce numéro est trop court.",
+      "deliveryAddress": "Indiquez où livrer le colis.",
+      "clientName": "Indiquez le nom du destinataire.",
+      "clientPhone": "Indiquez un numéro où joindre le destinataire.",
+      "email": "Cette adresse e-mail n'est pas valide.",
+      "timeFrom": "Heure au format 14:00.",
+      "timeTo": "Heure au format 16:00.",
+      "slotNeedsDate": "Un créneau demande une date de livraison.",
+      "slotOrder": "La fin du créneau doit suivre son début."
+    },
+    "shops": {
+      "heading": "Boutiques Feredia à ce nom",
+      "noAddress": "Adresse non renseignée par la boutique",
+      "takenAddressPhone": "Boutique Feredia : son adresse et son téléphone sont repris pour la collecte. Vous pourrez les corriger à l'étape suivante.",
+      "takenAddress": "Boutique Feredia : son adresse est reprise pour la collecte. Vous pourrez la corriger à l'étape suivante.",
+      "takenPhone": "Boutique Feredia : son téléphone est repris pour la collecte. Sa fiche ne donne pas d'adresse : vous la saisirez à l'étape suivante.",
+      "takenNothing": "Boutique Feredia : sa fiche ne donne ni adresse ni téléphone. Vous les saisirez à l'étape suivante."
+    },
+    "created": "Course {reference} créée.",
+    "optional": "Facultatif.",
+    "edit": "Modifier",
+    "submit": "Créer la course",
+    "parcel": {
+      "title": "Le colis",
+      "description": "Ce que le livreur va transporter, et qui l'envoie.",
+      "vendorHint": "Boutique, entreprise ou particulier qui confie le colis. Une boutique Feredia se retrouve par son nom.",
+      "orderTotalHint": "Ce que valent les articles transportés.",
+      "collectOnDelivery": "À encaisser à la livraison",
+      "collectOnDeliveryHint": "Le livreur doit collecter le paiement auprès du destinataire.",
+      "alreadyPaid": "Déjà payée",
+      "alreadyPaidHint": "Rien à encaisser pour les articles.",
+      "notesHint": "Facultatif. Fragile, à tenir droit, à remettre en main propre…"
+    },
+    "pickup": {
+      "title": "Collecte",
+      "description": "Où le livreur prend le colis.",
+      "phoneHint": "Facultatif. Pour que le livreur prévienne de son arrivée."
+    },
+    "dropoff": {
+      "title": "Livraison",
+      "description": "Où le colis doit être remis.",
+      "instructionsHint": "Facultatif. Ce qui aide à trouver : une enseigne, une couleur de portail, un étage."
+    },
+    "recipient": {
+      "title": "Destinataire",
+      "description": "La personne qui reçoit le colis."
+    },
+    "courier": {
+      "title": "Livreur",
+      "description": "Confiez la course maintenant, ou laissez-la parmi celles à assigner.",
+      "later": "Assigner plus tard",
+      "laterHint": "La course attendra un livreur dans la liste des livraisons."
+    },
+    "options": {
+      "title": "Options",
+      "urgent": "Urgente",
+      "urgentHint": "À livrer avant les autres.",
+      "normal": "Normale",
+      "low": "Basse",
+      "lowHint": "Peut attendre une tournée.",
+      "shippingHint": "Ce que le client paie pour la livraison. Facultatif : vous pourrez le fixer plus tard.",
+      "dateHint": "Le jour promis au client.",
+      "timeToHint": "Passée cette heure, la course est en retard."
+    },
+    "summary": {
+      "sender": "Expéditeur",
+      "items": "Articles",
+      "itemsCount": "{count, plural, one {# article} other {# articles}}",
+      "value": "Valeur des articles",
+      "payment": "Paiement",
+      "notes": "Consigne",
+      "addressesTitle": "Adresses et destinataire",
+      "courierLater": "À assigner plus tard",
+      "feeNotSet": "Non fixé",
+      "promised": "Livraison promise",
+      "noDate": "Aucune date"
+    }
+  },
+  "courierActions": {
+    "reason": "Motif",
+    "suspendReasonHint": "Facultatif. Il est conservé dans l'historique du compte.",
+    "suspendReasonPlaceholder": "Absences répétées, colis non remis…",
+    "rejectReasonHint": "Facultatif. Le livreur le lit dans son espace : dites-lui quelle pièce refaire.",
+    "rejectReasonPlaceholder": "Photo du permis floue, pièce expirée…",
+    "rejectDone": "Pièces de {name} refusées : son compte est suspendu.",
+    "suspendDone": "Compte de {name} suspendu.",
+    "pauseTitle": "Mettre {name} en pause ?",
+    "pauseDescription": "Plus aucune course ne lui sera proposée tant que la pause dure. Celles qu'il a déjà en main restent les siennes.",
+    "pause": "Mettre en pause",
+    "pauseDone": "{name} est en pause.",
+    "resumeTitle": "Reprendre l'activité de {name} ?",
+    "resumeDescription": "Des courses pourront de nouveau lui être confiées.",
+    "resume": "Reprendre l'activité",
+    "resumeDone": "{name} est de nouveau disponible.",
+    "activateTitle": "Réactiver le compte de {name} ?",
+    "activateDescription": "La suspension est levée : il peut de nouveau se connecter et recevoir des courses.",
+    "activate": "Réactiver le compte",
+    "activateDone": "Compte de {name} réactivé.",
+    "verifyTitle": "Valider les pièces de {name} ?",
+    "verifyDescription": "Vous confirmez avoir vérifié ses pièces justificatives. Son compte devient actif et il peut recevoir des courses.",
+    "verify": "Valider les pièces",
+    "verifyDone": "Pièces de {name} validées : son compte est actif.",
+    "rejectTitle": "Refuser les pièces de {name} ?",
+    "rejectDescription": "Ses pièces ne sont pas validées et son compte est suspendu. Il lit le motif dans son espace, transmet de nouveau ses pièces, et revient alors dans vos livreurs à vérifier.",
+    "reject": "Refuser les pièces",
+    "cancel": "Annuler",
+    "suspendTitle": "Suspendre le compte de {name} ?",
+    "suspendDescription": "Il ne peut plus recevoir de course tant que vous ne réactivez pas son compte. Ses livraisons passées et ses gains sont conservés.",
+    "suspend": "Suspendre le compte"
+  },
+  "pages": {
+    "dashboard": {
+      "title": "Tableau de bord · Espace agence",
+      "description": "La journée de votre agence : courses à assigner, en cours, livrées, en retard, et vos livreurs en activité.",
+      "error": {
+        "title": "Erreur de chargement",
+        "description": "Impossible de charger le dashboard. Veuillez réessayer."
+      }
+    },
+    "settings": {
+      "title": "Paramètres · Espace agence",
+      "description": "L'agence, votre compte, la flotte, les zones et tarifs, les paiements et la sécurité.",
+      "error": {
+        "title": "Impossible de charger les paramètres",
+        "description": "Une erreur est survenue lors du chargement des paramètres."
+      }
+    },
+    "statistics": {
+      "title": "Statistiques · Espace agence",
+      "description": "L'activité de livraison de votre agence sur 7, 30 ou 90 jours.",
+      "error": {
+        "title": "Erreur de chargement",
+        "description": "Impossible de charger les statistiques."
+      }
+    },
+    "cod": {
+      "title": "Remises COD · Espace agence",
+      "description": "Les espèces encaissées à la livraison que vos livreurs vous remettent : à confirmer ou à contester.",
+      "error": {
+        "title": "Impossible de charger les remises COD",
+        "description": "Une erreur est survenue lors du chargement des remises de vos livreurs."
+      }
+    },
+    "earnings": {
+      "title": "Finances de l'agence · Espace agence",
+      "description": "Solde disponible, retraits en cours et dernières opérations."
+    },
+    "earningsHistory": {
+      "title": "Historique · Espace agence",
+      "description": "Toutes les opérations de les finances de l'agence."
+    },
+    "earningsMethods": {
+      "title": "Méthodes de paiement · Espace agence",
+      "description": "Les comptes sur lesquels vous recevez vos retraits."
+    },
+    "earningsWithdraw": {
+      "title": "Demander un retrait · Espace agence",
+      "description": "Retirez vos fonds vers un compte mobile money ou bancaire."
+    },
+    "earningsWithdrawals": {
+      "title": "Demandes de retrait · Espace agence",
+      "description": "Vos demandes de retrait et leur suivi."
+    },
+    "messages": {
+      "title": "Conversations | Agence Feredia",
+      "description": "Les échanges de vos coursiers liés à vos livraisons, en lecture seule."
+    },
+    "conversation": {
+      "title": "Conversation | Agence Feredia",
+      "description": "Une conversation liée à l'une de vos livraisons, en lecture seule."
+    }
+  },
+  "common": {
+    "copied": "Copié dans le presse-papiers.",
+    "copyFailed": "La copie n'a pas été possible. Sélectionnez le texte pour le copier.",
+    "whatsapp": "Écrire à {name} sur WhatsApp"
+  },
+  "dashboard": {
+    "loading": "Chargement du tableau de bord…",
+    "loadingKpis": "Chargement des indicateurs",
+    "greeting": "Bonjour !",
+    "greetingNamed": "Bonjour, {name} !",
+    "description": "Voici un aperçu de vos opérations de livraison aujourd'hui.",
+    "newDelivery": "Nouvelle course",
+    "loadFailed": "Le tableau de bord n'a pas pu être chargé",
+    "exportDone": "Export des livraisons prioritaires téléchargé.",
+    "exportFailed": "Export impossible. {reason}",
+    "columns": {
+      "reference": "N°",
+      "status": "Statut",
+      "recipient": "Destinataire",
+      "recipientMissing": "Destinataire non renseigné",
+      "place": "Zone / Adresse",
+      "courier": "Livreur",
+      "amount": "Montant"
+    },
+    "kpis": {
+      "label": "Chiffres du jour",
+      "toAssign": "À assigner",
+      "toAssignHint": "En attente d'un livreur",
+      "onTheWay": "En cours",
+      "onTheWayHint": "Chez un livreur ou en route",
+      "deliveredToday": "Livrées aujourd'hui",
+      "deliveredTodayHint": "{count, plural, one {Sur {formatted} créée aujourd'hui} other {Sur {formatted} créées aujourd'hui}}",
+      "failed": "Échecs",
+      "failedHint": "Tentatives échouées aujourd'hui",
+      "revenue": "Revenus du jour",
+      "revenueHint": "{count, plural, one {Sur {formatted} livraison} other {Sur {formatted} livraisons}}"
+    },
+    "late": {
+      "title": "{count, plural, one {{formatted} livraison en retard} other {{formatted} livraisons en retard}}",
+      "action": "Voir les livraisons",
+      "body": "L'heure annoncée au client est dépassée. Vérifiez-les et réassignez-les si nécessaire."
+    },
+    "decisions": {
+      "title": "{count, plural, one {{formatted} demande attend votre décision} other {{formatted} demandes attendent votre décision}}",
+      "action": "Voir les demandes",
+      "body": "Acceptez-les pour leur assigner un livreur, ou refusez-les."
+    },
+    "priority": {
+      "title": "Livraisons prioritaires",
+      "descriptionTop": "Les {shown} plus pressantes, sur {total} : en retard, à accepter, à assigner ou en échec.",
+      "description": "En retard, à accepter, à assigner ou en échec : celles qui demandent une action.",
+      "export": "Exporter",
+      "seeAll": "Voir toutes",
+      "emptyTitle": "Aucune livraison ne demande d'action",
+      "emptyDescription": "Rien n'est en retard, à accepter, à assigner ni en échec.",
+      "actionColumn": "Action",
+      "follow": "Voir le suivi"
+    },
+    "activity": {
+      "title": "Activité du jour",
+      "description": "Livraisons terminées et tentatives échouées, heure par heure.",
+      "emptyTitle": "Rien de terminé pour le moment",
+      "emptyDescription": "Les livraisons remises et les tentatives échouées d'aujourd'hui apparaîtront ici."
+    },
+    "live": {
+      "title": "Suivi en direct",
+      "description": "Vos livreurs en course, puis ceux qui sont disponibles.",
+      "seeCouriers": "Voir les livreurs",
+      "waiting": "En attente d'une course",
+      "emptyTitle": "Aucun livreur en activité",
+      "emptyNoCouriers": "Ajoutez vos livreurs pour leur confier des courses.",
+      "emptyNoneActive": "Aucun de vos livreurs n'est en course ni disponible en ce moment.",
+      "newCourier": "Nouveau livreur"
+    },
+    "chart": {
+      "delivered": "Livraisons",
+      "failed": "Tentatives échouées",
+      "hour": "{hour} h",
+      "tick": "{hour}h",
+      "summary": "Aujourd'hui, de {from} à {to} : {delivered, plural, one {# livraison} other {# livraisons}} et {failed, plural, one {# tentative échouée} other {# tentatives échouées}}.",
+      "bar": "{hour} : {delivered} livrée(s), {failed} échec(s)",
+      "caption": "Livraisons et tentatives échouées d'aujourd'hui, par heure",
+      "hourColumn": "Heure"
+    }
+  },
+  "statistics": {
+    "title": "Statistiques",
+    "description": "Performance de votre activité de livraison",
+    "loading": "Chargement des statistiques…",
+    "unavailable": "Statistiques indisponibles",
+    "figuresLabel": "Chiffres de la période",
+    "deliveries": "{count, plural, one {{formatted} livraison} other {{formatted} livraisons}}",
+    "durationHours": "{hours} h {minutes}",
+    "durationMinutes": "{minutes} min",
+    "period": "<range>{span}</range> ({days} jours), comparé à la période précédente ({before}).",
+    "failures": {
+      "network": "La connexion a été interrompue. Vérifiez votre réseau, puis réessayez.",
+      "forbidden": "Votre compte n'a pas accès aux statistiques de cette agence.",
+      "throttled": "Trop de demandes en peu de temps. Patientez une minute, puis réessayez.",
+      "other": "Les statistiques n'ont pas pu être chargées. Réessayez dans un instant."
+    },
+    "states": {
+      "delivered": "Effectuées",
+      "inProgress": "En cours",
+      "pending": "En attente",
+      "failed": "Échouées"
+    },
+    "kpis": {
+      "created": "Livraisons créées",
+      "delivered": "Livraisons effectuées",
+      "inProgress": "En cours",
+      "failed": "Échouées",
+      "pending": "et {count} en attente",
+      "nonePending": "aucune en attente"
+    },
+    "note": {
+      "scope": "Livraisons confiées à votre agence et créées sur la période, selon leur état actuel.",
+      "successRate": "Taux de réussite : {rate} % des livraisons terminées.",
+      "noSuccessRate": "Aucune livraison terminée sur la période : pas de taux de réussite.",
+      "averageTime": "Délai moyen entre la collecte et la remise : {duration}, mesuré sur {deliveries}."
+    },
+    "emptyTitle": "Aucune livraison sur cette période",
+    "emptyDescription": "Les livraisons confiées à votre agence apparaissent ici. Essayez une période plus longue.",
+    "perDay": {
+      "title": "Livraisons par jour",
+      "hint": "Livraisons créées chaque jour · {span}",
+      "label": "Livraisons par jour, {span}",
+      "summary": "Livraisons du {span} : {created} créées, {delivered} effectuées, {failed} échouées.",
+      "created": "Créées",
+      "delivered": "Effectuées",
+      "failed": "Échouées"
+    },
+    "byStatus": {
+      "title": "Répartition par statut",
+      "hint": "État actuel des livraisons de la période",
+      "caption": "Livraisons par statut : {list}.",
+      "share": "{label} {percent} %",
+      "centerOne": "livraison",
+      "centerMany": "livraisons"
+    },
+    "couriers": {
+      "title": "Performance des coursiers",
+      "hint": "Livraisons effectuées sur la période",
+      "seeAll": "Voir tout",
+      "empty": "Aucun coursier n'a terminé de livraison sur cette période.",
+      "successRate": "{rate} % de réussite",
+      "noneFinished": "Aucune livraison terminée",
+      "failures": "{count, plural, one {{formatted} échec} other {{formatted} échecs}}",
+      "deliveries": "{count, plural, one {<strong>{formatted}</strong> livraison} other {<strong>{formatted}</strong> livraisons}}"
+    },
+    "reasons": {
+      "title": "Motifs d'échec",
+      "hint": "Motifs notés par les coursiers sur les livraisons échouées de la période",
+      "none": "{count, plural, one {Aucun motif n'a été noté pour cet échec.} other {Aucun motif n'a été noté pour ces {formatted} échecs.}}",
+      "value": "{deliveries} · {percent} %"
+    }
+  },
+  "deliveryActions": {
+    "status": {
+      "inTransit": {
+        "label": "Marquer en livraison",
+        "consequence": "Le livreur est parti vers le client avec le colis. La collecte est datée de maintenant.",
+        "doneOne": "Livraison {name} en livraison.",
+        "doneMany": "{count, plural, one {# livraison : en livraison.} other {# livraisons : en livraison.}}"
+      },
+      "delivered": {
+        "label": "Marquer comme remise",
+        "consequence": "Vous confirmez que le colis a été remis au client. La livraison est terminée.",
+        "doneOne": "Livraison {name} remise au client.",
+        "doneMany": "{count, plural, one {# livraison : remise au client.} other {# livraisons : remise au client.}}"
+      },
+      "deliveryFailed": {
+        "label": "Déclarer un échec",
+        "consequence": "La tentative est enregistrée comme échouée. Vous pourrez relancer la livraison ou la confier à un autre livreur.",
+        "doneOne": "Livraison {name} déclarée en échec.",
+        "doneMany": "{count, plural, one {# livraison : déclarée en échec.} other {# livraisons : déclarée en échec.}}"
+      },
+      "pending": {
+        "label": "Remettre à assigner",
+        "consequence": "La livraison revient parmi celles qui attendent un livreur. Son livreur actuel en est déchargé.",
+        "doneOne": "Livraison {name} remise à assigner.",
+        "doneMany": "{count, plural, one {# livraison : remise à assigner.} other {# livraisons : remise à assigner.}}"
+      }
+    },
+    "updatedOne": "Livraison {name} mise à jour.",
+    "updatedMany": "{count, plural, one {# livraison : mise à jour.} other {# livraisons : mise à jour.}}",
+    "changeStatus": "Changer le statut",
+    "confirm": "Confirmer",
+    "cancel": "Annuler",
+    "statusConfirmTitle": "{action} : livraison {name} ?",
+    "statusReasonTitle": "{action} : livraison {name}",
+    "accept": {
+      "title": "Accepter la livraison {name} ?",
+      "description": "Votre agence s'engage à la livrer. Vous pourrez ensuite lui assigner un livreur.",
+      "confirm": "Accepter la livraison",
+      "done": "Livraison {name} acceptée."
+    },
+    "refuse": {
+      "title": "Refuser la livraison {name} ?",
+      "description": "La demande retourne à l'expéditeur, qui devra choisir une autre agence. Cette décision ne se rattrape pas.",
+      "confirm": "Refuser la livraison",
+      "reasonLabel": "Motif du refus",
+      "reasonPlaceholder": "Zone non desservie, aucun livreur disponible…",
+      "reasonRequired": "Indiquez le motif du refus : il est transmis à l'expéditeur.",
+      "done": "Livraison {name} refusée."
+    },
+    "failure": {
+      "reasonLabel": "Motif de l'échec",
+      "reasonHint": "Facultatif. Il est conservé dans les notes de la livraison.",
+      "reasonPlaceholder": "Client absent, adresse introuvable…"
+    },
+    "price": {
+      "label": "Prix de la livraison",
+      "invalid": "Saisissez un montant supérieur à zéro.",
+      "title": "Prix de la livraison {name}",
+      "description": "Ce que le client paie pour la livraison. Le serveur refuse un montant trop éloigné du prix annoncé, et tout changement une fois la livraison payée.",
+      "save": "Enregistrer le prix",
+      "done": "Prix de la livraison {name} mis à jour."
+    },
+    "assign": {
+      "assign": "Assigner",
+      "reassign": "Réassigner",
+      "retry": "Relancer",
+      "title": "{action} la livraison {name}",
+      "currently": "Actuellement confiée à {courier}. Les codes de collecte et de remise sont renouvelés pour le nouveau livreur.",
+      "description": "Le livreur choisi est prévenu et reçoit les codes de collecte et de remise.",
+      "done": "Livraison {name} confiée à {courier}."
+    },
+    "row": {
+      "accept": "Accepter",
+      "follow": "Suivi",
+      "more": "Autres actions pour la livraison {name}",
+      "open": "Ouvrir la livraison",
+      "callCustomer": "Appeler le client",
+      "refuse": "Refuser la livraison"
+    }
+  },
+  "cod": {
+    "loading": "Chargement des remises…",
+    "title": "Remises COD",
+    "description": "Les espèces encaissées à la livraison que vos livreurs vous remettent. Confirmez chaque remise reçue, ou contestez-la en cas d'écart : Feredia l'encaisse ensuite.",
+    "noReference": "Remise sans référence",
+    "courierFallback": "Livreur",
+    "outstanding": "Espèces non encore encaissées par Feredia",
+    "outstandingHint": "Remises à vérifier, reçues ou contestées",
+    "roles": {
+      "title": "Qui fait quoi",
+      "body": "Votre agence confirme la réception des espèces remises par le livreur, ou conteste la remise. L'encaissement final est fait par l'équipe Feredia : il rend les commandes couvertes réglables."
+    },
+    "tabs": {
+      "all": "Toutes",
+      "label": "Remises par statut"
+    },
+    "caption": "Remises COD des livreurs",
+    "loadFailed": "Les remises n'ont pas pu être chargées",
+    "columns": {
+      "reference": "Référence",
+      "courier": "Livreur",
+      "status": "Statut",
+      "amount": "Montant",
+      "items": "Collectes",
+      "period": "Période",
+      "settled": "Encaissée le",
+      "actions": "Actions"
+    },
+    "orders": "{count, plural, one {{formatted} commande} other {{formatted} commandes}}",
+    "empty": {
+      "filteredTitle": "Aucune remise avec ce statut",
+      "title": "Aucune remise pour le moment",
+      "filteredDescription": "Choisissez un autre statut.",
+      "description": "Les espèces que vos livreurs encaissent à la livraison apparaîtront ici."
+    },
+    "moreActions": "Autres actions pour la remise {reference}",
+    "itemLabel": "remises",
+    "verify": {
+      "action": "Confirmer la réception",
+      "title": "Confirmer la réception de la remise {reference} ?",
+      "description": "{count, plural, one {Vous confirmez avoir reçu de {courier} les espèces de {formatted} commande. Ces espèces sont alors sous la responsabilité de votre agence jusqu'à leur encaissement par Feredia.} other {Vous confirmez avoir reçu de {courier} les espèces de {formatted} commandes. Ces espèces sont alors sous la responsabilité de votre agence jusqu'à leur encaissement par Feredia.}}",
+      "done": "Remise {reference} confirmée."
+    },
+    "dispute": {
+      "menu": "Contester",
+      "title": "Contester la remise {reference} ?",
+      "description": "La remise est signalée à l'équipe Feredia, qui examine l'écart avec vous et le livreur. Une remise contestée ne peut plus être confirmée.",
+      "cancel": "Annuler",
+      "submit": "Contester la remise",
+      "done": "Remise {reference} contestée.",
+      "required": "Indiquez ce qui ne va pas : le motif est transmis à l'équipe Feredia.",
+      "reason": "Motif de la contestation",
+      "placeholder": "Montant remis inférieur au total, espèces non reçues…"
+    }
+  },
+  "messagingScreen": {
+    "mission": "Mission",
+    "loading": "Chargement de la mission",
+    "loadFailed": "La fiche de cette livraison n'a pas pu être chargée.",
+    "noDelivery": "Cette conversation n'est rattachée à aucune livraison.",
+    "delivery": "Livraison",
+    "customer": "Client",
+    "courier": "Coursier",
+    "address": "Adresse",
+    "seeDelivery": "Voir la livraison",
+    "notProvided": "Non renseigné",
+    "missionActive": "Mission en cours",
+    "missionDone": "Mission terminée",
+    "deliveryLink": "Livraison {reference}"
+  },
+  "couriers": {
+    "meta": {
+      "title": "Livreurs · Espace agence",
+      "description": "Votre flotte de livreurs : disponibilité, performance, alertes et recrutement."
+    },
+    "pageError": {
+      "title": "Impossible de charger les coursiers",
+      "description": "Une erreur est survenue lors du chargement de la page coursiers."
+    },
+    "loading": {
+      "list": "Chargement des livreurs…",
+      "kpis": "Chargement des indicateurs"
+    },
+    "groups": {
+      "onDelivery": {
+        "label": "En livraison",
+        "hint": "Actuellement sur le terrain"
+      },
+      "available": {
+        "label": "Disponibles",
+        "hint": "En attente de courses"
+      },
+      "paused": {
+        "label": "En pause",
+        "hint": "Temporairement indisponibles"
+      },
+      "toVerify": {
+        "label": "À vérifier",
+        "hint": "Pièces à contrôler"
+      }
+    },
+    "allStatuses": "Tous les statuts",
+    "allZones": "Toutes les zones",
+    "columns": {
+      "name": "Livreur",
+      "phone": "Téléphone",
+      "status": "Statut",
+      "zone": "Zone",
+      "today": "Livraisons aujourd'hui",
+      "rate": "Taux de réussite",
+      "revenue": "Gains du jour",
+      "last": "Dernière activité"
+    },
+    "alerts": {
+      "title": "Alertes et suivi",
+      "nothing": "Rien à signaler.",
+      "andOthers": "{count, plural, one {et {formatted} autre.} other {et {formatted} autres.}}",
+      "expiresToday": "Expire aujourd'hui",
+      "expiresIn": "{count, plural, one {Expire dans # jour} other {Expire dans # jours}}",
+      "expiredSince": "{count, plural, one {Expiré depuis # jour} other {Expiré depuis # jours}}",
+      "loadFailed": "Les alertes n'ont pas pu être chargées.",
+      "managerOnly": "Les alertes sont réservées au responsable de l'agence.",
+      "documents": "Documents à renouveler",
+      "lowPerformance": "Performance faible",
+      "lowRateDetail": "{count, plural, other {Taux de réussite bas sur {formatted} livraisons}}",
+      "inactive": "Inactifs récemment",
+      "noDelivery": "Sans livraison",
+      "inactiveSince": "{count, plural, one {Depuis {formatted} jour} other {Depuis {formatted} jours}}",
+      "shortDocument": {
+        "id_card": "Identité",
+        "driver_license": "Permis",
+        "vehicle_registration": "Carte grise",
+        "insurance": "Assurance"
+      }
+    },
+    "exportDone": "Export des livreurs téléchargé.",
+    "exportFailed": "Export impossible. {reason}",
+    "title": "Livreurs",
+    "description": "Pilotez votre flotte, suivez la disponibilité et la performance.",
+    "newCourier": "Nouveau livreur",
+    "kpisLabel": "Livreurs par situation",
+    "active": "Actifs",
+    "outOf": "{count, plural, one {Sur {formatted} livreur} other {Sur {formatted} livreurs}}",
+    "searchLabel": "Nom, téléphone ou matricule",
+    "export": "Exporter",
+    "showAll": "Tout afficher",
+    "filtered": "La liste est filtrée.",
+    "listTitle": "Liste des livreurs",
+    "loadFailed": "Les livreurs n'ont pas pu être chargés",
+    "emptyFiltered": {
+      "title": "Aucun livreur ne correspond",
+      "description": "Modifiez la recherche ou les filtres pour élargir les résultats."
+    },
+    "empty": {
+      "title": "Aucun livreur pour le moment",
+      "description": "Ajoutez vos livreurs, ou partagez votre code de recrutement pour qu'ils s'inscrivent eux-mêmes."
+    },
+    "rowActions": "Actions",
+    "assignTo": "Confier une course à {name}",
+    "moreActions": "Autres actions pour {name}",
+    "openProfile": "Ouvrir la fiche",
+    "call": "Appeler",
+    "editProfile": "Modifier la fiche",
+    "verifyDocuments": "Vérifier les pièces",
+    "itemLabel": "livreurs",
+    "asideLabel": "Alertes et recrutement"
+  },
+  "deliveryDetail": {
+    "slip": {
+      "title": "Bon de livraison",
+      "agencyFallback": "Agence de livraison",
+      "createdOn": "Créée le {date}",
+      "sender": "Expéditeur",
+      "notProvided": "Non renseigné",
+      "recipient": "Destinataire",
+      "landmark": "Repère : {text}",
+      "parcel": "Colis",
+      "items": "{count, plural, one {# article} other {# articles}}",
+      "goodsValue": "Valeur des articles : {amount}",
+      "instructions": "Consigne : {text}",
+      "payment": "Paiement",
+      "codLinePaid": "{label} : {amount} (payé)",
+      "codLineDue": "{label} : {amount} (à régler)",
+      "due": "Reste à encaisser : {amount}",
+      "fee": "Prix de la livraison : {amount}",
+      "order": "Commande : {words}",
+      "courier": "Livreur",
+      "unassigned": "Non assigné",
+      "receivedBy": "Reçu par (nom et signature)"
+    },
+    "primary": {
+      "accept": "Accepter la livraison",
+      "retry": "Relancer la livraison",
+      "assign": "Assigner un livreur"
+    },
+    "expected": {
+      "late": "Heure annoncée dépassée",
+      "eta": "Arrivée prévue",
+      "slot": "Créneau prévu"
+    },
+    "title": "Livraison",
+    "titleOf": "Livraison {name}",
+    "back": "Retour aux livraisons",
+    "notFound": "Cette livraison est introuvable",
+    "loadFailed": "La livraison n'a pas pu être chargée",
+    "actions": {
+      "returnToVendor": "Retourner au vendeur",
+      "print": "Imprimer le bon",
+      "callCustomer": "Appeler le client",
+      "reassign": "Réassigner",
+      "openMap": "Ouvrir la carte",
+      "editPrice": "Modifier le prix",
+      "refuse": "Refuser la livraison"
+    },
+    "parcel": {
+      "title": "Informations du colis",
+      "number": "N° de livraison",
+      "copyNumber": "Copier le numéro de livraison",
+      "origin": "Origine",
+      "manual": "Saisie par votre agence",
+      "marketplace": "Marketplace Feredia",
+      "sender": "Expéditeur",
+      "content": "Contenu",
+      "quantity": "Quantité",
+      "items": "{count, plural, one {{formatted} article} other {{formatted} articles}}",
+      "goodsValue": "Valeur des articles",
+      "priority": "Priorité",
+      "instructions": "Consigne pour le livreur"
+    },
+    "note": {
+      "required": "Écrivez la note avant de l'enregistrer.",
+      "added": "Note ajoutée.",
+      "title": "Ajouter une note",
+      "description": "Sur la livraison {name}. Elle n'est pas montrée au client.",
+      "cancel": "Annuler",
+      "save": "Enregistrer la note",
+      "label": "Note",
+      "placeholder": "Le client préfère un appel avant le passage…"
+    },
+    "code": {
+      "reset": "Nouveau code de livraison envoyé au client.",
+      "lockedTitle": "Code de livraison bloqué après 3 essais",
+      "resetAction": "Réinitialiser le code",
+      "locked": "{attempts, plural, =0 {Le livreur a saisi un code erroné trop de fois : la remise du colis est bloquée.} other {Le livreur a saisi un code erroné # fois : la remise du colis est bloquée.}}",
+      "canReset": " Après vérification auprès du client, générez un nouveau code.",
+      "cannotReset": " Contactez le responsable de votre agence pour générer un nouveau code.",
+      "resetTitle": "Réinitialiser le code de la livraison {name} ?",
+      "resetDescription": "Un nouveau code de livraison est généré et envoyé au client. L'ancien code ne fonctionne plus, et le compteur d'essais repart de zéro."
+    },
+    "return": {
+      "done": "Livraison {name} : retour vers le vendeur lancé.",
+      "title": "Retourner la livraison {name} au vendeur ?",
+      "description": "Le colis refusé repart vers la boutique. Le vendeur est prévenu et confirme sa réception : la livraison ne pourra plus être relancée.",
+      "cancel": "Annuler",
+      "confirm": "Retourner au vendeur",
+      "reason": "Motif du retour",
+      "reasonHint": "Facultatif. Il est transmis au vendeur.",
+      "placeholder": "Colis refusé par le client, client injoignable…",
+      "inProgressTitle": "Retour vers le vendeur en cours",
+      "inProgress": "Le colis repart vers la boutique. La livraison sera close dès que le vendeur aura confirmé sa réception."
+    },
+    "codMixteHint": "Le client règle la livraison, puis les produits, en deux temps.",
+    "codMixte": "COD mixte",
+    "createdOn": "Créée le {date}",
+    "byAgency": "Par votre agence",
+    "requestFrom": "Demande de {shop}",
+    "requestMarketplace": "Demande de la marketplace",
+    "refusedTitle": "Livraison refusée par l'agence",
+    "lastPosition": "Voir la dernière position",
+    "client": {
+      "title": "Client destinataire",
+      "deliveries": "Ses livraisons",
+      "avatarFallback": "Client",
+      "noName": "Destinataire non renseigné",
+      "copyPhone": "Copier le téléphone du client",
+      "email": "E-mail",
+      "history": "Historique",
+      "historyValue": "{count, plural, one {{formatted} livraison avec votre agence} other {{formatted} livraisons avec votre agence}}"
+    },
+    "address": {
+      "title": "Adresse de livraison",
+      "route": "Itinéraire",
+      "none": "L'adresse de livraison n'est pas renseignée.",
+      "landmark": "Point de repère",
+      "pickup": "Collecte"
+    },
+    "courier": {
+      "title": "Livreur assigné",
+      "copyPhone": "Copier le téléphone du livreur",
+      "figures": "Le livreur en chiffres",
+      "vehicle": "Véhicule : ",
+      "notProvided": "Non renseigné",
+      "noDeliveries": "Livraisons : —",
+      "deliveries": "{count, plural, one {{formatted} livraison} other {{formatted} livraisons}}",
+      "noRate": "Pas encore de taux",
+      "rate": "Réussite {rate}",
+      "rating": "Note : ",
+      "reviews": "{count, plural, one {{formatted} avis} other {{formatted} avis}}",
+      "noReviews": "Aucun avis",
+      "acceptFirst": "Acceptez la livraison pour pouvoir lui assigner un livreur.",
+      "none": "Aucun livreur n'est encore assigné à cette livraison."
+    },
+    "tracking": {
+      "title": "Suivi de livraison",
+      "seeMap": "Voir sur la carte",
+      "distance": "Le livreur est à {distance} km du client",
+      "lastKnown": "Dernière position connue du livreur",
+      "unavailable": "Le suivi de cette livraison n'est pas disponible."
+    },
+    "payment": {
+      "title": "Informations de paiement",
+      "paid": "Payé",
+      "due": "À régler",
+      "alreadyPaid": "Montant déjà payé",
+      "left": "Reste à encaisser",
+      "status": "Statut",
+      "fee": "Prix de la livraison",
+      "goodsValue": "Valeur des articles",
+      "orderTotal": "Total de la commande",
+      "method": "Mode de paiement",
+      "methodLine": "Mode de paiement : {method}"
+    },
+    "notes": {
+      "title": "Notes internes",
+      "add": "Ajouter une note",
+      "empty": "Aucune note. Les notes ne sont vues que par votre agence et ses livreurs."
+    },
+    "loading": "Chargement de la livraison…"
+  },
+  "settings": {
+    "logo": {
+      "network": "La connexion a été interrompue. Réessayez.",
+      "forbidden": "Seul le propriétaire de l'agence peut changer son logo.",
+      "refused": "Cette image n'est pas acceptée (JPG, PNG ou WebP, 2 Mo au plus).",
+      "throttled": "Trop d'envois en peu de temps. Patientez une minute.",
+      "failed": "Le logo n'a pas pu être enregistré. Réessayez."
+    },
+    "unknownDevice": "Appareil inconnu",
+    "description": "Gérez les paramètres de votre agence",
+    "sections": {
+      "agency": "Mon agence",
+      "account": "Mon compte",
+      "vehicles": "Véhicules & Flotte",
+      "zones": "Zones de couverture",
+      "payments": "Paiements",
+      "notifications": "Notifications",
+      "security": "Sécurité",
+      "subscription": "Mon abonnement"
+    },
+    "noAgency": {
+      "title": "Agence introuvable",
+      "description": "Votre compte n'est rattaché à aucune agence."
+    },
+    "unavailable": "Paramètres indisponibles",
+    "save": "Enregistrer",
+    "identity": {
+      "nameRequired": "Indiquez le nom de l'agence.",
+      "emailInvalid": "Cette adresse e-mail n'est pas valide.",
+      "phoneInvalid": "Ce numéro n'est pas valide.",
+      "saved": "Informations de l'agence enregistrées.",
+      "title": "Mon agence",
+      "description": "Informations générales de votre agence de livraison",
+      "lockedTitle": "Le nom, l'immatriculation et le logo sont réservés au propriétaire",
+      "lockedBody": "Vous pouvez modifier la description, les coordonnées et l'adresse de l'agence.",
+      "logo": "Logo de l'agence",
+      "logoHint": "PNG, JPG (max. 2 Mo)",
+      "logoButton": "Changer le logo",
+      "logoLocked": "Seul le propriétaire peut changer le logo.",
+      "logoSaved": "Logo enregistré.",
+      "name": "Nom de l'agence",
+      "descriptionField": "Description",
+      "phone": "Téléphone",
+      "email": "Email",
+      "addressGroup": "Adresse",
+      "address": "Adresse",
+      "quartier": "Quartier",
+      "city": "Ville",
+      "zones": "Zones d'intervention principales",
+      "zonesHint": "Les zones où vous livrez, avec leur tarif, se règlent dans Zones de couverture.",
+      "zonesFailed": "Les zones n'ont pas pu être chargées.",
+      "addZone": "Ajouter une zone",
+      "manageZones": "Gérer les zones",
+      "registration": "Immatriculation",
+      "rccm": "Numéro RCCM",
+      "rccmHint": "Registre du commerce de l'agence, s'il lui a été attribué."
+    },
+    "account": {
+      "title": "Mon compte",
+      "unavailable": "Compte indisponible",
+      "owner": "Propriétaire",
+      "manager": "Gérant",
+      "firstNameRequired": "Indiquez votre prénom.",
+      "lastNameRequired": "Indiquez votre nom.",
+      "saved": "Votre nom a été enregistré.",
+      "description": "Votre compte personnel, distinct de l'agence.",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "loginEmail": "E-mail de connexion",
+      "loginPhone": "Téléphone de connexion",
+      "loginHint": "Il sert à vous connecter : il ne se modifie pas ici.",
+      "role": "Rôle dans l'agence"
+    },
+    "fleet": {
+      "types": {
+        "moto": "Motos",
+        "velo": "Vélos",
+        "voiture": "Voitures",
+        "tricycle": "Tricycles",
+        "a_pied": "À pied",
+        "autre": "Non renseigné"
+      },
+      "title": "Véhicules & Flotte",
+      "description": "Les véhicules de vos livreurs, tels qu'ils sont enregistrés.",
+      "seeCouriers": "Voir les coursiers",
+      "emptyTitle": "Aucun coursier",
+      "emptyDescription": "Les véhicules apparaissent ici quand vos coursiers sont inscrits.",
+      "couriers": "Coursiers",
+      "ready": "Prêts à livrer",
+      "readyCount": "{count, plural, one {# prêt} other {# prêts}}",
+      "note": "Le véhicule d'un coursier se modifie sur sa fiche. « Prêt à livrer » : coursier actif, documents validés, non suspendu."
+    },
+    "payments": {
+      "title": "Paiements",
+      "description": "Les comptes sur lesquels l'agence reçoit ses retraits.",
+      "ownerOnlyTitle": "Réservé au propriétaire de l'agence",
+      "ownerOnly": "Les moyens de retrait et les versements de l'agence ne sont visibles et modifiables que par son propriétaire.",
+      "methodsTitle": "Méthodes de retrait",
+      "methodsDescription": "Les fonds de l'agence sont versés sur le compte ci-dessous, quand vous en faites la demande.",
+      "methodsUnavailable": "Méthodes indisponibles",
+      "primary": "Principal",
+      "edit": "Modifier",
+      "addMethod": "Ajouter un moyen de retrait",
+      "payoutTitle": "Paramètres de versement",
+      "frequency": "Fréquence de versement",
+      "frequencyHint": "Vous demandez chaque retrait depuis les finances de l'agence.",
+      "onDemand": "À la demande",
+      "minimum": "Montant minimum",
+      "minimumHint": "Fixé par Feredia pour chaque retrait.",
+      "minimumUnavailable": "Indisponible pour le moment",
+      "onRequestTitle": "Les versements sont faits à votre demande",
+      "onRequest": "La part de l'agence rejoint son solde 72 heures après la remise du colis. Vous demandez ensuite un retrait depuis <link>les finances de l'agence</link>. Aucun virement automatique n'est programmé."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "description": "Ce que Feredia vous envoie, et par quel moyen.",
+      "newDelivery": "Nouvelle demande de livraison",
+      "newDeliveryDescription": "Une boutique vous confie un colis : notification dans l'application Feredia Partenaires et dans votre espace.",
+      "newDeliveryNote": "Indispensable au traitement des livraisons.",
+      "newMessage": "Nouveau message",
+      "newMessageDescription": "Un message arrive dans une conversation que vous supervisez : notification dans l'application et dans votre espace.",
+      "newMessageNote": "Envoyé à chaque message.",
+      "channelsTitle": "Pas d'envoi par e-mail, SMS ou WhatsApp",
+      "channels": "Les notifications d'agence passent par l'application Feredia Partenaires et par votre espace. Aucun autre canal n'est utilisé, il n'y a donc rien à régler ici pour le moment."
+    },
+    "subscription": {
+      "title": "Mon abonnement",
+      "description": "L'offre Feredia Partenaires de votre agence.",
+      "standard": "Offre standard",
+      "standardDescription": "Toutes les fonctions de l'espace agence sont incluses. Feredia prélève sa commission sur chaque livraison.",
+      "active": "Active",
+      "noPaidTitle": "Pas d'abonnement payant pour le moment",
+      "noPaid": "Aucune offre payante n'est proposée aux agences : aucun renouvellement ni facture d'abonnement. Vous serez informé avant toute nouvelle offre."
+    },
+    "zones": {
+      "delays": {
+        "sameDay": "Le jour même",
+        "h24": "24 h",
+        "d1to2": "1–2 jours",
+        "d2to3": "2–3 jours",
+        "d3to5": "3–5 jours"
+      },
+      "closed": "Fermée par Feredia",
+      "active": "Actif",
+      "paused": "En pause",
+      "pausedDone": "{name} : mise en pause.",
+      "resumedDone": "{name} : de nouveau proposée.",
+      "notServed": "Votre agence ne dessert plus cette zone. La liste a été actualisée.",
+      "actionsFor": "Actions pour {name}",
+      "edit": "Modifier le tarif ou le délai",
+      "pause": "Mettre en pause",
+      "resume": "Proposer à nouveau",
+      "remove": "Retirer la zone",
+      "title": "Zones de couverture",
+      "description": "Définissez les zones où votre agence effectue des livraisons.",
+      "add": "Ajouter une zone",
+      "unavailable": "Zones indisponibles",
+      "emptyTitle": "Aucune zone",
+      "emptyDescription": "Ajoutez la première zone où vous livrez : elle sera proposée au paiement.",
+      "caption": "Zones desservies, tarifs et délais",
+      "zone": "Zone",
+      "rate": "Tarif (FCFA)",
+      "delay": "Délai estimé",
+      "status": "Statut",
+      "actions": "Actions",
+      "noDelay": "délai non précisé",
+      "checkoutTitle": "Ces tarifs sont ceux du paiement",
+      "checkout": "Le client qui choisit votre agence paie le tarif de sa zone, tel qu'il est affiché ici. Une zone en pause n'est plus proposée par votre agence.",
+      "removeTitle": "Retirer {name} ?",
+      "theZone": "la zone",
+      "removeDescription": "Votre agence ne sera plus proposée pour cette zone au paiement. Les livraisons déjà commandées ne changent pas.",
+      "removed": "{name} retirée.",
+      "alreadyGone": "Votre agence ne dessert déjà plus cette zone.",
+      "mapEmpty": "Vos zones apparaîtront ici.",
+      "mapNoPosition": "La position de vos zones n'est pas connue : elles ne peuvent pas être placées sur la carte.",
+      "mapLabel": "Carte des zones : {names}",
+      "approximate": "Position approximative de chaque localité",
+      "withoutPosition": "{count, plural, one { · # zone sans position connue} other { · # zones sans position connue}}",
+      "nameRequired": "Indiquez le nom de la zone (ville, commune ou quartier).",
+      "rateInteger": "Le tarif est un montant entier en FCFA, sans centimes.",
+      "rateMin": "Le tarif doit être d'au moins 1 FCFA : 0 serait proposé comme une livraison gratuite.",
+      "rateMax": "Le tarif ne peut pas dépasser {amount}.",
+      "delayRequired": "Indiquez le délai annoncé au client.",
+      "updated": "{name} mise à jour.",
+      "added": "{name} ajoutée.",
+      "editTitle": "Modifier {name}",
+      "addTitle": "Ajouter une zone",
+      "editDescription": "Le nouveau tarif s'applique aux prochaines commandes.",
+      "addDescription": "La zone sera proposée au paiement dès son ajout, au tarif indiqué.",
+      "zoneHint": "Choisissez une zone existante ou saisissez-en une nouvelle.",
+      "rateField": "Tarif",
+      "offer": "Proposer cette zone au paiement",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "addConfirm": "Ajouter la zone"
+    }
+  },
+  "courierProfile": {
+    "meta": {
+      "title": "Livreur · Espace agence",
+      "description": "La fiche d'un livreur : sa course en main, sa position, son véhicule, ses gains et ses pièces."
+    },
+    "pageError": {
+      "title": "Impossible de charger le coursier",
+      "description": "Une erreur est survenue lors du chargement du profil du coursier."
+    },
+    "events": {
+      "assigned": "Course assignée",
+      "picked_up": "Colis récupéré",
+      "in_transit": "En cours de livraison",
+      "arrived": "Arrivé chez le client",
+      "delivered": "Livraison réussie",
+      "delivery_failed": "Tentative échouée",
+      "returning": "Retour vers le vendeur",
+      "returned": "Retourné au vendeur",
+      "canceled": "Livraison annulée",
+      "incident": "Incident signalé",
+      "proof_submitted": "Preuve de remise envoyée",
+      "note": "Note ajoutée",
+      "fallback": "Mise à jour de la course"
+    },
+    "day": {
+      "title": "Activité du jour",
+      "empty": "Rien d'enregistré aujourd'hui pour ce livreur.",
+      "noReference": "Course sans numéro",
+      "collapse": "Réduire",
+      "showAll": "Voir toute la journée ({count})"
+    },
+    "expiry": {
+      "expired": "Expirée le {date}",
+      "expires": "Expire le {date}",
+      "valid": "Valable jusqu'au {date}"
+    },
+    "document": {
+      "fileRequired": "Choisissez le fichier de la pièce.",
+      "fileTooLarge": "Le fichier dépasse 5 Mo.",
+      "fileFormat": "Formats acceptés : JPG, PNG ou PDF.",
+      "added": "Pièce ajoutée. Elle attend votre vérification.",
+      "title": "Ajouter une pièce",
+      "description": "Au dossier de {name}. Photo ou PDF, 5 Mo au plus.",
+      "cancel": "Annuler",
+      "submit": "Ajouter la pièce",
+      "type": "Type de pièce",
+      "number": "Numéro de la pièce",
+      "expiresOn": "Date d'expiration",
+      "file": "Fichier",
+      "fileHint": "JPG, PNG ou PDF."
+    },
+    "commission": {
+      "reset": "{name} revient au taux de l'agence.",
+      "set": "Part de {name} fixée à {rate}.",
+      "invalid": "Saisissez un pourcentage entre 0 et 100.",
+      "title": "Part de {name}",
+      "description": "Ce qui lui revient sur le prix de chaque livraison qu'il termine ; le reste revient à l'agence. Les livraisons déjà terminées gardent le taux du jour de leur remise.",
+      "backToAgency": "Revenir au taux de l'agence",
+      "save": "Enregistrer",
+      "label": "Part du livreur"
+    },
+    "columns": {
+      "number": "N°",
+      "client": "Client",
+      "address": "Adresse",
+      "amount": "Montant",
+      "status": "Statut",
+      "date": "Date"
+    },
+    "title": "Livreur",
+    "back": "Retour aux livreurs",
+    "notFound": "Ce livreur est introuvable",
+    "loadFailed": "La fiche du livreur n'a pas pu être chargée",
+    "actions": {
+      "assign": "Confier une course",
+      "verify": "Valider les pièces",
+      "activate": "Réactiver le compte",
+      "resume": "Reprendre l'activité",
+      "call": "Appeler",
+      "whatsapp": "WhatsApp",
+      "history": "Historique complet",
+      "edit": "Modifier la fiche",
+      "pause": "Mettre en pause",
+      "suspend": "Suspendre le compte"
+    },
+    "personal": {
+      "title": "Informations personnelles",
+      "edit": "Modifier",
+      "name": "Nom complet",
+      "phone": "Téléphone",
+      "notProvided": "Non renseigné",
+      "notProvidedF": "Non renseignée",
+      "email": "E-mail",
+      "joined": "Inscrit le",
+      "address": "Adresse",
+      "identity": "Pièce d'identité",
+      "identitySent": "Transmise",
+      "identityMissing": "Non transmise",
+      "emergency": "Contact d'urgence"
+    },
+    "vehicle": {
+      "title": "Véhicule",
+      "type": "Type",
+      "make": "Marque et modèle",
+      "color": "Couleur",
+      "plate": "Immatriculation",
+      "year": "Année",
+      "none": "Véhicule non renseigné"
+    },
+    "header": {
+      "employeeId": "Matricule <value>{id}</value>",
+      "kycVerified": "Pièces validées",
+      "kycPending": "Pièces à vérifier",
+      "suspended": "Compte suspendu",
+      "active": "Compte actif",
+      "notActivated": "Compte non activé",
+      "paused": "Compte en pause"
+    },
+    "noActivity": {
+      "title": "Activité indisponible",
+      "body": "Le détail de l'activité de ce livreur n'a pas été transmis. Sa fiche et ses pièces restent consultables."
+    },
+    "kpis": {
+      "label": "Chiffres du livreur",
+      "deliveries": "Livraisons",
+      "thisMonth": "{value} ce mois-ci",
+      "success": "Taux de succès",
+      "noDeliveryYet": "Pas encore de livraison",
+      "completed": "{count, plural, one {{formatted} livraison réussie} other {{formatted} livraisons réussies}}",
+      "averageTime": "Temps moyen",
+      "averageHint": "De la collecte à la remise, sur 90 jours",
+      "revenue": "Revenus générés"
+    },
+    "mission": {
+      "title": "Mission actuelle",
+      "see": "Voir la course",
+      "client": "Client",
+      "address": "Adresse de livraison",
+      "eta": "Arrivée prévue",
+      "availableEmpty": "Aucune course en main : ce livreur est disponible.",
+      "empty": "Aucune course en main."
+    },
+    "position": {
+      "title": "Dernière position",
+      "openMap": "Ouvrir la carte",
+      "mapLabel": "Carte : dernière position connue de {name}",
+      "sent": "Position transmise",
+      "none": "Le téléphone de ce livreur n'a transmis aucune position."
+    },
+    "zone": {
+      "title": "Zone et rythme",
+      "main": "Zone principale",
+      "branch": "Antenne",
+      "hours": "Heures d'activité",
+      "hoursRange": "{from} h – {to} h",
+      "activeDays": "Jours actifs",
+      "daysLabel": "Jours de la semaine où il a livré",
+      "dayActive": " : actif",
+      "dayInactive": " : inactif",
+      "observed": "{count, plural, one {Constaté sur sa seule livraison des {days} derniers jours.} other {Constaté sur ses {formatted} livraisons des {days} derniers jours.}}",
+      "none": "Aucune livraison terminée sur les 30 derniers jours."
+    },
+    "weekdays": {
+      "mon": "Lun",
+      "tue": "Mar",
+      "wed": "Mer",
+      "thu": "Jeu",
+      "fri": "Ven",
+      "sat": "Sam",
+      "sun": "Dim"
+    },
+    "earnings": {
+      "title": "Gains du mois",
+      "editRate": "Modifier le taux",
+      "delivered": "Courses livrées",
+      "agencyShare": "Part de l'agence",
+      "courierShare": "Part du livreur",
+      "lastMonth": "Mois dernier",
+      "ownRate": "Taux propre à ce livreur.",
+      "defaultRate": "Taux par défaut de l'agence.",
+      "rateNote": "Chaque livraison terminée garde le taux du jour de sa remise.",
+      "none": "Le partage des gains n'a pas été transmis."
+    },
+    "recent": {
+      "title": "Dernières livraisons",
+      "seeAll": "Voir toutes les livraisons",
+      "emptyTitle": "Aucune livraison confiée à ce livreur",
+      "emptyDescription": "Ses courses apparaîtront ici dès la première."
+    },
+    "documents": {
+      "title": "Pièces justificatives",
+      "reject": "Refuser",
+      "verify": "Valider les pièces",
+      "add": "Ajouter une pièce",
+      "managerOnly": "Les pièces sont réservées au responsable de l'agence.",
+      "emptyVerified": "Aucune pièce au dossier. Vous pouvez y ajouter sa pièce d'identité et son permis.",
+      "emptyPending": "Aucune pièce transmise. Ajoutez sa pièce d'identité et son permis avant de valider son compte.",
+      "number": "N° {number}",
+      "viewFile": "Voir le fichier",
+      "missing": "Le fichier n'est plus sur le serveur. Ajoutez de nouveau cette pièce.",
+      "verifiedOn": "Pièces validées le {date}."
+    },
+    "loading": "Chargement de la fiche du livreur…",
+    "loadingKpis": "Chargement des indicateurs"
+  },
+  "assignDelivery": {
+    "done": "Livraison {name} confiée à {courier}.",
+    "title": "Confier une course à {name}",
+    "thisCourier": "ce livreur",
+    "description": "Les courses acceptées par l'agence qui attendent un livreur, la plus ancienne d'abord.",
+    "cancel": "Annuler",
+    "confirm": "Confier la course",
+    "loadFailed": "Les courses n'ont pas pu être chargées",
+    "loading": "Chargement des courses",
+    "emptyTitle": "Aucune course n'attend de livreur",
+    "emptyDescription": "Les nouvelles courses apparaîtront ici dès que l'agence les aura acceptées.",
+    "legend": "Course à confier",
+    "noRecipient": "Destinataire non renseigné",
+    "noAddress": "Adresse non renseignée",
+    "createdOn": "créée le {date}",
+    "shown": "{count} courses affichées sur {total} : les plus anciennes."
+  },
+  "courierPicker": {
+    "suspended": "Compte suspendu",
+    "toVerify": "Pièces à vérifier",
+    "paused": "En pause",
+    "legend": "Livreur",
+    "searchLabel": "Rechercher un livreur",
+    "searchPlaceholder": "Nom, téléphone ou matricule",
+    "loadFailed": "Les livreurs n'ont pas pu être chargés",
+    "loading": "Chargement des livreurs",
+    "noMatch": "Aucun livreur ne correspond",
+    "noMatchHint": "Vérifiez l'orthographe, ou cherchez par téléphone.",
+    "none": "Aucun livreur dans votre agence",
+    "noneHint": "Ajoutez un livreur pour pouvoir lui confier des courses.",
+    "active": "{count} en cours",
+    "current": "Livreur actuel",
+    "shown": "{count} livreurs affichés sur {total}. Précisez la recherche pour trouver les autres."
+  },
+  "staticMap": {
+    "failed": "Le fond de carte n'a pas pu être chargé."
+  },
+  "assignCourier": {
+    "cancel": "Annuler",
+    "confirm": "Assigner"
+  }
+}

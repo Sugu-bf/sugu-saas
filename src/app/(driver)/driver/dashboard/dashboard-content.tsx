@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { CircleAlert, CircleCheck, ClipboardCheck, ClipboardList, PackageCheck, PackageSearch, Truck } from "lucide-react";
 import { Avatar, Badge, Card, EmptyState, ErrorState, Skeleton, cn } from "@/design-system";
 import { useSession } from "@/features/auth";
@@ -22,6 +23,7 @@ const ACTIVITY: Record<string, { icon: typeof Truck; tone: string }> = {
 };
 
 export function DriverDashboardContent() {
+  const t = useTranslations("driver");
   const { data: user } = useSession();
   const { data, isLoading, isError, error, refetch, isFetching } = useOverview();
 
@@ -31,53 +33,53 @@ export function DriverDashboardContent() {
   return (
     <DriverPage wide>
       <header className="flex items-center gap-3">
-        <Avatar name={data?.name ?? user?.name ?? "Coursier"} src={user?.avatar_url} size="lg" className="size-12" />
+        <Avatar name={data?.name ?? user?.name ?? t("common.courier")} src={user?.avatar_url} size="lg" className="size-12" />
         <div className="flex min-w-0 flex-col items-start gap-1">
-          <h1 className="max-w-full truncate text-section-title text-foreground md:text-page-title">{firstName ? `Bonjour, ${firstName}` : "Bonjour"}</h1>
+          <h1 className="max-w-full truncate text-section-title text-foreground md:text-page-title">{firstName ? t("dashboard.greeting", { name: firstName }) : t("dashboard.greetingNoName")}</h1>
           {data &&
             (data.active ? (
               // The state of the account, as the server holds it: nothing the courier switches here.
-              <Badge tone="success" icon={CircleCheck} title="Votre compte est actif : votre agence peut vous confier des missions.">
-                En ligne
+              <Badge tone="success" icon={CircleCheck} title={t("dashboard.onlineHint")}>
+                {t("dashboard.online")}
               </Badge>
             ) : (
-              <Badge tone="neutral">Hors ligne</Badge>
+              <Badge tone="neutral">{t("dashboard.offline")}</Badge>
             ))}
         </div>
       </header>
 
       {isError && !data ? (
         <Card flush>
-          <ErrorState title="Impossible de charger votre accueil" description={describeDriverFailure(error).message} onRetry={() => refetch()} retrying={isFetching} />
+          <ErrorState title={t("dashboard.loadError")} description={describeDriverFailure(error, t).message} onRetry={() => refetch()} retrying={isFetching} />
         </Card>
       ) : (
         <>
-          <KpiGrid label="Vos missions en chiffres">
-            <KpiCard icon={ClipboardList} value={counts?.toAccept} label="À accepter" loading={isLoading} href="/driver/deliveries?liste=disponibles" />
-            <KpiCard icon={Truck} value={counts?.inProgress} label="En cours" loading={isLoading} href="/driver/deliveries" />
-            <KpiCard icon={PackageCheck} value={counts?.delivered} label="Terminées" loading={isLoading} href="/driver/history?statut=terminees" />
-            <KpiCard icon={CircleAlert} value={counts?.failed} label={counts?.failed === 1 ? "Échec" : "Échecs"} loading={isLoading} href="/driver/history?statut=echecs" />
-            <KpiCard icon={ClipboardCheck} value={counts?.weekTotal} label="Total cette semaine" loading={isLoading} />
+          <KpiGrid label={t("dashboard.figures")}>
+            <KpiCard icon={ClipboardList} value={counts?.toAccept} label={t("dashboard.toAccept")} loading={isLoading} href="/driver/deliveries?liste=disponibles" />
+            <KpiCard icon={Truck} value={counts?.inProgress} label={t("dashboard.inProgress")} loading={isLoading} href="/driver/deliveries" />
+            <KpiCard icon={PackageCheck} value={counts?.delivered} label={t("dashboard.done")} loading={isLoading} href="/driver/history?statut=terminees" />
+            <KpiCard icon={CircleAlert} value={counts?.failed} label={t("dashboard.failed", { count: counts?.failed ?? 0 })} loading={isLoading} href="/driver/history?statut=echecs" />
+            <KpiCard icon={ClipboardCheck} value={counts?.weekTotal} label={t("dashboard.weekTotal")} loading={isLoading} />
           </KpiGrid>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
           <section aria-labelledby="prochaine-mission" className="flex min-w-0 flex-col gap-3">
             <div className="flex items-center justify-between gap-3">
               <h2 id="prochaine-mission" className="text-section-title text-foreground">
-                Prochaine mission
+                {t("dashboard.nextMission")}
               </h2>
               <Link href="/driver/deliveries" className="rounded-compact text-label text-info-fg underline-offset-2 hover:underline">
-                Voir tout
+                {t("dashboard.seeAll")}
               </Link>
             </div>
 
             {isLoading ? (
               <Skeleton className="h-56 rounded-panel" />
             ) : data?.nextMission ? (
-              <MissionCard mission={data.nextMission} headingLevel={3} action={<OpenMission mission={data.nextMission}>Voir les détails</OpenMission>} />
+              <MissionCard mission={data.nextMission} headingLevel={3} action={<OpenMission mission={data.nextMission}>{t("dashboard.seeDetails")}</OpenMission>} />
             ) : (
               <Card flush>
-                <EmptyState icon={PackageSearch} title="Aucune mission pour le moment" description="Les missions que votre agence vous confie apparaîtront ici." />
+                <EmptyState icon={PackageSearch} title={t("dashboard.emptyTitle")} description={t("dashboard.emptyBody")} />
               </Card>
             )}
           </section>
@@ -85,7 +87,7 @@ export function DriverDashboardContent() {
           {data && data.activity.length > 0 && (
             <section aria-labelledby="dernieres-activites" className="flex min-w-0 flex-col gap-3">
               <h2 id="dernieres-activites" className="flex min-h-6 items-center text-section-title text-foreground">
-                Dernières activités
+                {t("dashboard.activity")}
               </h2>
               <Card flush>
                 <ul className="divide-y divide-border">

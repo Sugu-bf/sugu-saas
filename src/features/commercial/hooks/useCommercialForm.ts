@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { commercialApi } from "../api/commercial.api";
 import type { CommercialFormData } from "../types/commercial.types";
 import { ApiError } from "@/lib/http/api-error";
@@ -26,16 +27,24 @@ const DEFAULT_FORM_DATA: CommercialFormData = {
   security_code: "",
 };
 
-const ERROR_MESSAGES: Record<string, string> = {
-  'COMMERCIAL_FORM_DISABLED': 'Le formulaire d\'inscription est temporairement désactivé.',
-  'INVALID_SECURITY_CODE': 'Le code de sécurité est invalide. Veuillez vérifier auprès de votre superviseur.',
-  'COMMERCIAL_RATE_LIMIT_IP': 'Trop de tentatives depuis votre adresse IP. Veuillez réessayer dans une heure.',
-  'COMMERCIAL_RATE_LIMIT_DAILY': 'Le nombre maximum de soumissions quotidiennes a été atteint.',
-  'COMMERCIAL_DUPLICATE_EMAIL': 'Un compte utilisateur avec cet email existe déjà.',
-  'STORE_DUPLICATE_SLUG': 'Une boutique avec ce nom existe déjà.',
-};
+/** Codes d'erreur métier traduits côté front (commercial.errors.<code>). */
+const KNOWN_ERROR_CODES = [
+  "COMMERCIAL_FORM_DISABLED",
+  "INVALID_SECURITY_CODE",
+  "COMMERCIAL_RATE_LIMIT_IP",
+  "COMMERCIAL_RATE_LIMIT_DAILY",
+  "COMMERCIAL_DUPLICATE_EMAIL",
+  "STORE_DUPLICATE_SLUG",
+] as const;
+
+type KnownErrorCode = (typeof KNOWN_ERROR_CODES)[number];
+
+function isKnownErrorCode(code: string): code is KnownErrorCode {
+  return (KNOWN_ERROR_CODES as readonly string[]).includes(code);
+}
 
 export function useCommercialForm() {
+  const t = useTranslations("commercial");
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState<CommercialFormData>(DEFAULT_FORM_DATA);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -59,75 +68,75 @@ export function useCommercialForm() {
 
     if (step === 1) {
       if (!formData.agent_name.trim()) {
-        newErrors.agent_name = "Le nom du commercial est obligatoire.";
+        newErrors.agent_name = t("validation.agentNameRequired");
       } else if (formData.agent_name.trim().length < 2) {
-        newErrors.agent_name = "Le nom doit contenir au moins 2 caractères.";
+        newErrors.agent_name = t("validation.nameMin");
       }
       
       const phoneRegex = /^\+?[0-9]{8,15}$/;
       if (!formData.agent_phone.trim()) {
-        newErrors.agent_phone = "Le numéro de téléphone est obligatoire.";
+        newErrors.agent_phone = t("validation.phoneRequired");
       } else if (!phoneRegex.test(formData.agent_phone.trim().replace(/\s/g, ""))) {
-        newErrors.agent_phone = "Le format du numéro de téléphone n'est pas valide.";
+        newErrors.agent_phone = t("validation.phoneInvalid");
       }
     }
 
     if (step === 2) {
       if (!formData.store_name.trim()) {
-        newErrors.store_name = "Le nom de la boutique est obligatoire.";
+        newErrors.store_name = t("validation.storeNameRequired");
       } else if (formData.store_name.trim().length < 2) {
-        newErrors.store_name = "Le nom doit contenir au moins 2 caractères.";
+        newErrors.store_name = t("validation.nameMin");
       }
       
       if (formData.category_ids.length === 0) {
-        newErrors.category_ids = "Veuillez sélectionner au moins une catégorie.";
+        newErrors.category_ids = t("validation.categoryRequired");
       }
     }
 
     if (step === 3) {
       if (!formData.owner_name.trim()) {
-        newErrors.owner_name = "Le nom du vendeur est obligatoire.";
+        newErrors.owner_name = t("validation.ownerNameRequired");
       } else if (formData.owner_name.trim().length < 2) {
-        newErrors.owner_name = "Le nom doit contenir au moins 2 caractères.";
+        newErrors.owner_name = t("validation.nameMin");
       }
 
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!formData.owner_email.trim()) {
-        newErrors.owner_email = "L'adresse email est obligatoire.";
+        newErrors.owner_email = t("validation.emailRequired");
       } else if (!emailRegex.test(formData.owner_email.trim())) {
-        newErrors.owner_email = "L'adresse email n'est pas valide.";
+        newErrors.owner_email = t("validation.emailInvalid");
       }
 
       const phoneRegex = /^\+?[0-9]{8,15}$/;
       if (!formData.owner_phone.trim()) {
-        newErrors.owner_phone = "Le numéro de téléphone est obligatoire.";
+        newErrors.owner_phone = t("validation.phoneRequired");
       } else if (!phoneRegex.test(formData.owner_phone.trim().replace(/\s/g, ""))) {
-        newErrors.owner_phone = "Le format du numéro de téléphone n'est pas valide.";
+        newErrors.owner_phone = t("validation.phoneInvalid");
       }
     }
 
     if (step === 4) {
       if (!formData.city.trim()) {
-        newErrors.city = "La ville est obligatoire.";
+        newErrors.city = t("validation.cityRequired");
       }
       if (!formData.address.trim()) {
-        newErrors.address = "L'adresse est obligatoire.";
+        newErrors.address = t("validation.addressRequired");
       }
     }
 
     if (step === 5) {
       if (!formData.security_code.trim()) {
-        newErrors.security_code = "Le code de sécurité est obligatoire.";
+        newErrors.security_code = t("validation.securityCodeRequired");
       } else if (formData.security_code.trim().length < 10) {
-        newErrors.security_code = "Le code de sécurité doit contenir au moins 10 caractères.";
+        newErrors.security_code = t("validation.securityCodeMin");
       }
 
       if (formData.payment_provider) {
         const phoneRegex = /^\+?[0-9]{8,15}$/;
         if (formData.payment_provider !== "bank" && !formData.payment_phone.trim()) {
-          newErrors.payment_phone = "Le numéro de téléphone pour le paiement mobile est requis.";
+          newErrors.payment_phone = t("validation.paymentPhoneRequired");
         } else if (formData.payment_phone.trim() && !phoneRegex.test(formData.payment_phone.trim().replace(/\s/g, ""))) {
-          newErrors.payment_phone = "Le format du numéro n'est pas valide.";
+          newErrors.payment_phone = t("validation.paymentPhoneInvalid");
         }
       }
     }
@@ -171,11 +180,11 @@ export function useCommercialForm() {
       if (res.success) {
         setSubmitSuccess(true);
       } else {
-        setSubmitError(res.message || "Une erreur est survenue lors de l'envoi.");
+        setSubmitError(res.message || t("errors.submitFailed"));
       }
     } catch (err) {
       if (err instanceof ApiError) {
-        const mappedMsg = ERROR_MESSAGES[err.code] || err.message;
+        const mappedMsg = isKnownErrorCode(err.code) ? t(`errors.${err.code}`) : err.message;
         setSubmitError(mappedMsg);
         
         // Handle validation errors from backend if any
@@ -189,7 +198,7 @@ export function useCommercialForm() {
           setErrors(backendErrors);
         }
       } else {
-        setSubmitError("Impossible de contacter le serveur. Veuillez vérifier votre connexion.");
+        setSubmitError(t("errors.network"));
       }
     } finally {
       setIsSubmitting(false);

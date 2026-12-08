@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { parseOrderDetail, type OrderActions } from "../contract";
-import { TRANSITIONS, orderGuidance, primaryTransition, secondaryTransitions } from "../workflow";
+import { testTranslator } from "@/tests/intl";
+import type { OrdersT } from "../i18n";
+import { orderGuidance as guidanceOf, primaryTransition, secondaryTransitions, transitions } from "../workflow";
 import { detailPayload } from "./fixtures";
+
+const T = testTranslator("vendorOrders") as unknown as OrdersT;
+const TRANSITIONS = transitions(T);
+const orderGuidance = (order: Parameters<typeof guidanceOf>[0]) => guidanceOf(order, T);
 
 const NONE: OrderActions = { confirm: false, cancel: false, requestDelivery: false, markShipped: false, markDelivered: false, confirmReturn: false };
 const order = (overrides: Record<string, unknown>) => parseOrderDetail(detailPayload(overrides));

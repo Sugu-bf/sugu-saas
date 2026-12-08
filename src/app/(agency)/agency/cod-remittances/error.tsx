@@ -1,9 +1,5 @@
 "use client";
 
-import { createPageError } from "@/components/feedback/create-page-error";
+import { agencyPageError } from "@/features/agency/components/page-error";
 
-export default createPageError({
-  title: "Impossible de charger les remises COD",
-  description: "Une erreur est survenue lors du chargement des remises de vos livreurs.",
-  logPrefix: "[Agency Remises COD]",
-});
+export default agencyPageError("cod", "[Agency COD Remittances]");

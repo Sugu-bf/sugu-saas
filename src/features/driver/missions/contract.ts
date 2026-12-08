@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { asCents, type MoneyCents } from "@/design-system";
 import type { CanonicalTimelineStep } from "@/components/ui/canonical-timeline";
+import type { DriverT } from "../i18n";
 
 // ============================================================
 // Missions of a courier — what `courier/deliveries*` and
@@ -331,17 +332,12 @@ export function parseMissionDetail(raw: unknown): MissionDetail {
 export const can = (mission: Pick<Mission, "actions">, action: MissionAction) => mission.actions.includes(action);
 
 /** « Mission SU-2026-000206 », or « Mission » for a shipment without a number. */
-export function missionLabel(reference: string | null): string {
-  return reference ? `Mission ${reference}` : "Mission";
+export function missionLabel(reference: string | null, t: DriverT): string {
+  return reference ? t("missions.label", { reference }) : t("missions.labelNone");
 }
 
 /** The four steps the courier walks, in order, and how far this mission is. */
-export const JOURNEY = [
-  { key: "assigned", label: "Assignée" },
-  { key: "collected", label: "Collectée" },
-  { key: "in_transit", label: "En transit" },
-  { key: "delivered", label: "Livrée" },
-] as const;
+export const JOURNEY = [{ key: "assigned" }, { key: "collected" }, { key: "in_transit" }, { key: "delivered" }] as const;
 
 export type JourneyState = "done" | "current" | "upcoming";
 
@@ -382,16 +378,16 @@ export function journeyOf(mission: Pick<Mission, "stage" | "acceptedAt" | "picke
  * What is to be paid at the door, in one line under the amount.
  * `amount` is null when the courier has nothing to take.
  */
-export function collectionOf(mission: Pick<Mission, "paymentMode" | "cashToCollect" | "codMixte" | "orderTotal">): { amount: MoneyCents | null; label: string } {
-  if (mission.paymentMode === "cod") return { amount: mission.cashToCollect, label: "À encaisser (COD)" };
+export function collectionOf(mission: Pick<Mission, "paymentMode" | "cashToCollect" | "codMixte" | "orderTotal">, t: DriverT): { amount: MoneyCents | null; label: string } {
+  if (mission.paymentMode === "cod") return { amount: mission.cashToCollect, label: t("missions.collection.cod") };
   if (mission.paymentMode === "cod_mixte") {
     const cod = mission.codMixte;
-    if (cod && cod.deliveryFeePaid && cod.productFeePaid) return { amount: null, label: "Payée par mobile money" };
+    if (cod && cod.deliveryFeePaid && cod.productFeePaid) return { amount: null, label: t("missions.collection.mobileMoneyPaid") };
     // The customer pays by mobile money, in two parts: nothing in cash.
-    return { amount: null, label: "COD Mixte : paiement mobile money par le client" };
+    return { amount: null, label: t("missions.collection.codMixte") };
   }
-  if (mission.paymentMode === "cod_prepaid") return { amount: null, label: "Déjà payée : rien à encaisser" };
-  return { amount: null, label: "Payée en ligne : rien à encaisser" };
+  if (mission.paymentMode === "cod_prepaid") return { amount: null, label: t("missions.collection.prepaid") };
+  return { amount: null, label: t("missions.collection.online") };
 }
 
 /**

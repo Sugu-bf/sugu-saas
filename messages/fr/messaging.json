@@ -1,1 +1,235 @@
-{}
+{
+  "meta": {
+    "list": {
+      "title": "Messages · Espace vendeur",
+      "description": "Vos conversations avec les clients de votre boutique."
+    },
+    "conversation": {
+      "title": "Conversation · Espace vendeur",
+      "description": "Conversation avec un client de votre boutique."
+    }
+  },
+  "format": {
+    "yesterday": "Hier",
+    "today": "Aujourd'hui",
+    "dateAtTime": "{date} à {time}",
+    "justNow": "À l'instant",
+    "minutesAgo": "Il y a {count} min",
+    "hoursAgo": "Il y a {count} h",
+    "bytes": "{size} o",
+    "kilobytes": "{size} Ko",
+    "megabytes": "{size} Mo"
+  },
+  "peers": {
+    "customer": "Client",
+    "store": "Boutique",
+    "courier": "Coursier",
+    "lanabaga": "Lanabaga",
+    "unknown": "Conversation"
+  },
+  "preview": {
+    "none": "Aucun message",
+    "hidden": "Message masqué par la modération",
+    "mine": "Vous : {text}",
+    "product": "Produit partagé",
+    "photo": "Photo",
+    "attachment": "Pièce jointe",
+    "message": "Message"
+  },
+  "presence": {
+    "online": "En ligne",
+    "recently": "Actif il y a moins d'une heure",
+    "today": "Actif aujourd'hui",
+    "offline": "Hors ligne"
+  },
+  "notice": {
+    "closed": "Cette conversation est fermée. Aucun message ne peut y être envoyé.",
+    "blocked": "Cette conversation est bloquée. Aucun message ne peut y être envoyé.",
+    "cannotWrite": "Vous ne pouvez pas écrire dans cette conversation."
+  },
+  "system": "Système",
+  "files": {
+    "tooMany": "{count} fichiers au plus par message.",
+    "typeRefused": "« {name} » : ce type de fichier n'est pas accepté.",
+    "tooLarge": "« {name} » dépasse {size} Mo.",
+    "empty": "« {name} » est vide."
+  },
+  "delivery": {
+    "sending": "En cours d'envoi",
+    "sent": "Envoyé",
+    "read": "Lu",
+    "failed": "Non envoyé"
+  },
+  "unreadCount": "{count, plural, one {# message non lu} other {# messages non lus}}",
+  "attachment": {
+    "openImage": "Ouvrir l'image {name}",
+    "download": "Télécharger {name}",
+    "unavailable": "Indisponible"
+  },
+  "product": {
+    "notForSale": "Plus en vente",
+    "outOfStock": "En rupture",
+    "inStock": "En stock",
+    "priceAtSending": "Prix actuel. À l'envoi : <amount>{price}</amount>",
+    "view": "Voir le produit",
+    "sentOn": "Envoyé le {date}"
+  },
+  "connection": {
+    "offline": "Temps réel indisponible : les nouveaux messages sont vérifiés toutes les 15 secondes."
+  },
+  "composer": {
+    "placeholder": "Écrire un message…",
+    "label": "Votre message",
+    "files": "Fichiers à envoyer",
+    "remove": "Retirer {name}",
+    "attachFile": "Joindre un fichier",
+    "attachPhoto": "Joindre une photo",
+    "send": "Envoyer"
+  },
+  "list": {
+    "headings": {
+      "vendor": {
+        "title": "Messages",
+        "description": "Discutez avec vos clients"
+      },
+      "courier": {
+        "title": "Messages",
+        "description": "Vos échanges avec les clients et les boutiques de vos missions"
+      },
+      "agency": {
+        "title": "Conversations",
+        "description": "Suivez les échanges liés à vos livraisons"
+      },
+      "lanabaga": {
+        "title": "Messages",
+        "description": "Échangez avec les vendeurs des boutiques que vous accompagnez"
+      }
+    },
+    "searchPlaceholder": "Rechercher…",
+    "searchLabel": "Rechercher une conversation",
+    "filterLabel": "Filtrer les conversations",
+    "all": "Toutes",
+    "unreadOption": "Non lues",
+    "unreadTab": "Non lus",
+    "refresh": "Actualiser",
+    "courier": "Coursier",
+    "allCouriers": "Tous les coursiers",
+    "loadError": "Impossible de charger les conversations",
+    "noMatch": "Aucune conversation ne correspond",
+    "noMatchHint": "Modifiez la recherche ou le filtre.",
+    "emptyTitle": "Aucune conversation",
+    "empty": {
+      "vendor": "Les messages de vos clients apparaîtront ici.",
+      "courier": "Écrivez à un client ou à une boutique depuis la fiche d'une mission : l'échange apparaîtra ici.",
+      "agency": "Les échanges de vos coursiers avec les clients et les boutiques de vos livraisons apparaîtront ici.",
+      "lanabaga": "Écrivez au vendeur d'une boutique confiée depuis « Mes vendeurs » : l'échange apparaîtra ici."
+    },
+    "more": "Afficher plus de conversations",
+    "stale": "La liste n'a pas pu être actualisée. Elle peut ne plus être à jour.",
+    "blocked": "Bloquée",
+    "closed": "Fermée",
+    "loading": "Chargement des conversations"
+  },
+  "share": {
+    "title": "Partager un produit",
+    "description": "Les produits en vente de votre boutique. Le client reçoit une carte avec le nom, la photo et le prix.",
+    "searchPlaceholder": "Rechercher un produit…",
+    "searchLabel": "Rechercher un produit",
+    "loading": "Chargement des produits",
+    "loadError": "Impossible de charger vos produits",
+    "noMatch": "Aucun produit ne correspond",
+    "noProducts": "Aucun produit en vente",
+    "noMatchHint": "Modifiez la recherche.",
+    "noProductsHint": "Seuls les produits en ligne peuvent être partagés.",
+    "shareLabel": "Partager {name}",
+    "share": "Partager"
+  },
+  "report": {
+    "chooseReason": "Choisissez une raison.",
+    "success": "Message signalé à l'équipe Feredia.",
+    "title": "Signaler un message",
+    "description": "Le message est transmis à l'équipe Feredia, qui décide de la suite. Votre correspondant n'est pas prévenu.",
+    "cancel": "Annuler",
+    "submit": "Signaler",
+    "reason": "Raison",
+    "reasonPlaceholder": "Choisir une raison",
+    "note": "Précision",
+    "noteHint": "Facultatif, 500 caractères au plus.",
+    "reasons": {
+      "spam": "Message indésirable",
+      "harassment": "Harcèlement ou menace",
+      "inappropriate": "Contenu inapproprié",
+      "fraud": "Tentative de fraude",
+      "other": "Autre raison"
+    }
+  },
+  "decision": {
+    "blockTitle": "Bloquer ce client ?",
+    "closeTitle": "Fermer la conversation ?",
+    "blockDescription": "{name} ne pourra plus vous écrire, et vous ne pourrez plus lui écrire. Ce blocage ne peut pas être levé depuis le portail.",
+    "closeDescription": "Plus aucun message ne pourra y être envoyé. Elle se rouvre si le client reprend contact depuis votre boutique.",
+    "blockConfirm": "Bloquer",
+    "closeConfirm": "Fermer la conversation",
+    "blocked": "Client bloqué.",
+    "closed": "Conversation fermée."
+  },
+  "thread": {
+    "contact": {
+      "phone": "numéros de téléphone",
+      "email": "e-mails",
+      "link": "liens externes",
+      "notice": "Pour votre sécurité, les {list} ne sont pas transmis : l'échange reste sur Feredia."
+    },
+    "label": "Conversation : {title}",
+    "back": "Retour aux conversations",
+    "call": "Appeler {name}",
+    "actions": "Actions de la conversation",
+    "viewProfile": "Voir le profil client",
+    "viewOrders": "Voir ses commandes",
+    "shareProduct": "Partager un produit",
+    "reportMessage": "Signaler un message",
+    "block": "Bloquer ce client",
+    "close": "Fermer la conversation",
+    "readOnlyTitle": "Lecture seule",
+    "readOnlyBody": "Vous consultez cette conversation à titre de supervision. Vous ne pouvez pas envoyer de message.",
+    "pickMessage": "Choisissez le message à signaler.",
+    "cancel": "Annuler",
+    "writeTo": "Écrire à {name}",
+    "heard": "Nouveau message de {sender} : {text}",
+    "heardAttachment": "pièce jointe",
+    "loadError": "Impossible de charger les messages",
+    "log": "Messages",
+    "older": "Messages précédents",
+    "emptyAgency": "Aucun message dans cette conversation.",
+    "empty": "Aucun message pour l'instant. Écrivez le premier.",
+    "typing": "{name} écrit…",
+    "typingFallback": "Votre correspondant",
+    "newMessages": "{count, plural, one {# nouveau message} other {# nouveaux messages}}",
+    "latest": "Derniers messages",
+    "masked": "· Coordonnées masquées",
+    "flagged": "· Signalé",
+    "you": "Vous",
+    "reportThis": "Signaler ce message",
+    "pendingProduct": "Produit : {name}",
+    "files": "{count, plural, one {# fichier} other {# fichiers}}",
+    "notSent": "Ce message n'a pas été envoyé.",
+    "retry": "Réessayer",
+    "discard": "Supprimer",
+    "loading": "Chargement des messages"
+  },
+  "workspace": {
+    "chooseTitle": "Choisissez une conversation",
+    "chooseDescription": "Elle s'ouvre ici, à côté de la liste.",
+    "notFoundTitle": "Conversation introuvable",
+    "notFoundDescription": "Elle n'existe pas, ou vous n'y avez pas accès.",
+    "loadError": "Impossible de charger la conversation",
+    "loadingConversation": "Chargement de la conversation",
+    "loadingWorkspace": "Chargement de la messagerie"
+  },
+  "failures": {
+    "not_found": "Cette conversation est introuvable.",
+    "forbidden": "Vous ne pouvez pas écrire dans cette conversation.",
+    "throttled": "Trop de messages en peu de temps. Patientez une minute, puis réessayez."
+  },
+  "navBadge": ", {count, plural, one {# conversation non lue} other {# conversations non lues}}"
+}

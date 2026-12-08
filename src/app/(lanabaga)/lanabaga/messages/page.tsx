@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = {
-  title: "Messages · Espace Lanabaga",
-  description: "Vos échanges avec les vendeurs des boutiques que vous accompagnez.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("lanaya");
+  return { title: t("meta.inbox.title"), description: t("meta.inbox.description") };
+}
 
 /** The screen is drawn by the layout of this segment. */
 export default function LanabagaMessagesPage() {

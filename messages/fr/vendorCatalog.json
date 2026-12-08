@@ -1,1 +1,689 @@
-{}
+{
+  "create": {
+    "meta": {
+      "title": "Nouveau produit · Espace vendeur",
+      "description": "Ajoutez un produit à votre catalogue : informations, photos, prix, stock et variantes."
+    }
+  },
+  "inventory": {
+    "meta": {
+      "title": "Inventaire · Espace vendeur",
+      "description": "Le stock de vos produits et de leurs variantes."
+    }
+  },
+  "errors": {
+    "notFound": "Ce produit est introuvable.",
+    "conflict": "Le produit a changé entre-temps. Actualisez la page avant de réessayer.",
+    "refused": "Cette action n'est pas possible sur ce produit."
+  },
+  "loading": {
+    "products": "Chargement des produits…",
+    "form": "Chargement du formulaire…",
+    "product": "Chargement du produit…",
+    "inventory": "Chargement de l'inventaire…"
+  },
+  "page": {
+    "notFound": "Produit introuvable",
+    "notFoundHint": "Ce produit n'existe pas ou n'appartient pas à votre boutique.",
+    "backToList": "Retour aux produits",
+    "loadError": "Le produit n'a pas pu être chargé",
+    "forbidden": "Accès refusé"
+  },
+  "bits": {
+    "noPhoto": "Aucune photo",
+    "imageUnavailable": "Image indisponible",
+    "stockUnknown": "Stock non renseigné",
+    "outOfStock": "Rupture de stock",
+    "lowStock": "{label} · {stock}",
+    "inStock": "{stock} en stock"
+  },
+  "grid": {
+    "loading": "Chargement…",
+    "label": "Produits",
+    "noReference": "Sans référence",
+    "variants": "{count, plural, =0 {Avec variantes} =1 {Avec variantes} other {# variantes}}"
+  },
+  "publication": {
+    "unpublished": {
+      "label": "Mettre hors ligne",
+      "title": "Mettre « {name} » hors ligne ?",
+      "description": "Les acheteurs ne le voient plus. Vous le remettez en ligne quand vous voulez, sans nouvelle validation.",
+      "confirm": "Mettre hors ligne",
+      "done": "« {name} » est hors ligne."
+    },
+    "published": {
+      "label": "Remettre en ligne",
+      "title": "Remettre « {name} » en ligne ?",
+      "description": "Il redevient visible par les acheteurs, tel que l'équipe Feredia l'a approuvé.",
+      "confirm": "Remettre en ligne",
+      "done": "« {name} » est de nouveau en ligne."
+    },
+    "archived": {
+      "label": "Archiver",
+      "title": "Archiver « {name} » ?",
+      "description": "Il n'est plus proposé aux acheteurs. Vous pourrez le restaurer en brouillon.",
+      "confirm": "Archiver",
+      "done": "« {name} » est archivé."
+    },
+    "restore": {
+      "label": "Restaurer en brouillon",
+      "title": "Restaurer « {name} » en brouillon ?",
+      "description": "Il revient dans vos brouillons. Soumettez-le à validation pour le remettre en vente.",
+      "confirm": "Restaurer en brouillon",
+      "done": "« {name} » est restauré en brouillon."
+    },
+    "withdraw": {
+      "label": "Retirer de la validation",
+      "title": "Retirer « {name} » de la validation ?",
+      "description": "Il repasse en brouillon : l'équipe Feredia ne l'examine plus. Soumettez-le à nouveau une fois prêt.",
+      "confirm": "Retirer de la validation",
+      "done": "« {name} » est repassé en brouillon."
+    },
+    "backToDraft": {
+      "label": "Repasser en brouillon",
+      "title": "Repasser « {name} » en brouillon ?",
+      "description": "Il n'est plus visible par les acheteurs. Pour le remettre en vente, il faudra le soumettre à nouveau à validation. Pour une simple pause, mettez-le plutôt hors ligne.",
+      "confirm": "Repasser en brouillon",
+      "done": "« {name} » est repassé en brouillon."
+    }
+  },
+  "stock": {
+    "reasons": {
+      "restock": "Réception de marchandise",
+      "customerReturn": "Retour d'un client",
+      "inventoryCount": "Correction après inventaire",
+      "damaged": "Casse ou perte",
+      "offlineSale": "Vente hors Feredia"
+    },
+    "singleVariant": "Variante unique",
+    "errors": {
+      "required": "Indiquez une quantité.",
+      "integer": "La quantité est un nombre entier, sans signe ni décimale.",
+      "min": "La quantité doit être d'au moins 1.",
+      "max": "La quantité ne peut pas dépasser {max}.",
+      "aboveStock": "Vous ne pouvez pas retirer plus que le stock actuel ({stock})."
+    },
+    "adjust": {
+      "title": "Ajuster le stock",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "failed": "Le stock n'a pas été modifié",
+      "variant": "Variante",
+      "variantOption": "{label} · {stock} en stock",
+      "variantOptionInactive": "{label} · {stock} en stock · désactivée",
+      "operation": "Opération",
+      "add": "Ajouter au stock",
+      "remove": "Retirer du stock",
+      "quantity": "Quantité",
+      "currentStock": "Stock actuel : {stock}",
+      "units": "unités",
+      "reason": "Motif",
+      "noReason": "Aucun motif",
+      "previewEmpty": "Le stock après ajustement s'affichera ici.",
+      "preview": "Stock après ajustement : {count, plural, one {# unité} other {# unités}}.",
+      "updated": "Stock mis à jour : {count, plural, one {# unité} other {# unités}}.",
+      "updatedNoCount": "Stock mis à jour."
+    }
+  },
+  "list": {
+    "title": "Produits",
+    "description": "Gérez votre catalogue : prix, stock et statut de publication.",
+    "size": "({count, plural, one {# produit} other {# produits}})",
+    "newProduct": "Nouveau produit",
+    "inventory": "Inventaire",
+    "tabsLabel": "Filtrer les produits par statut",
+    "all": "Tous",
+    "search": "Nom ou référence",
+    "sortBy": "Trier par",
+    "noun": {
+      "one": "produit",
+      "other": "produits"
+    },
+    "columns": {
+      "product": "Produit",
+      "category": "Catégorie",
+      "status": "Statut",
+      "stock": "Stock",
+      "price": "Prix",
+      "created": "Créé le"
+    },
+    "noCategory": "Sans catégorie",
+    "withVariants": "Avec variantes",
+    "categoryOption": "{name} ({count})",
+    "categoryEmpty": "Catégorie sans produit",
+    "categorySelected": "Catégorie sélectionnée",
+    "allCategories": "Toutes les catégories",
+    "stockFilter": {
+      "all": "Tout le stock",
+      "inStock": "En stock",
+      "lowStock": "Stock faible",
+      "outOfStock": "Rupture"
+    },
+    "optionCount": "{label} ({count})",
+    "sort": {
+      "created-desc": "Plus récents",
+      "created-asc": "Plus anciens",
+      "name-asc": "Nom, de A à Z",
+      "name-desc": "Nom, de Z à A",
+      "price-asc": "Prix croissant",
+      "price-desc": "Prix décroissant",
+      "stock-asc": "Stock croissant",
+      "stock-desc": "Stock décroissant"
+    },
+    "view": {
+      "label": "Affichage des produits",
+      "grid": "Vue en grille",
+      "list": "Vue en liste"
+    },
+    "menu": {
+      "actions": "Actions pour {name}",
+      "open": "Ouvrir la fiche",
+      "edit": "Modifier",
+      "delete": "Supprimer"
+    },
+    "loadError": "Les produits n'ont pas pu être chargés",
+    "noMatch": "Aucun produit ne correspond",
+    "noMatchHint": "Modifiez la recherche ou les filtres pour élargir les résultats.",
+    "showAll": "Tout afficher",
+    "empty": "Votre catalogue est vide",
+    "emptyHint": "Ajoutez votre premier produit pour le proposer aux acheteurs."
+  },
+  "delete": {
+    "title": "Supprimer « {name} » ?",
+    "description": "Le produit est retiré de votre catalogue et n'est plus proposé aux acheteurs. Les commandes déjà passées ne changent pas.",
+    "confirm": "Supprimer le produit",
+    "cancel": "Garder le produit",
+    "done": "« {name} » a été supprimé."
+  },
+  "detail": {
+    "edit": "Modifier",
+    "manageStock": "Gérer le stock",
+    "delete": "Supprimer",
+    "summary": "Résumé du produit",
+    "photoOf": "Photo de {name}",
+    "showPhoto": "Afficher la photo {number}",
+    "compareAt": "Prix barré : ",
+    "stockUnknown": "Non communiqué",
+    "units": "{count, plural, one {# unité} other {# unités}}",
+    "tierFrom": "À partir de {count, plural, one {# unité} other {# unités}}",
+    "variantsCount": "{count, plural, one {# variante} other {# variantes}}, chacune avec son prix et son stock",
+    "variantInactive": "Désactivée",
+    "inStock": "{stock} en stock",
+    "inStockRich": "{stock} <muted>en stock</muted>",
+    "noDescription": "Aucune description n'est enregistrée.",
+    "centimetres": "{value} cm",
+    "grams": "{value} g",
+    "facts": {
+      "sku": "Référence (SKU)",
+      "category": "Catégorie",
+      "brand": "Marque",
+      "condition": "État",
+      "origin": "Pays d'origine",
+      "weight": "Poids",
+      "dimensions": "Dimensions (L × l × h)",
+      "minOrderQuantity": "Quantité minimale",
+      "created": "Créé le",
+      "updated": "Modifié le"
+    },
+    "condition": {
+      "new": "Neuf",
+      "refurbished": "Reconditionné",
+      "used": "Seconde main",
+      "sealed": "Scellé",
+      "likeNew": "Comme neuf",
+      "veryGood": "Très bon état",
+      "good": "Bon état",
+      "acceptable": "État acceptable",
+      "forParts": "Pour pièces détachées"
+    },
+    "moderation": {
+      "draft": {
+        "title": "Brouillon",
+        "body": "Ce produit n'est pas visible par les acheteurs. Soumettez-le à validation pour le mettre en vente."
+      },
+      "submitted": {
+        "title": "En cours de validation",
+        "body": "Ce produit a été soumis à l'équipe Feredia. Il sera mis en ligne une fois approuvé."
+      },
+      "changesRequested": {
+        "title": "Des corrections sont demandées",
+        "body": "Modifiez le produit selon la remarque ci-dessous, puis soumettez-le à nouveau."
+      },
+      "rejected": {
+        "title": "Ce produit a été rejeté",
+        "body": "Il n'est pas visible par les acheteurs. Corrigez-le avant de le soumettre à nouveau."
+      },
+      "suspended": {
+        "title": "Ce produit est suspendu",
+        "body": "Il a été retiré de la vente par l'équipe Feredia."
+      },
+      "unpublished": {
+        "title": "Hors ligne",
+        "body": "Ce produit est approuvé mais les acheteurs ne le voient pas. Remettez-le en ligne quand vous voulez, sans nouvelle validation."
+      },
+      "archived": {
+        "title": "Archivé",
+        "body": "Ce produit n'est plus proposé aux acheteurs. Restaurez-le en brouillon pour le remettre en vente."
+      }
+    },
+    "submitDialog": {
+      "title": "Soumettre ce produit à validation ?",
+      "description": "L'équipe Feredia vérifie le produit. Il est mis en ligne une fois approuvé ; vous êtes prévenu s'il faut le corriger."
+    }
+  },
+  "inventoryPage": {
+    "title": "Inventaire",
+    "description": "Le stock de chaque produit et de ses variantes. Les ventes le diminuent automatiquement.",
+    "export": "Exporter en CSV",
+    "exported": "Export de l'inventaire téléchargé.",
+    "exportFailed": "Export impossible. {reason}",
+    "tabsLabel": "Filtrer l'inventaire par niveau de stock",
+    "columns": {
+      "variants": "Par variante",
+      "updated": "Mis à jour"
+    },
+    "inactive": "(désactivée)",
+    "sort": {
+      "updated-desc": "Mis à jour récemment",
+      "updated-asc": "Mis à jour il y a longtemps",
+      "stock-asc": "Stock croissant",
+      "stock-desc": "Stock décroissant",
+      "name-asc": "Nom, de A à Z",
+      "name-desc": "Nom, de Z à A"
+    },
+    "loadError": "L'inventaire n'a pas pu être chargé",
+    "noMatchHint": "Modifiez la recherche ou le niveau de stock pour élargir les résultats.",
+    "empty": "Aucun produit en inventaire",
+    "emptyHint": "Le stock de vos produits apparaîtra ici dès que vous en aurez créé un.",
+    "adjustOf": "Ajuster le stock de {name}",
+    "adjust": "Ajuster"
+  },
+  "form": {
+    "countries": {
+      "BF": "Burkina Faso",
+      "BJ": "Bénin",
+      "CM": "Cameroun",
+      "CI": "Côte d'Ivoire",
+      "GH": "Ghana",
+      "GN": "Guinée",
+      "ML": "Mali",
+      "NE": "Niger",
+      "SN": "Sénégal",
+      "TG": "Togo"
+    },
+    "validation": {
+      "tiersEmpty": "Ajoutez au moins un palier, ou désactivez les prix par quantité.",
+      "tierQuantity": "Chaque quantité est un entier entre 1 et {max}.",
+      "tierPrice": "Chaque prix doit être supérieur à zéro.",
+      "tierDuplicate": "Deux paliers ne peuvent pas avoir la même quantité.",
+      "tierDecreasing": "Le prix doit baisser quand la quantité augmente.",
+      "nameRequired": "Donnez un nom au produit.",
+      "nameTooLong": "Le nom ne peut pas dépasser 200 caractères.",
+      "nameTooShort": "Le nom doit compter au moins 3 caractères.",
+      "categoryRequired": "Choisissez une catégorie.",
+      "descriptionRequired": "Décrivez le produit : la validation le demande.",
+      "photosRequired": "Ajoutez au moins une photo : la validation le demande.",
+      "detourPending": "Un détourage est en cours. Attendez qu'il se termine.",
+      "priceRequired": "Indiquez le prix de vente.",
+      "priceFormat": "Le prix est un nombre, sans espace ni devise.",
+      "pricePositive": "Le prix doit être supérieur à zéro.",
+      "compareAtFormat": "Le prix barré est un nombre, sans espace ni devise.",
+      "compareAtBelow": "Le prix barré doit être supérieur ou égal au prix de vente.",
+      "weight": "Le poids est un nombre supérieur à zéro.",
+      "minOrderQuantity": "Un entier entre 1 et {max}.",
+      "lowStockThreshold": "Un entier positif ou nul.",
+      "stock": "Le stock est un entier positif ou nul.",
+      "axesEmpty": "Ajoutez une option, par exemple Taille ou Couleur.",
+      "axesNames": "Chaque option doit avoir un nom différent.",
+      "axesValues": "Chaque option doit avoir au moins une valeur.",
+      "tooManyVariants": "Un produit ne peut pas dépasser {max} variantes ({count} ici).",
+      "variantPrice": "Prix supérieur à zéro.",
+      "variantInteger": "Entier positif ou nul.",
+      "variantMinOrder": "Entre 1 et {max}.",
+      "variantSkuLength": "64 caractères au plus.",
+      "variantSkuDuplicate": "Cette référence est déjà utilisée par une autre variante."
+    },
+    "descriptionImage": {
+      "thisImage": "Cette image",
+      "type": "« {name} » n'est pas une image JPG, PNG, WEBP ou GIF.",
+      "unreadable": "« {name} » n'a pas pu être lue. Essayez avec une autre image.",
+      "tooLarge": "« {name} » dépasse 5 Mo. Choisissez une image plus légère."
+    },
+    "steps": {
+      "informations": "Informations",
+      "photos": "Photos",
+      "pricing": "Prix et stock",
+      "review": "Récapitulatif"
+    },
+    "fields": {
+      "name": "Nom du produit",
+      "categoryIds": "Catégorie",
+      "descriptionHtml": "Description",
+      "weight": "Poids",
+      "photos": "Photos",
+      "price": "Prix de vente",
+      "compareAtPrice": "Prix barré",
+      "stock": "Stock",
+      "minOrderQuantity": "Quantité minimale",
+      "lowStockThreshold": "Seuil d'alerte",
+      "tiers": "Prix par quantité",
+      "axes": "Options des variantes",
+      "variants": "Variantes"
+    },
+    "statusNote": {
+      "active": {
+        "title": "Ce produit est en ligne",
+        "body": "Vos modifications sont visibles par les acheteurs dès l'enregistrement."
+      },
+      "submitted": {
+        "title": "En cours de validation",
+        "body": "Vous pouvez encore corriger ce produit : l'équipe Feredia verra la version enregistrée."
+      },
+      "suspended": {
+        "title": "Ce produit est suspendu",
+        "body": "Vous pouvez le corriger, mais seule l'équipe Feredia peut le remettre en vente."
+      },
+      "archived": {
+        "title": "Ce produit est archivé",
+        "body": "Il n'est plus proposé aux acheteurs. Vos modifications sont enregistrées sans le remettre en vente."
+      }
+    },
+    "correction": {
+      "rejected": "Ce produit a été rejeté",
+      "changesRequested": "Des corrections sont demandées",
+      "reason": "Motif : {reason}",
+      "body": "Corrigez le produit, puis soumettez-le à nouveau."
+    },
+    "variantErrors": "{count, plural, one {Une valeur à corriger dans les variantes.} other {# valeurs à corriger dans les variantes.}}",
+    "header": {
+      "newTitle": "Nouveau produit",
+      "editTitle": "Modifier « {name} »",
+      "products": "Produits",
+      "edit": "Modifier"
+    },
+    "stepper": {
+      "create": "Étapes de la création du produit",
+      "edit": "Étapes de la modification du produit",
+      "heading": "Étape {number} sur {total} : {name}"
+    },
+    "summary": {
+      "failed": "Enregistrement impossible",
+      "title": "{count, plural, one {# champ à corriger} other {# champs à corriger}}",
+      "field": "{label} :",
+      "goTo": "Aller à l'étape {name}"
+    },
+    "actions": {
+      "saveDraft": "Enregistrer le brouillon",
+      "saveChanges": "Enregistrer les modifications",
+      "draftShort": "Brouillon",
+      "saveShort": "Enregistrer",
+      "leave": "Annuler et quitter le formulaire",
+      "cancel": "Annuler",
+      "previous": "Précédent",
+      "previousStep": "Étape précédente",
+      "next": "Suivant",
+      "submit": "Soumettre à validation"
+    },
+    "feedback": {
+      "notSaved": "Le produit n'a pas été enregistré. {reason}",
+      "draftSaved": "Brouillon enregistré.",
+      "changesSaved": "Modifications enregistrées.",
+      "submitted": "Produit soumis à validation.",
+      "savedNotSubmitted": "Le produit est enregistré, mais n'a pas pu être soumis. {reason}"
+    },
+    "aside": {
+      "label": "Aperçu du produit",
+      "title": "Aperçu",
+      "description": "La carte du produit dans votre catalogue.",
+      "noCategory": "Sans catégorie",
+      "noPrice": "Prix à renseigner"
+    },
+    "readiness": {
+      "title": "Prêt pour la validation ?",
+      "progress": "{done} sur {total}",
+      "checks": {
+        "name": "Un nom d'au moins 3 caractères",
+        "category": "Une catégorie",
+        "description": "Une description",
+        "photo": "Au moins une photo",
+        "price": "Un prix de vente"
+      },
+      "done": " : fait",
+      "todo": " : à faire",
+      "complete": "Compléter",
+      "completeLabel": "Compléter : {label}"
+    },
+    "informations": {
+      "title": "Informations générales",
+      "description": "Ce que les acheteurs lisent en premier.",
+      "nameHint": "Tel que les acheteurs le verront.",
+      "descriptionPlaceholder": "Décrivez votre produit",
+      "descriptionHint": "Matière, dimensions, usage, entretien : ce qui aide à choisir."
+    },
+    "shipping": {
+      "title": "Livraison",
+      "description": "Facultatif. Ces informations aident les agences à estimer le transport.",
+      "weightUnit": "Unité de poids",
+      "grams": "grammes",
+      "kilograms": "kilogrammes",
+      "origin": "Pays d'origine",
+      "originNone": "Non précisé"
+    },
+    "category": {
+      "label": "Catégorie",
+      "stored": "Catégorie enregistrée",
+      "loadFailed": "Les catégories n'ont pas pu être chargées. Rechargez la page pour en choisir une.",
+      "firstIsMain": "La première est la catégorie principale.",
+      "hint": "Recherchez par nom. Vous pouvez en choisir plusieurs.",
+      "chosen": "Catégories choisies",
+      "main": "· principale",
+      "remove": "Retirer la catégorie {name}",
+      "list": "Catégories",
+      "loading": "Chargement des catégories…",
+      "search": "Rechercher une catégorie",
+      "addAnother": "Ajouter une autre catégorie"
+    },
+    "photosStep": {
+      "title": "Photos du produit",
+      "description": "La photo principale est celle des listes et des résultats de recherche.",
+      "tipBackground": "Un fond clair et uni met le produit en valeur.",
+      "tipDetails": "Montrez le produit entier, puis ses détails."
+    },
+    "pricing": {
+      "priceHintVariants": "Prix de départ des variantes.",
+      "compareAtHint": "Facultatif : l'ancien prix.",
+      "stockHint": "Unités à vendre.",
+      "thresholdHint": "Stock faible sous ce seuil.",
+      "minQuantityHint": "Par commande.",
+      "trackStock": "Suivre le stock de ce produit",
+      "trackStockHint": "Chaque vente diminue le stock ; le produit passe en rupture à zéro.",
+      "tiersHint": "Un prix unitaire plus bas à partir d'une certaine quantité.",
+      "tiersLegend": "Prix par quantité du produit",
+      "variantsDescription": "Pour un produit vendu en plusieurs tailles, couleurs ou formats.",
+      "hasVariants": "Ce produit a des variantes",
+      "hasVariantsHint": "Chaque variante a son prix, son stock et sa référence."
+    },
+    "review": {
+      "description": "Relisez le produit tel qu'il sera enregistré.",
+      "edit": "Modifier",
+      "editLabel": "Modifier : {title}",
+      "noName": "Sans nom",
+      "noCategory": "Aucune catégorie",
+      "noDescription": "Aucune description",
+      "weight": "Poids : {weight} {unit}",
+      "origin": "Origine : {country}",
+      "photosKept": "Photos retenues",
+      "noPhoto": "Aucune photo",
+      "notSet": "Non renseigné",
+      "units": "{count, plural, one {# unité} other {# unités}}",
+      "inStock": "{stock} en stock",
+      "tiers": "Prix par quantité : {tiers}",
+      "tier": "{quantity} unités et plus à {price}",
+      "tierSeparator": " ; ",
+      "draftKeeps": "garde le produit pour vous seul.",
+      "changesKeep": "garde vos corrections sans les envoyer.",
+      "submitSends": "l'envoie à l'équipe Feredia, qui le vérifie avant sa mise en ligne.",
+      "statusUnchanged": "Le statut du produit ne change pas : seules vos modifications sont enregistrées."
+    },
+    "photos": {
+      "listLabel": "Photos du produit",
+      "tooMany": "Un produit a {max} photos au plus.",
+      "wrongType": "« {name} » : utilisez une image JPG, PNG ou WEBP.",
+      "tooLarge": "« {name} » dépasse 5 Mo.",
+      "partlyAdded": "{max} photos au plus par produit : {count, plural, one {seule la première a été ajoutée} other {seules les # premières ont été ajoutées}}.",
+      "alt": "Photo {number}",
+      "altMain": "Photo {number}, principale",
+      "altDetoured": "Photo {number}, détourée",
+      "altMainDetoured": "Photo {number}, principale, détourée",
+      "main": "Principale",
+      "detoured": "Détourée",
+      "detouring": "Détourage…",
+      "actions": "Actions pour la photo {number}",
+      "makeMain": "Définir comme photo principale",
+      "backToOriginal": "Revenir à l'original",
+      "retryDetour": "Réessayer le détourage",
+      "detour": "Détourer le fond",
+      "remove": "Retirer la photo",
+      "addPhotos": "Ajouter des photos",
+      "add": "Ajouter",
+      "hint": "{count, plural, one {# photo} other {# photos}} sur {max}. JPG, PNG ou WEBP, 5 Mo au plus par photo.",
+      "detourUnavailable": "Le détourage est momentanément indisponible.",
+      "detourFailed": "Photo {number} : le détourage a échoué. {reason} L'original est conservé.",
+      "detourOf": "Détourage de la photo {number}",
+      "originalAlt": "Photo d'origine",
+      "original": "Original",
+      "detouredAlt": "Photo détourée",
+      "backgroundRemoved": "Fond retiré",
+      "keepHint": "Si vous gardez le détourage, l'original reste enregistré avec le produit.",
+      "keepDetour": "Garder le détourage",
+      "willBeRemoved": "{count, plural, one {# photo sera retirée} other {# photos seront retirées}} à l'enregistrement",
+      "keep": "Garder"
+    },
+    "tiers": {
+      "from": "À partir de",
+      "units": "unités",
+      "unitPrice": "Prix unitaire",
+      "remove": "Retirer le palier {number}",
+      "add": "Ajouter un palier",
+      "groupBuyHint": "Vos prix par quantité permettent aussi à des clients de se regrouper pour les atteindre (achat groupé)."
+    },
+    "options": {
+      "suggested": {
+        "size": "Taille",
+        "color": "Couleur",
+        "weight": "Poids",
+        "material": "Matière",
+        "shoeSize": "Pointure"
+      },
+      "remove": "Retirer",
+      "removeOption": "Retirer l'option {name}",
+      "values": "Valeurs de {name}",
+      "removeValue": "Retirer {value} de {name}",
+      "addValueLabel": "Ajouter une valeur à {name}",
+      "firstValue": "Première valeur, par exemple M",
+      "otherValue": "Autre valeur",
+      "addValue": "Ajouter",
+      "name": "Nom de l'option",
+      "otherOption": "Autre option",
+      "nameHint": "Ce qui distingue vos variantes : taille, couleur, poids…",
+      "addOption": "Ajouter l'option",
+      "suggestions": "Suggestions :"
+    },
+    "variants": {
+      "customised": "Réglages propres",
+      "price": "Prix",
+      "priceOf": "Prix de {label}",
+      "stock": "Stock",
+      "stockOf": "Stock de {label}",
+      "sku": "Référence (SKU)",
+      "skuPlaceholder": "Automatique si vide",
+      "skuOf": "Référence de {label}",
+      "moreSettings": "Plus de réglages",
+      "moreSettingsFor": "Plus de réglages pour {label}",
+      "minOrderQuantity": "Quantité minimale par commande",
+      "lowStockThreshold": "Seuil de stock faible",
+      "allowBackorder": "Accepter les commandes en rupture",
+      "allowBackorderHint": "Le client peut commander cette variante même sans stock.",
+      "tiersTitle": "Prix par quantité de cette variante",
+      "tiersOf": "Prix par quantité de {label}",
+      "count": "{count, plural, one {# variante} other {# variantes}}",
+      "limit": "{max} au plus. Chaque variante a son prix, son stock et sa référence.",
+      "samePrice": "Même prix pour toutes",
+      "sameStock": "Même stock pour toutes",
+      "apply": "Appliquer",
+      "listLabel": "Variantes du produit"
+    },
+    "editor": {
+      "toolbar": "Mise en forme de la description",
+      "undo": "Annuler la frappe",
+      "redo": "Rétablir",
+      "textStyle": "Style du texte",
+      "paragraph": "Texte normal",
+      "heading1": "Titre 1",
+      "heading2": "Titre 2",
+      "heading3": "Titre 3",
+      "bold": "Gras",
+      "italic": "Italique",
+      "underline": "Souligné",
+      "strike": "Barré",
+      "colors": "Couleurs",
+      "textColor": "Couleur du texte",
+      "colorNames": {
+        "red": "Rouge",
+        "orange": "Orange",
+        "amber": "Ambre",
+        "green": "Vert",
+        "blue": "Bleu",
+        "violet": "Violet",
+        "pink": "Rose",
+        "grey": "Gris",
+        "yellow": "Jaune"
+      },
+      "defaultColor": "Couleur par défaut",
+      "highlight": "Surlignage",
+      "noHighlight": "Sans surlignage",
+      "bulletList": "Liste à puces",
+      "orderedList": "Liste numérotée",
+      "alignment": "Alignement",
+      "alignLeft": "Aligner à gauche",
+      "alignCenter": "Centrer",
+      "alignRight": "Aligner à droite",
+      "link": "Lien",
+      "image": "Image",
+      "addImages": "Ajouter des images…",
+      "describeImageMenu": "Décrire l'image…",
+      "removeImage": "Retirer l'image",
+      "table": "Tableau",
+      "insertTable": "Insérer un tableau",
+      "rows": "Lignes",
+      "rowAbove": "Ajouter une ligne au-dessus",
+      "rowBelow": "Ajouter une ligne en dessous",
+      "deleteRow": "Supprimer la ligne",
+      "columns": "Colonnes",
+      "columnLeft": "Ajouter une colonne à gauche",
+      "columnRight": "Ajouter une colonne à droite",
+      "deleteColumn": "Supprimer la colonne",
+      "toggleHeaderRow": "Activer ou retirer la ligne d'en-tête",
+      "deleteTable": "Supprimer le tableau",
+      "more": "Autres éléments",
+      "quote": "Citation",
+      "codeBlock": "Bloc de code",
+      "horizontalRule": "Ligne de séparation",
+      "fileInput": "Images à ajouter à la description",
+      "foreignPictures": "Les images d'un autre site n'ont pas été reprises. Ajoutez-les depuis votre appareil.",
+      "pictureFailed": "L'image n'a pas pu être ajoutée.",
+      "addLink": "Ajouter un lien",
+      "editLink": "Modifier le lien",
+      "removeLink": "Retirer le lien",
+      "linkAddress": "Adresse du lien",
+      "linkHint": "La page s'ouvrira dans un nouvel onglet.",
+      "linkInvalid": "Saisissez une adresse complète, par exemple https://feredia.com.",
+      "describeImage": "Décrire l'image",
+      "altLabel": "Description de l'image",
+      "altHint": "Lue aux personnes qui ne voient pas l'image, et affichée si elle ne se charge pas.",
+      "cancel": "Annuler",
+      "apply": "Appliquer",
+      "save": "Enregistrer"
+    }
+  }
+}

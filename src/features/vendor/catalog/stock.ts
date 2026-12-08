@@ -1,18 +1,21 @@
 import type { InventoryRow, InventoryVariant } from "./contract";
+import type { CatalogT } from "./i18n";
 
 // Rules of a stock adjustment, checked before the request. The server
 // checks them again and has the last word.
 
 export type StockOperation = "add" | "remove";
 
-/** Reasons offered to the seller; sent as `reason` to the backend. */
-export const ADJUSTMENT_REASONS: { value: string; label: string; operation: StockOperation }[] = [
-  { value: "restock", label: "Réception de marchandise", operation: "add" },
-  { value: "customer_return", label: "Retour d'un client", operation: "add" },
-  { value: "inventory_count", label: "Correction après inventaire", operation: "add" },
-  { value: "damaged", label: "Casse ou perte", operation: "remove" },
-  { value: "offline_sale", label: "Vente hors Feredia", operation: "remove" },
-  { value: "inventory_count", label: "Correction après inventaire", operation: "remove" },
+export type AdjustmentReasonKey = "restock" | "customerReturn" | "inventoryCount" | "damaged" | "offlineSale";
+
+/** Reasons offered to the seller; sent as `reason` to the backend. `label` is a key of `vendorCatalog.stock.reasons`. */
+export const ADJUSTMENT_REASONS: { value: string; label: AdjustmentReasonKey; operation: StockOperation }[] = [
+  { value: "restock", label: "restock", operation: "add" },
+  { value: "customer_return", label: "customerReturn", operation: "add" },
+  { value: "inventory_count", label: "inventoryCount", operation: "add" },
+  { value: "damaged", label: "damaged", operation: "remove" },
+  { value: "offline_sale", label: "offlineSale", operation: "remove" },
+  { value: "inventory_count", label: "inventoryCount", operation: "remove" },
 ];
 
 export const MAX_ADJUSTMENT = 100_000;
@@ -23,8 +26,8 @@ export function adjustableVariants(row: InventoryRow): InventoryVariant[] {
 }
 
 /** Label of a variant in the selector: its name, else its SKU, else what it is. */
-export function variantLabel(variant: InventoryVariant): string {
-  return variant.title ?? variant.sku ?? "Variante unique";
+export function variantLabel(variant: InventoryVariant, t: CatalogT): string {
+  return variant.title ?? variant.sku ?? t("stock.singleVariant");
 }
 
 export interface AdjustmentDraft {
@@ -43,18 +46,19 @@ export interface AdjustmentCheck {
   error: string | null;
 }
 
-export function checkAdjustment({ operation, quantity, currentStock }: AdjustmentDraft): AdjustmentCheck {
+/** Checks a draft; the error is worded in the language of `t`. */
+export function checkAdjustment({ operation, quantity, currentStock }: AdjustmentDraft, t: CatalogT): AdjustmentCheck {
   const invalid = (error: string): AdjustmentCheck => ({ delta: null, resultingStock: null, error });
   const text = quantity.trim();
 
-  if (text === "") return invalid("Indiquez une quantité.");
-  if (!/^\d+$/.test(text)) return invalid("La quantité est un nombre entier, sans signe ni décimale.");
+  if (text === "") return invalid(t("stock.errors.required"));
+  if (!/^\d+$/.test(text)) return invalid(t("stock.errors.integer"));
 
   const units = Number(text);
-  if (units === 0) return invalid("La quantité doit être d'au moins 1.");
-  if (units > MAX_ADJUSTMENT) return invalid(`La quantité ne peut pas dépasser ${MAX_ADJUSTMENT.toLocaleString("fr-FR")}.`);
+  if (units === 0) return invalid(t("stock.errors.min"));
+  if (units > MAX_ADJUSTMENT) return invalid(t("stock.errors.max", { max: MAX_ADJUSTMENT }));
   if (operation === "remove" && units > currentStock) {
-    return invalid(`Vous ne pouvez pas retirer plus que le stock actuel (${currentStock.toLocaleString("fr-FR")}).`);
+    return invalid(t("stock.errors.aboveStock", { stock: currentStock }));
   }
 
   const delta = operation === "add" ? units : -units;

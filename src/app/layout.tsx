@@ -3,7 +3,12 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { LOCALE_META, LOCALES, normalizeLocale, DEFAULT_LOCALE } from "@/i18n/locales";
 import localFont from "next/font/local";
+import { cookies } from "next/headers";
 import { Providers } from "@/components/providers";
+import { CurrencyProvider } from "@/i18n/currency-provider";
+import { BASE_CURRENCY, isCurrencyCode } from "@/i18n/currency";
+import { CURRENCY_COOKIE } from "@/i18n/preferences";
+import { fetchCurrencies } from "@/lib/bff/currencies";
 import { Toaster } from "sonner";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
@@ -89,15 +94,23 @@ export default async function RootLayout({
 }>) {
   // Langue du cookie NEXT_LOCALE (sélecteur ou compte) — src/i18n/request.ts.
   const locale = normalizeLocale(await getLocale()) ?? DEFAULT_LOCALE;
+  // Devise d'affichage (cookie sugu_currency) : le serveur rend déjà
+  // l'équivalent, comme le navigateur — pas d'écart à l'hydratation. La
+  // liste n'est chargée que si une autre devise que le FCFA est choisie.
+  const cookieCurrency = (await cookies()).get(CURRENCY_COOKIE)?.value?.toUpperCase() ?? null;
+  const currency = isCurrencyCode(cookieCurrency) ? cookieCurrency : null;
+  const currencies = currency && currency !== BASE_CURRENCY ? await fetchCurrencies(locale) : [];
   return (
     <html lang={locale} dir={LOCALE_META[locale].dir} suppressHydrationWarning>
       <body className={`${plusJakartaSans.className} ${plusJakartaSans.variable} antialiased`}>
         <NextIntlClientProvider>
-          <Providers>
-            {children}
-            <Toaster position="top-right" richColors closeButton />
-            <InstallPrompt />
-          </Providers>
+          <CurrencyProvider currency={currency} currencies={currencies}>
+            <Providers>
+              {children}
+              <Toaster position="top-right" richColors closeButton />
+              <InstallPrompt />
+            </Providers>
+          </CurrencyProvider>
         </NextIntlClientProvider>
         <ServiceWorkerRegister />
       </body>

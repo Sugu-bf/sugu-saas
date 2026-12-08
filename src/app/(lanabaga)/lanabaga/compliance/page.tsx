@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { ComplianceContent } from "./compliance-content";
 
-export const metadata: Metadata = {
-  title: "Conformité · Espace Lanabaga",
-  description: "L'état de votre compte, de votre convention et de vos engagements.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("lanaya");
+  return { title: t("meta.compliance.title"), description: t("meta.compliance.description") };
+}
 
 export default function LanabagaCompliancePage() {
   return <ComplianceContent />;

@@ -25,6 +25,7 @@ import {
 import type { Tone } from "@/design-system";
 import { formatOrderDateTime } from "./components/order-bits";
 import type { OrderDetail, OrderTrackingStep } from "./contract";
+import type { OrdersT } from "./i18n";
 
 // ============================================================
 // Presentation of the order tracking. The steps, their order,
@@ -65,15 +66,20 @@ export interface TrackingView {
   steps: TrackingStepView[];
 }
 
-/** Printed for a step known to be reached at a moment the backend did not record. */
-export const UNDATED_LABEL = "Date non enregistrée";
+/** Language of the view: the translator of `vendorOrders` and the current locale. */
+export interface TrackingI18n {
+  t: OrdersT;
+  locale: string;
+}
 
-const STATE: Record<string, { label: string; tone: Tone }> = {
-  in_progress: { label: "Étape en cours", tone: "info" },
-  completed: { label: "Parcours terminé", tone: "success" },
-  canceled: { label: "Parcours interrompu", tone: "danger" },
-  failed: { label: "Parcours interrompu", tone: "danger" },
-  returned: { label: "Parcours interrompu", tone: "warning" },
+type StateKey = "inProgress" | "completed" | "interrupted";
+
+const STATE: Record<string, { label: StateKey; tone: Tone }> = {
+  in_progress: { label: "inProgress", tone: "info" },
+  completed: { label: "completed", tone: "success" },
+  canceled: { label: "interrupted", tone: "danger" },
+  failed: { label: "interrupted", tone: "danger" },
+  returned: { label: "interrupted", tone: "warning" },
 };
 
 /** Order status → tracking state, for a backend that sends no `tracking`. */
@@ -133,7 +139,14 @@ interface RawStep {
   storeId: string | null;
 }
 
-function toView(step: RawStep, index: number, manual: boolean, state: string, viewTone: Tone): TrackingStepView {
+function toView(
+  step: RawStep,
+  index: number,
+  manual: boolean,
+  state: string,
+  viewTone: Tone,
+  { t, locale }: TrackingI18n,
+): TrackingStepView {
   const reached = step.status !== "upcoming";
   // A timestamp that does not parse is not a date: it is shown as not recorded.
   const dated = reached && step.timestamp !== null && !Number.isNaN(new Date(step.timestamp).getTime());
@@ -147,7 +160,7 @@ function toView(step: RawStep, index: number, manual: boolean, state: string, vi
     tone: toneOf(step.status, step.exception, viewTone),
     exception: step.exception,
     dateTime: dated ? step.timestamp : null,
-    dateLabel: !reached ? null : dated ? formatOrderDateTime(step.timestamp) : UNDATED_LABEL,
+    dateLabel: !reached ? null : dated ? formatOrderDateTime(step.timestamp, locale) : t("tracking.undated"),
   };
 }
 
@@ -165,7 +178,10 @@ const fromTracking = (step: OrderTrackingStep): RawStep => ({
  * What the detail page shows of the tracking. Null when the backend sent no
  * step at all: the page then says so instead of drawing an empty journey.
  */
-export function buildTrackingView(order: Pick<OrderDetail, "tracking" | "timeline" | "status" | "isDirect">): TrackingView | null {
+export function buildTrackingView(
+  order: Pick<OrderDetail, "tracking" | "timeline" | "status" | "isDirect">,
+  i18n: TrackingI18n,
+): TrackingView | null {
   const { tracking } = order;
 
   if (tracking) {
@@ -173,12 +189,12 @@ export function buildTrackingView(order: Pick<OrderDetail, "tracking" | "timelin
 
     const state = STATE[tracking.state] ?? STATE.in_progress;
     const manual = tracking.flow !== "marketplace" && tracking.flow !== "cod_mixte";
-    const steps = tracking.steps.map((step, index) => toView(fromTracking(step), index, manual, tracking.state, state.tone));
+    const steps = tracking.steps.map((step, index) => toView(fromTracking(step), index, manual, tracking.state, state.tone, i18n));
     const current = tracking.current === null ? null : (steps[tracking.current] ?? null);
 
     return {
       source: "tracking",
-      stateLabel: state.label,
+      stateLabel: i18n.t(`tracking.state.${state.label}`),
       // An open order standing on an exception (failed attempt) is a warning.
       tone: current && current.exception && state.tone === "info" ? "warning" : state.tone,
       current,
@@ -209,12 +225,13 @@ export function buildTrackingView(order: Pick<OrderDetail, "tracking" | "timelin
       order.isDirect,
       stateCode,
       state.tone,
+      i18n,
     ),
   );
 
   return {
     source: "timeline",
-    stateLabel: state.label,
+    stateLabel: i18n.t(`tracking.state.${state.label}`),
     tone: state.tone,
     current: steps.find((step) => step.status === "current") ?? null,
     next: steps.find((step) => step.status === "upcoming") ?? null,

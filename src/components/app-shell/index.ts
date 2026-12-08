@@ -9,6 +9,7 @@ export {
   flattenItems,
   getWorkspace,
   isImmersiveRoute,
+  localizeWorkspace,
   mobileMenuGroups,
   mobileTabs,
   shellContextFor,

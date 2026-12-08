@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useSession, useLogout, SessionError } from "@/features/auth";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
@@ -20,6 +21,7 @@ interface AuthGuardProps {
  *  - unsupported profile → message + sign out
  */
 export function AuthGuard({ children, fallback }: AuthGuardProps) {
+  const t = useTranslations("shell");
   const { data: user, isLoading, isError, error, refetch, isFetching } = useSession();
   const logout = useLogout();
   const router = useRouter();
@@ -41,21 +43,19 @@ export function AuthGuard({ children, fallback }: AuthGuardProps) {
       <div className="sugu-ui flex min-h-dvh w-full flex-col items-center justify-center bg-background px-6 text-center" role="alert">
         <TriangleAlert className="size-6 text-danger-icon" aria-hidden="true" />
         <p className="mt-3 text-section-title text-foreground">
-          {unsupported ? "Ce compte n'a pas accès à l'espace professionnel" : "Impossible de vérifier votre session"}
+          {unsupported ? t("guard.unsupportedTitle") : t("guard.sessionErrorTitle")}
         </p>
         <p className="mt-1 max-w-sm text-body text-foreground-muted">
-          {unsupported
-            ? "Connectez-vous avec un compte vendeur, agence ou coursier."
-            : "Le service ne répond pas pour le moment. Vos données ne sont pas perdues."}
+          {unsupported ? t("guard.unsupportedBody") : t("guard.sessionErrorBody")}
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           {!unsupported && (
             <Button variant="primary" icon={RefreshCw} onClick={() => refetch()} loading={isFetching}>
-              Réessayer
+              {t("retry")}
             </Button>
           )}
           <Button icon={LogOut} onClick={() => logout.mutate()} loading={logout.isPending}>
-            Se déconnecter
+            {t("signOut")}
           </Button>
         </div>
       </div>
@@ -70,8 +70,9 @@ export function AuthGuard({ children, fallback }: AuthGuardProps) {
 }
 
 function AuthGuardSkeleton() {
+  const t = useTranslations("shell");
   return (
-    <div className="flex h-screen w-full items-center justify-center" role="status" aria-label="Chargement">
+    <div className="flex h-screen w-full items-center justify-center" role="status" aria-label={t("loading")}>
       <div className="h-8 w-8 animate-spin rounded-full border-4 border-sugu-500 border-t-transparent" />
     </div>
   );

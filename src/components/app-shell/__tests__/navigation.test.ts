@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { homePathFor } from "@/lib/auth/session-user";
 import type { User, UserRole } from "@/types";
+import { testTranslator } from "@/tests/intl";
 import {
   MOBILE_TAB_COUNT,
   WORKSPACES,
@@ -10,6 +11,7 @@ import {
   flattenItems,
   getWorkspace,
   isImmersiveRoute,
+  localizeWorkspace,
   mobileMenuGroups,
   mobileTabs,
   shellContextFor,
@@ -20,6 +22,9 @@ import {
 } from "../navigation";
 
 const src = join(__dirname, "..", "..", "..");
+const shellT = testTranslator("shell");
+/** A workspace as the shell renders it: its labels in the test language (French). */
+const localized = (workspace: WorkspaceNavigation) => localizeWorkspace(workspace, (key) => shellT(key as never));
 const ROLES: UserRole[] = ["vendor", "agency", "courier", "lanabaga"];
 const PREFIX: Record<UserRole, string> = { vendor: "/vendor/", agency: "/agency/", courier: "/driver/", lanabaga: "/lanabaga/" };
 /** An admitted Lanabaga who can act: their home is the dashboard. */
@@ -167,8 +172,8 @@ describe("active entry", () => {
   });
 
   it("describes the location for the topbar", () => {
-    expect(shellContextFor(groups, "/vendor/wallet")).toEqual({ group: "Activité", page: "Finances", parentHref: null });
-    expect(shellContextFor(groups, "/vendor/orders/42")).toEqual({ group: null, page: "Commandes", parentHref: "/vendor/orders" });
+    expect(shellContextFor(localized(WORKSPACES.vendor).groups, "/vendor/wallet")).toEqual({ group: "Activité", page: "Finances", parentHref: null });
+    expect(shellContextFor(localized(WORKSPACES.vendor).groups, "/vendor/orders/42")).toEqual({ group: null, page: "Commandes", parentHref: "/vendor/orders" });
     expect(shellContextFor(groups, "/vendor/unknown")).toEqual({ group: null, page: null, parentHref: null });
   });
 });
@@ -211,7 +216,7 @@ describe("visibility and identity", () => {
   });
 
   it("gives the courier the four tabs of their mock-ups", () => {
-    const tabs = (extra: Partial<User>) => mobileTabs(visibleGroups(WORKSPACES.courier, user("courier", extra))).map((item) => item.shortLabel ?? item.label);
+    const tabs = (extra: Partial<User>) => mobileTabs(visibleGroups(localized(WORKSPACES.courier), user("courier", extra))).map((item) => item.shortLabel ?? item.label);
     expect(tabs({ courier_status: 1, courier_operational: true })).toEqual(["Accueil", "Missions", "Gains", "Profil"]);
     expect(tabs({ courier_status: 4, courier_operational: false })).toEqual(["Dossier", "Gains", "Profil"]);
   });
@@ -227,8 +232,8 @@ describe("visibility and identity", () => {
 
   it("names the space from the session, with a neutral fallback", () => {
     expect(workspaceName(WORKSPACES.vendor, user("vendor", { business_name: "Chez Awa" }))).toBe("Chez Awa");
-    expect(workspaceName(WORKSPACES.vendor, user("vendor"))).toBe("Ma boutique");
+    expect(workspaceName(localized(WORKSPACES.vendor), user("vendor"))).toBe("Ma boutique");
     expect(workspaceName(WORKSPACES.courier, user("courier"))).toBe("Awa Traoré");
-    expect(workspaceName(WORKSPACES.agency, null)).toBe("Mon agence");
+    expect(workspaceName(localized(WORKSPACES.agency), null)).toBe("Mon agence");
   });
 });

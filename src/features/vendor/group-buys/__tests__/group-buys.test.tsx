@@ -5,6 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import type { ReactNode } from "react";
 import { server } from "@/tests/mocks/server";
+import { testTranslator } from "@/tests/intl";
+import type { RemainingWords } from "../contract";
 
 // Achat groupé, with Laravel played by MSW behind the real HTTP client and
 // its relay (/api/proxy/*): what the seller sees of an answer, what a switch
@@ -369,14 +371,15 @@ describe("Achat groupé : le réglage de la boutique", () => {
 
 describe("Achat groupé : lecture et compte à rebours", () => {
   it("compte le temps restant à la minute supérieure, et rien une fois l'échéance passée", () => {
-    expect(formatRemaining(30_000)).toBe("1 min");
-    expect(formatRemaining(45 * 60_000)).toBe("45 min");
-    expect(formatRemaining(60 * 60_000)).toBe("1 h");
-    expect(formatRemaining(150 * 60_000 - 5_000)).toBe("2 h 30 min");
-    expect(formatRemaining((24 + 4) * 60 * 60_000)).toBe("1 jour 4 h");
-    expect(formatRemaining(3 * 24 * 60 * 60_000)).toBe("3 jours");
-    expect(formatRemaining(0)).toBeNull();
-    expect(formatRemaining(-1)).toBeNull();
+    const t = testTranslator("vendor.groupBuys") as unknown as RemainingWords;
+    expect(formatRemaining(30_000, t)).toBe("1 min");
+    expect(formatRemaining(45 * 60_000, t)).toBe("45 min");
+    expect(formatRemaining(60 * 60_000, t)).toBe("1 h");
+    expect(formatRemaining(150 * 60_000 - 5_000, t)).toBe("2 h 30 min");
+    expect(formatRemaining((24 + 4) * 60 * 60_000, t)).toBe("1 jour 4 h");
+    expect(formatRemaining(3 * 24 * 60 * 60_000, t)).toBe("3 jours");
+    expect(formatRemaining(0, t)).toBeNull();
+    expect(formatRemaining(-1, t)).toBeNull();
   });
 
   it("garde les montants en centimes, l'heure du serveur, et n'offre qu'un lien web", () => {

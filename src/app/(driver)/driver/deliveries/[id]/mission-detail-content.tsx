@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Banknote, CircleAlert, Clock, ListChecks, MessageCircle, MessageSquareMore, MessageSquareText, MoreHorizontal, Navigation, Phone, Store, ThumbsDown, TriangleAlert } from "lucide-react";
 import { Alert, Button, Card, DropdownMenu, DropdownMenuItem, ErrorState, IconButton, Skeleton, cn, formatMoneyFromCents, iconTileClass } from "@/design-system";
 import { CanonicalTimeline } from "@/components/ui/canonical-timeline";
-import { formatDayTime, formatTime, telHref, whatsappHref } from "@/features/agency/format";
+import { telHref, whatsappHref } from "@/features/agency/format";
+import { formatDayTime, formatTime } from "@/features/driver/format";
 import { ActionBar, DriverPage, ScreenHeader } from "@/features/driver/components/frame";
 import { useMissionActions } from "@/features/driver/components/mission-actions";
 import { MissionJourney, MissionStatus, Place, addressLine } from "@/features/driver/components/mission-bits";
@@ -15,7 +17,7 @@ import { describeDriverFailure } from "@/features/driver/errors";
 import { useStartCourierConversation } from "@/features/messaging/hooks";
 import { can, collapseRepeatedSteps, collectionOf, isMissionOver, missionLabel, type MissionAction, type MissionDetail } from "@/features/driver/missions/contract";
 import { useMission } from "@/features/driver/missions/hooks";
-import { ACTION_LABEL, blockedReason, failureLabel } from "@/features/driver/missions/wording";
+import { actionLabel, blockedReason, failureLabel } from "@/features/driver/missions/wording";
 
 // The page of a mission, after its mock-up: where it stands, the map of the
 // two places when the server knows where they are, what to collect and what
@@ -29,14 +31,15 @@ export function primaryActionOf(mission: Pick<MissionDetail, "actions">): Missio
 }
 
 export function MissionDetailContent({ id }: { id: string }) {
+  const t = useTranslations("driver");
   const { data: mission, isLoading, isError, error, refetch, isFetching } = useMission(id);
-  const back = { label: "Retour aux missions", href: "/driver/deliveries" };
+  const back = { label: t("missionDetail.back"), href: "/driver/deliveries" };
 
   if (isLoading) {
     return (
       <DriverPage aria-busy>
         <p role="status" className="sr-only">
-          Chargement de la mission…
+          {t("loading.mission")}
         </p>
         <Skeleton className="h-11 w-2/3" />
         <Skeleton className="h-16 rounded-panel" />
@@ -47,13 +50,13 @@ export function MissionDetailContent({ id }: { id: string }) {
   }
 
   if (isError || !mission) {
-    const failure = describeDriverFailure(error);
+    const failure = describeDriverFailure(error, t);
     return (
       <DriverPage>
-        <ScreenHeader title="Mission" back={back} />
+        <ScreenHeader title={t("missions.labelNone")} back={back} />
         <Card flush>
           <ErrorState
-            title={failure.kind === "not_found" ? "Mission introuvable" : "Impossible de charger la mission"}
+            title={failure.kind === "not_found" ? t("missionDetail.notFound") : t("missionDetail.loadError")}
             description={failure.message}
             onRetry={failure.kind === "not_found" ? undefined : () => refetch()}
             retrying={isFetching}
@@ -67,10 +70,12 @@ export function MissionDetailContent({ id }: { id: string }) {
 }
 
 function MissionPage({ mission }: { mission: MissionDetail }) {
+  const t = useTranslations("driver");
+  const locale = useLocale();
   const actions = useMissionActions(mission);
   const primary = primaryActionOf(mission);
   const blocked = (Object.entries(mission.blocked) as [MissionAction, string][])[0];
-  const collection = collectionOf(mission);
+  const collection = collectionOf(mission, t);
   const next = nextStopOf(mission);
   const over = isMissionOver(mission);
   const storeNames: Record<string, string> = Object.fromEntries(
@@ -81,24 +86,24 @@ function MissionPage({ mission }: { mission: MissionDetail }) {
   return (
     <DriverPage>
       <ScreenHeader
-        title={missionLabel(mission.reference)}
-        back={{ label: "Retour aux missions", href: "/driver/deliveries" }}
+        title={missionLabel(mission.reference, t)}
+        back={{ label: t("missionDetail.back"), href: "/driver/deliveries" }}
         actions={
           secondary.length > 0 && (
-            <DropdownMenu trigger={<IconButton icon={MoreHorizontal} label="Plus d'actions" />}>
+            <DropdownMenu trigger={<IconButton icon={MoreHorizontal} label={t("missionDetail.moreActions")} />}>
               {can(mission, "signal_delay") && (
                 <DropdownMenuItem icon={Clock} onSelect={() => actions.perform("signal_delay")}>
-                  {ACTION_LABEL.signal_delay}
+                  {actionLabel("signal_delay", t)}
                 </DropdownMenuItem>
               )}
               {can(mission, "mark_failed") && (
                 <DropdownMenuItem icon={TriangleAlert} tone="danger" onSelect={() => actions.perform("mark_failed")}>
-                  {ACTION_LABEL.mark_failed}
+                  {actionLabel("mark_failed", t)}
                 </DropdownMenuItem>
               )}
               {can(mission, "refuse") && (
                 <DropdownMenuItem icon={ThumbsDown} tone="danger" onSelect={() => actions.perform("refuse")}>
-                  {ACTION_LABEL.refuse}
+                  {actionLabel("refuse", t)}
                 </DropdownMenuItem>
               )}
             </DropdownMenu>
@@ -107,28 +112,28 @@ function MissionPage({ mission }: { mission: MissionDetail }) {
       >
         <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-label font-normal text-foreground-muted md:justify-start">
           <MissionStatus mission={mission} />
-          {mission.acceptedAt && <span>Acceptée à {formatTime(mission.acceptedAt)}</span>}
+          {mission.acceptedAt && <span>{t("missionDetail.acceptedAt", { time: formatTime(mission.acceptedAt, locale) })}</span>}
         </p>
       </ScreenHeader>
 
       <MissionJourney mission={mission} />
 
       {mission.stage === "failed" && (
-        <Alert tone="danger" title="Livraison en échec">
-          {[failureLabel(mission.failure?.code ?? null), mission.failure?.reason].filter((part, index, all) => part && all.indexOf(part) === index).join(" : ") || "Aucun motif n'a été enregistré."}
-          {mission.failure?.at && <span className="block text-meta">Signalé le {formatDayTime(mission.failure.at)}.</span>}
+        <Alert tone="danger" title={t("missionDetail.failedTitle")}>
+          {[failureLabel(mission.failure?.code ?? null, t), mission.failure?.reason].filter((part, index, all) => part && all.indexOf(part) === index).join(" : ") || t("missionDetail.noFailureReason")}
+          {mission.failure?.at && <span className="block text-meta">{t("missionDetail.failedOn", { date: formatDayTime(mission.failure.at, locale) })}</span>}
         </Alert>
       )}
-      {blocked && <Alert tone="warning" title={blockedReason(blocked[1]) ?? ""} />}
-      {mission.stage === "awaiting_fee_payment" && <Alert tone="warning" title="Le client doit régler les frais de livraison avant que la mission ne démarre." />}
+      {blocked && <Alert tone="warning" title={blockedReason(blocked[1], t) ?? ""} />}
+      {mission.stage === "awaiting_fee_payment" && <Alert tone="warning" title={t("missionDetail.awaitingFee")} />}
 
       <MissionMap mission={mission} />
 
       <Card className="flex flex-col gap-4">
-        <h2 className="text-section-title text-foreground">Informations</h2>
+        <h2 className="text-section-title text-foreground">{t("missionDetail.info")}</h2>
         <div className="flex flex-col gap-3">
-          <Place kind="pickup" name={mission.pickup.name} detail={mission.pickup.address ?? "Adresse non renseignée"} time={mission.pickedAt ? formatTime(mission.pickedAt) : null} />
-          <Place kind="dropoff" name={mission.recipient.name} detail={addressLine(mission)} time={mission.deliveredAt ? formatTime(mission.deliveredAt) : null} />
+          <Place kind="pickup" name={mission.pickup.name} detail={mission.pickup.address ?? t("place.addressMissing")} time={mission.pickedAt ? formatTime(mission.pickedAt, locale) : null} />
+          <Place kind="dropoff" name={mission.recipient.name} detail={addressLine(mission, t)} time={mission.deliveredAt ? formatTime(mission.deliveredAt, locale) : null} />
           <div className="flex min-w-0 items-center gap-3">
             <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-control", iconTileClass.neutral)}>
               <Banknote className="size-[1.125rem]" aria-hidden="true" />
@@ -144,7 +149,7 @@ function MissionPage({ mission }: { mission: MissionDetail }) {
           <p className="flex items-start gap-2 rounded-control bg-surface-subtle p-3 text-body text-foreground">
             <MessageSquareText className="mt-0.5 size-4 shrink-0 text-foreground-subtle" aria-hidden="true" />
             <span className="min-w-0 [overflow-wrap:anywhere]">
-              <span className="sr-only">Consigne du client : </span>
+              <span className="sr-only">{t("missionDetail.customerNote")}</span>
               {mission.recipient.note}
             </span>
           </p>
@@ -153,7 +158,7 @@ function MissionPage({ mission }: { mission: MissionDetail }) {
         {next.address && !over && (
           <Button asChild icon={Navigation} className="w-full">
             <a href={directionsHref(next.address)} target="_blank" rel="noreferrer">
-              {next.kind === "pickup" ? "Itinéraire vers la boutique" : "Itinéraire vers le client"}
+              {next.kind === "pickup" ? t("missionDetail.directionsStore") : t("missionDetail.directionsCustomer")}
             </a>
           </Button>
         )}
@@ -163,17 +168,17 @@ function MissionPage({ mission }: { mission: MissionDetail }) {
 
       {mission.pickups.length > 0 && (
         <Card className="flex flex-col gap-3">
-          <h2 className="text-section-title text-foreground">Colis à collecter</h2>
+          <h2 className="text-section-title text-foreground">{t("missionDetail.toCollect")}</h2>
           <ul className="flex flex-col divide-y divide-border">
             {mission.pickups.map((pickup) => (
               <li key={pickup.id} className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0">
                 <div className="flex items-start justify-between gap-3">
                   <p className="min-w-0">
-                    <span className="block text-body font-medium text-foreground">{pickup.name ?? "Point de collecte"}</span>
+                    <span className="block text-body font-medium text-foreground">{pickup.name ?? t("place.pickupPoint")}</span>
                     {pickup.address && <span className="block text-label font-normal text-foreground-muted">{pickup.address}</span>}
                   </p>
                   <span className={cn("shrink-0 text-label", pickup.collected ? "text-success-fg" : "text-warning-fg")}>
-                    {pickup.collected ? (pickup.collectedAt ? `Collecté à ${formatTime(pickup.collectedAt)}` : "Collecté") : "À collecter"}
+                    {pickup.collected ? (pickup.collectedAt ? t("place.collectedAt", { time: formatTime(pickup.collectedAt, locale) }) : t("missionDetail.collected")) : t("missionDetail.notCollected")}
                   </span>
                 </div>
                 {pickup.products.map((item) => (
@@ -193,14 +198,14 @@ function MissionPage({ mission }: { mission: MissionDetail }) {
 
       {mission.timeline.length > 0 && (
         <Card className="flex flex-col gap-3">
-          <h2 className="text-section-title text-foreground">Suivi de la commande</h2>
+          <h2 className="text-section-title text-foreground">{t("missionDetail.tracking")}</h2>
           <CanonicalTimeline steps={collapseRepeatedSteps(mission.timeline, storeNames)} storeNames={storeNames} />
         </Card>
       )}
 
       {!over && primary && (
         <Button asChild variant="quiet" icon={ListChecks} className="self-center">
-          <Link href={`/driver/deliveries/${mission.id}/update`}>Toutes les étapes de la mission</Link>
+          <Link href={`/driver/deliveries/${mission.id}/update`}>{t("missionDetail.allSteps")}</Link>
         </Button>
       )}
 
@@ -209,11 +214,11 @@ function MissionPage({ mission }: { mission: MissionDetail }) {
           <ContactMenu mission={mission} />
           {primary ? (
             <Button variant="primary" loading={actions.busy === primary} onClick={() => actions.perform(primary)} className="h-touch min-w-0 flex-[1.4] md:flex-none">
-              {ACTION_LABEL[primary]}
+              {actionLabel(primary, t)}
             </Button>
           ) : (
             <Button asChild icon={ListChecks} className="h-touch flex-[1.4] md:flex-none">
-              <Link href={`/driver/deliveries/${mission.id}/update`}>Voir les étapes</Link>
+              <Link href={`/driver/deliveries/${mission.id}/update`}>{t("missionDetail.seeSteps")}</Link>
             </Button>
           )}
         </ActionBar>
@@ -229,6 +234,7 @@ function MissionPage({ mission }: { mission: MissionDetail }) {
  * the messaging of the portal (the server opens the conversation, or refuses).
  */
 function ContactMenu({ mission }: { mission: MissionDetail }) {
+  const t = useTranslations("driver");
   const router = useRouter();
   const start = useStartCourierConversation();
   const phone = mission.recipient.phone;
@@ -238,7 +244,7 @@ function ContactMenu({ mission }: { mission: MissionDetail }) {
       const conversation = await start.mutateAsync({ shipmentId: mission.id, target, storeId });
       router.push(`/driver/messages/${conversation.id}`);
     } catch (error) {
-      toast.error(describeDriverFailure(error).message);
+      toast.error(describeDriverFailure(error, t).message);
     }
   };
 
@@ -247,7 +253,7 @@ function ContactMenu({ mission }: { mission: MissionDetail }) {
       align="start"
       trigger={
         <Button icon={Phone} loading={start.isPending} className="h-touch flex-1 md:flex-none">
-          Contacter
+          {t("missionDetail.contact.button")}
         </Button>
       }
     >
@@ -256,31 +262,31 @@ function ContactMenu({ mission }: { mission: MissionDetail }) {
           <DropdownMenuItem asChild>
             <a href={telHref(phone)}>
               <Phone className="size-4 shrink-0" aria-hidden="true" />
-              <span className="truncate">Appeler {mission.recipient.name ?? "le client"}</span>
+              <span className="truncate">{mission.recipient.name ? t("missionDetail.contact.call", { name: mission.recipient.name }) : t("missionDetail.contact.callCustomer")}</span>
             </a>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <a href={`sms:${phone.replace(/[^\d+]/g, "")}`}>
               <MessageSquareMore className="size-4 shrink-0" aria-hidden="true" />
-              <span className="truncate">Envoyer un SMS</span>
+              <span className="truncate">{t("missionDetail.contact.sms")}</span>
             </a>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <a href={whatsappHref(phone)} target="_blank" rel="noreferrer">
               <MessageCircle className="size-4 shrink-0" aria-hidden="true" />
-              <span className="truncate">WhatsApp du client</span>
+              <span className="truncate">{t("missionDetail.contact.whatsapp")}</span>
             </a>
           </DropdownMenuItem>
         </>
       )}
       <DropdownMenuItem icon={MessageSquareText} onSelect={() => void write("courier_customer")}>
-        Écrire au client
+        {t("missionDetail.contact.writeCustomer")}
       </DropdownMenuItem>
       {mission.pickups
         .filter((pickup) => pickup.storeId)
         .map((pickup) => (
           <DropdownMenuItem key={pickup.id} icon={Store} onSelect={() => void write("courier_store", pickup.storeId!)}>
-            Écrire à {pickup.name ?? "la boutique"}
+            {pickup.name ? t("missionDetail.contact.writeStore", { name: pickup.name }) : t("missionDetail.contact.writeStoreFallback")}
           </DropdownMenuItem>
         ))}
     </DropdownMenu>
@@ -289,16 +295,18 @@ function ContactMenu({ mission }: { mission: MissionDetail }) {
 
 /** The two payments of a COD Mixte: both by mobile money, neither in cash. */
 function CodMixteCard({ mission }: { mission: MissionDetail }) {
+  const t = useTranslations("driver");
+  const locale = useLocale();
   const cod = mission.codMixte!;
   const lines = [
-    { label: "Frais de livraison", amount: cod.deliveryFeeAmount, paid: cod.deliveryFeePaid, at: cod.deliveryFeePaidAt },
-    { label: "Produits", amount: cod.productFeeAmount, paid: cod.productFeePaid, at: cod.productFeePaidAt },
+    { label: t("missionDetail.codMixte.deliveryFee"), amount: cod.deliveryFeeAmount, paid: cod.deliveryFeePaid, at: cod.deliveryFeePaidAt },
+    { label: t("missionDetail.codMixte.products"), amount: cod.productFeeAmount, paid: cod.productFeePaid, at: cod.productFeePaidAt },
   ];
   return (
     <Card className="flex flex-col gap-3">
       <div>
-        <h2 className="text-section-title text-foreground">Paiement COD Mixte</h2>
-        <p className="text-label font-normal text-foreground-muted">Le client règle par mobile money, en deux fois. Vous n&apos;encaissez rien en espèces.</p>
+        <h2 className="text-section-title text-foreground">{t("missionDetail.codMixte.title")}</h2>
+        <p className="text-label font-normal text-foreground-muted">{t("missionDetail.codMixte.body")}</p>
       </div>
       <ul className="flex flex-col divide-y divide-border">
         {lines.map((line) => (
@@ -307,7 +315,7 @@ function CodMixteCard({ mission }: { mission: MissionDetail }) {
               <span className="block text-body text-foreground">{line.label}</span>
               <span className={cn("flex items-center gap-1 text-label font-normal", line.paid ? "text-success-fg" : "text-warning-fg")}>
                 {!line.paid && <CircleAlert className="size-3.5" aria-hidden="true" />}
-                {line.paid ? (line.at ? `Payé le ${formatDayTime(line.at)}` : "Payé") : "En attente du client"}
+                {line.paid ? (line.at ? t("missionDetail.codMixte.paidOn", { date: formatDayTime(line.at, locale) }) : t("missionDetail.codMixte.paid")) : t("missionDetail.codMixte.waiting")}
               </span>
             </span>
             <span className="shrink-0 text-body font-medium text-foreground tabular-nums">{formatMoneyFromCents(line.amount)}</span>

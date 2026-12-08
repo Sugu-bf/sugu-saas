@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "@/lib/http/api-error";
-import { describeFailure } from "../errors";
+import { testTranslator } from "@/tests/intl";
+import { describeFailure as describe_, orderFailureWording } from "../errors";
+import type { OrdersT } from "../i18n";
+
+const WORDING = orderFailureWording(testTranslator("vendorOrders") as unknown as OrdersT);
+const describeFailure = (error: unknown) => describe_(error, WORDING);
 
 const failure = (status: number, message = `HTTP ${status}`, errors?: Record<string, string[]>) =>
   describeFailure(new ApiError({ status, message, errors }));

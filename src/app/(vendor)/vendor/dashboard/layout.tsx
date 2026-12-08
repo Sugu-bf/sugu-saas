@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = {
-  title: "Tableau de bord · Espace vendeur",
-  description: "Ce qui se passe dans votre boutique, ce qui attend votre action et où agir : commandes, stock, messages, ventes de la période.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("vendor.dashboard.page");
+  return { title: t("title"), description: t("description") };
+}
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return children;

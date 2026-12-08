@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type Dispatch, type SetStateAction } from "react";
+import { useTranslations } from "next-intl";
 import { ChevronDown, Plus, Trash2, Users, X } from "lucide-react";
 import { Badge, Button, Checkbox, FormField, IconButton, Input, cn } from "@/design-system";
 import {
@@ -18,19 +19,20 @@ import {
 // ── Price tiers (shared by the product and by each variant) ──
 
 export function TiersEditor({ tiers, onChange, error, legend }: { tiers: PriceTier[]; onChange: (tiers: PriceTier[]) => void; error?: string; legend: string }) {
+  const t = useTranslations("vendorCatalog.form.tiers");
   const set = (id: string, patch: Partial<PriceTier>) => onChange(tiers.map((tier) => (tier.id === id ? { ...tier, ...patch } : tier)));
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="sr-only">{legend}</legend>
       {tiers.map((tier, index) => (
         <div key={tier.id} className="flex items-end gap-2">
-          <FormField label="À partir de" hideLabel={index > 0} className="min-w-0 flex-1">
-            <Input inputMode="numeric" value={tier.minQuantity} onChange={(event) => set(tier.id, { minQuantity: event.target.value })} suffix="unités" />
+          <FormField label={t("from")} hideLabel={index > 0} className="min-w-0 flex-1">
+            <Input inputMode="numeric" value={tier.minQuantity} onChange={(event) => set(tier.id, { minQuantity: event.target.value })} suffix={t("units")} />
           </FormField>
-          <FormField label="Prix unitaire" hideLabel={index > 0} className="min-w-0 flex-1">
+          <FormField label={t("unitPrice")} hideLabel={index > 0} className="min-w-0 flex-1">
             <Input inputMode="decimal" value={tier.price} onChange={(event) => set(tier.id, { price: event.target.value })} suffix="FCFA" />
           </FormField>
-          <IconButton icon={Trash2} label={`Retirer le palier ${index + 1}`} onClick={() => onChange(tiers.filter((candidate) => candidate.id !== tier.id))} />
+          <IconButton icon={Trash2} label={t("remove", { number: index + 1 })} onClick={() => onChange(tiers.filter((candidate) => candidate.id !== tier.id))} />
         </div>
       ))}
       {error && (
@@ -39,11 +41,11 @@ export function TiersEditor({ tiers, onChange, error, legend }: { tiers: PriceTi
         </p>
       )}
       <Button size="compact" icon={Plus} className="self-start" onClick={() => onChange([...tiers, { id: localKey("tier"), minQuantity: "", price: "" }])}>
-        Ajouter un palier
+        {t("add")}
       </Button>
       <p className="flex items-start gap-1.5 text-meta text-foreground-muted">
         <Users className="mt-px size-3.5 shrink-0" aria-hidden="true" />
-        Vos prix par quantité permettent aussi à des clients de se regrouper pour les atteindre (achat groupé).
+        {t("groupBuyHint")}
       </p>
     </fieldset>
   );
@@ -51,9 +53,11 @@ export function TiersEditor({ tiers, onChange, error, legend }: { tiers: PriceTi
 
 // ── Options (axes) ──────────────────────────────────────────
 
-const SUGGESTED_OPTIONS = ["Taille", "Couleur", "Poids", "Matière", "Pointure"];
+/** Option names offered in one tap; keys of `vendorCatalog.form.options.suggested`. */
+const SUGGESTED_OPTIONS = ["size", "color", "weight", "material", "shoeSize"] as const;
 
 function OptionEditor({ form, setForm, error }: { form: ProductForm; setForm: Dispatch<SetStateAction<ProductForm>>; error?: string }) {
+  const t = useTranslations("vendorCatalog.form.options");
   const [newValue, setNewValue] = useState<Record<string, string>>({});
   const [newName, setNewName] = useState("");
 
@@ -80,7 +84,7 @@ function OptionEditor({ form, setForm, error }: { form: ProductForm; setForm: Di
     setNewValue((current) => ({ ...current, [axisId]: "" }));
   }
 
-  const suggestions = SUGGESTED_OPTIONS.filter((name) => !taken(name));
+  const suggestions = SUGGESTED_OPTIONS.map((key) => t(`suggested.${key}`)).filter((name) => !taken(name));
 
   return (
     <div className="flex flex-col gap-3">
@@ -88,18 +92,18 @@ function OptionEditor({ form, setForm, error }: { form: ProductForm; setForm: Di
         <div key={axis.id} className="flex flex-col gap-2 rounded-control border border-border bg-surface-subtle p-3">
           <div className="flex items-center justify-between gap-2">
             <p className="text-label font-medium text-foreground">{axis.name}</p>
-            <Button size="compact" variant="quiet" icon={Trash2} onClick={() => applyAxes((axes) => axes.filter((candidate) => candidate.id !== axis.id))} aria-label={`Retirer l'option ${axis.name}`}>
-              Retirer
+            <Button size="compact" variant="quiet" icon={Trash2} onClick={() => applyAxes((axes) => axes.filter((candidate) => candidate.id !== axis.id))} aria-label={t("removeOption", { name: axis.name })}>
+              {t("remove")}
             </Button>
           </div>
           {axis.values.length > 0 && (
-            <ul className="flex flex-wrap gap-1.5" aria-label={`Valeurs de ${axis.name}`}>
+            <ul className="flex flex-wrap gap-1.5" aria-label={t("values", { name: axis.name })}>
               {axis.values.map((value) => (
                 <li key={value} className="inline-flex items-center gap-1 rounded-pill border border-border bg-surface py-0.5 pr-1 pl-2.5 text-meta text-foreground">
                   {value}
                   <button
                     type="button"
-                    aria-label={`Retirer ${value} de ${axis.name}`}
+                    aria-label={t("removeValue", { value, name: axis.name })}
                     onClick={() => applyAxes((axes) => axes.map((candidate) => (candidate.id === axis.id ? { ...candidate, values: candidate.values.filter((existing) => existing !== value) } : candidate)))}
                     className="flex size-5 items-center justify-center rounded-pill text-foreground-muted hover:bg-surface-hover hover:text-foreground touch:size-8"
                   >
@@ -110,10 +114,10 @@ function OptionEditor({ form, setForm, error }: { form: ProductForm; setForm: Di
             </ul>
           )}
           <div className="flex items-end gap-2">
-            <FormField label={`Ajouter une valeur à ${axis.name}`} hideLabel className="min-w-0 flex-1">
+            <FormField label={t("addValueLabel", { name: axis.name })} hideLabel className="min-w-0 flex-1">
               <Input
                 value={newValue[axis.id] ?? ""}
-                placeholder={axis.values.length === 0 ? "Première valeur, par exemple M" : "Autre valeur"}
+                placeholder={axis.values.length === 0 ? t("firstValue") : t("otherValue")}
                 onChange={(event) => setNewValue((current) => ({ ...current, [axis.id]: event.target.value }))}
                 onKeyDown={(event) => {
                   if (event.key === "Enter") {
@@ -124,7 +128,7 @@ function OptionEditor({ form, setForm, error }: { form: ProductForm; setForm: Di
               />
             </FormField>
             <Button icon={Plus} onClick={() => addValue(axis.id)}>
-              Ajouter
+              {t("addValue")}
             </Button>
           </div>
         </div>
@@ -132,7 +136,7 @@ function OptionEditor({ form, setForm, error }: { form: ProductForm; setForm: Di
 
       <div className="flex flex-col gap-2">
         <div className="flex items-end gap-2">
-          <FormField label={form.axes.length === 0 ? "Nom de l'option" : "Autre option"} hint={form.axes.length === 0 ? "Ce qui distingue vos variantes : taille, couleur, poids…" : undefined} error={error} className="min-w-0 flex-1">
+          <FormField label={form.axes.length === 0 ? t("name") : t("otherOption")} hint={form.axes.length === 0 ? t("nameHint") : undefined} error={error} className="min-w-0 flex-1">
             <Input
               value={newName}
               onChange={(event) => setNewName(event.target.value)}
@@ -145,12 +149,12 @@ function OptionEditor({ form, setForm, error }: { form: ProductForm; setForm: Di
             />
           </FormField>
           <Button icon={Plus} onClick={() => addOption(newName)} className={cn(error && "mb-5")}>
-            Ajouter l&apos;option
+            {t("addOption")}
           </Button>
         </div>
         {suggestions.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-meta text-foreground-muted">Suggestions :</span>
+            <span className="text-meta text-foreground-muted">{t("suggestions")}</span>
             {suggestions.map((name) => (
               <Button key={name} size="compact" variant="quiet" onClick={() => addOption(name)}>
                 {name}
@@ -166,6 +170,7 @@ function OptionEditor({ form, setForm, error }: { form: ProductForm; setForm: Di
 // ── Combinations ────────────────────────────────────────────
 
 function VariantRow({ variant, errors, onChange }: { variant: VariantDraft; errors: Record<string, string>; onChange: (patch: Partial<VariantDraft>) => void }) {
+  const t = useTranslations("vendorCatalog.form.variants");
   const [open, setOpen] = useState(false);
   const label = combinationLabel(variant.combination);
   // Advanced settings holding an error are shown: an error is never hidden.
@@ -177,19 +182,19 @@ function VariantRow({ variant, errors, onChange }: { variant: VariantDraft; erro
     <li className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-body font-medium break-words text-foreground">{label}</p>
-        {customised && <Badge tone="neutral">Réglages propres</Badge>}
+        {customised && <Badge tone="neutral">{t("customised")}</Badge>}
       </div>
 
       {/* The three figures every variant needs, always in view. */}
       <div className="grid grid-cols-2 gap-2 @lg:grid-cols-3">
-        <FormField label="Prix" error={errors.price}>
-          <Input inputMode="decimal" value={variant.price} onChange={(event) => onChange({ price: event.target.value })} suffix="FCFA" aria-label={`Prix de ${label}`} />
+        <FormField label={t("price")} error={errors.price}>
+          <Input inputMode="decimal" value={variant.price} onChange={(event) => onChange({ price: event.target.value })} suffix="FCFA" aria-label={t("priceOf", { label })} />
         </FormField>
-        <FormField label="Stock" error={errors.stock}>
-          <Input inputMode="numeric" value={variant.stock} onChange={(event) => onChange({ stock: event.target.value })} aria-label={`Stock de ${label}`} />
+        <FormField label={t("stock")} error={errors.stock}>
+          <Input inputMode="numeric" value={variant.stock} onChange={(event) => onChange({ stock: event.target.value })} aria-label={t("stockOf", { label })} />
         </FormField>
-        <FormField label="Référence (SKU)" error={errors.sku} className="col-span-2 @lg:col-span-1">
-          <Input value={variant.sku} onChange={(event) => onChange({ sku: event.target.value })} placeholder="Automatique si vide" aria-label={`Référence de ${label}`} />
+        <FormField label={t("sku")} error={errors.sku} className="col-span-2 @lg:col-span-1">
+          <Input value={variant.sku} onChange={(event) => onChange({ sku: event.target.value })} placeholder={t("skuPlaceholder")} aria-label={t("skuOf", { label })} />
         </FormField>
       </div>
 
@@ -197,32 +202,32 @@ function VariantRow({ variant, errors, onChange }: { variant: VariantDraft; erro
         type="button"
         aria-expanded={expanded}
         onClick={() => setOpen(!open)}
-        aria-label={`Plus de réglages pour ${label}`}
+        aria-label={t("moreSettingsFor", { label })}
         className="inline-flex items-center gap-1 self-start rounded-button py-1 text-meta font-medium text-foreground-muted hover:text-foreground touch:py-2.5"
       >
         <ChevronDown className={cn("size-4 transition-transform", expanded && "rotate-180")} aria-hidden="true" />
-        Plus de réglages
+        {t("moreSettings")}
       </button>
 
       {expanded && (
         <div className="flex flex-col gap-3 rounded-control border border-border bg-surface-subtle p-3">
           <div className="grid grid-cols-2 gap-2">
-            <FormField label="Quantité minimale par commande" error={errors.minOrderQuantity}>
+            <FormField label={t("minOrderQuantity")} error={errors.minOrderQuantity}>
               <Input inputMode="numeric" value={variant.minOrderQuantity} onChange={(event) => onChange({ minOrderQuantity: event.target.value })} />
             </FormField>
-            <FormField label="Seuil de stock faible" error={errors.lowStockThreshold}>
+            <FormField label={t("lowStockThreshold")} error={errors.lowStockThreshold}>
               <Input inputMode="numeric" value={variant.lowStockThreshold} onChange={(event) => onChange({ lowStockThreshold: event.target.value })} />
             </FormField>
           </div>
           <Checkbox
-            label="Accepter les commandes en rupture"
-            description="Le client peut commander cette variante même sans stock."
+            label={t("allowBackorder")}
+            description={t("allowBackorderHint")}
             checked={variant.allowBackorder}
             onChange={(event) => onChange({ allowBackorder: event.target.checked })}
           />
           <div className="flex flex-col gap-2">
-            <p className="text-label font-medium text-foreground">Prix par quantité de cette variante</p>
-            <TiersEditor tiers={variant.tiers} onChange={(tiers) => onChange({ tiers })} error={errors.tiers} legend={`Prix par quantité de ${label}`} />
+            <p className="text-label font-medium text-foreground">{t("tiersTitle")}</p>
+            <TiersEditor tiers={variant.tiers} onChange={(tiers) => onChange({ tiers })} error={errors.tiers} legend={t("tiersOf", { label })} />
           </div>
         </div>
       )}
@@ -231,6 +236,7 @@ function VariantRow({ variant, errors, onChange }: { variant: VariantDraft; erro
 }
 
 export function VariantsField({ form, setForm, errors }: { form: ProductForm; setForm: Dispatch<SetStateAction<ProductForm>>; errors: FormErrors }) {
+  const t = useTranslations("vendorCatalog.form.variants");
   const setVariant = (id: string, patch: Partial<VariantDraft>) =>
     setForm((current) => ({ ...current, variants: current.variants.map((variant) => (variant.id === id ? { ...variant, ...patch } : variant)) }));
 
@@ -249,33 +255,33 @@ export function VariantsField({ form, setForm, errors }: { form: ProductForm; se
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="text-label font-medium text-foreground">
-              {form.variants.length} variante{form.variants.length > 1 ? "s" : ""}
+              {t("count", { count: form.variants.length })}
             </p>
-            <p className="text-meta text-foreground-muted">{MAX_VARIANTS} au plus. Chaque variante a son prix, son stock et sa référence.</p>
+            <p className="text-meta text-foreground-muted">{t("limit", { max: MAX_VARIANTS })}</p>
           </div>
 
           {form.variants.length > 1 && (
             <div className="grid grid-cols-1 gap-2 rounded-control border border-border bg-surface-subtle p-3 @lg:grid-cols-2">
               <div className="flex items-end gap-2">
-                <FormField label="Même prix pour toutes" className="min-w-0 flex-1">
+                <FormField label={t("samePrice")} className="min-w-0 flex-1">
                   <Input inputMode="decimal" value={bulkPrice} onChange={(event) => setBulkPrice(event.target.value)} suffix="FCFA" />
                 </FormField>
                 <Button disabled={!bulkPrice.trim()} onClick={() => applyToAll("price", bulkPrice.trim())}>
-                  Appliquer
+                  {t("apply")}
                 </Button>
               </div>
               <div className="flex items-end gap-2">
-                <FormField label="Même stock pour toutes" className="min-w-0 flex-1">
+                <FormField label={t("sameStock")} className="min-w-0 flex-1">
                   <Input inputMode="numeric" value={bulkStock} onChange={(event) => setBulkStock(event.target.value)} />
                 </FormField>
                 <Button disabled={!bulkStock.trim()} onClick={() => applyToAll("stock", bulkStock.trim())}>
-                  Appliquer
+                  {t("apply")}
                 </Button>
               </div>
             </div>
           )}
 
-          <ul className="divide-y divide-border" aria-label="Variantes du produit">
+          <ul className="divide-y divide-border" aria-label={t("listLabel")}>
             {form.variants.map((variant) => (
               <VariantRow key={variant.id} variant={variant} errors={variantErrors(errors, variant.id)} onChange={(patch) => setVariant(variant.id, patch)} />
             ))}

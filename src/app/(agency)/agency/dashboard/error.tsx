@@ -1,9 +1,5 @@
 "use client";
 
-import { createPageError } from "@/components/feedback/create-page-error";
+import { agencyPageError } from "@/features/agency/components/page-error";
 
-export default createPageError({
-  title: "Erreur de chargement",
-  description: "Impossible de charger le dashboard. Veuillez réessayer.",
-  logPrefix: "[Agency Dashboard]",
-});
+export default agencyPageError("dashboard", "[Agency Dashboard]");

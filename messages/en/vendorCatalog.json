@@ -1,1 +1,689 @@
-{}
+{
+  "create": {
+    "meta": {
+      "title": "New product · Seller area",
+      "description": "Add a product to your catalogue: details, photos, price, stock and variants."
+    }
+  },
+  "inventory": {
+    "meta": {
+      "title": "Inventory · Seller area",
+      "description": "Stock levels of your products and their variants."
+    }
+  },
+  "errors": {
+    "notFound": "This product could not be found.",
+    "conflict": "The product changed in the meantime. Refresh the page before trying again.",
+    "refused": "This action is not possible on this product."
+  },
+  "loading": {
+    "products": "Loading products…",
+    "form": "Loading the form…",
+    "product": "Loading the product…",
+    "inventory": "Loading the inventory…"
+  },
+  "page": {
+    "notFound": "Product not found",
+    "notFoundHint": "This product does not exist or does not belong to your store.",
+    "backToList": "Back to products",
+    "loadError": "The product could not be loaded",
+    "forbidden": "Access denied"
+  },
+  "bits": {
+    "noPhoto": "No photo",
+    "imageUnavailable": "Image unavailable",
+    "stockUnknown": "Stock not provided",
+    "outOfStock": "Out of stock",
+    "lowStock": "{label} · {stock}",
+    "inStock": "{stock} in stock"
+  },
+  "grid": {
+    "loading": "Loading…",
+    "label": "Products",
+    "noReference": "No reference",
+    "variants": "{count, plural, =0 {With variants} =1 {With variants} other {# variants}}"
+  },
+  "publication": {
+    "unpublished": {
+      "label": "Take offline",
+      "title": "Take “{name}” offline?",
+      "description": "Buyers no longer see it. You can put it back online whenever you like, without a new review.",
+      "confirm": "Take offline",
+      "done": "“{name}” is offline."
+    },
+    "published": {
+      "label": "Put back online",
+      "title": "Put “{name}” back online?",
+      "description": "Buyers can see it again, as the Feredia team approved it.",
+      "confirm": "Put back online",
+      "done": "“{name}” is back online."
+    },
+    "archived": {
+      "label": "Archive",
+      "title": "Archive “{name}”?",
+      "description": "It is no longer offered to buyers. You can restore it as a draft.",
+      "confirm": "Archive",
+      "done": "“{name}” is archived."
+    },
+    "restore": {
+      "label": "Restore as draft",
+      "title": "Restore “{name}” as a draft?",
+      "description": "It goes back to your drafts. Submit it for review to put it on sale again.",
+      "confirm": "Restore as draft",
+      "done": "“{name}” is restored as a draft."
+    },
+    "withdraw": {
+      "label": "Withdraw from review",
+      "title": "Withdraw “{name}” from review?",
+      "description": "It goes back to draft: the Feredia team no longer reviews it. Submit it again once it is ready.",
+      "confirm": "Withdraw from review",
+      "done": "“{name}” is back to draft."
+    },
+    "backToDraft": {
+      "label": "Move back to draft",
+      "title": "Move “{name}” back to draft?",
+      "description": "Buyers no longer see it. To put it on sale again, it will have to be submitted for review again. For a simple pause, take it offline instead.",
+      "confirm": "Move back to draft",
+      "done": "“{name}” is back to draft."
+    }
+  },
+  "stock": {
+    "reasons": {
+      "restock": "Goods received",
+      "customerReturn": "Customer return",
+      "inventoryCount": "Correction after stock count",
+      "damaged": "Breakage or loss",
+      "offlineSale": "Sale outside Feredia"
+    },
+    "singleVariant": "Single variant",
+    "errors": {
+      "required": "Enter a quantity.",
+      "integer": "The quantity is a whole number, without sign or decimals.",
+      "min": "The quantity must be at least 1.",
+      "max": "The quantity cannot exceed {max}.",
+      "aboveStock": "You cannot remove more than the current stock ({stock})."
+    },
+    "adjust": {
+      "title": "Adjust stock",
+      "cancel": "Cancel",
+      "save": "Save",
+      "failed": "The stock was not changed",
+      "variant": "Variant",
+      "variantOption": "{label} · {stock} in stock",
+      "variantOptionInactive": "{label} · {stock} in stock · disabled",
+      "operation": "Operation",
+      "add": "Add to stock",
+      "remove": "Remove from stock",
+      "quantity": "Quantity",
+      "currentStock": "Current stock: {stock}",
+      "units": "units",
+      "reason": "Reason",
+      "noReason": "No reason",
+      "previewEmpty": "The stock after adjustment will show here.",
+      "preview": "Stock after adjustment: {count, plural, one {# unit} other {# units}}.",
+      "updated": "Stock updated: {count, plural, one {# unit} other {# units}}.",
+      "updatedNoCount": "Stock updated."
+    }
+  },
+  "list": {
+    "title": "Products",
+    "description": "Manage your catalogue: prices, stock and publication status.",
+    "size": "({count, plural, one {# product} other {# products}})",
+    "newProduct": "New product",
+    "inventory": "Inventory",
+    "tabsLabel": "Filter products by status",
+    "all": "All",
+    "search": "Name or reference",
+    "sortBy": "Sort by",
+    "noun": {
+      "one": "product",
+      "other": "products"
+    },
+    "columns": {
+      "product": "Product",
+      "category": "Category",
+      "status": "Status",
+      "stock": "Stock",
+      "price": "Price",
+      "created": "Created"
+    },
+    "noCategory": "No category",
+    "withVariants": "With variants",
+    "categoryOption": "{name} ({count})",
+    "categoryEmpty": "Category without products",
+    "categorySelected": "Selected category",
+    "allCategories": "All categories",
+    "stockFilter": {
+      "all": "All stock",
+      "inStock": "In stock",
+      "lowStock": "Low stock",
+      "outOfStock": "Out of stock"
+    },
+    "optionCount": "{label} ({count})",
+    "sort": {
+      "created-desc": "Newest",
+      "created-asc": "Oldest",
+      "name-asc": "Name, A to Z",
+      "name-desc": "Name, Z to A",
+      "price-asc": "Price, low to high",
+      "price-desc": "Price, high to low",
+      "stock-asc": "Stock, low to high",
+      "stock-desc": "Stock, high to low"
+    },
+    "view": {
+      "label": "Product display",
+      "grid": "Grid view",
+      "list": "List view"
+    },
+    "menu": {
+      "actions": "Actions for {name}",
+      "open": "Open product page",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "loadError": "The products could not be loaded",
+    "noMatch": "No product matches",
+    "noMatchHint": "Change the search or the filters to widen the results.",
+    "showAll": "Show all",
+    "empty": "Your catalogue is empty",
+    "emptyHint": "Add your first product to offer it to buyers."
+  },
+  "delete": {
+    "title": "Delete “{name}”?",
+    "description": "The product is removed from your catalogue and no longer offered to buyers. Orders already placed do not change.",
+    "confirm": "Delete product",
+    "cancel": "Keep product",
+    "done": "“{name}” has been deleted."
+  },
+  "detail": {
+    "edit": "Edit",
+    "manageStock": "Manage stock",
+    "delete": "Delete",
+    "summary": "Product summary",
+    "photoOf": "Photo of {name}",
+    "showPhoto": "Show photo {number}",
+    "compareAt": "Compare-at price: ",
+    "stockUnknown": "Not provided",
+    "units": "{count, plural, one {# unit} other {# units}}",
+    "tierFrom": "From {count, plural, one {# unit} other {# units}}",
+    "variantsCount": "{count, plural, one {# variant} other {# variants}}, each with its own price and stock",
+    "variantInactive": "Disabled",
+    "inStock": "{stock} in stock",
+    "inStockRich": "{stock} <muted>in stock</muted>",
+    "noDescription": "No description has been saved.",
+    "centimetres": "{value} cm",
+    "grams": "{value} g",
+    "facts": {
+      "sku": "Reference (SKU)",
+      "category": "Category",
+      "brand": "Brand",
+      "condition": "Condition",
+      "origin": "Country of origin",
+      "weight": "Weight",
+      "dimensions": "Dimensions (L × W × H)",
+      "minOrderQuantity": "Minimum quantity",
+      "created": "Created",
+      "updated": "Updated"
+    },
+    "condition": {
+      "new": "New",
+      "refurbished": "Refurbished",
+      "used": "Second-hand",
+      "sealed": "Sealed",
+      "likeNew": "Like new",
+      "veryGood": "Very good condition",
+      "good": "Good condition",
+      "acceptable": "Acceptable condition",
+      "forParts": "For parts"
+    },
+    "moderation": {
+      "draft": {
+        "title": "Draft",
+        "body": "Buyers cannot see this product. Submit it for review to put it on sale."
+      },
+      "submitted": {
+        "title": "Under review",
+        "body": "This product has been submitted to the Feredia team. It will go online once approved."
+      },
+      "changesRequested": {
+        "title": "Changes requested",
+        "body": "Edit the product according to the note below, then submit it again."
+      },
+      "rejected": {
+        "title": "This product was rejected",
+        "body": "Buyers cannot see it. Correct it before submitting it again."
+      },
+      "suspended": {
+        "title": "This product is suspended",
+        "body": "The Feredia team has taken it off sale."
+      },
+      "unpublished": {
+        "title": "Offline",
+        "body": "This product is approved but buyers cannot see it. Put it back online whenever you like, without a new review."
+      },
+      "archived": {
+        "title": "Archived",
+        "body": "This product is no longer offered to buyers. Restore it as a draft to put it on sale again."
+      }
+    },
+    "submitDialog": {
+      "title": "Submit this product for review?",
+      "description": "The Feredia team checks the product. It goes online once approved; you are notified if it needs corrections."
+    }
+  },
+  "inventoryPage": {
+    "title": "Inventory",
+    "description": "The stock of each product and its variants. Sales reduce it automatically.",
+    "export": "Export as CSV",
+    "exported": "Inventory export downloaded.",
+    "exportFailed": "Export failed. {reason}",
+    "tabsLabel": "Filter the inventory by stock level",
+    "columns": {
+      "variants": "By variant",
+      "updated": "Updated"
+    },
+    "inactive": "(disabled)",
+    "sort": {
+      "updated-desc": "Recently updated",
+      "updated-asc": "Least recently updated",
+      "stock-asc": "Stock, low to high",
+      "stock-desc": "Stock, high to low",
+      "name-asc": "Name, A to Z",
+      "name-desc": "Name, Z to A"
+    },
+    "loadError": "The inventory could not be loaded",
+    "noMatchHint": "Change the search or the stock level to widen the results.",
+    "empty": "No products in inventory",
+    "emptyHint": "The stock of your products will appear here once you have created one.",
+    "adjustOf": "Adjust stock of {name}",
+    "adjust": "Adjust"
+  },
+  "form": {
+    "countries": {
+      "BF": "Burkina Faso",
+      "BJ": "Benin",
+      "CM": "Cameroon",
+      "CI": "Côte d'Ivoire",
+      "GH": "Ghana",
+      "GN": "Guinea",
+      "ML": "Mali",
+      "NE": "Niger",
+      "SN": "Senegal",
+      "TG": "Togo"
+    },
+    "validation": {
+      "tiersEmpty": "Add at least one tier, or turn off quantity pricing.",
+      "tierQuantity": "Each quantity is a whole number between 1 and {max}.",
+      "tierPrice": "Each price must be greater than zero.",
+      "tierDuplicate": "Two tiers cannot have the same quantity.",
+      "tierDecreasing": "The price must go down as the quantity goes up.",
+      "nameRequired": "Give the product a name.",
+      "nameTooLong": "The name cannot exceed 200 characters.",
+      "nameTooShort": "The name must be at least 3 characters long.",
+      "categoryRequired": "Choose a category.",
+      "descriptionRequired": "Describe the product: the review requires it.",
+      "photosRequired": "Add at least one photo: the review requires it.",
+      "detourPending": "A background removal is in progress. Wait for it to finish.",
+      "priceRequired": "Enter the selling price.",
+      "priceFormat": "The price is a number, without spaces or currency.",
+      "pricePositive": "The price must be greater than zero.",
+      "compareAtFormat": "The compare-at price is a number, without spaces or currency.",
+      "compareAtBelow": "The compare-at price must be greater than or equal to the selling price.",
+      "weight": "The weight is a number greater than zero.",
+      "minOrderQuantity": "A whole number between 1 and {max}.",
+      "lowStockThreshold": "A whole number, zero or more.",
+      "stock": "The stock is a whole number, zero or more.",
+      "axesEmpty": "Add an option, for example Size or Color.",
+      "axesNames": "Each option must have a different name.",
+      "axesValues": "Each option must have at least one value.",
+      "tooManyVariants": "A product cannot have more than {max} variants ({count} here).",
+      "variantPrice": "Price greater than zero.",
+      "variantInteger": "Whole number, zero or more.",
+      "variantMinOrder": "Between 1 and {max}.",
+      "variantSkuLength": "64 characters at most.",
+      "variantSkuDuplicate": "This reference is already used by another variant."
+    },
+    "descriptionImage": {
+      "thisImage": "This image",
+      "type": "“{name}” is not a JPG, PNG, WEBP or GIF image.",
+      "unreadable": "“{name}” could not be read. Try another image.",
+      "tooLarge": "“{name}” is larger than 5 MB. Choose a lighter image."
+    },
+    "steps": {
+      "informations": "Details",
+      "photos": "Photos",
+      "pricing": "Price and stock",
+      "review": "Summary"
+    },
+    "fields": {
+      "name": "Product name",
+      "categoryIds": "Category",
+      "descriptionHtml": "Description",
+      "weight": "Weight",
+      "photos": "Photos",
+      "price": "Selling price",
+      "compareAtPrice": "Compare-at price",
+      "stock": "Stock",
+      "minOrderQuantity": "Minimum quantity",
+      "lowStockThreshold": "Alert threshold",
+      "tiers": "Quantity pricing",
+      "axes": "Variant options",
+      "variants": "Variants"
+    },
+    "statusNote": {
+      "active": {
+        "title": "This product is online",
+        "body": "Your changes are visible to buyers as soon as they are saved."
+      },
+      "submitted": {
+        "title": "Under review",
+        "body": "You can still correct this product: the Feredia team will see the saved version."
+      },
+      "suspended": {
+        "title": "This product is suspended",
+        "body": "You can correct it, but only the Feredia team can put it back on sale."
+      },
+      "archived": {
+        "title": "This product is archived",
+        "body": "It is no longer offered to buyers. Your changes are saved without putting it back on sale."
+      }
+    },
+    "correction": {
+      "rejected": "This product was rejected",
+      "changesRequested": "Changes requested",
+      "reason": "Reason: {reason}",
+      "body": "Correct the product, then submit it again."
+    },
+    "variantErrors": "{count, plural, one {One value to correct in the variants.} other {# values to correct in the variants.}}",
+    "header": {
+      "newTitle": "New product",
+      "editTitle": "Edit “{name}”",
+      "products": "Products",
+      "edit": "Edit"
+    },
+    "stepper": {
+      "create": "Product creation steps",
+      "edit": "Product editing steps",
+      "heading": "Step {number} of {total}: {name}"
+    },
+    "summary": {
+      "failed": "Could not save",
+      "title": "{count, plural, one {# field to correct} other {# fields to correct}}",
+      "field": "{label}:",
+      "goTo": "Go to step {name}"
+    },
+    "actions": {
+      "saveDraft": "Save draft",
+      "saveChanges": "Save changes",
+      "draftShort": "Draft",
+      "saveShort": "Save",
+      "leave": "Cancel and leave the form",
+      "cancel": "Cancel",
+      "previous": "Previous",
+      "previousStep": "Previous step",
+      "next": "Next",
+      "submit": "Submit for review"
+    },
+    "feedback": {
+      "notSaved": "The product was not saved. {reason}",
+      "draftSaved": "Draft saved.",
+      "changesSaved": "Changes saved.",
+      "submitted": "Product submitted for review.",
+      "savedNotSubmitted": "The product is saved, but could not be submitted. {reason}"
+    },
+    "aside": {
+      "label": "Product preview",
+      "title": "Preview",
+      "description": "The product card in your catalogue.",
+      "noCategory": "No category",
+      "noPrice": "Price to be set"
+    },
+    "readiness": {
+      "title": "Ready for review?",
+      "progress": "{done} of {total}",
+      "checks": {
+        "name": "A name of at least 3 characters",
+        "category": "A category",
+        "description": "A description",
+        "photo": "At least one photo",
+        "price": "A selling price"
+      },
+      "done": ": done",
+      "todo": ": to do",
+      "complete": "Complete",
+      "completeLabel": "Complete: {label}"
+    },
+    "informations": {
+      "title": "General information",
+      "description": "What buyers read first.",
+      "nameHint": "As buyers will see it.",
+      "descriptionPlaceholder": "Describe your product",
+      "descriptionHint": "Material, dimensions, use, care: what helps buyers choose."
+    },
+    "shipping": {
+      "title": "Delivery",
+      "description": "Optional. This information helps agencies estimate transport.",
+      "weightUnit": "Weight unit",
+      "grams": "grams",
+      "kilograms": "kilograms",
+      "origin": "Country of origin",
+      "originNone": "Not specified"
+    },
+    "category": {
+      "label": "Category",
+      "stored": "Saved category",
+      "loadFailed": "The categories could not be loaded. Reload the page to choose one.",
+      "firstIsMain": "The first one is the main category.",
+      "hint": "Search by name. You can choose several.",
+      "chosen": "Chosen categories",
+      "main": "· main",
+      "remove": "Remove category {name}",
+      "list": "Categories",
+      "loading": "Loading categories…",
+      "search": "Search for a category",
+      "addAnother": "Add another category"
+    },
+    "photosStep": {
+      "title": "Product photos",
+      "description": "The main photo is the one shown in lists and search results.",
+      "tipBackground": "A light, plain background shows off the product.",
+      "tipDetails": "Show the whole product, then its details."
+    },
+    "pricing": {
+      "priceHintVariants": "Starting price of the variants.",
+      "compareAtHint": "Optional: the former price.",
+      "stockHint": "Units for sale.",
+      "thresholdHint": "Low stock below this threshold.",
+      "minQuantityHint": "Per order.",
+      "trackStock": "Track the stock of this product",
+      "trackStockHint": "Each sale reduces the stock; the product goes out of stock at zero.",
+      "tiersHint": "A lower unit price from a certain quantity.",
+      "tiersLegend": "Quantity pricing of the product",
+      "variantsDescription": "For a product sold in several sizes, colors or formats.",
+      "hasVariants": "This product has variants",
+      "hasVariantsHint": "Each variant has its own price, stock and reference."
+    },
+    "review": {
+      "description": "Check the product as it will be saved.",
+      "edit": "Edit",
+      "editLabel": "Edit: {title}",
+      "noName": "No name",
+      "noCategory": "No category",
+      "noDescription": "No description",
+      "weight": "Weight: {weight} {unit}",
+      "origin": "Origin: {country}",
+      "photosKept": "Selected photos",
+      "noPhoto": "No photo",
+      "notSet": "Not set",
+      "units": "{count, plural, one {# unit} other {# units}}",
+      "inStock": "{stock} in stock",
+      "tiers": "Quantity pricing: {tiers}",
+      "tier": "{quantity} units and more at {price}",
+      "tierSeparator": "; ",
+      "draftKeeps": "keeps the product to yourself.",
+      "changesKeep": "keeps your corrections without sending them.",
+      "submitSends": "sends it to the Feredia team, who check it before it goes online.",
+      "statusUnchanged": "The product status does not change: only your changes are saved."
+    },
+    "photos": {
+      "listLabel": "Product photos",
+      "tooMany": "A product has {max} photos at most.",
+      "wrongType": "“{name}”: use a JPG, PNG or WEBP image.",
+      "tooLarge": "“{name}” is larger than 5 MB.",
+      "partlyAdded": "{max} photos at most per product: {count, plural, one {only the first one was added} other {only the first # were added}}.",
+      "alt": "Photo {number}",
+      "altMain": "Photo {number}, main",
+      "altDetoured": "Photo {number}, background removed",
+      "altMainDetoured": "Photo {number}, main, background removed",
+      "main": "Main",
+      "detoured": "Background removed",
+      "detouring": "Removing background…",
+      "actions": "Actions for photo {number}",
+      "makeMain": "Set as main photo",
+      "backToOriginal": "Back to the original",
+      "retryDetour": "Retry background removal",
+      "detour": "Remove background",
+      "remove": "Remove photo",
+      "addPhotos": "Add photos",
+      "add": "Add",
+      "hint": "{count, plural, one {# photo} other {# photos}} of {max}. JPG, PNG or WEBP, 5 MB at most per photo.",
+      "detourUnavailable": "Background removal is temporarily unavailable.",
+      "detourFailed": "Photo {number}: background removal failed. {reason} The original is kept.",
+      "detourOf": "Background removal of photo {number}",
+      "originalAlt": "Original photo",
+      "original": "Original",
+      "detouredAlt": "Photo with background removed",
+      "backgroundRemoved": "Background removed",
+      "keepHint": "If you keep the background removal, the original stays saved with the product.",
+      "keepDetour": "Keep background removal",
+      "willBeRemoved": "{count, plural, one {# photo will be removed} other {# photos will be removed}} on save",
+      "keep": "Keep"
+    },
+    "tiers": {
+      "from": "From",
+      "units": "units",
+      "unitPrice": "Unit price",
+      "remove": "Remove tier {number}",
+      "add": "Add a tier",
+      "groupBuyHint": "Your quantity prices also let customers team up to reach them (group buying)."
+    },
+    "options": {
+      "suggested": {
+        "size": "Size",
+        "color": "Color",
+        "weight": "Weight",
+        "material": "Material",
+        "shoeSize": "Shoe size"
+      },
+      "remove": "Remove",
+      "removeOption": "Remove option {name}",
+      "values": "Values of {name}",
+      "removeValue": "Remove {value} from {name}",
+      "addValueLabel": "Add a value to {name}",
+      "firstValue": "First value, for example M",
+      "otherValue": "Another value",
+      "addValue": "Add",
+      "name": "Option name",
+      "otherOption": "Another option",
+      "nameHint": "What sets your variants apart: size, color, weight…",
+      "addOption": "Add option",
+      "suggestions": "Suggestions:"
+    },
+    "variants": {
+      "customised": "Own settings",
+      "price": "Price",
+      "priceOf": "Price of {label}",
+      "stock": "Stock",
+      "stockOf": "Stock of {label}",
+      "sku": "Reference (SKU)",
+      "skuPlaceholder": "Automatic if empty",
+      "skuOf": "Reference of {label}",
+      "moreSettings": "More settings",
+      "moreSettingsFor": "More settings for {label}",
+      "minOrderQuantity": "Minimum quantity per order",
+      "lowStockThreshold": "Low stock threshold",
+      "allowBackorder": "Accept orders when out of stock",
+      "allowBackorderHint": "Customers can order this variant even without stock.",
+      "tiersTitle": "Quantity pricing of this variant",
+      "tiersOf": "Quantity pricing of {label}",
+      "count": "{count, plural, one {# variant} other {# variants}}",
+      "limit": "{max} at most. Each variant has its own price, stock and reference.",
+      "samePrice": "Same price for all",
+      "sameStock": "Same stock for all",
+      "apply": "Apply",
+      "listLabel": "Product variants"
+    },
+    "editor": {
+      "toolbar": "Description formatting",
+      "undo": "Undo typing",
+      "redo": "Redo",
+      "textStyle": "Text style",
+      "paragraph": "Normal text",
+      "heading1": "Heading 1",
+      "heading2": "Heading 2",
+      "heading3": "Heading 3",
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "strike": "Strikethrough",
+      "colors": "Colors",
+      "textColor": "Text color",
+      "colorNames": {
+        "red": "Red",
+        "orange": "Orange",
+        "amber": "Amber",
+        "green": "Green",
+        "blue": "Blue",
+        "violet": "Violet",
+        "pink": "Pink",
+        "grey": "Grey",
+        "yellow": "Yellow"
+      },
+      "defaultColor": "Default color",
+      "highlight": "Highlight",
+      "noHighlight": "No highlight",
+      "bulletList": "Bulleted list",
+      "orderedList": "Numbered list",
+      "alignment": "Alignment",
+      "alignLeft": "Align left",
+      "alignCenter": "Center",
+      "alignRight": "Align right",
+      "link": "Link",
+      "image": "Image",
+      "addImages": "Add images…",
+      "describeImageMenu": "Describe the image…",
+      "removeImage": "Remove the image",
+      "table": "Table",
+      "insertTable": "Insert a table",
+      "rows": "Rows",
+      "rowAbove": "Add a row above",
+      "rowBelow": "Add a row below",
+      "deleteRow": "Delete row",
+      "columns": "Columns",
+      "columnLeft": "Add a column to the left",
+      "columnRight": "Add a column to the right",
+      "deleteColumn": "Delete column",
+      "toggleHeaderRow": "Turn the header row on or off",
+      "deleteTable": "Delete table",
+      "more": "More elements",
+      "quote": "Quote",
+      "codeBlock": "Code block",
+      "horizontalRule": "Divider line",
+      "fileInput": "Images to add to the description",
+      "foreignPictures": "Images from another site were not kept. Add them from your device.",
+      "pictureFailed": "The image could not be added.",
+      "addLink": "Add a link",
+      "editLink": "Edit link",
+      "removeLink": "Remove link",
+      "linkAddress": "Link address",
+      "linkHint": "The page will open in a new tab.",
+      "linkInvalid": "Enter a full address, for example https://feredia.com.",
+      "describeImage": "Describe the image",
+      "altLabel": "Image description",
+      "altHint": "Read to people who cannot see the image, and shown if it does not load.",
+      "cancel": "Cancel",
+      "apply": "Apply",
+      "save": "Save"
+    }
+  }
+}

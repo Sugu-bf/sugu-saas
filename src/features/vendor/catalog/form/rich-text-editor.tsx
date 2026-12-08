@@ -12,6 +12,7 @@ import Highlight from "@tiptap/extension-highlight";
 import { TextStyle } from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
 import { TableKit } from "@tiptap/extension-table";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
   AlignCenter,
@@ -64,35 +65,35 @@ import { PROSE } from "./rich-text";
 // ============================================================
 
 const TEXT_COLORS = [
-  { label: "Rouge", value: "#dc2626" },
-  { label: "Orange", value: "#ea580c" },
-  { label: "Ambre", value: "#b45309" },
-  { label: "Vert", value: "#15803d" },
-  { label: "Bleu", value: "#1d4ed8" },
-  { label: "Violet", value: "#7c3aed" },
-  { label: "Rose", value: "#be185d" },
-  { label: "Gris", value: "#52525b" },
-];
-
-const HIGHLIGHT_COLORS = [
-  { label: "Jaune", value: "#fef08a" },
-  { label: "Vert", value: "#bbf7d0" },
-  { label: "Bleu", value: "#bfdbfe" },
-  { label: "Rose", value: "#fecdd3" },
-  { label: "Violet", value: "#e9d5ff" },
-];
-
-const ALIGNMENTS = [
-  { value: "left", label: "Aligner à gauche", icon: AlignLeft },
-  { value: "center", label: "Centrer", icon: AlignCenter },
-  { value: "right", label: "Aligner à droite", icon: AlignRight },
+  { label: "red", value: "#dc2626" },
+  { label: "orange", value: "#ea580c" },
+  { label: "amber", value: "#b45309" },
+  { label: "green", value: "#15803d" },
+  { label: "blue", value: "#1d4ed8" },
+  { label: "violet", value: "#7c3aed" },
+  { label: "pink", value: "#be185d" },
+  { label: "grey", value: "#52525b" },
 ] as const;
 
-const BLOCK_STYLES: { label: string; icon: LucideIcon; level: 1 | 2 | 3 | null }[] = [
-  { label: "Texte normal", icon: Pilcrow, level: null },
-  { label: "Titre 1", icon: Heading1, level: 1 },
-  { label: "Titre 2", icon: Heading2, level: 2 },
-  { label: "Titre 3", icon: Heading3, level: 3 },
+const HIGHLIGHT_COLORS = [
+  { label: "yellow", value: "#fef08a" },
+  { label: "green", value: "#bbf7d0" },
+  { label: "blue", value: "#bfdbfe" },
+  { label: "pink", value: "#fecdd3" },
+  { label: "violet", value: "#e9d5ff" },
+] as const;
+
+const ALIGNMENTS = [
+  { value: "left", label: "alignLeft", icon: AlignLeft },
+  { value: "center", label: "alignCenter", icon: AlignCenter },
+  { value: "right", label: "alignRight", icon: AlignRight },
+] as const;
+
+const BLOCK_STYLES: { label: "paragraph" | "heading1" | "heading2" | "heading3"; icon: LucideIcon; level: 1 | 2 | 3 | null }[] = [
+  { label: "paragraph", icon: Pilcrow, level: null },
+  { label: "heading1", icon: Heading1, level: 1 },
+  { label: "heading2", icon: Heading2, level: 2 },
+  { label: "heading3", icon: Heading3, level: 3 },
 ];
 
 const INLINE_PICTURE = /^data:image\/(png|jpe?g|gif|webp);base64,/i;
@@ -204,6 +205,14 @@ export interface RichTextEditorProps {
 }
 
 export function RichTextEditor({ value, onChange, id, label, describedBy, invalid, placeholder }: RichTextEditorProps) {
+  const tc = useTranslations("vendorCatalog");
+  const t = useTranslations("vendorCatalog.form.editor");
+  // The editor keeps the handlers it was built with: they read the wording of the current language here.
+  const foreignPictures = t("foreignPictures");
+  const pastedNotice = useRef(foreignPictures);
+  useEffect(() => {
+    pastedNotice.current = foreignPictures;
+  }, [foreignPictures]);
   const fileInput = useRef<HTMLInputElement>(null);
   const [preparing, setPreparing] = useState(0);
   const [linkDraft, setLinkDraft] = useState<{ value: string; existing: boolean; error: string | null } | null>(null);
@@ -277,7 +286,7 @@ export function RichTextEditor({ value, onChange, id, label, describedBy, invali
       transformPastedHTML: (html) => {
         const pasted = withoutForeignPictures(html);
         if (pasted.removed > 0) {
-          toast.message("Les images d'un autre site n'ont pas été reprises. Ajoutez-les depuis votre appareil.");
+          toast.message(pastedNotice.current);
         }
         return pasted.html;
       },
@@ -304,21 +313,21 @@ export function RichTextEditor({ value, onChange, id, label, describedBy, invali
       try {
         for (const file of files) {
           try {
-            const picture = await prepareDescriptionImage(file);
+            const picture = await prepareDescriptionImage(file, tc);
             if (position === undefined) editor.chain().focus().setImage(picture).run();
             else {
               editor.chain().focus().insertContentAt(position, { type: "image", attrs: picture }).run();
               position += 1;
             }
           } catch (error) {
-            toast.error(error instanceof DescriptionImageError ? error.message : "L'image n'a pas pu être ajoutée.");
+            toast.error(error instanceof DescriptionImageError ? error.message : t("pictureFailed"));
           }
         }
       } finally {
         setPreparing((count) => count - 1);
       }
     },
-    [editor],
+    [editor, t, tc],
   );
 
   useEffect(() => {
@@ -342,7 +351,7 @@ export function RichTextEditor({ value, onChange, id, label, describedBy, invali
     if (!editor || !linkDraft) return;
     const href = linkAddress(linkDraft.value);
     if (!href) {
-      setLinkDraft({ ...linkDraft, error: "Saisissez une adresse complète, par exemple https://feredia.com." });
+      setLinkDraft({ ...linkDraft, error: t("linkInvalid") });
       return;
     }
     const chain = editor.chain().extendMarkRange("link");
@@ -377,17 +386,17 @@ export function RichTextEditor({ value, onChange, id, label, describedBy, invali
       {/* One row on a phone, scrolling sideways; it wraps when there is room to. */}
       <div
         role="toolbar"
-        aria-label="Mise en forme de la description"
+        aria-label={t("toolbar")}
         className="flex items-center gap-0.5 overflow-x-auto border-b border-border bg-surface-subtle px-1.5 py-1 md:flex-wrap md:overflow-x-visible"
       >
-        <ToolButton label="Annuler la frappe" icon={Undo2} disabled={!editor?.can().undo()} onClick={() => editor?.chain().focus().undo().run()} />
-        <ToolButton label="Rétablir" icon={Redo2} disabled={!editor?.can().redo()} onClick={() => editor?.chain().focus().redo().run()} />
+        <ToolButton label={t("undo")} icon={Undo2} disabled={!editor?.can().undo()} onClick={() => editor?.chain().focus().undo().run()} />
+        <ToolButton label={t("redo")} icon={Redo2} disabled={!editor?.can().redo()} onClick={() => editor?.chain().focus().redo().run()} />
         <Separator />
 
         <DropdownMenu
           align="start"
           onCloseAutoFocus={backToText}
-          trigger={<ToolButton label="Style du texte" icon={Heading} menu disabled={!ready} pressed={Boolean(editor?.isActive("heading"))} />}
+          trigger={<ToolButton label={t("textStyle")} icon={Heading} menu disabled={!ready} pressed={Boolean(editor?.isActive("heading"))} />}
         >
           {BLOCK_STYLES.map((style) => (
             <DropdownMenuItem
@@ -395,55 +404,55 @@ export function RichTextEditor({ value, onChange, id, label, describedBy, invali
               icon={style.icon}
               onSelect={() => (style.level ? editor?.chain().focus().setHeading({ level: style.level }).run() : editor?.chain().focus().setParagraph().run())}
             >
-              {style.label}
+              {t(style.label)}
             </DropdownMenuItem>
           ))}
         </DropdownMenu>
         <Separator />
 
-        <ToolButton label="Gras" icon={Bold} disabled={!ready} pressed={Boolean(editor?.isActive("bold"))} onClick={() => editor?.chain().focus().toggleBold().run()} />
-        <ToolButton label="Italique" icon={Italic} disabled={!ready} pressed={Boolean(editor?.isActive("italic"))} onClick={() => editor?.chain().focus().toggleItalic().run()} />
-        <ToolButton label="Souligné" icon={UnderlineIcon} disabled={!ready} pressed={Boolean(editor?.isActive("underline"))} onClick={() => editor?.chain().focus().toggleUnderline().run()} />
-        <ToolButton label="Barré" icon={Strikethrough} disabled={!ready} pressed={Boolean(editor?.isActive("strike"))} onClick={() => editor?.chain().focus().toggleStrike().run()} />
+        <ToolButton label={t("bold")} icon={Bold} disabled={!ready} pressed={Boolean(editor?.isActive("bold"))} onClick={() => editor?.chain().focus().toggleBold().run()} />
+        <ToolButton label={t("italic")} icon={Italic} disabled={!ready} pressed={Boolean(editor?.isActive("italic"))} onClick={() => editor?.chain().focus().toggleItalic().run()} />
+        <ToolButton label={t("underline")} icon={UnderlineIcon} disabled={!ready} pressed={Boolean(editor?.isActive("underline"))} onClick={() => editor?.chain().focus().toggleUnderline().run()} />
+        <ToolButton label={t("strike")} icon={Strikethrough} disabled={!ready} pressed={Boolean(editor?.isActive("strike"))} onClick={() => editor?.chain().focus().toggleStrike().run()} />
 
         <DropdownMenu
           align="start"
           onCloseAutoFocus={backToText}
-          trigger={<ToolButton label="Couleurs" icon={Palette} menu disabled={!ready} pressed={coloured} />}
+          trigger={<ToolButton label={t("colors")} icon={Palette} menu disabled={!ready} pressed={coloured} />}
         >
-          <DropdownMenuLabel>Couleur du texte</DropdownMenuLabel>
-          <Swatches colors={TEXT_COLORS} onPick={(color) => editor?.chain().focus().setColor(color).run()} />
+          <DropdownMenuLabel>{t("textColor")}</DropdownMenuLabel>
+          <Swatches colors={TEXT_COLORS.map((color) => ({ ...color, label: t(`colorNames.${color.label}`) }))} onPick={(color) => editor?.chain().focus().setColor(color).run()} />
           <DropdownMenuItem icon={Eraser} onSelect={() => editor?.chain().focus().unsetColor().run()}>
-            Couleur par défaut
+            {t("defaultColor")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuLabel>Surlignage</DropdownMenuLabel>
-          <Swatches colors={HIGHLIGHT_COLORS} onPick={(color) => editor?.chain().focus().setHighlight({ color }).run()} />
+          <DropdownMenuLabel>{t("highlight")}</DropdownMenuLabel>
+          <Swatches colors={HIGHLIGHT_COLORS.map((color) => ({ ...color, label: t(`colorNames.${color.label}`) }))} onPick={(color) => editor?.chain().focus().setHighlight({ color }).run()} />
           <DropdownMenuItem icon={Eraser} onSelect={() => editor?.chain().focus().unsetHighlight().run()}>
-            Sans surlignage
+            {t("noHighlight")}
           </DropdownMenuItem>
         </DropdownMenu>
         <Separator />
 
-        <ToolButton label="Liste à puces" icon={List} disabled={!ready} pressed={Boolean(editor?.isActive("bulletList"))} onClick={() => editor?.chain().focus().toggleBulletList().run()} />
-        <ToolButton label="Liste numérotée" icon={ListOrdered} disabled={!ready} pressed={Boolean(editor?.isActive("orderedList"))} onClick={() => editor?.chain().focus().toggleOrderedList().run()} />
-        <DropdownMenu align="start" onCloseAutoFocus={backToText} trigger={<ToolButton label="Alignement" icon={alignment.icon} menu disabled={!ready} />}>
+        <ToolButton label={t("bulletList")} icon={List} disabled={!ready} pressed={Boolean(editor?.isActive("bulletList"))} onClick={() => editor?.chain().focus().toggleBulletList().run()} />
+        <ToolButton label={t("orderedList")} icon={ListOrdered} disabled={!ready} pressed={Boolean(editor?.isActive("orderedList"))} onClick={() => editor?.chain().focus().toggleOrderedList().run()} />
+        <DropdownMenu align="start" onCloseAutoFocus={backToText} trigger={<ToolButton label={t("alignment")} icon={alignment.icon} menu disabled={!ready} />}>
           {ALIGNMENTS.map((item) => (
             <DropdownMenuItem key={item.value} icon={item.icon} onSelect={() => editor?.chain().focus().setTextAlign(item.value).run()}>
-              {item.label}
+              {t(item.label)}
             </DropdownMenuItem>
           ))}
         </DropdownMenu>
         <Separator />
 
-        <ToolButton label="Lien" icon={Link2} disabled={!ready} pressed={Boolean(editor?.isActive("link"))} onClick={openLink} />
+        <ToolButton label={t("link")} icon={Link2} disabled={!ready} pressed={Boolean(editor?.isActive("link"))} onClick={openLink} />
         <DropdownMenu
           align="start"
           onCloseAutoFocus={backToText}
-          trigger={<ToolButton label="Image" icon={ImagePlus} menu disabled={!ready || preparing > 0} pressed={onPicture} />}
+          trigger={<ToolButton label={t("image")} icon={ImagePlus} menu disabled={!ready || preparing > 0} pressed={onPicture} />}
         >
           <DropdownMenuItem icon={ImagePlus} onSelect={() => fileInput.current?.click()}>
-            Ajouter des images…
+            {t("addImages")}
           </DropdownMenuItem>
           <DropdownMenuItem
             icon={Captions}
@@ -453,46 +462,46 @@ export function RichTextEditor({ value, onChange, id, label, describedBy, invali
               setAltDraft((editor?.getAttributes("image").alt as string | null | undefined) ?? "");
             }}
           >
-            Décrire l&apos;image…
+            {t("describeImageMenu")}
           </DropdownMenuItem>
           <DropdownMenuItem icon={Trash2} tone="danger" disabled={!onPicture} onSelect={() => editor?.chain().focus().deleteSelection().run()}>
-            Retirer l&apos;image
+            {t("removeImage")}
           </DropdownMenuItem>
         </DropdownMenu>
-        <DropdownMenu align="start" onCloseAutoFocus={backToText} trigger={<ToolButton label="Tableau" icon={Table} menu disabled={!ready} pressed={inTable} />}>
+        <DropdownMenu align="start" onCloseAutoFocus={backToText} trigger={<ToolButton label={t("table")} icon={Table} menu disabled={!ready} pressed={inTable} />}>
           {!inTable ? (
             <DropdownMenuItem icon={Table} onSelect={() => editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}>
-              Insérer un tableau
+              {t("insertTable")}
             </DropdownMenuItem>
           ) : (
             <>
-              <DropdownMenuLabel>Lignes</DropdownMenuLabel>
+              <DropdownMenuLabel>{t("rows")}</DropdownMenuLabel>
               <DropdownMenuItem icon={ArrowUpToLine} onSelect={() => editor?.chain().focus().addRowBefore().run()}>
-                Ajouter une ligne au-dessus
+                {t("rowAbove")}
               </DropdownMenuItem>
               <DropdownMenuItem icon={ArrowDownToLine} onSelect={() => editor?.chain().focus().addRowAfter().run()}>
-                Ajouter une ligne en dessous
+                {t("rowBelow")}
               </DropdownMenuItem>
               <DropdownMenuItem icon={Trash2} tone="danger" onSelect={() => editor?.chain().focus().deleteRow().run()}>
-                Supprimer la ligne
+                {t("deleteRow")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuLabel>Colonnes</DropdownMenuLabel>
+              <DropdownMenuLabel>{t("columns")}</DropdownMenuLabel>
               <DropdownMenuItem icon={ArrowLeftToLine} onSelect={() => editor?.chain().focus().addColumnBefore().run()}>
-                Ajouter une colonne à gauche
+                {t("columnLeft")}
               </DropdownMenuItem>
               <DropdownMenuItem icon={ArrowRightToLine} onSelect={() => editor?.chain().focus().addColumnAfter().run()}>
-                Ajouter une colonne à droite
+                {t("columnRight")}
               </DropdownMenuItem>
               <DropdownMenuItem icon={Trash2} tone="danger" onSelect={() => editor?.chain().focus().deleteColumn().run()}>
-                Supprimer la colonne
+                {t("deleteColumn")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem icon={PanelTop} onSelect={() => editor?.chain().focus().toggleHeaderRow().run()}>
-                Activer ou retirer la ligne d&apos;en-tête
+                {t("toggleHeaderRow")}
               </DropdownMenuItem>
               <DropdownMenuItem icon={Trash2} tone="danger" onSelect={() => editor?.chain().focus().deleteTable().run()}>
-                Supprimer le tableau
+                {t("deleteTable")}
               </DropdownMenuItem>
             </>
           )}
@@ -502,16 +511,16 @@ export function RichTextEditor({ value, onChange, id, label, describedBy, invali
         <DropdownMenu
           align="start"
           onCloseAutoFocus={backToText}
-          trigger={<ToolButton label="Autres éléments" icon={Plus} menu disabled={!ready} pressed={Boolean(editor?.isActive("blockquote") || editor?.isActive("codeBlock"))} />}
+          trigger={<ToolButton label={t("more")} icon={Plus} menu disabled={!ready} pressed={Boolean(editor?.isActive("blockquote") || editor?.isActive("codeBlock"))} />}
         >
           <DropdownMenuItem icon={TextQuote} onSelect={() => editor?.chain().focus().toggleBlockquote().run()}>
-            Citation
+            {t("quote")}
           </DropdownMenuItem>
           <DropdownMenuItem icon={SquareCode} onSelect={() => editor?.chain().focus().toggleCodeBlock().run()}>
-            Bloc de code
+            {t("codeBlock")}
           </DropdownMenuItem>
           <DropdownMenuItem icon={SeparatorHorizontal} onSelect={() => editor?.chain().focus().setHorizontalRule().run()}>
-            Ligne de séparation
+            {t("horizontalRule")}
           </DropdownMenuItem>
         </DropdownMenu>
       </div>
@@ -522,7 +531,7 @@ export function RichTextEditor({ value, onChange, id, label, describedBy, invali
         accept={DESCRIPTION_IMAGE_ACCEPT}
         multiple
         hidden
-        aria-label="Images à ajouter à la description"
+        aria-label={t("fileInput")}
         onChange={(event) => {
           const files = Array.from(event.target.files ?? []);
           // The same file can be chosen again later.
@@ -537,22 +546,22 @@ export function RichTextEditor({ value, onChange, id, label, describedBy, invali
       <Dialog open={linkDraft !== null} onOpenChange={(open) => !open && setLinkDraft(null)}>
         <DialogContent
           size="sm"
-          title={linkDraft?.existing ? "Modifier le lien" : "Ajouter un lien"}
+          title={linkDraft?.existing ? t("editLink") : t("addLink")}
           footer={
             <>
               {linkDraft?.existing && (
                 <Button variant="quiet" icon={Link2Off} onClick={removeLink} className="md:mr-auto">
-                  Retirer le lien
+                  {t("removeLink")}
                 </Button>
               )}
-              <Button onClick={() => setLinkDraft(null)}>Annuler</Button>
+              <Button onClick={() => setLinkDraft(null)}>{t("cancel")}</Button>
               <Button variant="primary" onClick={applyLink}>
-                Appliquer
+                {t("apply")}
               </Button>
             </>
           }
         >
-          <FormField label="Adresse du lien" error={linkDraft?.error} hint="La page s'ouvrira dans un nouvel onglet.">
+          <FormField label={t("linkAddress")} error={linkDraft?.error} hint={t("linkHint")}>
             <Input
               type="url"
               inputMode="url"
@@ -573,10 +582,10 @@ export function RichTextEditor({ value, onChange, id, label, describedBy, invali
       <Dialog open={altDraft !== null} onOpenChange={(open) => !open && setAltDraft(null)}>
         <DialogContent
           size="sm"
-          title="Décrire l'image"
+          title={t("describeImage")}
           footer={
             <>
-              <Button onClick={() => setAltDraft(null)}>Annuler</Button>
+              <Button onClick={() => setAltDraft(null)}>{t("cancel")}</Button>
               <Button
                 variant="primary"
                 onClick={() => {
@@ -584,12 +593,12 @@ export function RichTextEditor({ value, onChange, id, label, describedBy, invali
                   setAltDraft(null);
                 }}
               >
-                Enregistrer
+                {t("save")}
               </Button>
             </>
           }
         >
-          <FormField label="Description de l'image" hint="Lue aux personnes qui ne voient pas l'image, et affichée si elle ne se charge pas.">
+          <FormField label={t("altLabel")} hint={t("altHint")}>
             <Input value={altDraft ?? ""} maxLength={160} autoComplete="off" onChange={(event) => setAltDraft(event.target.value)} />
           </FormField>
         </DialogContent>

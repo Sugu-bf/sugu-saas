@@ -1,22 +1,31 @@
-import { describeFailure as describeOrderFailure, type Failure } from "@/features/vendor/orders/errors";
+import { useCallback } from "react";
+import { useTranslations } from "next-intl";
+import { describeFailureWith, type Failure, type FailureKind } from "@/lib/http/failure";
+import type { CatalogT } from "./i18n";
 
 // What to tell the seller when a catalogue request fails. Same rules as for
 // orders (a 4xx sentence written for the user is shown, a 5xx or a network
 // failure gets a neutral one); only the sentences naming the object differ.
 
-const CATALOGUE: Partial<Record<Failure["kind"], string>> = {
-  not_found: "Ce produit est introuvable.",
-  conflict: "Le produit a changé entre-temps. Actualisez la page avant de réessayer.",
-  refused: "Cette action n'est pas possible sur ce produit.",
-};
+export type { Failure };
 
-/** Sentences of the order domain that must not surface here. */
-const ORDER_WORDED = /commande/i;
+export type FailureWording = Partial<Record<FailureKind, string>>;
 
-export function describeFailure(error: unknown): Failure {
-  const failure = describeOrderFailure(error);
-  const own = CATALOGUE[failure.kind];
-  return own && ORDER_WORDED.test(failure.message) ? { ...failure, message: own } : failure;
+/** The neutral messages, worded for a product, in the language of `t`. */
+export function catalogFailureWording(t: CatalogT): FailureWording {
+  return {
+    not_found: t("errors.notFound"),
+    conflict: t("errors.conflict"),
+    refused: t("errors.refused"),
+  };
 }
 
-export type { Failure };
+export function describeFailure(error: unknown, wording: FailureWording = {}): Failure {
+  return describeFailureWith(error, wording);
+}
+
+/** `describeFailure` with the product wording of the current language. */
+export function useDescribeCatalogFailure(): (error: unknown) => Failure {
+  const t = useTranslations("vendorCatalog");
+  return useCallback((error: unknown) => describeFailure(error, catalogFailureWording(t)), [t]);
+}

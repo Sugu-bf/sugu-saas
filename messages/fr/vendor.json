@@ -1,1 +1,1169 @@
-{}
+{
+  "settings": {
+    "meta": {
+      "title": "Paramètres · Espace vendeur",
+      "description": "Le profil, les paiements, la livraison, les notifications et la sécurité de votre boutique."
+    },
+    "error": {
+      "title": "Impossible de charger les paramètres",
+      "description": "Une erreur est survenue lors du chargement de vos paramètres. Veuillez réessayer."
+    },
+    "description": "Gérez les paramètres de votre boutique",
+    "sections": {
+      "profile": "Mon profil",
+      "payments": "Paiements & Facturation",
+      "delivery": "Livraison",
+      "group-buying": "Achat groupé",
+      "notifications": "Notifications",
+      "security": "Sécurité",
+      "integrations": "Intégrations",
+      "display": "Préférences d'affichage",
+      "subscription": "Mon abonnement",
+      "legal": "Mentions légales",
+      "delete": "Supprimer le compte"
+    },
+    "unavailable": "Paramètres indisponibles",
+    "loading": "Chargement des paramètres…",
+    "profile": {
+      "parts": {
+        "identity": "les informations de la boutique",
+        "contact": "les coordonnées et les liens",
+        "owner": "le nom du responsable",
+        "links": "l'affichage des liens sur la boutique"
+      },
+      "errors": {
+        "name": "Indiquez le nom de la boutique.",
+        "category": "Choisissez la catégorie de la boutique.",
+        "slug": "Lettres minuscules, chiffres et tirets seulement (ex. boutique-tech).",
+        "phone": "Indiquez le téléphone de la boutique.",
+        "phoneInvalid": "Ce numéro n'est pas valide.",
+        "email": "Indiquez l'e-mail de contact de la boutique.",
+        "emailInvalid": "Cette adresse e-mail n'est pas valide.",
+        "website": "Cette adresse n'est pas valide."
+      },
+      "fixErrors": "Certaines informations sont à corriger.",
+      "saved": "Profil enregistré.",
+      "notice": {
+        "partialTitle": "Enregistrement partiel",
+        "nothingTitle": "Rien n'a été enregistré",
+        "saved": "Enregistré : {parts}.",
+        "failed": "Non enregistré : {parts}",
+        "failedItem": "{part} — {message}",
+        "pending": "Non envoyé : {parts}.",
+        "kept": "Vos saisies sont conservées."
+      },
+      "copyFailed": "Le lien n'a pas pu être copié.",
+      "title": "Mon profil",
+      "subtitle": "Informations publiques de votre boutique et coordonnées",
+      "shopGroup": "Informations de la boutique",
+      "logo": "Logo de la boutique",
+      "logoHint": "PNG, JPG (max. 2 Mo)",
+      "changeLogo": "Changer le logo",
+      "logoSaved": "Logo enregistré.",
+      "cover": "Bannière de la boutique",
+      "coverHint": "PNG, JPG (max. 5 Mo)",
+      "changeCover": "Changer la bannière",
+      "coverSaved": "Bannière enregistrée.",
+      "upload": {
+        "network": "La connexion a été interrompue. Réessayez.",
+        "rejected": "Cette image n'est pas acceptée (JPG, PNG ou WebP).",
+        "throttled": "Trop d'envois en peu de temps. Patientez une minute.",
+        "failed": "L'image n'a pas pu être enregistrée. Réessayez."
+      },
+      "name": "Nom de la boutique",
+      "category": "Catégorie",
+      "categoriesFailed": "La liste des catégories n'a pas pu être chargée.",
+      "loadingOptions": "Chargement…",
+      "chooseCategory": "Choisir une catégorie",
+      "description": "Description",
+      "descriptionHint": "Visible sur la page de votre boutique.",
+      "contactGroup": "Informations de contact",
+      "firstName": "Prénom du responsable",
+      "lastName": "Nom du responsable",
+      "phone": "Téléphone",
+      "phoneHint": "Affiché aux clients sur votre boutique.",
+      "email": "Email",
+      "emailHint": "L'adresse de connexion de votre compte ({email}) ne change pas.",
+      "emailNotProvided": "non renseignée",
+      "address": "Adresse de la boutique",
+      "addressHint": "C'est là que les livreurs viennent chercher vos colis.",
+      "city": "Ville",
+      "urlGroup": "Adresse de la boutique sur Feredia",
+      "urlDescription": "Le lien de votre page publique. Le changer rend l'ancien lien inutilisable.",
+      "slug": "Identifiant",
+      "copied": "Copié",
+      "copy": "Copier",
+      "viewShop": "Voir la boutique",
+      "socialGroup": "Réseaux et liens",
+      "socialDescription": "Montrés sur votre boutique si vous le choisissez.",
+      "website": "Site web",
+      "facebookPlaceholder": "facebook.com/votre-boutique",
+      "instagramPlaceholder": "instagram.com/votre-boutique",
+      "showSocial": "Afficher ces liens sur la page de la boutique"
+    },
+    "payments": {
+      "columns": {
+        "number": "N° facture",
+        "date": "Date",
+        "order": "Commande",
+        "amount": "Montant",
+        "status": "Statut",
+        "action": "Action"
+      },
+      "downloadFailed": "La facture n'a pas pu être téléchargée. Réessayez.",
+      "download": "Télécharger",
+      "methodsTitle": "Méthodes de retrait",
+      "methodsDescription": "Vos fonds sont versés sur le compte ci-dessous, quand vous en faites la demande.",
+      "methodsUnavailable": "Méthodes indisponibles",
+      "primary": "Principal",
+      "edit": "Modifier",
+      "addMethod": "Ajouter un moyen de retrait",
+      "payoutTitle": "Paramètres de versement",
+      "frequency": "Fréquence de versement",
+      "frequencyHint": "Vous demandez chaque retrait depuis votre portefeuille.",
+      "onDemand": "À la demande",
+      "minimum": "Montant minimum",
+      "minimumHint": "Fixé par Feredia pour chaque retrait.",
+      "minimumUnavailable": "Indisponible pour le moment",
+      "onDemandTitle": "Les versements sont faits à votre demande",
+      "onDemandBody": "Les ventes livrées rejoignent votre solde 72 heures après la livraison. Vous demandez ensuite un retrait depuis <link>votre portefeuille</link>; Feredia le verse sur votre méthode principale vérifiée. Aucun virement automatique n'est programmé.",
+      "invoicesTitle": "Historique des factures",
+      "invoicesDescription": "Les factures émises pour les commandes de votre boutique.",
+      "invoicesUnavailable": "Factures indisponibles",
+      "noInvoices": "Aucune facture",
+      "noInvoicesDescription": "Les factures apparaissent ici dès que vous en émettez une depuis une commande.",
+      "shownOf": "{shown} sur {total}",
+      "caption": "Factures récentes",
+      "invoicesHint": "Les factures se créent depuis le détail d'une commande."
+    },
+    "delivery": {
+      "columns": {
+        "agency": "Agence",
+        "zones": "Zones desservies",
+        "price": "Tarif",
+        "cod": "Paiement à la livraison"
+      },
+      "codAccepted": "Accepté",
+      "codNo": "Non",
+      "priceRange": "{from} – {to}",
+      "title": "Livraison",
+      "description": "Où vos colis sont collectés, et par qui ils sont livrés.",
+      "pickupTitle": "Adresse de collecte",
+      "pickupDescription": "Les livreurs viennent chercher vos colis à l'adresse de votre boutique.",
+      "addressMissing": "Adresse non renseignée",
+      "editInProfile": "Modifier dans Mon profil",
+      "addAddressTitle": "Ajoutez l'adresse de votre boutique",
+      "addAddressBody": "Sans elle, l'agence ne sait pas où collecter vos commandes.",
+      "agencyRatesTitle": "Le tarif et le délai sont ceux de l'agence",
+      "agencyRatesBody": "Votre client choisit son agence au moment de commander ; le prix de la livraison est celui que cette agence a fixé pour sa zone. Les commandes en paiement à la livraison suivent les règles de la plateforme.",
+      "agenciesTitle": "Agences proposées à vos clients",
+      "agenciesDescription": "Les agences actives et leurs tarifs au Burkina Faso, tels que le paiement les affiche.",
+      "agenciesUnavailable": "Agences indisponibles",
+      "noAgencyTitle": "Aucune agence active",
+      "noAgencyDescription": "Aucune agence ne propose de tarif pour le moment.",
+      "caption": "Agences et tarifs"
+    },
+    "groupBuying": {
+      "steps": {
+        "launch": {
+          "title": "Un client lance un groupe",
+          "text": "Sur un produit qui a des prix par quantité, puis il le partage à ses proches, sur WhatsApp par exemple."
+        },
+        "price": {
+          "title": "Le prix baisse pour tous",
+          "text": "Chaque palier atteint fait baisser le prix pour tout le groupe. La remise vient de vos propres paliers."
+        },
+        "order": {
+          "title": "Chacun commande sa part",
+          "text": "À la clôture, chacun commande au prix atteint et paie comme d'habitude, à la livraison ou par mobile money. Vous recevez des commandes normales."
+        }
+      },
+      "title": "Achat groupé",
+      "description": "Vos clients se regroupent pour atteindre vos prix par quantité.",
+      "viewGroups": "Voir les groupes",
+      "loading": "Chargement du réglage…",
+      "unavailable": "Réglage indisponible",
+      "noStoreTitle": "Aucune boutique",
+      "noStoreDescription": "L'achat groupé se règle boutique par boutique : votre compte n'en a pas encore.",
+      "howTitle": "Comment ça marche",
+      "enabled": "L'achat groupé est activé pour cette boutique.",
+      "disabled": "L'achat groupé est désactivé pour cette boutique.",
+      "sharedOn": "Le minimum de commande partagé est activé.",
+      "sharedOff": "Le minimum de commande partagé est désactivé.",
+      "allowTitle": "Autoriser l'achat groupé",
+      "allowDescription": "Vos clients se regroupent pour atteindre vos prix par quantité. Le désactiver arrête les groupes encore ouverts, sans frais pour les acheteurs ; ceux au prix obtenu vont jusqu’au bout des commandes.",
+      "sharedTitle": "Minimum de commande partagé",
+      "sharedDescription": "Pour un produit à quantité minimale élevée : chacun commande sa part, le minimum se compte sur le total du groupe. Sans cette option, ces produits ne sont pas proposés en achat groupé.",
+      "sharedLocked": "Activez d'abord l'achat groupé.",
+      "products": "{count, plural, one {# produit a des prix par quantité : il peut être acheté en groupe.} other {# produits ont des prix par quantité : ils peuvent être achetés en groupe.}}",
+      "noTiersTitle": "Aucun produit n'a de prix par quantité",
+      "viewProducts": "Voir mes produits",
+      "noTiersBody": "Ajoutez des prix par quantité à vos produits pour qu'ils puissent être achetés en groupe.",
+      "confirmTitle": "Désactiver l'achat groupé ?",
+      "confirmDescription": "Les groupes encore ouverts sur les produits de {store} seront arrêtés, sans frais pour les acheteurs, qui sont prévenus. Ceux dont le prix est déjà obtenu continuent : leurs membres peuvent encore commander.",
+      "confirmLabel": "Désactiver"
+    },
+    "notifications": {
+      "channels": {
+        "email": "E-mail",
+        "push": "Application",
+        "whatsapp": "WhatsApp"
+      },
+      "off": {
+        "email": "Aucune adresse e-mail sur votre compte.",
+        "push": "Installez l'application Feredia Partenaires et connectez-vous pour recevoir ces alertes.",
+        "whatsapp": "WhatsApp n'est pas encore activé pour votre numéro."
+      },
+      "events": {
+        "new_order": {
+          "label": "Nouvelle commande",
+          "description": "Une commande arrive et attend votre confirmation."
+        },
+        "order_shipped": {
+          "label": "Commande expédiée",
+          "description": "Le colis a quitté votre boutique."
+        },
+        "order_delivered": {
+          "label": "Commande livrée",
+          "description": "Le client a reçu sa commande."
+        },
+        "order_cancelled": {
+          "label": "Commande annulée",
+          "description": "Le client ou la plateforme a annulé une commande."
+        },
+        "low_stock": {
+          "label": "Stock bas",
+          "description": "Un produit passe sous son seuil d'alerte (dans votre espace Pro)."
+        }
+      },
+      "saved": "Préférences de notification enregistrées.",
+      "title": "Notifications",
+      "description": "Choisissez comment vous êtes prévenu. Seuls les événements et canaux réellement envoyés par Feredia sont listés.",
+      "channelsTitle": "Canaux",
+      "available": "Disponible",
+      "unavailable": "Indisponible",
+      "noSms": "Aucune alerte n'est envoyée par SMS. Les messages promotionnels de Feredia ne passent pas par ces réglages.",
+      "eventsTitle": "Événements",
+      "caption": "Notifications par événement et par canal",
+      "eventColumn": "Événement",
+      "inProSpace": "Dans l'espace Pro",
+      "inProSpaceLabel": "{event} dans l'espace Pro",
+      "byChannel": "{event} par {channel}",
+      "notByChannel": "Pas d'envoi par {channel}"
+    },
+    "security": {
+      "unknownDevice": "Appareil inconnu"
+    },
+    "integrations": {
+      "title": "Intégrations",
+      "description": "Les services externes que vous pourrez relier à votre boutique.",
+      "soon": "Bientôt disponible",
+      "none": "Aucune de ces intégrations n'est encore proposée : rien n'est à configurer pour le moment.",
+      "items": {
+        "whatsapp": {
+          "name": "WhatsApp Business",
+          "description": "Répondre à vos clients depuis votre compte WhatsApp Business."
+        },
+        "analytics": {
+          "name": "Google Analytics",
+          "description": "Mesurer la fréquentation de votre boutique."
+        },
+        "pixel": {
+          "name": "Facebook Pixel",
+          "description": "Suivre vos campagnes publicitaires Facebook et Instagram."
+        },
+        "accounting": {
+          "name": "Comptabilité",
+          "description": "Exporter vos ventes vers un logiciel de comptabilité."
+        }
+      }
+    },
+    "display": {
+      "saved": "Fuseau horaire enregistré.",
+      "title": "Préférences d'affichage",
+      "description": "Comment les dates et les montants vous sont présentés.",
+      "timezone": "Fuseau horaire de la boutique",
+      "timezoneHint": "Utilisé pour vos horaires et vos rapports.",
+      "language": "Langue de l'espace Pro",
+      "currency": "Devise",
+      "currencyValue": "Franc CFA (FCFA)",
+      "format": "Format des dates et des montants",
+      "formatValue": "14/10/2026 · 12 500 FCFA",
+      "note": "L'espace Pro s'affiche en clair, en français, avec les formats du Burkina Faso. Ce sont les seuls proposés pour le moment."
+    },
+    "subscription": {
+      "title": "Mon abonnement",
+      "description": "Votre offre Feredia Partenaires.",
+      "plan": "Offre standard",
+      "planBody": "Toutes les fonctions de l'espace vendeur sont incluses. Vous ne payez qu'une commission sur vos ventes.",
+      "active": "Active",
+      "noPaidTitle": "Pas d'abonnement payant pour le moment",
+      "noPaidBody": "Feredia ne propose pas encore d'offre payante : aucun renouvellement, aucune facture d'abonnement. Vous serez informé avant toute nouvelle offre."
+    },
+    "legal": {
+      "statuses": {
+        "Individual": "Particulier / entrepreneur individuel",
+        "EI": "Entreprise individuelle (EI)",
+        "SARL": "SARL",
+        "SARLU": "SARL unipersonnelle (SARLU)",
+        "SA": "Société anonyme (SA)",
+        "SAS": "SAS",
+        "GIE": "Groupement d'intérêt économique (GIE)",
+        "Cooperative": "Coopérative",
+        "Association": "Association"
+      },
+      "saved": "Mentions légales enregistrées.",
+      "title": "Mentions légales",
+      "description": "Les informations administratives de votre activité, telles que vous les déclarez.",
+      "businessName": "Raison sociale",
+      "businessNameHint": "Le nom officiel de l'entreprise, s'il diffère du nom de la boutique.",
+      "legalStatus": "Forme juridique",
+      "notProvided": "Non renseignée",
+      "rccm": "Numéro RCCM",
+      "rccmHint": "Registre du commerce, s'il vous a été attribué.",
+      "taxId": "Numéro IFU",
+      "taxIdHint": "Identifiant financier unique, s'il vous a été attribué.",
+      "ninea": "NINEA (Sénégal)",
+      "disclaimer": "Ces informations sont celles que vous déclarez ; Feredia ne les vérifie pas et ne les complète pas. Laissez vide ce qui ne vous concerne pas.",
+      "platformTitle": "Textes de la plateforme",
+      "platformDescription": "Les règles de Feredia qui s'appliquent à votre activité.",
+      "texts": {
+        "terms": "Conditions générales",
+        "privacy": "Politique de confidentialité",
+        "delivery": "Livraison et retours",
+        "antiFraud": "Politique anti-fraude"
+      }
+    },
+    "delete": {
+      "consequences": {
+        "shop": "Votre boutique et vos produits sont retirés de Feredia.",
+        "login": "Vous ne pourrez plus vous connecter avec ce compte.",
+        "records": "Vos commandes, factures et mouvements d'argent passés sont conservés, comme la loi l'exige."
+      }
+    }
+  },
+  "support": {
+    "meta": {
+      "title": "Support · Espace vendeur",
+      "description": "Vos demandes d'assistance auprès de l'équipe Feredia : suivi, réponses et pièces jointes."
+    },
+    "error": {
+      "title": "Erreur de chargement",
+      "description": "Impossible de charger les tickets."
+    },
+    "categories": {
+      "order": "Commande",
+      "payment": "Paiement",
+      "delivery": "Livraison",
+      "refund": "Remboursement",
+      "product": "Produit",
+      "account": "Compte",
+      "vendor": "Boutique",
+      "other": "Autre"
+    },
+    "categoryNotProvided": "Non renseignée",
+    "programme": "Programme LanayaFere",
+    "programmeTopic": "Programme LanayaFere – {topic}",
+    "programmeKinds": {
+      "my_lanabaga": "mon Lanabaga",
+      "conduct": "signaler un comportement"
+    },
+    "topics": {
+      "application": "Ma candidature",
+      "documents": "Pièces et identité",
+      "agreement": "Convention",
+      "stores": "Boutiques confiées",
+      "orders": "Commandes suivies",
+      "account": "Compte et accès",
+      "conduct": "Signaler un comportement",
+      "other": "Autre question"
+    },
+    "priorities": {
+      "low": "Basse",
+      "medium": "Normale",
+      "high": "Haute",
+      "urgent": "Urgente"
+    },
+    "filters": {
+      "all": {
+        "label": "Tous les statuts",
+        "short": "Tous"
+      },
+      "active": {
+        "label": "Ouverts",
+        "short": "Ouverts"
+      },
+      "done": {
+        "label": "Résolus et fermés",
+        "short": "Résolus"
+      }
+    },
+    "validation": {
+      "subject": "Indiquez le sujet de votre demande.",
+      "tooLong": "{max} caractères au plus.",
+      "category": "Choisissez une catégorie.",
+      "theme": "Choisissez le thème de votre demande.",
+      "description": "Décrivez votre demande."
+    },
+    "attachment": "Pièce jointe",
+    "unknownSender": "Inconnu",
+    "failures": {
+      "notFound": "Ce ticket est introuvable.",
+      "forbidden": "Vous n'avez pas accès à ce ticket.",
+      "throttled": "Trop de demandes en peu de temps. Patientez une minute, puis réessayez.",
+      "unknownStore": "Boutique inconnue."
+    },
+    "desk": {
+      "seller": {
+        "team": "l'équipe Feredia",
+        "kindLabel": "Catégorie",
+        "empty": "Une question, un problème de paiement ou de livraison ? Écrivez à l'équipe Feredia.",
+        "kindPlaceholder": "Choisir une catégorie"
+      },
+      "lanabaga": {
+        "team": "l'équipe LanayaFere",
+        "kindLabel": "Thème",
+        "empty": "Une question sur votre candidature, vos pièces, votre convention ou une boutique confiée ? Écrivez à l'équipe LanayaFere.",
+        "kindPlaceholder": "Choisir un thème",
+        "formNotice": "N'envoyez jamais votre pièce d'identité ici : déposez-la dans « Documents », où elle est protégée. Un signalement de comportement est lu en priorité."
+      }
+    },
+    "pickTitle": "Choisissez un ticket",
+    "pickDescription": "Il s'ouvre ici, à côté de la liste.",
+    "newTicket": "Nouveau ticket",
+    "title": "Support",
+    "subtitle": "Soumettez et suivez vos demandes d'assistance",
+    "searchPlaceholder": "Rechercher…",
+    "searchLabel": "Rechercher un ticket",
+    "statusLabel": "Statut",
+    "filterLabel": "Filtrer les tickets",
+    "loadingTickets": "Chargement des tickets",
+    "listFailed": "Impossible de charger vos tickets",
+    "noMatchTitle": "Aucun ticket ne correspond",
+    "noMatchDescription": "Modifiez la recherche ou le statut.",
+    "emptyTitle": "Aucun ticket",
+    "pagesLabel": "Pages des tickets",
+    "previousPage": "Page précédente",
+    "nextPage": "Page suivante",
+    "pageOf": "Page {page} sur {last}",
+    "loadingTicket": "Chargement du ticket",
+    "notFoundTitle": "Ticket introuvable",
+    "notFoundDescription": "Il n'existe pas, ou il n'est pas rattaché à votre boutique.",
+    "ticketFailed": "Impossible de charger le ticket",
+    "backToTickets": "Retour aux tickets",
+    "factsLabel": "Informations du ticket",
+    "facts": {
+      "title": "Informations",
+      "status": "Statut",
+      "theme": "Thème",
+      "category": "Catégorie",
+      "priority": "Priorité",
+      "order": "Commande",
+      "openedBy": "Ouvert par",
+      "createdAt": "Date de création",
+      "lastActivity": "Dernière activité"
+    },
+    "ticketLabel": "Ticket {number}",
+    "createdOn": "Créé le {date}",
+    "priorityInline": "Priorité {priority}",
+    "openedByInline": "Ouvert par {name}",
+    "ticketActions": "Actions du ticket",
+    "closeTicket": "Fermer le ticket",
+    "threadLabel": "Échanges du ticket",
+    "loadingThread": "Chargement des échanges",
+    "threadFailed": "Impossible de charger les échanges",
+    "earlier": "Échanges précédents",
+    "replyFailed": "Votre réponse n'a pas été envoyée. {message}",
+    "retry": "Réessayer",
+    "discard": "Abandonner",
+    "replyPlaceholder": "Écrire une réponse…",
+    "replyLabel": "Votre réponse",
+    "closedNotice": "Ce ticket est fermé : il ne reçoit plus de réponse. Pour une nouvelle demande, ouvrez un nouveau ticket.",
+    "closeTitle": "Fermer ce ticket ?",
+    "closeDescription": "Un ticket fermé ne reçoit plus de réponse, ni de vous ni de {team}. Vous ne pourrez pas le rouvrir depuis le portail.",
+    "closed": "Ticket fermé.",
+    "me": "Moi",
+    "sending": "En cours d'envoi",
+    "files": "{count, plural, one {# fichier} other {# fichiers}}",
+    "duplicate": "Ce ticket existe déjà : #{number}.",
+    "created": "Ticket #{number} créé.",
+    "subject": "Sujet",
+    "subjectPlaceholder": "Problème de paiement",
+    "beforeWriting": "Avant d'écrire",
+    "description": "Description",
+    "descriptionHint": "Ce qui s'est passé, la commande concernée, ce que vous attendez.",
+    "attachLater": "Vous pourrez joindre des fichiers dans vos réponses, une fois le ticket créé.",
+    "cancel": "Annuler",
+    "create": "Créer le ticket",
+    "loadingSupport": "Chargement du support"
+  },
+  "groupBuys": {
+    "meta": {
+      "title": "Achats groupés · Espace vendeur",
+      "description": "Les groupes de clients qui achètent vos produits ensemble, au prix de vos paliers."
+    },
+    "error": {
+      "title": "Erreur de chargement",
+      "description": "Impossible de charger les achats groupés."
+    },
+    "header": {
+      "title": "Achats groupés",
+      "description": "Vos clients se regroupent pour atteindre vos prix par quantité : chaque palier atteint fait baisser le prix pour tout le groupe.",
+      "settings": "Réglages"
+    },
+    "disabled": {
+      "title": "L'achat groupé est désactivé",
+      "action": "Activer l'achat groupé",
+      "body": "Vos clients ne peuvent pas lancer de groupe sur vos produits."
+    },
+    "summary": {
+      "error": "Les chiffres des 30 derniers jours n'ont pas pu être chargés.",
+      "retry": "Réessayer",
+      "heading": "Ces 30 derniers jours",
+      "groupsStarted": "Groupes lancés",
+      "groupsLocked": "Prix obtenus",
+      "running": "En cours",
+      "runningHint": "en ce moment",
+      "orders": "Commandes",
+      "units": "Unités commandées",
+      "revenue": "Chiffre d'affaires"
+    },
+    "tabs": {
+      "label": "Groupes",
+      "running": "En cours",
+      "past": "Terminés"
+    },
+    "list": {
+      "runningLabel": "Groupes en cours",
+      "pastLabel": "Groupes terminés",
+      "loading": "Chargement des groupes…",
+      "errorTitle": "Groupes indisponibles",
+      "nextPageError": "Les groupes suivants n'ont pas pu être chargés. Réessayez.",
+      "refetchError": "La liste n'a pas pu être actualisée : elle peut ne plus être à jour.",
+      "more": "Afficher plus de groupes"
+    },
+    "empty": {
+      "pastTitle": "Aucun groupe terminé",
+      "pastDescription": "Les groupes clos, qu'ils aient obtenu leur prix ou non, restent visibles ici.",
+      "runningTitle": "Aucun groupe en cours",
+      "offDescription": "L'achat groupé est désactivé : vos clients ne peuvent pas encore se regrouper sur vos produits.",
+      "noTiersDescription": "Ajoutez des prix par quantité à vos produits pour qu'ils puissent être achetés en groupe.",
+      "noTiersAction": "Voir mes produits",
+      "defaultDescription": "Un client lance un groupe depuis la fiche d'un produit qui a des prix par quantité, puis le partage à ses proches. Les groupes en cours apparaîtront ici."
+    },
+    "loadFailure": {
+      "network": "La connexion a été interrompue. Vérifiez votre réseau, puis réessayez.",
+      "forbidden": "Votre compte n'a pas accès aux achats groupés.",
+      "throttled": "Trop de demandes en peu de temps. Patientez une minute, puis réessayez.",
+      "generic": "Les achats groupés n'ont pas pu être chargés. Réessayez dans un instant."
+    },
+    "card": {
+      "productRemoved": "Produit retiré de la vente",
+      "members": "Membres",
+      "groupedBadge": "Livraison groupée",
+      "groupedTitle": "La personne qui a lancé le groupe commande pour tout le monde, en un seul colis.",
+      "viewPage": "Voir la page du groupe",
+      "newTab": "{name}, dans un nouvel onglet",
+      "launchedByOn": "Lancé par {name} le {day}",
+      "launchedBy": "Lancé par {name}",
+      "launchedOn": "Lancé le {day}"
+    },
+    "gauge": {
+      "reserved": "{count, plural, one {unité réservée} other {unités réservées}}",
+      "label": "Quantité réservée",
+      "valueText": "{reserved} sur {max}",
+      "nextTier": "Prochain palier : {quantity}",
+      "nextCaption": "Encore {missing, plural, one {# unité} other {# unités}} pour passer à {price} l'unité.",
+      "bestReached": "Meilleur prix atteint : il ne baissera plus.",
+      "tierReached": "Palier de {quantity, plural, one {# unité} other {# unités}} atteint.",
+      "firstTier": "Premier palier : {quantity}",
+      "noTier": "Aucun palier atteint."
+    },
+    "facts": {
+      "priceObtained": "Prix obtenu",
+      "priceCurrent": "Prix actuel",
+      "priceProvisional": "Prix provisoire",
+      "priceGroup": "Prix de groupe",
+      "priceReached": "Prix atteint",
+      "notReached": "Non atteint",
+      "noTier": "Aucun palier",
+      "saving": "−{percent} % (au lieu de {price})",
+      "normalNoTier": "Prix normal : aucun palier atteint",
+      "recalculated": "Recalculé sur les grosses réservations payées",
+      "normalPrice": "Prix normal : {price}",
+      "orders": "Commandes passées",
+      "afterClose": "Après la clôture",
+      "bigReservations": "Grosses réservations, payées en ligne",
+      "oneOrder": "Une seule commande pour tout le groupe",
+      "orderedOf": "{ordered} sur {members}",
+      "closesIn": "Clôture dans",
+      "closing": "En cours de clôture",
+      "confirmLeft": "Confirmation encore",
+      "computing": "En cours de calcul",
+      "ordersEndIn": "Fin des commandes dans",
+      "ordersClosedOn": "Commandes closes le",
+      "closedOn": "Clos le"
+    },
+    "remaining": {
+      "minutes": "{minutes} min",
+      "hours": "{hours} h",
+      "hoursMinutes": "{hours} h {minutes} min",
+      "days": "{days, plural, one {# jour} other {# jours}}",
+      "daysHours": "{days, plural, one {# jour} other {# jours}} {hours} h"
+    }
+  },
+  "marketing": {
+    "meta": {
+      "title": "Marketing · Espace vendeur",
+      "description": "Les codes promotionnels et les promotions produits de votre boutique."
+    },
+    "error": {
+      "title": "Erreur de chargement",
+      "description": "Impossible de charger les données marketing."
+    },
+    "header": {
+      "title": "Marketing",
+      "description": "Créez des promotions et fidélisez vos clients",
+      "createCode": "Créer un code",
+      "createPromotion": "Créer une promotion"
+    },
+    "loading": "Chargement…",
+    "unavailable": "Marketing indisponible",
+    "charge": {
+      "title": "Ces remises sont à votre charge",
+      "body": "Les coupons et promotions que vous créez sont déduits de votre part au règlement."
+    },
+    "tabs": {
+      "label": "Sections du marketing",
+      "codes": "Codes promotionnels",
+      "promotions": "Promotions produits"
+    },
+    "kpis": {
+      "codesLabel": "Vos codes promotionnels en chiffres",
+      "activeCodes": "Codes actifs",
+      "upcoming": "À venir",
+      "expiredCodes": "Expirés",
+      "totalUses": "Utilisations totales",
+      "promotionsLabel": "Vos promotions produits en chiffres",
+      "productsOnPromotion": "Produits en promo",
+      "activePromotions": "Actives",
+      "expiredPromotions": "Expirées"
+    },
+    "columns": {
+      "code": "Code",
+      "type": "Type",
+      "reduction": "Réduction",
+      "conditions": "Conditions",
+      "uses": "Utilisations",
+      "status": "Statut",
+      "period": "Période",
+      "product": "Produit",
+      "currentPrice": "Prix actuel",
+      "promoPrice": "Prix promo"
+    },
+    "actions": {
+      "label": "Actions",
+      "forCode": "Actions pour le code {code}",
+      "forPromotion": "Actions pour la promotion de {name}",
+      "deactivate": "Désactiver",
+      "reactivate": "Réactiver",
+      "copyCode": "Copier le code",
+      "edit": "Modifier",
+      "openProduct": "Ouvrir la fiche produit",
+      "delete": "Supprimer"
+    },
+    "toasts": {
+      "codeOff": "Le code {code} est désactivé.",
+      "codeOn": "Le code {code} est réactivé.",
+      "codeCopied": "Code {code} copié.",
+      "copyFailed": "Le code n'a pas pu être copié.",
+      "promotionOff": "La promotion de {name} est désactivée.",
+      "promotionOn": "La promotion de {name} est réactivée.",
+      "promotionDeleted": "La promotion de {name} est supprimée."
+    },
+    "empty": {
+      "codesTitle": "Aucun code promotionnel",
+      "codesDescription": "Un code offre une réduction sur les articles de votre boutique à qui le saisit dans son panier.",
+      "promotionsTitle": "Aucune promotion produit",
+      "promotionsDescription": "Une promotion baisse le prix d'un de vos produits en vente, entre deux dates."
+    },
+    "promotionSavings": "{amount} de réduction accordés sur {orders, plural, one {# commande} other {# commandes}}, comptés à la commande.",
+    "couponSavings": "{amount} de réduction accordés par vos codes, comptés à la commande.",
+    "truncated": "Les 200 éléments les plus récents sont affichés.",
+    "remove": {
+      "title": "Supprimer cette promotion ?",
+      "description": "{name} repasse à {price} dès maintenant, sur la marketplace comme au paiement. La promotion quitte cette liste.",
+      "confirm": "Supprimer la promotion"
+    },
+    "conditions": {
+      "minimum": "Min. {amount}",
+      "noMinimum": "Sans minimum",
+      "perCustomer": "{count} fois par client"
+    },
+    "notApplied": {
+      "one": "Le code {code} n'est pas appliqué au paiement.",
+      "many": "{count} codes ne sont pas appliqués au paiement.",
+      "body": "La livraison gratuite n'est pas prise en charge par le paiement de la marketplace : ces codes n'apportent aucune réduction à l'acheteur. Désactivez-les."
+    },
+    "types": {
+      "percentOff": "Pourcentage",
+      "amountOff": "Montant fixe",
+      "freeShipping": "Livraison gratuite"
+    },
+    "period": {
+      "since": "Depuis le {date}, sans fin",
+      "until": "Jusqu'au {date}",
+      "none": "Sans limite de date"
+    },
+    "percentOff": "−{value} %",
+    "loadFailure": {
+      "network": "La connexion a été interrompue. Vérifiez votre réseau, puis réessayez.",
+      "throttled": "Trop de demandes en peu de temps. Patientez une minute, puis réessayez.",
+      "generic": "Vos codes et promotions n'ont pas pu être chargés. Réessayez dans un instant."
+    },
+    "changeFailure": {
+      "notFound": "Cet élément n'existe plus. La liste a été actualisée.",
+      "validation": "Certaines informations sont à corriger.",
+      "forbidden": "Ce produit n'appartient pas à votre boutique."
+    },
+    "validation": {
+      "codeTooShort": "Le code compte au moins 3 caractères.",
+      "codeCharacters": "Lettres, chiffres et tirets uniquement, sans espace.",
+      "wholePercent": "Indiquez un pourcentage entier.",
+      "wholeFrancs": "Indiquez un montant en francs entiers.",
+      "percentMax": "Le pourcentage ne dépasse pas 100.",
+      "wholeNumber": "Indiquez un nombre entier.",
+      "atLeastOne": "Au moins 1, ou laissez vide.",
+      "chooseProduct": "Choisissez le produit à mettre en promotion.",
+      "reductionTooHigh": "La réduction doit rester inférieure au prix du produit.",
+      "startRequired": "Indiquez la date de début.",
+      "endRequired": "Indiquez la date de fin.",
+      "endBeforeStart": "La date de fin précède la date de début.",
+      "endPassed": "La date de fin est déjà passée."
+    },
+    "form": {
+      "cancel": "Annuler",
+      "type": "Type de réduction",
+      "value": "Valeur",
+      "amountSuffix": "FCFA",
+      "startsAt": "Date de début",
+      "endsAt": "Date de fin"
+    },
+    "coupon": {
+      "title": "Créer un code promotionnel",
+      "submit": "Créer le code",
+      "created": "Le code {code} est créé.",
+      "code": "Code",
+      "codeHint": "Lettres et chiffres, sans espace. Il est enregistré en majuscules.",
+      "valueHintPercent": "De 1 à 100.",
+      "valueHintAmount": "En francs entiers.",
+      "minimum": "Commande minimum",
+      "minimumHint": "Facultatif. Montant d'achat dans votre boutique.",
+      "usageLimit": "Limite d'utilisation",
+      "usageLimitHint": "Facultatif. Nombre total d'utilisations.",
+      "perCustomer": "Limite par client",
+      "perCustomerHint": "Facultatif. Laissez vide pour ne pas limiter.",
+      "endsAtHint": "Le code vaut jusqu'à la fin de ce jour.",
+      "percentReduction": "{value} % de réduction",
+      "amountReduction": "{amount} de réduction",
+      "summary": "{reduction} sur les articles de votre boutique. Le client saisit le code dans son panier.",
+      "summaryWithMinimum": "{reduction} sur les articles de votre boutique, dès {minimum} d'achat chez vous. Le client saisit le code dans son panier.",
+      "summaryEmpty": "Le client saisit le code dans son panier ; la réduction porte sur les articles de votre boutique."
+    },
+    "promotion": {
+      "createTitle": "Créer une promotion produit",
+      "editTitle": "Modifier la promotion",
+      "create": "Créer la promotion",
+      "save": "Enregistrer",
+      "updated": "La promotion est modifiée.",
+      "created": "{name} est en promotion.",
+      "createdUnnamed": "Le produit est en promotion.",
+      "product": "Produit",
+      "valueHintPercent": "De 1 à 99.",
+      "valueHintAmount": "En francs entiers, sous le prix du produit.",
+      "endsAtHint": "La promotion vaut jusqu'à la fin de ce jour.",
+      "preview": "Aperçu",
+      "currentPrice": "Prix actuel",
+      "reduction": "Réduction",
+      "promoPrice": "Prix promotionnel",
+      "choosePrompt": "Choisissez un produit pour voir son prix en promotion.",
+      "serverNote": "Le prix affiché sur la marketplace et facturé à l'acheteur est celui que calcule le serveur à l'enregistrement.",
+      "change": "Changer",
+      "productHint": "Seuls vos produits en vente peuvent être mis en promotion.",
+      "searchPlaceholder": "Rechercher par nom ou référence",
+      "listLabel": "Produits en vente",
+      "loadError": "Vos produits n'ont pas pu être chargés. Fermez puis rouvrez cette fenêtre.",
+      "noMatch": "Aucun produit en vente ne correspond.",
+      "noProducts": "Vous n'avez pas encore de produit en vente.",
+      "shown": "{shown} produits affichés sur {total} : précisez la recherche."
+    }
+  },
+  "dashboard": {
+    "page": {
+      "title": "Tableau de bord · Espace vendeur",
+      "description": "Ce qui se passe dans votre boutique, ce qui attend votre action et où agir : commandes, stock, messages, ventes de la période.",
+      "error": {
+        "title": "Erreur du tableau de bord",
+        "description": "Impossible de charger le tableau de bord. Veuillez réessayer."
+      }
+    },
+    "title": "Tableau de bord",
+    "unavailable": "Tableau de bord indisponible",
+    "failure": {
+      "offline": "La connexion a été interrompue. Vérifiez votre réseau, puis réessayez.",
+      "invalidPeriod": "Cette période n'est pas valide. Choisissez-en une autre.",
+      "tooMany": "Trop de demandes en peu de temps. Patientez une minute, puis réessayez.",
+      "generic": "Votre tableau de bord n'a pas pu être chargé. Réessayez dans un instant."
+    },
+    "welcome": "Bienvenue sur Feredia Partenaires !",
+    "hello": "Bonjour, {name}",
+    "helloAnonymous": "Bonjour",
+    "subtitles": {
+      "new": "Vous êtes prêt à commencer à vendre. Voici les prochaines étapes.",
+      "alerts": "Plusieurs éléments nécessitent votre attention.",
+      "active": "Voici l'essentiel de votre activité commerciale."
+    },
+    "storefront": {
+      "view": "Voir ma boutique",
+      "newTab": " (nouvel onglet)",
+      "pending": "Votre boutique sera visible sur la marketplace dès sa validation."
+    },
+    "priorities": {
+      "heading": "À faire maintenant",
+      "none": "Aucune action urgente pour le moment.",
+      "toConfirm": "{count, plural, one {# commande à traiter} other {# commandes à traiter}}",
+      "toPrepare": "{count, plural, one {# commande à préparer} other {# commandes à préparer}}",
+      "outOfStock": "{count, plural, one {# produit en rupture} other {# produits en rupture}}",
+      "lowStock": "{count, plural, one {# produit en stock faible} other {# produits en stock faible}}",
+      "unreadMessages": "{count, plural, one {# message non lu} other {# messages non lus}}",
+      "tickets": "{count, plural, one {1 ticket à traiter} other {# tickets en attente}}",
+      "actions": {
+        "orders": "Voir les commandes",
+        "stock": "Voir le stock",
+        "catalog": "Voir le catalogue",
+        "messages": "Voir les messages",
+        "support": "Voir le support"
+      }
+    },
+    "trend": {
+      "stable": "Stable",
+      "up": "En hausse de",
+      "down": "En baisse de",
+      "vsPrevious": " par rapport à la période précédente"
+    },
+    "kpis": {
+      "label": "Chiffres de la période",
+      "revenue": "Ventes de la période",
+      "orders": "Commandes",
+      "units": "Produits vendus",
+      "toPrepare": "À préparer"
+    },
+    "chart": {
+      "title": "Évolution des ventes",
+      "metricLabel": "Mesure du graphique",
+      "revenue": "Chiffre d'affaires",
+      "orders": "Commandes",
+      "periodGroup": "Période du graphique",
+      "days": "{count} jours",
+      "short": "{count}j",
+      "perDay": "{name} par jour",
+      "summary": "{name} du {from} au {to} : {total}.",
+      "note": "Chiffre d'affaires : commandes livrées, vos articles uniquement. Commandes : passées sur la période, hors annulées."
+    },
+    "noSales": {
+      "title": "Aucune vente pour le moment",
+      "description": "Vos ventes apparaîtront ici dès que vous recevrez vos premières commandes."
+    },
+    "recent": {
+      "title": "Commandes récentes",
+      "seeAll": "Voir toutes",
+      "empty": "Aucune commande pour le moment.",
+      "customer": "Client"
+    },
+    "top": {
+      "title": "Produits les plus vendus",
+      "seeAll": "Voir tout",
+      "empty": "Aucun produit livré sur cette période.",
+      "sales": "{count, plural, one {# vente} other {# ventes}}"
+    },
+    "stockAlerts": {
+      "title": "Produits en alerte",
+      "seeStock": "Voir le stock"
+    },
+    "stock": {
+      "out": "Rupture de stock",
+      "low": "Stock faible",
+      "left": "{count, plural, one {# restant} other {# restants}}"
+    },
+    "quick": {
+      "title": "Actions rapides",
+      "addProduct": "Ajouter un produit",
+      "allOrders": "Voir toutes les commandes",
+      "catalog": "Gérer mon catalogue",
+      "messages": "Voir les messages",
+      "statistics": "Consulter les statistiques",
+      "publicStore": "Voir ma boutique publique"
+    },
+    "recommended": {
+      "title": "Actions recommandées",
+      "addProduct": "Ajouter un produit",
+      "delivery": "Configurer la livraison",
+      "store": "Voir ma boutique",
+      "marketing": "Découvrir le marketing"
+    },
+    "onboarding": {
+      "title": "Démarrez votre boutique",
+      "progress": "{completed} sur {total} étapes complétées",
+      "progressLabel": "Étapes complétées",
+      "done": " (fait)",
+      "validating": "En cours de validation",
+      "steps": {
+        "profile": {
+          "label": "Compléter votre profil de boutique",
+          "action": "Compléter"
+        },
+        "product": {
+          "label": "Ajouter votre premier produit",
+          "action": "Ajouter un produit"
+        },
+        "delivery": {
+          "label": "Définir vos informations de livraison",
+          "action": "Configurer"
+        },
+        "publish": {
+          "label": "Consulter votre boutique publique"
+        }
+      }
+    },
+    "orderPills": {
+      "pending": "À confirmer",
+      "awaiting_payment": "Paiement attendu",
+      "confirmed": "À préparer",
+      "processing": "En préparation",
+      "packed": "Emballée",
+      "shipped": "En livraison",
+      "delivered": "Livrée",
+      "canceled": "Annulée",
+      "cancelled": "Annulée",
+      "returned": "Retournée",
+      "failed": "Échouée",
+      "unknown": "Statut inconnu"
+    },
+    "timeAgo": {
+      "now": "À l'instant",
+      "minutes": "Il y a {count} min",
+      "hours": "Il y a {count} h",
+      "days": "Il y a {count} j"
+    },
+    "loading": "Chargement du tableau de bord…",
+    "period": {
+      "names": {
+        "7j": "7 derniers jours",
+        "30j": "30 derniers jours",
+        "90j": "90 derniers jours"
+      },
+      "button": "Période : {label}",
+      "choose": "Choisir la période",
+      "heading": "Période",
+      "custom": "Période personnalisée",
+      "from": "Du",
+      "to": "Au",
+      "apply": "Appliquer",
+      "endBeforeStart": "La date de fin précède la date de début.",
+      "endInFuture": "La date de fin est dans le futur."
+    }
+  },
+  "statistics": {
+    "page": {
+      "title": "Statistiques · Espace vendeur",
+      "description": "Les ventes de votre boutique sur la période de votre choix.",
+      "error": {
+        "title": "Erreur de chargement",
+        "description": "Impossible de charger les statistiques."
+      }
+    },
+    "title": "Statistiques",
+    "description": "Analysez les performances de votre boutique",
+    "kpisLabel": "Chiffres de la période",
+    "orders": "Commandes",
+    "revenue": "Chiffre d'affaires",
+    "newCustomers": "Nouveaux clients",
+    "averageBasket": "Panier moyen",
+    "loading": "Chargement des statistiques…",
+    "unavailable": "Statistiques indisponibles",
+    "failure": {
+      "offline": "La connexion a été interrompue. Vérifiez votre réseau, puis réessayez.",
+      "invalidPeriod": "Cette période n'est pas valide. Choisissez-en une autre.",
+      "tooMany": "Trop de demandes en peu de temps. Patientez une minute, puis réessayez.",
+      "generic": "Vos statistiques n'ont pas pu être chargées. Réessayez dans un instant."
+    },
+    "periodLine": "<strong>{span}</strong> ({days, plural, one {# jour} other {# jours}}), comparé à la période précédente ({before}).",
+    "note": "Commandes passées sur la période, hors annulées, échouées, retournées et en attente de paiement. Chiffre d'affaires et panier moyen : commandes livrées ({delivered}), vos articles uniquement, remises déduites, hors frais de livraison.",
+    "inProgress": "{amount} de commandes sont encore en cours et s'ajouteront à leur livraison.",
+    "canceled": "{count, plural, one {# commande annulée} other {# commandes annulées}} sur la période.",
+    "returning": "{count, plural, one {# client avait} other {# clients avaient}} déjà commandé chez vous.",
+    "empty": {
+      "title": "Aucune commande sur cette période",
+      "description": "Les ventes apparaissent ici dès qu'une commande est passée dans votre boutique. Essayez une période plus longue."
+    },
+    "sales": {
+      "title": "Ventes",
+      "hint": "Chiffre d'affaires livré, par jour de commande · {span}",
+      "chartLabel": "Ventes par jour, {span}",
+      "summary": "Ventes du {span} : {revenue} de chiffre d'affaires pour {orders, plural, one {# commande} other {# commandes}}."
+    },
+    "categories": {
+      "title": "Répartition par catégorie",
+      "hint": "Part du chiffre d'affaires livré",
+      "empty": "Aucune vente livrée sur cette période.",
+      "caption": "Chiffre d'affaires par catégorie : {list}.",
+      "item": "{name} {percent} %"
+    },
+    "top": {
+      "title": "Produits les plus vendus",
+      "hint": "Par chiffre d'affaires livré",
+      "seeAll": "Voir tout",
+      "empty": "Aucun produit livré sur cette période.",
+      "sales": "{count, plural, one {<strong>#</strong> vente} other {<strong>#</strong> ventes}}"
+    },
+    "cities": {
+      "title": "Villes de livraison",
+      "hint": "Part des commandes de la période dont la ville est connue",
+      "value": "{orders, plural, one {# commande} other {# commandes}} · {percent} %"
+    }
+  },
+  "clients": {
+    "page": {
+      "title": "Mes clients · Espace vendeur",
+      "description": "Les clients de votre boutique : recherche, statuts, commandes et montants dépensés.",
+      "error": {
+        "title": "Erreur de chargement",
+        "description": "Impossible de charger les clients."
+      }
+    },
+    "failure": {
+      "offline": "La connexion a été interrompue. Vérifiez votre réseau, puis réessayez.",
+      "noStore": "Votre compte n'a pas de boutique : les clients sont réservés aux vendeurs.",
+      "tooMany": "Trop de demandes en peu de temps. Patientez une minute, puis réessayez.",
+      "loadFailed": "Les clients n'ont pas pu être chargés. Réessayez dans un instant.",
+      "exportFailed": "Les clients n'ont pas pu être exportés. Réessayez dans un instant."
+    },
+    "list": {
+      "title": "Mes clients",
+      "description": "Gérez et suivez vos clients",
+      "count": "{count, plural, one {# client} other {# clients}}",
+      "add": "Ajouter un client",
+      "export": "Exporter",
+      "exported": "Vos clients ont été exportés.",
+      "exportedFiltered": "Les clients affichés ont été exportés.",
+      "unavailable": "Clients indisponibles",
+      "search": "Rechercher un client (nom, téléphone, e-mail)",
+      "status": "Statut",
+      "allStatuses": "Tous les statuts",
+      "city": "Ville",
+      "allCities": "Toutes les villes",
+      "figures": "Vos clients en chiffres",
+      "total": "Total clients",
+      "newOnes": "Nouveaux ({days} jours)",
+      "loyal": "Clients fidèles",
+      "vip": "Clients VIP",
+      "filterByStatus": "Filtrer les clients par statut",
+      "all": "Tous",
+      "caption": "Clients de la boutique",
+      "columns": {
+        "client": "Client",
+        "segment": "Statut",
+        "orders": "Commandes",
+        "spent": "Total dépensé",
+        "lastOrder": "Dernière commande",
+        "city": "Ville"
+      },
+      "ordersSpent": "{orders, plural, one {# commande} other {# commandes}} · {spent}",
+      "viewSheetOf": "Voir la fiche de {name}",
+      "actions": "Actions",
+      "view": "Voir",
+      "moreActions": "Autres actions pour {name}",
+      "openSheet": "Ouvrir la fiche",
+      "seeOrders": "Voir ses commandes",
+      "call": "Appeler",
+      "noMatch": {
+        "title": "Aucun client ne correspond",
+        "description": "Modifiez la recherche ou les filtres.",
+        "action": "Tout afficher"
+      },
+      "empty": {
+        "title": "Aucun client pour le moment",
+        "description": "Vos acheteurs apparaissent ici dès leur première commande. Vous pouvez aussi enregistrer un client vous-même."
+      },
+      "itemLabel": "clients",
+      "rules": "VIP : {vipSpent} dépensés ou {vipOrders} commandes. Fidèle : {loyalOrders} commandes ou plus. Nouveau : client depuis {newDays} jours au plus. Inactif : aucune commande depuis {inactiveDays} jours.",
+      "spentNote": "Le total dépensé compte les commandes livrées."
+    },
+    "sheet": {
+      "back": "Retour aux clients",
+      "title": "Fiche client",
+      "figures": "Chiffres du client",
+      "orders": "Commandes",
+      "spent": "Total dépensé",
+      "averageBasket": "Panier moyen",
+      "lastOrder": "Dernière commande",
+      "loading": "Chargement de la fiche…",
+      "notFound": {
+        "title": "Client introuvable",
+        "description": "Cette fiche n'existe pas, ou ce client n'est pas un client de votre boutique.",
+        "action": "Revenir à la liste"
+      },
+      "unavailable": "Fiche indisponible",
+      "since": "Client depuis le {date}",
+      "info": "Informations",
+      "fullName": "Nom complet",
+      "phone": "Téléphone",
+      "email": "E-mail",
+      "city": "Ville",
+      "sinceLabel": "Client depuis",
+      "status": "Statut",
+      "notProvided": "Non renseigné",
+      "notProvidedCity": "Non renseignée",
+      "cityHint": "Ville de sa dernière livraison",
+      "firstOrderHint": "Date de sa première commande",
+      "recordedHint": "Enregistré par vos soins",
+      "history": "Historique des commandes",
+      "seeAll": "Voir toutes",
+      "noOrders": {
+        "title": "Aucune commande",
+        "description": "Ce client n'a pas encore commandé dans votre boutique."
+      },
+      "lastShown": "Les {count} dernières commandes sont affichées.",
+      "actions": "Actions",
+      "seeOrders": "Voir ses commandes",
+      "call": "Appeler",
+      "writeEmail": "Écrire un e-mail",
+      "note": "Commandes hors annulations. Total dépensé et panier moyen : commandes livrées ({delivered}), dans votre boutique uniquement.",
+      "sections": "Sections de la fiche",
+      "overview": "Vue d'ensemble",
+      "ordersTab": "Commandes",
+      "allOrders": "Voir toutes les commandes"
+    },
+    "create": {
+      "title": "Ajouter un client",
+      "description": "Un client que vous enregistrez vous-même, par exemple après une vente en boutique.",
+      "cancel": "Annuler",
+      "submit": "Ajouter le client",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "phone": "Téléphone",
+      "phoneHint": "Un numéro sans indicatif est enregistré au Burkina Faso (+226).",
+      "email": "E-mail",
+      "emailHint": "Facultatif si vous avez indiqué un téléphone. Un message de bienvenue lui est envoyé.",
+      "added": "{name} a été ajouté à vos clients.",
+      "validation": "Certaines informations sont à corriger.",
+      "errors": {
+        "firstNameRequired": "Indiquez le prénom.",
+        "lastNameRequired": "Indiquez le nom.",
+        "contactRequired": "Indiquez un téléphone ou un e-mail.",
+        "phoneInvalid": "Ce numéro n'est pas valide.",
+        "emailInvalid": "Cette adresse e-mail n'est pas valide."
+      }
+    }
+  }
+}

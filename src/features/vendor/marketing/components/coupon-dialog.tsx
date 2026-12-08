@@ -4,9 +4,9 @@ import { useState } from "react";
 import { TicketPercent } from "lucide-react";
 import { toast } from "sonner";
 import { Alert, Button, Dialog, DialogContent, FormField, Input, Select } from "@/design-system";
-import { DISCOUNT_TYPES, TYPE_LABELS, checkCoupon, today, wholeNumber, type CouponDraft, type CouponErrors, type DiscountType } from "../contract";
+import { DISCOUNT_TYPES, checkCoupon, today, wholeNumber, type CouponDraft, type CouponErrors, type DiscountType } from "../contract";
 import { useMarketingCommand } from "../hooks";
-import { describeChangeFailure, formatFrancs } from "./bits";
+import { describeChangeFailure, formatFrancs, useMarketingWords } from "./bits";
 
 /** Fields of the server, named as the form names them. */
 const FIELD_OF: Record<string, keyof CouponDraft> = {
@@ -36,6 +36,7 @@ export function CouponDialog({ open, onOpenChange }: { open: boolean; onOpenChan
 }
 
 function CouponForm({ onClose }: { onClose: () => void }) {
+  const { t, typeLabel, problems } = useMarketingWords();
   const [draft, setDraft] = useState<CouponDraft>(emptyDraft);
   const [errors, setErrors] = useState<CouponErrors>({});
   const [refusal, setRefusal] = useState<string | null>(null);
@@ -48,7 +49,7 @@ function CouponForm({ onClose }: { onClose: () => void }) {
 
   const submit = (event?: React.FormEvent) => {
     event?.preventDefault();
-    const found = checkCoupon(draft);
+    const found = problems(checkCoupon(draft));
     setErrors(found);
     setRefusal(null);
     if (Object.keys(found).length > 0) return;
@@ -57,11 +58,11 @@ function CouponForm({ onClose }: { onClose: () => void }) {
       { type: "create-coupon", draft },
       {
         onSuccess: () => {
-          toast.success(`Le code ${draft.code.trim().toUpperCase()} est créé.`);
+          toast.success(t("coupon.created", { code: draft.code.trim().toUpperCase() }));
           onClose();
         },
         onError: (failure) => {
-          const described = describeChangeFailure(failure);
+          const described = describeChangeFailure(failure, t);
           const fields: CouponErrors = {};
           for (const [key, message] of Object.entries(described.fields)) {
             if (FIELD_OF[key]) fields[FIELD_OF[key]] = message;
@@ -76,21 +77,23 @@ function CouponForm({ onClose }: { onClose: () => void }) {
   const value = wholeNumber(draft.value);
   const minimum = wholeNumber(draft.minSubtotal);
   // What the offer does, in a sentence, before it is published.
-  const summary =
-    value && value > 0
-      ? `${draft.type === "percent_off" ? `${value} % de réduction` : `${formatFrancs(value)} de réduction`} sur les articles de votre boutique${minimum ? `, dès ${formatFrancs(minimum)} d'achat chez vous` : ""}. Le client saisit le code dans son panier.`
-      : "Le client saisit le code dans son panier ; la réduction porte sur les articles de votre boutique.";
+  const reduction = value && value > 0 ? (draft.type === "percent_off" ? t("coupon.percentReduction", { value }) : t("coupon.amountReduction", { amount: formatFrancs(value) })) : null;
+  const summary = reduction
+    ? minimum
+      ? t("coupon.summaryWithMinimum", { reduction, minimum: formatFrancs(minimum) })
+      : t("coupon.summary", { reduction })
+    : t("coupon.summaryEmpty");
 
   return (
     <DialogContent
-      title="Créer un code promotionnel"
+      title={t("coupon.title")}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={command.isPending}>
-            Annuler
+            {t("form.cancel")}
           </Button>
           <Button variant="primary" icon={TicketPercent} loading={command.isPending} onClick={() => submit()}>
-            Créer le code
+            {t("coupon.submit")}
           </Button>
         </>
       }
@@ -98,37 +101,37 @@ function CouponForm({ onClose }: { onClose: () => void }) {
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         {refusal && <Alert tone="danger" title={refusal} />}
 
-        <FormField label="Code" required error={errors.code} hint="Lettres et chiffres, sans espace. Il est enregistré en majuscules.">
+        <FormField label={t("coupon.code")} required error={errors.code} hint={t("coupon.codeHint")}>
           <Input value={draft.code} onChange={(event) => set("code", event.target.value.toUpperCase())} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={50} placeholder="SUGU10" autoFocus />
         </FormField>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <FormField label="Type de réduction" required error={errors.type}>
-            <Select value={draft.type} onChange={(event) => set("type", event.target.value as DiscountType)} options={DISCOUNT_TYPES.map((type) => ({ value: type, label: TYPE_LABELS[type] }))} />
+          <FormField label={t("form.type")} required error={errors.type}>
+            <Select value={draft.type} onChange={(event) => set("type", event.target.value as DiscountType)} options={DISCOUNT_TYPES.map((type) => ({ value: type, label: typeLabel(type) }))} />
           </FormField>
-          <FormField label="Valeur" required error={errors.value} hint={draft.type === "percent_off" ? "De 1 à 100." : "En francs entiers."}>
-            <Input inputMode="numeric" value={draft.value} onChange={(event) => set("value", event.target.value)} suffix={draft.type === "percent_off" ? "%" : "FCFA"} autoComplete="off" />
+          <FormField label={t("form.value")} required error={errors.value} hint={draft.type === "percent_off" ? t("coupon.valueHintPercent") : t("coupon.valueHintAmount")}>
+            <Input inputMode="numeric" value={draft.value} onChange={(event) => set("value", event.target.value)} suffix={draft.type === "percent_off" ? "%" : t("form.amountSuffix")} autoComplete="off" />
           </FormField>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <FormField label="Commande minimum" error={errors.minSubtotal} hint="Facultatif. Montant d'achat dans votre boutique.">
-            <Input inputMode="numeric" value={draft.minSubtotal} onChange={(event) => set("minSubtotal", event.target.value)} suffix="FCFA" autoComplete="off" />
+          <FormField label={t("coupon.minimum")} error={errors.minSubtotal} hint={t("coupon.minimumHint")}>
+            <Input inputMode="numeric" value={draft.minSubtotal} onChange={(event) => set("minSubtotal", event.target.value)} suffix={t("form.amountSuffix")} autoComplete="off" />
           </FormField>
-          <FormField label="Limite d'utilisation" error={errors.usageLimit} hint="Facultatif. Nombre total d'utilisations.">
+          <FormField label={t("coupon.usageLimit")} error={errors.usageLimit} hint={t("coupon.usageLimitHint")}>
             <Input inputMode="numeric" value={draft.usageLimit} onChange={(event) => set("usageLimit", event.target.value)} autoComplete="off" />
           </FormField>
         </div>
 
-        <FormField label="Limite par client" error={errors.perCustomerLimit} hint="Facultatif. Laissez vide pour ne pas limiter.">
+        <FormField label={t("coupon.perCustomer")} error={errors.perCustomerLimit} hint={t("coupon.perCustomerHint")}>
           <Input inputMode="numeric" value={draft.perCustomerLimit} onChange={(event) => set("perCustomerLimit", event.target.value)} autoComplete="off" />
         </FormField>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <FormField label="Date de début" required error={errors.startsAt}>
+          <FormField label={t("form.startsAt")} required error={errors.startsAt}>
             <Input type="date" value={draft.startsAt} onChange={(event) => set("startsAt", event.target.value)} />
           </FormField>
-          <FormField label="Date de fin" required error={errors.endsAt} hint="Le code vaut jusqu'à la fin de ce jour.">
+          <FormField label={t("form.endsAt")} required error={errors.endsAt} hint={t("coupon.endsAtHint")}>
             <Input type="date" value={draft.endsAt} min={draft.startsAt || undefined} onChange={(event) => set("endsAt", event.target.value)} />
           </FormField>
         </div>

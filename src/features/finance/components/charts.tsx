@@ -1,22 +1,22 @@
+import { useLocale, useTranslations } from "next-intl";
 import { cn, formatMoneyFromCents, type MoneyCents } from "@/design-system";
+import { formatDate, formatNumber } from "@/i18n/format";
+import type { FinanceT } from "../i18n";
 
 // The two drawings of the money screens. Both are drawn from what the
 // server counted, and both give their figures in a table for who cannot see
 // them. Neither invents a comparison.
 
-const MONTH = new Intl.DateTimeFormat("fr-FR", { month: "short", timeZone: "UTC" });
-const MONTH_LONG = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
-
 const monthDate = (month: string) => new Date(`${month}-01T00:00:00Z`);
 
-/** "oct." from `2026-10`. */
-export function shortMonth(month: string): string {
-  const text = MONTH.format(monthDate(month));
+/** "oct." from `2026-10`, in the language of the screen. */
+export function shortMonth(month: string, locale: string): string {
+  const text = formatDate(monthDate(month), { locale, timeZone: "UTC" }, { month: "short" });
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** "octobre 2026" from `2026-10`. */
-export const longMonth = (month: string): string => MONTH_LONG.format(monthDate(month));
+/** "octobre 2026" from `2026-10`, in the language of the screen. */
+export const longMonth = (month: string, locale: string): string => formatDate(monthDate(month), { locale, timeZone: "UTC" }, { month: "long", year: "numeric" });
 
 /** The top of the scale, in francs: the smallest round figure that holds the tallest bar. */
 function scaleTop(maxFrancs: number): number {
@@ -27,10 +27,10 @@ function scaleTop(maxFrancs: number): number {
 }
 
 /** "1,5 M", "250 k", "800": a tick of the scale, short enough for its column. */
-function tickLabel(francs: number): string {
-  if (francs >= 1_000_000) return `${(francs / 1_000_000).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} M`;
-  if (francs >= 1_000) return `${(francs / 1_000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} k`;
-  return francs.toLocaleString("fr-FR");
+function tickLabel(francs: number, locale: string, t: FinanceT): string {
+  if (francs >= 1_000_000) return t("charts.millions", { value: formatNumber(francs / 1_000_000, { locale }, { maximumFractionDigits: 2 }) });
+  if (francs >= 1_000) return t("charts.thousands", { value: formatNumber(francs / 1_000, { locale }, { maximumFractionDigits: 1 }) });
+  return formatNumber(francs, { locale });
 }
 
 /**
@@ -41,14 +41,16 @@ export function MonthlyBars({ months, selected, label, className }: { months: Ar
   const top = scaleTop(Math.max(0, ...months.map((entry) => entry.amount / 100)));
   const ticks = [top, (top * 3) / 4, top / 2, top / 4, 0];
   const total = months.reduce((sum, entry) => sum + entry.amount, 0);
+  const t = useTranslations("finance");
+  const locale = useLocale();
 
   return (
     <figure className={cn("relative flex flex-col", className)}>
-      <div role="img" aria-label={`${label}, des ${months.length} derniers mois : ${formatMoneyFromCents(total)} au total.`} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
+      <div role="img" aria-label={t("charts.barsLabel", { label, count: months.length, total: formatMoneyFromCents(total) })} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
         <div className="flex h-44 flex-col justify-between text-meta text-foreground-muted tabular-nums" aria-hidden="true">
           {ticks.map((tick) => (
             <span key={tick} className="-my-2 text-right leading-4 whitespace-nowrap">
-              {tickLabel(tick)}
+              {tickLabel(tick, locale, t)}
             </span>
           ))}
         </div>
@@ -61,7 +63,7 @@ export function MonthlyBars({ months, selected, label, className }: { months: Ar
           </div>
           <div className="absolute inset-0 flex items-end justify-around gap-2 px-1">
             {months.map((entry) => (
-              <div key={entry.month} className="flex h-full min-w-0 flex-1 items-end justify-center" title={`${longMonth(entry.month)} : ${formatMoneyFromCents(entry.amount)}`}>
+              <div key={entry.month} className="flex h-full min-w-0 flex-1 items-end justify-center" title={t("charts.barTitle", { month: longMonth(entry.month, locale), amount: formatMoneyFromCents(entry.amount) })}>
                 <span
                   className={cn("w-full max-w-9 rounded-t-compact", entry.month === selected ? "bg-brand" : "bg-brand/30")}
                   // A month with income is never drawn flat: two pixels at least.
@@ -76,7 +78,7 @@ export function MonthlyBars({ months, selected, label, className }: { months: Ar
         <div className="mt-2 flex justify-around gap-2 px-1 text-meta text-foreground-muted" aria-hidden="true">
           {months.map((entry) => (
             <span key={entry.month} className={cn("min-w-0 flex-1 text-center whitespace-nowrap", entry.month === selected && "font-semibold text-foreground")}>
-              {shortMonth(entry.month)}
+              {shortMonth(entry.month, locale)}
             </span>
           ))}
         </div>
@@ -84,17 +86,17 @@ export function MonthlyBars({ months, selected, label, className }: { months: Ar
 
       <div className="sr-only">
         <table>
-          <caption>{label}, par mois</caption>
+          <caption>{t("charts.tableCaption", { label })}</caption>
           <thead>
             <tr>
-              <th scope="col">Mois</th>
-              <th scope="col">Montant</th>
+              <th scope="col">{t("charts.month")}</th>
+              <th scope="col">{t("charts.amount")}</th>
             </tr>
           </thead>
           <tbody>
             {months.map((entry) => (
               <tr key={entry.month}>
-                <th scope="row">{longMonth(entry.month)}</th>
+                <th scope="row">{longMonth(entry.month, locale)}</th>
                 <td>{formatMoneyFromCents(entry.amount)}</td>
               </tr>
             ))}
@@ -124,12 +126,14 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
  */
 export function ShareRing({ shares, total, caption }: { shares: Share[]; total: MoneyCents; caption: string }) {
   const sum = shares.reduce((accumulator, share) => accumulator + share.amount, 0);
+  const t = useTranslations("finance");
+  const locale = useLocale();
   let offset = 0;
 
   return (
     <figure className="flex flex-col items-center gap-4 @md:flex-row @md:items-center @md:gap-6">
       <div className="relative size-36 shrink-0">
-        <svg viewBox="0 0 100 100" className="size-full -rotate-90" role="img" aria-label={`${caption} : ${formatMoneyFromCents(total)}.`}>
+        <svg viewBox="0 0 100 100" className="size-full -rotate-90" role="img" aria-label={t("charts.ringLabel", { caption, total: formatMoneyFromCents(total) })}>
           <circle cx="50" cy="50" r={RADIUS} fill="none" strokeWidth="12" className="stroke-border" />
           {sum > 0 &&
             shares
@@ -154,7 +158,7 @@ export function ShareRing({ shares, total, caption }: { shares: Share[]; total: 
               <span className={cn("size-2.5 shrink-0 rounded-pill", share.dot)} aria-hidden="true" />
               <span className="min-w-0 flex-1 truncate font-normal text-foreground-muted">{share.label}</span>
               <span className="shrink-0 font-semibold text-foreground tabular-nums">{formatMoneyFromCents(share.amount)}</span>
-              <span className="w-10 shrink-0 text-right font-normal text-foreground-muted tabular-nums">{sum > 0 ? `${Math.round((share.amount / sum) * 100)} %` : "—"}</span>
+              <span className="w-10 shrink-0 text-right font-normal text-foreground-muted tabular-nums">{sum > 0 ? t("charts.share", { percent: formatNumber(Math.round((share.amount / sum) * 100), { locale }) }) : "—"}</span>
             </li>
           ))}
         </ul>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "../cn";
 
 export interface BreadcrumbItem {
@@ -14,9 +15,10 @@ export interface BreadcrumbsProps {
 }
 
 export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
+  const t = useTranslations("shell.ds");
   if (items.length === 0) return null;
   return (
-    <nav aria-label="Fil d'Ariane" className={className}>
+    <nav aria-label={t("breadcrumbs")} className={className}>
       <ol className="flex flex-wrap items-center gap-1 text-meta text-foreground-muted">
         {items.map((item, index) => {
           const isLast = index === items.length - 1;

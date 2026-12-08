@@ -1,10 +1,13 @@
 "use client";
 
-import { createPageError } from "@/components/feedback/create-page-error";
+import { useTranslations } from "next-intl";
+import { ErrorState } from "@/components/feedback/error-state";
 
-export default createPageError({
-  title: "Erreur inattendue",
-  description: "Quelque chose s'est mal passé. Veuillez réessayer.",
-  logPrefix: "[Global]",
-  wrapperClassName: "flex min-h-screen items-center justify-center p-6",
-});
+export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const t = useTranslations("shell.root.error");
+  return (
+    <div className="flex min-h-screen items-center justify-center p-6">
+      <ErrorState title={t("title")} description={error.message || t("description")} onRetry={reset} error={error} logPrefix="[Global]" />
+    </div>
+  );
+}

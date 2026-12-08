@@ -1,1 +1,384 @@
-{}
+{
+  "overview": {
+    "meta": {
+      "title": "Feredia Box · Seller area",
+      "description": "Stock, inbound deliveries, shipments and alerts for your Feredia Box space."
+    },
+    "units": "{count, plural, one {{figure} unit} other {{figure} units}}",
+    "activityTitle": "{label} of {count}",
+    "title": "Feredia Box overview",
+    "description": "A complete view of your Feredia Box logistics: stock, inbound deliveries, shipments and alerts.",
+    "crumb": "Overview",
+    "kpis": "Feredia Box key figures",
+    "figures": {
+      "stock": {
+        "label": "Total stock",
+        "unit": "items in warehouse",
+        "link": "View stock"
+      },
+      "received": {
+        "label": "Today's inbound",
+        "unit": "items received",
+        "link": "View inbound deliveries"
+      },
+      "toPrepare": {
+        "label": "Pending shipments",
+        "unit": "orders to prepare",
+        "link": "View shipments"
+      },
+      "orders": {
+        "label": "Feredia Box orders",
+        "unit": "this month",
+        "link": "View orders"
+      },
+      "alerts": {
+        "label": "Alerts",
+        "unit": "products on alert",
+        "link": "View alerts"
+      }
+    },
+    "seeAll": "View all",
+    "receptions": {
+      "title": "Recent inbound deliveries",
+      "seeAll": "View all inbound deliveries",
+      "emptyTitle": "No inbound deliveries",
+      "emptyDescription": "Deliveries the Feredia warehouse receives from your shop will appear here."
+    },
+    "expeditions": {
+      "title": "Recent shipments",
+      "seeAll": "View all shipments",
+      "emptyTitle": "No shipments",
+      "emptyDescription": "Orders the warehouse prepares for you will appear here."
+    },
+    "alerts": {
+      "title": "Stock alerts",
+      "seeAll": "View all stock alerts",
+      "emptyTitle": "No alerts",
+      "emptyDescription": "All your items in the warehouse are above their threshold."
+    },
+    "activity": {
+      "title": "Recent activity",
+      "seeAll": "View all movements",
+      "empty": "No stock movements yet."
+    }
+  },
+  "receptions": {
+    "meta": {
+      "title": "Feredia Box inbound deliveries · Seller area",
+      "description": "Goods the Feredia Box warehouse receives from your shop."
+    },
+    "title": "Inbound deliveries",
+    "description": "Follow the goods the Feredia Box warehouse receives from your store.",
+    "kpis": "Inbound deliveries by status",
+    "figures": {
+      "pending": "Pending",
+      "inProgress": "Being checked",
+      "completed": "Completed (last 30 days)"
+    },
+    "search": "Search for an inbound delivery, a product…",
+    "caption": "Inbound deliveries",
+    "view": "View inbound delivery {reference}",
+    "emptyFilteredTitle": "No matching inbound delivery",
+    "emptyFilteredDescription": "Change the search, the status or the dates.",
+    "emptyTitle": "No inbound deliveries",
+    "emptyDescription": "When you drop products off at the Feredia warehouse, the inbound delivery shows up here with its check.",
+    "itemLabel": "inbound deliveries"
+  },
+  "receptionDetail": {
+    "meta": {
+      "title": "Feredia Box inbound delivery · Seller area",
+      "description": "The check of an inbound delivery, item by item."
+    },
+    "back": "Inbound deliveries",
+    "title": "Inbound delivery",
+    "titleWith": "Inbound delivery {reference}",
+    "notFound": "Inbound delivery not found",
+    "backTo": "Back to inbound deliveries",
+    "line": {
+      "conform": "Matches",
+      "gap": "Shortfall ({gap})",
+      "partial": "Partly received",
+      "waiting": "Pending"
+    },
+    "steps": {
+      "created": "Created",
+      "waiting": "Pending",
+      "arrived": "Delivery arrived",
+      "control": "Check",
+      "done": "Completed"
+    },
+    "createdOn": "Created on {date}",
+    "createdOnBy": "Created on {date} by {by}",
+    "cancelledTitle": "Inbound delivery cancelled",
+    "cancelled": "The warehouse no longer expects this delivery. Nothing below will be added to stock.",
+    "cancelledSince": "The warehouse has no longer expected this delivery since {date}. Nothing below will be added to stock.",
+    "journey": "Inbound delivery steps",
+    "facts": {
+      "store": "Store",
+      "warehouse": "Warehouse",
+      "expected": "Expected date",
+      "items": "Items",
+      "references": "{count, plural, one {product line} other {product lines}}",
+      "total": "Total quantity",
+      "unitsHint": "units expected, {received} received"
+    },
+    "caption": "Inbound delivery items",
+    "itemsTitle": "Inbound delivery items ({count})",
+    "emptyDescription": "This inbound delivery has no lines yet.",
+    "notes": "Notes",
+    "noNotes": "The warehouse left no notes on this inbound delivery."
+  },
+  "expeditions": {
+    "meta": {
+      "title": "Feredia Box shipments · Seller area",
+      "description": "Orders the Feredia Box warehouse prepares and ships for you."
+    },
+    "title": "Shipments",
+    "description": "Follow the orders the Feredia Box warehouse prepares and ships for you.",
+    "search": "Search for a reference, an order…",
+    "statusOptions": {
+      "toPrepare": "To prepare",
+      "packed": "Ready to ship",
+      "shipped": "Shipped",
+      "cancelled": "Cancelled"
+    },
+    "destination": "Destination",
+    "allDestinations": "All destinations",
+    "kpis": "Shipments by status",
+    "figures": {
+      "toPrepare": "To prepare",
+      "packed": "Ready",
+      "shipped": "Shipped",
+      "cancelled": "Cancelled"
+    },
+    "noOrder": "Not from an order",
+    "caption": "Shipments",
+    "view": "View shipment {reference}",
+    "emptyFilteredTitle": "No matching shipment",
+    "emptyFilteredDescription": "Change the search, the status, the destination or the dates.",
+    "emptyTitle": "No shipments",
+    "emptyDescription": "As soon as an order contains a product stored at Feredia, the warehouse prepares it and it shows up here.",
+    "itemLabel": "shipments"
+  },
+  "expeditionDetail": {
+    "meta": {
+      "title": "Feredia Box shipment · Seller area",
+      "description": "Preparation and tracking of a shipment."
+    },
+    "back": "Shipments",
+    "title": "Shipment",
+    "titleWith": "Shipment {reference}",
+    "notFound": "Shipment not found",
+    "backTo": "Back to shipments",
+    "words": {
+      "pending": "The Feredia warehouse has received the request. Preparation has not started yet.",
+      "picking": "The warehouse is picking your items from their bins.",
+      "packed": "The items are prepared and packed. The parcel is waiting to leave the warehouse.",
+      "shipped": "The parcel has left the Feredia warehouse.",
+      "cancelled": "This shipment was cancelled. Items already picked have been put back in their bins.",
+      "unknown": "The warehouse has not said where this shipment stands."
+    },
+    "unknownStatus": "Unknown status",
+    "steps": {
+      "created": "Created",
+      "createdFromOrder": "The shipment was created automatically from the order.",
+      "createdByWarehouse": "The shipment was created by the warehouse.",
+      "picking": "Preparation",
+      "pickingSentence": "The items are being picked from their bins.",
+      "packed": "Ready",
+      "packedSentence": "All items are prepared and packed.",
+      "shipped": "Shipped",
+      "shippedSentence": "The parcel has left the Feredia warehouse.",
+      "cancelled": "Cancelled",
+      "waiting": "Pending"
+    },
+    "pick": {
+      "done": "Prepared",
+      "inProgress": "In progress",
+      "toPrepare": "To prepare"
+    },
+    "copied": "The shipment link has been copied.",
+    "copyFailed": "The link could not be copied. Copy the page address.",
+    "description": "Created on {date} · {items}",
+    "print": "Print the slip",
+    "copyLink": "Copy link",
+    "journey": "Shipment steps",
+    "caption": "Items to ship",
+    "itemsTitle": "Items to ship ({count})",
+    "viewOrder": "View order",
+    "emptyDescription": "This shipment has no lines for your store.",
+    "tracking": "Shipment tracking",
+    "order": "Order",
+    "orderNumber": "Order number",
+    "date": "Date",
+    "customer": "Customer",
+    "yourItems": "Your items",
+    "noOrder": "This stock withdrawal does not come from a marketplace order.",
+    "destination": "Destination",
+    "recipient": "Recipient",
+    "noAddress": "No delivery address is attached to this shipment.",
+    "warehouse": "Warehouse",
+    "preparedBy": "Prepared by",
+    "code": "Code",
+    "packedOn": "Ready on",
+    "shippedOn": "Shipped on",
+    "waiting": "Pending"
+  },
+  "movements": {
+    "meta": {
+      "title": "Feredia Box movements · Seller area",
+      "description": "The stock movement log of your products in Feredia Box."
+    },
+    "title": "Movements",
+    "description": "View every stock movement of your products in Feredia Box.",
+    "export": "Export",
+    "exported": "The movements file has been downloaded.",
+    "search": "Product, SKU, bin…",
+    "typeFilter": "Movement type",
+    "allTypes": "All types",
+    "userFilter": "User",
+    "allUsers": "All users",
+    "unnamedUser": "No name",
+    "kpis": "Movements by type",
+    "figures": {
+      "inbound": "Inbound",
+      "outbound": "Outbound",
+      "adjustment": "Adjustments",
+      "transfer": "Transfers"
+    },
+    "moved": "{count, plural, one {# item moved} other {# items moved}}",
+    "net": "{count, plural, one {{figure} item} other {{figure} items}}",
+    "caption": "Stock movements",
+    "emptyFilteredTitle": "No matching movement",
+    "emptyFilteredDescription": "Change the search, the type, the user or the dates.",
+    "emptyTitle": "No movements",
+    "emptyDescription": "Every inbound, outbound, transfer or adjustment of your products in the warehouse is recorded here.",
+    "itemLabel": "movements"
+  },
+  "stock": {
+    "meta": {
+      "title": "My Feredia Box stock · Seller area",
+      "description": "Stock of your products in Feredia Box warehouses."
+    },
+    "title": "My stock",
+    "description": "View the stock of your products in the Feredia Box warehouses.",
+    "export": "Export CSV",
+    "exported": "The stock file has been downloaded.",
+    "search": "Search for a product, a SKU…",
+    "stateFilter": "Stock status",
+    "states": {
+      "all": "All",
+      "inStock": "In stock",
+      "low": "Low stock",
+      "out": "Out of stock",
+      "alerts": "All alerts"
+    },
+    "sortFilter": "Sort by",
+    "sorts": {
+      "nameAsc": "Product A → Z",
+      "nameDesc": "Product Z → A",
+      "availableAsc": "Available, lowest first",
+      "availableDesc": "Available, highest first",
+      "recent": "Last movement"
+    },
+    "lastMovement": {
+      "inbound": "Stock in",
+      "outbound": "Stock out",
+      "transfer": "Transfer",
+      "adjustment": "Adjustment",
+      "fallback": "Movement"
+    },
+    "neverReceived": "Never received",
+    "binTitle": "{warehouse}: {quantity} in bin {code}",
+    "caption": "Stock in the Feredia Box warehouse",
+    "viewMovementsOf": "View movements of {name}",
+    "moreActions": "More actions for {name}",
+    "viewMovements": "View movements",
+    "openProduct": "Open product page",
+    "emptyFilteredTitle": "No matching item",
+    "emptyFilteredDescription": "Change the search or the filters.",
+    "emptyTitle": "No stock in the warehouse",
+    "emptyDescription": "As soon as the Feredia warehouse receives your products, they show up here with their bin.",
+    "itemLabel": "items"
+  },
+  "format": {
+    "dayAt": "{day} at {time}"
+  },
+  "failure": {
+    "network": "The connection was interrupted. Check your network, then try again.",
+    "forbidden": "Your account has no shop: Feredia Box is reserved for sellers.",
+    "throttled": "Too many requests in a short time. Wait a minute, then try again.",
+    "server": "The Feredia Box service is not responding right now. Try again in a moment.",
+    "other": "Feredia Box data could not be loaded. Try again.",
+    "restricted": "Restricted access",
+    "loadTitle": "Unable to load"
+  },
+  "unnamedProduct": "Unnamed product",
+  "journey": {
+    "current": "In progress",
+    "waiting": "Pending",
+    "srState": ": {state}",
+    "state": {
+      "done": "done",
+      "current": "in progress",
+      "upcoming": "upcoming"
+    }
+  },
+  "filters": {
+    "rangeError": "The end date is before the start date."
+  },
+  "columns": {
+    "receptionNumber": "Inbound no.",
+    "warehouse": "Warehouse",
+    "items": "Items",
+    "date": "Date",
+    "status": "Status",
+    "expeditionNumber": "Shipment no.",
+    "customer": "Customer",
+    "product": "Product",
+    "sku": "SKU",
+    "currentStock": "Current stock",
+    "threshold": "Threshold",
+    "reference": "Reference",
+    "quantity": "Quantity",
+    "expectedDate": "Expected date",
+    "createdOn": "Created on",
+    "order": "Order",
+    "destination": "Destination",
+    "shippedDate": "Shipping date",
+    "type": "Type",
+    "before": "Before",
+    "after": "After",
+    "location": "Location",
+    "user": "User",
+    "reason": "Reason",
+    "bin": "Bin",
+    "available": "Available",
+    "reserved": "Reserved",
+    "total": "Total",
+    "lastMovement": "Last movement",
+    "expectedQty": "Expected qty",
+    "receivedQty": "Received qty",
+    "state": "State",
+    "pickStatus": "Picking status"
+  },
+  "list": {
+    "actions": "Actions",
+    "view": "View",
+    "showAll": "Show all",
+    "status": "Status",
+    "warehouse": "Warehouse",
+    "allStatuses": "All statuses",
+    "allWarehouses": "All warehouses",
+    "from": "From",
+    "to": "To"
+  },
+  "count": {
+    "items": "{count, plural, one {# item} other {# items}}"
+  },
+  "detail": {
+    "notFoundDescription": "It does not exist, or it does not belong to your store.",
+    "print": "Print",
+    "noItems": "No items"
+  }
+}

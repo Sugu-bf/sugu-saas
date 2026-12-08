@@ -1,1 +1,1679 @@
-{}
+{
+  "format": {
+    "dateAtTime": "{date} at {time}",
+    "justNow": "Just now",
+    "minutesAgo": "{count} min ago",
+    "hoursAgo": "{count, plural, one {# hr ago} other {# hrs ago}}",
+    "daysAgo": "{count, plural, one {# day ago} other {# days ago}}",
+    "sinceLessThanMonth": "For less than a month",
+    "sinceMonths": "{count, plural, one {For # month} other {For # months}}",
+    "sinceYears": "{count, plural, one {For # year} other {For # years}}",
+    "rate": "{value}%"
+  },
+  "errors": {
+    "notFound": "This item cannot be found, or does not belong to your agency.",
+    "conflict": "The delivery status has changed. Refresh the page before trying again.",
+    "refused": "This action is not possible in the delivery's current status.",
+    "forbidden": "This action is reserved for the agency manager."
+  },
+  "vehicles": {
+    "moto": "Motorbike",
+    "velo": "Bicycle",
+    "voiture": "Car",
+    "tricycle": "Tricycle",
+    "foot": "On foot"
+  },
+  "documentTypes": {
+    "id_card": "ID card",
+    "driver_license": "Driving licence",
+    "vehicle_registration": "Vehicle registration",
+    "insurance": "Insurance",
+    "other": "Other document",
+    "fallback": "Document"
+  },
+  "deliveries": {
+    "noReference": "No number",
+    "meta": {
+      "listTitle": "Deliveries · Agency workspace",
+      "listDescription": "Track, filter and assign your agency's deliveries.",
+      "detailTitle": "Delivery · Agency workspace",
+      "detailDescription": "Progress, recipient, courier, payment and notes of a delivery.",
+      "newTitle": "New delivery · Agency workspace",
+      "newDescription": "Enter a delivery that your agency handles itself."
+    },
+    "error": {
+      "title": "Unable to load deliveries",
+      "description": "An error occurred while loading the delivery data."
+    },
+    "loading": {
+      "list": "Loading deliveries…",
+      "kpis": "Loading indicators",
+      "form": "Loading the form…"
+    },
+    "title": "Deliveries",
+    "description": "Track, filter and assign your deliveries.",
+    "newDelivery": "New delivery",
+    "groupsLabel": "Deliveries by situation",
+    "groups": {
+      "toAssign": {
+        "label": "To assign",
+        "hint": "Waiting for a courier"
+      },
+      "onTheWay": {
+        "label": "In progress",
+        "hint": "With a courier or on the way"
+      },
+      "deliveredToday": {
+        "label": "Delivered today"
+      },
+      "failed": {
+        "label": "Failures",
+        "hint": "Attempts to retry"
+      },
+      "late": {
+        "label": "Late",
+        "hint": "Promised time exceeded"
+      },
+      "yesterday": "Yesterday: {count}"
+    },
+    "awaiting": {
+      "title": "{count, plural, one {{formatted} request awaits your decision} other {{formatted} requests await your decision}}",
+      "show": "View these requests",
+      "body": "Accept them to assign a courier, or decline them: the sender will choose another agency."
+    },
+    "filters": {
+      "search": "Delivery no., customer, phone or courier",
+      "status": "Status",
+      "allStatuses": "All statuses",
+      "needsAction": "To handle first",
+      "createdAt": "Creation date",
+      "dates": {
+        "all": "All dates",
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "week": "This week"
+      },
+      "priority": "Priority",
+      "priorities": {
+        "all": "All priorities",
+        "urgent": "Urgent",
+        "normal": "Normal",
+        "low": "Low"
+      },
+      "zone": "Zone",
+      "allZones": "All zones",
+      "courier": "Courier",
+      "allCouriers": "All couriers",
+      "advanced": "Advanced filters",
+      "active": "active",
+      "reset": "Reset",
+      "showResults": "Show results"
+    },
+    "showAll": "Show all",
+    "filtered": "The list is filtered.",
+    "columns": {
+      "number": "No.",
+      "client": "Customer",
+      "noRecipient": "Recipient not provided",
+      "address": "Address",
+      "status": "Status",
+      "courier": "Courier",
+      "payment": "Payment",
+      "time": "Time",
+      "amount": "Amount"
+    },
+    "table": {
+      "count": "{count, plural, one {{formatted} delivery} other {{formatted} deliveries}}",
+      "narrowed": "Deliveries matching the search and filters.",
+      "all": "List of all the agency's deliveries.",
+      "loadError": "The deliveries could not be loaded",
+      "noMatch": "No matching deliveries",
+      "noMatchHint": "Change the search or filters to broaden the results.",
+      "empty": "No deliveries yet",
+      "emptyHint": "Requests from the marketplace and the deliveries you create will appear here.",
+      "rowLabel": "delivery {name}",
+      "actions": "Actions",
+      "itemLabel": "deliveries"
+    },
+    "export": {
+      "all": "Export",
+      "selection": "Export selection",
+      "selectionDone": "Selection exported.",
+      "allDone": "Deliveries export downloaded.",
+      "failed": "Export failed. {reason}"
+    },
+    "bulk": {
+      "noneChanged": "No delivery was changed.",
+      "updated": "{count, plural, one {# delivery: updated.} other {# deliveries: updated.}}",
+      "limit": "At most {count} deliveries per bulk action.",
+      "assign": "Assign",
+      "changeStatus": "Change status",
+      "moveTo": "Move the selection to",
+      "assignTitle": "{count, plural, one {Assign # delivery} other {Assign # deliveries}}",
+      "assignDescription": "The chosen courier receives every delivery the agency has accepted that has not left yet. The others are flagged to you.",
+      "assigned": "{count, plural, one {# delivery assigned to {courier}.} other {# deliveries assigned to {courier}.}}",
+      "refusedTitle": "Some deliveries were not changed",
+      "understood": "Got it",
+      "offPage": "Delivery not on this page"
+    },
+    "bits": {
+      "lateTitle": "Late: the time promised to the customer has passed.",
+      "late": "Late",
+      "lateHint": "The time promised to the customer has passed.",
+      "noRecipient": "No recipient given",
+      "noAddress": "No address given",
+      "unassigned": "Unassigned"
+    }
+  },
+  "journey": {
+    "undated": "Date not recorded",
+    "theCourier": "The courier",
+    "theShop": "the shop",
+    "headline": {
+      "toAccept": {
+        "title": "Request to accept",
+        "summary": "This request is awaiting your decision: accept it to assign a courier, or decline it."
+      },
+      "pending": {
+        "title": "Courier to assign",
+        "summary": "No courier has been assigned to this delivery yet."
+      },
+      "awaitingFeePayment": {
+        "title": "Delivery fee pending",
+        "summary": "The customer must pay the delivery fee before the courier sets off."
+      },
+      "assigned": {
+        "title": "Parcel to pick up",
+        "summary": "{courier} must collect the parcel.",
+        "summaryFrom": "{courier} must collect the parcel from {shop}."
+      },
+      "pickedUp": {
+        "title": "Parcel collected",
+        "summary": "The courier has the parcel and is heading to the customer."
+      },
+      "inTransit": {
+        "title": "Parcel on the way",
+        "summary": "The courier is out for delivery."
+      },
+      "arrived": {
+        "title": "Courier on site",
+        "summary": "The courier has reached the customer: handover in progress."
+      },
+      "delivered": {
+        "title": "Parcel delivered",
+        "summary": "The parcel has been handed to the customer."
+      },
+      "deliveryFailed": {
+        "title": "Delivery failed",
+        "summary": "The attempt was unsuccessful. Retry the delivery, or give it to another courier."
+      },
+      "returning": {
+        "title": "Returning to seller",
+        "summary": "The refused parcel is heading back to {shop}, which will confirm receipt."
+      },
+      "returned": {
+        "title": "Returned to seller",
+        "summary": "The seller has confirmed receipt of the returned parcel. The delivery is closed."
+      },
+      "canceled": {
+        "title": "Delivery cancelled",
+        "summary": "The order was cancelled: there is nothing left to deliver."
+      }
+    },
+    "steps": {
+      "received": {
+        "manualTitle": "Delivery created",
+        "manualSummary": "Entered by your agency.",
+        "title": "Request received",
+        "summaryFrom": "Delivery request from {shop}.",
+        "summary": "Delivery request received from the marketplace."
+      },
+      "accepted": {
+        "title": "Accepted by the agency",
+        "upcoming": "Awaiting your decision.",
+        "done": "Your agency has committed to delivering this parcel."
+      },
+      "assigned": {
+        "title": "Courier assigned",
+        "upcoming": "No courier yet.",
+        "done": "Delivery assigned to {courier}."
+      },
+      "pickedUp": {
+        "title": "Parcel collected",
+        "upcoming": "Awaiting pickup.",
+        "doneFrom": "Parcel collected from {shop}.",
+        "done": "Parcel collected from the sender."
+      },
+      "inTransit": {
+        "title": "Out for delivery",
+        "upcoming": "The courier has not left yet.",
+        "arrived": "The courier has reached the customer.",
+        "done": "The parcel is on its way to the customer."
+      },
+      "delivered": {
+        "title": "Delivered",
+        "upcoming": "Awaiting handover to the customer.",
+        "done": "Parcel handed to the customer."
+      },
+      "deliveryFailed": {
+        "title": "Delivery failed",
+        "done": "The delivery attempt was unsuccessful."
+      },
+      "returning": {
+        "title": "Returning to seller",
+        "done": "The parcel is heading back to the shop."
+      },
+      "returned": {
+        "title": "Returned to seller",
+        "upcoming": "Awaiting the seller's confirmation.",
+        "done": "The seller has received the returned parcel."
+      },
+      "canceled": {
+        "title": "Cancelled",
+        "done": "The order was cancelled."
+      }
+    },
+    "bannerLabel": "Delivery progress",
+    "stepsLabel": "Delivery steps",
+    "stepStatus": {
+      "done": ": done",
+      "current": ": in progress",
+      "upcoming": ": upcoming"
+    }
+  },
+  "payment": {
+    "codLines": {
+      "deliveryFee": "Delivery fee",
+      "products": "Products"
+    },
+    "words": {
+      "paid": "paid",
+      "partial": "partly paid",
+      "cod_pending": "to be collected on delivery",
+      "pending": "payment pending",
+      "unpaid": "unpaid",
+      "hold": "payment under review",
+      "refunded": "refunded",
+      "failed": "not paid",
+      "unknown": "payment to be confirmed"
+    },
+    "methods": {
+      "cash": "Cash",
+      "cod": "Cash on delivery",
+      "mobileMoney": "Mobile Money",
+      "orangeMoney": "Orange Money",
+      "moovMoney": "Moov Money",
+      "wave": "Wave",
+      "card": "Bank card",
+      "bankTransfer": "Bank transfer",
+      "wallet": "Feredia wallet"
+    },
+    "priority": {
+      "urgent": "Urgent",
+      "normal": "Normal",
+      "low": "Low"
+    }
+  },
+  "courierForm": {
+    "steps": {
+      "identity": "Identity",
+      "vehicle": "Vehicle",
+      "access": "Documents and access"
+    },
+    "fields": {
+      "firstName": "First name",
+      "lastName": "Last name",
+      "phone": "Phone",
+      "email": "Email",
+      "dateOfBirth": "Date of birth",
+      "gender": "Gender",
+      "quartier": "Neighbourhood",
+      "address": "Address",
+      "emergencyContactName": "Emergency contact",
+      "emergencyContactPhone": "Emergency contact's phone",
+      "vehicleType": "Vehicle type",
+      "vehicleMake": "Make and model",
+      "vehiclePlate": "Registration number",
+      "vehicleColor": "Colour",
+      "vehicleYear": "Year",
+      "sendInvitation": "Email invitation"
+    },
+    "vehicleOptions": {
+      "moto": {
+        "label": "Motorbike",
+        "description": "Motorised two-wheeler."
+      },
+      "velo": {
+        "label": "Bicycle",
+        "description": "Small parcels, short distances."
+      },
+      "tricycle": {
+        "label": "Tricycle",
+        "description": "Bulky parcels."
+      },
+      "voiture": {
+        "label": "Car",
+        "description": "Fragile or numerous parcels."
+      }
+    },
+    "errors": {
+      "firstNameShort": "The first name must be at least 2 characters.",
+      "lastNameShort": "The last name must be at least 2 characters.",
+      "atMost": "{count} characters maximum.",
+      "phoneRequired": "Enter their number: they use it to sign in.",
+      "phoneShort": "This number is too short.",
+      "emailInvalid": "This email address is not valid.",
+      "dateInvalid": "This date is not valid.",
+      "tooYoung": "A courier must be at least 16 years old.",
+      "vehicleRequired": "Choose their vehicle.",
+      "yearInvalid": "A four-digit year, for example 2022.",
+      "invitationNeedsEmail": "An invitation requires their email address (Identity step)."
+    },
+    "gender": {
+      "unspecified": "Not specified",
+      "female": "Female",
+      "male": "Male"
+    },
+    "hints": {
+      "phone": "With the country code, for example +226 70 12 34 56. They use it to sign in.",
+      "optional": "Optional.",
+      "dateOfBirth": "Optional. A courier is at least 16 years old.",
+      "quartier": "Their usual area: it is used as a filter in the courier list.",
+      "emergencyContactName": "Optional. In case of an accident.",
+      "vehicleMake": "Optional. For example Yamaha YBR 125.",
+      "vehiclePlate": "Optional for a bicycle."
+    },
+    "edit": {
+      "title": "Edit courier",
+      "backToList": "Back to couriers",
+      "notFound": "This courier cannot be found",
+      "loadFailed": "The courier's record could not be loaded",
+      "loading": "Loading the courier's record…",
+      "saved": "Courier record saved.",
+      "titleOf": "Edit {name}",
+      "description": "Their record: identity, contact details, vehicle. Pausing, suspension, documents and rate are managed from their page.",
+      "backToProfile": "Back to profile",
+      "identityPanel": "Identity and contact details",
+      "vehiclePanel": "Vehicle",
+      "cancel": "Cancel",
+      "save": "Save",
+      "metaTitle": "Edit courier · Agency workspace"
+    },
+    "create": {
+      "fileTooLarge": "This file exceeds 5 MB.",
+      "fileFormats": "Accepted formats: JPG, PNG or PDF.",
+      "savedWithFailures": "{name} is registered, but {count, plural, one {# document could not be uploaded. Add it} other {# documents could not be uploaded. Add them}} from their profile.",
+      "saved": "{name} is registered. Their account needs to be verified.",
+      "title": "New courier",
+      "description": "Create their account and attach it to your agency. They can receive deliveries once their documents are approved.",
+      "backToList": "Back to couriers",
+      "stepsLabel": "New courier steps",
+      "identityTitle": "Identity",
+      "identityDescription": "Who they are, and how to reach them.",
+      "vehicleTitle": "Vehicle",
+      "vehicleDescription": "What they deliver with.",
+      "documentsTitle": "Supporting documents",
+      "documentsDescription": "Optional here: you can add them from their profile. Photo or PDF, 5 MB maximum.",
+      "noDocuments": "No documents attached yet.",
+      "documentLegend": "Document {number}",
+      "documentType": "Document type",
+      "documentNumber": "Number",
+      "expiresOn": "Expires on",
+      "removeDocument": "Remove document {number}",
+      "file": "File",
+      "noFileHint": "Without a file, this document is not sent.",
+      "addDocument": "Attach a document",
+      "accessTitle": "Access",
+      "accessText": "The courier signs in to the app with their phone number and a one-time code: there is no password to remember.",
+      "inviteLabel": "Also send them an email invitation",
+      "inviteNeedsEmail": "Enter their email address in the Identity step to be able to invite them.",
+      "inviteSentTo": "A link to set a password is sent to {email}.",
+      "toVerifyTitle": "Their account will be \"To verify\"",
+      "toVerifyText": "They receive no deliveries until you have approved their documents from their profile.",
+      "submit": "Register courier",
+      "loading": "Loading the form…",
+      "metaTitle": "New courier · Agency workspace",
+      "metaDescription": "Create a courier's account and attach it to your agency."
+    }
+  },
+  "invitation": {
+    "title": "Recruitment code",
+    "description": "A courier enters it when signing up to join your agency.",
+    "copyFailed": "Copying failed. Show the code to copy it manually.",
+    "generated": "New recruitment code generated.",
+    "generateFailed": "The code could not be generated. Try again in a moment.",
+    "loadFailed": "The code could not be loaded.",
+    "none": "Your agency does not have a recruitment code yet.",
+    "generate": "Generate a code",
+    "hide": "Hide code",
+    "show": "Show code",
+    "copyCode": "Copy code",
+    "codeCopied": "Code copied.",
+    "linkCopied": "Sign-up link copied.",
+    "copyLink": "Copy sign-up link",
+    "replace": "Replace code",
+    "replaceTitle": "Replace the recruitment code?",
+    "replaceDescription": "The old code and the link containing it will stop working. Couriers already signed up are not affected."
+  },
+  "newDelivery": {
+    "title": "New delivery",
+    "description": "A delivery your agency enters itself: it does not need to be accepted, and can be assigned to a courier straight away.",
+    "back": "Back to deliveries",
+    "stepsLabel": "New delivery steps",
+    "steps": {
+      "parcel": "Parcel",
+      "addresses": "Addresses",
+      "courier": "Courier and options",
+      "summary": "Summary"
+    },
+    "fields": {
+      "vendorName": "Sender",
+      "itemsCount": "Number of items",
+      "orderTotal": "Value of the items",
+      "paymentStatus": "Order payment",
+      "paymentMethod": "Payment method",
+      "orderNotes": "Instructions for the courier",
+      "pickupAddress": "Pickup address",
+      "pickupPhone": "Sender's phone",
+      "deliveryAddress": "Delivery address",
+      "deliveryInstructions": "Landmark",
+      "clientName": "Recipient's name",
+      "clientPhone": "Recipient's phone",
+      "clientEmail": "Recipient's email",
+      "courierUserId": "Courier",
+      "priority": "Priority",
+      "shippingAmount": "Delivery price",
+      "deliveryDate": "Delivery date",
+      "timeFrom": "Time slot start",
+      "timeTo": "Time slot end"
+    },
+    "errors": {
+      "maxLength": "{max} characters maximum.",
+      "vendorName": "Enter who is sending the parcel.",
+      "itemsCount": "Enter a number of items, at least 1.",
+      "orderTotal": "Enter the value of the items; 0 if the parcel has no commercial value.",
+      "amount": "Enter an amount in figures.",
+      "max2000": "2,000 characters maximum.",
+      "pickupAddress": "Enter where to collect the parcel.",
+      "phoneShort": "This number is too short.",
+      "deliveryAddress": "Enter where to deliver the parcel.",
+      "clientName": "Enter the recipient's name.",
+      "clientPhone": "Enter a number where the recipient can be reached.",
+      "email": "This email address is not valid.",
+      "timeFrom": "Time in the format 14:00.",
+      "timeTo": "Time in the format 16:00.",
+      "slotNeedsDate": "A time slot requires a delivery date.",
+      "slotOrder": "The end of the time slot must come after its start."
+    },
+    "shops": {
+      "heading": "Feredia shops with this name",
+      "noAddress": "No address provided by the shop",
+      "takenAddressPhone": "Feredia shop: its address and phone are used for the pickup. You can correct them in the next step.",
+      "takenAddress": "Feredia shop: its address is used for the pickup. You can correct it in the next step.",
+      "takenPhone": "Feredia shop: its phone is used for the pickup. Its profile gives no address: you will enter it in the next step.",
+      "takenNothing": "Feredia shop: its profile gives neither an address nor a phone. You will enter them in the next step."
+    },
+    "created": "Delivery {reference} created.",
+    "optional": "Optional.",
+    "edit": "Edit",
+    "submit": "Create delivery",
+    "parcel": {
+      "title": "The parcel",
+      "description": "What the courier will carry, and who is sending it.",
+      "vendorHint": "Shop, business or individual handing over the parcel. A Feredia shop can be found by its name.",
+      "orderTotalHint": "What the items being carried are worth.",
+      "collectOnDelivery": "To collect on delivery",
+      "collectOnDeliveryHint": "The courier must collect payment from the recipient.",
+      "alreadyPaid": "Already paid",
+      "alreadyPaidHint": "Nothing to collect for the items.",
+      "notesHint": "Optional. Fragile, keep upright, hand over in person…"
+    },
+    "pickup": {
+      "title": "Pickup",
+      "description": "Where the courier collects the parcel.",
+      "phoneHint": "Optional. So the courier can announce their arrival."
+    },
+    "dropoff": {
+      "title": "Delivery",
+      "description": "Where the parcel must be handed over.",
+      "instructionsHint": "Optional. Anything that helps find it: a sign, a gate colour, a floor."
+    },
+    "recipient": {
+      "title": "Recipient",
+      "description": "The person receiving the parcel."
+    },
+    "courier": {
+      "title": "Courier",
+      "description": "Assign the delivery now, or leave it among those to assign.",
+      "later": "Assign later",
+      "laterHint": "The delivery will wait for a courier in the deliveries list."
+    },
+    "options": {
+      "title": "Options",
+      "urgent": "Urgent",
+      "urgentHint": "To deliver before the others.",
+      "normal": "Normal",
+      "low": "Low",
+      "lowHint": "Can wait for a round.",
+      "shippingHint": "What the customer pays for delivery. Optional: you can set it later.",
+      "dateHint": "The day promised to the customer.",
+      "timeToHint": "After this time, the delivery is late."
+    },
+    "summary": {
+      "sender": "Sender",
+      "items": "Items",
+      "itemsCount": "{count, plural, one {# item} other {# items}}",
+      "value": "Value of the items",
+      "payment": "Payment",
+      "notes": "Instructions",
+      "addressesTitle": "Addresses and recipient",
+      "courierLater": "To assign later",
+      "feeNotSet": "Not set",
+      "promised": "Promised delivery",
+      "noDate": "No date"
+    }
+  },
+  "courierActions": {
+    "reason": "Reason",
+    "suspendReasonHint": "Optional. It is kept in the account history.",
+    "suspendReasonPlaceholder": "Repeated absences, parcels not delivered…",
+    "rejectReasonHint": "Optional. The courier reads it in their space: tell them which document to redo.",
+    "rejectReasonPlaceholder": "Blurry licence photo, expired document…",
+    "rejectDone": "{name}'s documents rejected: their account is suspended.",
+    "suspendDone": "{name}'s account suspended.",
+    "pauseTitle": "Pause {name}?",
+    "pauseDescription": "No more deliveries will be offered to them while the pause lasts. Those they already have remain theirs.",
+    "pause": "Pause",
+    "pauseDone": "{name} is paused.",
+    "resumeTitle": "Resume {name}'s activity?",
+    "resumeDescription": "Deliveries can be assigned to them again.",
+    "resume": "Resume activity",
+    "resumeDone": "{name} is available again.",
+    "activateTitle": "Reactivate {name}'s account?",
+    "activateDescription": "The suspension is lifted: they can sign in and receive deliveries again.",
+    "activate": "Reactivate account",
+    "activateDone": "{name}'s account reactivated.",
+    "verifyTitle": "Approve {name}'s documents?",
+    "verifyDescription": "You confirm you have checked their supporting documents. Their account becomes active and they can receive deliveries.",
+    "verify": "Approve documents",
+    "verifyDone": "{name}'s documents approved: their account is active.",
+    "rejectTitle": "Reject {name}'s documents?",
+    "rejectDescription": "Their documents are not approved and their account is suspended. They read the reason in their space, submit their documents again, and then return to your couriers to verify.",
+    "reject": "Reject documents",
+    "cancel": "Cancel",
+    "suspendTitle": "Suspend {name}'s account?",
+    "suspendDescription": "They can no longer receive deliveries until you reactivate their account. Their past deliveries and earnings are kept.",
+    "suspend": "Suspend account"
+  },
+  "pages": {
+    "dashboard": {
+      "title": "Dashboard · Agency space",
+      "description": "Your agency's day: deliveries to assign, in progress, delivered and late, and your active couriers.",
+      "error": {
+        "title": "Loading error",
+        "description": "The dashboard could not be loaded. Please try again."
+      }
+    },
+    "settings": {
+      "title": "Settings · Agency space",
+      "description": "Your agency, your account, the fleet, zones and rates, payments and security.",
+      "error": {
+        "title": "Settings could not be loaded",
+        "description": "An error occurred while loading the settings."
+      }
+    },
+    "statistics": {
+      "title": "Statistics · Agency space",
+      "description": "Your agency's delivery activity over 7, 30 or 90 days.",
+      "error": {
+        "title": "Loading error",
+        "description": "The statistics could not be loaded."
+      }
+    },
+    "cod": {
+      "title": "COD remittances · Agency space",
+      "description": "Cash collected on delivery that your couriers hand over to you: to confirm or dispute.",
+      "error": {
+        "title": "COD remittances could not be loaded",
+        "description": "An error occurred while loading your couriers' remittances."
+      }
+    },
+    "earnings": {
+      "title": "Agency finances · Agency space",
+      "description": "Available balance, pending withdrawals and latest transactions."
+    },
+    "earningsHistory": {
+      "title": "History · Agency space",
+      "description": "All transactions of the agency's finances."
+    },
+    "earningsMethods": {
+      "title": "Payment methods · Agency space",
+      "description": "The accounts your withdrawals are paid into."
+    },
+    "earningsWithdraw": {
+      "title": "Request a withdrawal · Agency space",
+      "description": "Withdraw your funds to a mobile money or bank account."
+    },
+    "earningsWithdrawals": {
+      "title": "Withdrawal requests · Agency space",
+      "description": "Your withdrawal requests and their progress."
+    },
+    "messages": {
+      "title": "Conversations | Feredia Agency",
+      "description": "Your couriers' conversations about your deliveries, read-only."
+    },
+    "conversation": {
+      "title": "Conversation | Feredia Agency",
+      "description": "A conversation about one of your deliveries, read-only."
+    }
+  },
+  "common": {
+    "copied": "Copied to clipboard.",
+    "copyFailed": "Could not copy. Select the text to copy it.",
+    "whatsapp": "Message {name} on WhatsApp"
+  },
+  "dashboard": {
+    "loading": "Loading dashboard…",
+    "loadingKpis": "Loading indicators",
+    "greeting": "Hello!",
+    "greetingNamed": "Hello, {name}!",
+    "description": "Here is an overview of today's delivery operations.",
+    "newDelivery": "New delivery",
+    "loadFailed": "The dashboard could not be loaded",
+    "exportDone": "Priority deliveries export downloaded.",
+    "exportFailed": "Export failed. {reason}",
+    "columns": {
+      "reference": "No.",
+      "status": "Status",
+      "recipient": "Recipient",
+      "recipientMissing": "Recipient not provided",
+      "place": "Zone / Address",
+      "courier": "Courier",
+      "amount": "Amount"
+    },
+    "kpis": {
+      "label": "Today's figures",
+      "toAssign": "To assign",
+      "toAssignHint": "Waiting for a courier",
+      "onTheWay": "In progress",
+      "onTheWayHint": "With a courier or on the way",
+      "deliveredToday": "Delivered today",
+      "deliveredTodayHint": "{count, plural, one {Out of {formatted} created today} other {Out of {formatted} created today}}",
+      "failed": "Failures",
+      "failedHint": "Failed attempts today",
+      "revenue": "Today's revenue",
+      "revenueHint": "{count, plural, one {From {formatted} delivery} other {From {formatted} deliveries}}"
+    },
+    "late": {
+      "title": "{count, plural, one {{formatted} late delivery} other {{formatted} late deliveries}}",
+      "action": "View deliveries",
+      "body": "The time promised to the customer has passed. Check them and reassign them if needed."
+    },
+    "decisions": {
+      "title": "{count, plural, one {{formatted} request awaits your decision} other {{formatted} requests await your decision}}",
+      "action": "View requests",
+      "body": "Accept them to assign a courier, or decline them."
+    },
+    "priority": {
+      "title": "Priority deliveries",
+      "descriptionTop": "The {shown} most urgent, out of {total}: late, to accept, to assign or failed.",
+      "description": "Late, to accept, to assign or failed: the ones that need action.",
+      "export": "Export",
+      "seeAll": "View all",
+      "emptyTitle": "No delivery needs action",
+      "emptyDescription": "Nothing is late, to accept, to assign or failed.",
+      "actionColumn": "Action",
+      "follow": "View tracking"
+    },
+    "activity": {
+      "title": "Today's activity",
+      "description": "Completed deliveries and failed attempts, hour by hour.",
+      "emptyTitle": "Nothing completed yet",
+      "emptyDescription": "Today's handed-over deliveries and failed attempts will appear here."
+    },
+    "live": {
+      "title": "Live tracking",
+      "description": "Your couriers on a delivery, then those who are available.",
+      "seeCouriers": "View couriers",
+      "waiting": "Waiting for a delivery",
+      "emptyTitle": "No active courier",
+      "emptyNoCouriers": "Add your couriers to assign them deliveries.",
+      "emptyNoneActive": "None of your couriers is on a delivery or available right now.",
+      "newCourier": "New courier"
+    },
+    "chart": {
+      "delivered": "Deliveries",
+      "failed": "Failed attempts",
+      "hour": "{hour}:00",
+      "tick": "{hour}h",
+      "summary": "Today, from {from} to {to}: {delivered, plural, one {# delivery} other {# deliveries}} and {failed, plural, one {# failed attempt} other {# failed attempts}}.",
+      "bar": "{hour}: {delivered} delivered, {failed} failed",
+      "caption": "Today's deliveries and failed attempts, by hour",
+      "hourColumn": "Hour"
+    }
+  },
+  "statistics": {
+    "title": "Statistics",
+    "description": "Performance of your delivery activity",
+    "loading": "Loading statistics…",
+    "unavailable": "Statistics unavailable",
+    "figuresLabel": "Figures for the period",
+    "deliveries": "{count, plural, one {{formatted} delivery} other {{formatted} deliveries}}",
+    "durationHours": "{hours} h {minutes}",
+    "durationMinutes": "{minutes} min",
+    "period": "<range>{span}</range> ({days} days), compared with the previous period ({before}).",
+    "failures": {
+      "network": "The connection was interrupted. Check your network, then try again.",
+      "forbidden": "Your account does not have access to this agency's statistics.",
+      "throttled": "Too many requests in a short time. Wait a minute, then try again.",
+      "other": "The statistics could not be loaded. Try again in a moment."
+    },
+    "states": {
+      "delivered": "Completed",
+      "inProgress": "In progress",
+      "pending": "Pending",
+      "failed": "Failed"
+    },
+    "kpis": {
+      "created": "Deliveries created",
+      "delivered": "Deliveries completed",
+      "inProgress": "In progress",
+      "failed": "Failed",
+      "pending": "and {count} pending",
+      "nonePending": "none pending"
+    },
+    "note": {
+      "scope": "Deliveries entrusted to your agency and created during the period, by current status.",
+      "successRate": "Success rate: {rate}% of completed deliveries.",
+      "noSuccessRate": "No delivery completed during the period: no success rate.",
+      "averageTime": "Average time between pickup and handover: {duration}, measured over {deliveries}."
+    },
+    "emptyTitle": "No deliveries in this period",
+    "emptyDescription": "Deliveries entrusted to your agency appear here. Try a longer period.",
+    "perDay": {
+      "title": "Deliveries per day",
+      "hint": "Deliveries created each day · {span}",
+      "label": "Deliveries per day, {span}",
+      "summary": "Deliveries for {span}: {created} created, {delivered} completed, {failed} failed.",
+      "created": "Created",
+      "delivered": "Completed",
+      "failed": "Failed"
+    },
+    "byStatus": {
+      "title": "Breakdown by status",
+      "hint": "Current status of the period's deliveries",
+      "caption": "Deliveries by status: {list}.",
+      "share": "{label} {percent}%",
+      "centerOne": "delivery",
+      "centerMany": "deliveries"
+    },
+    "couriers": {
+      "title": "Courier performance",
+      "hint": "Deliveries completed during the period",
+      "seeAll": "View all",
+      "empty": "No courier completed a delivery during this period.",
+      "successRate": "{rate}% success",
+      "noneFinished": "No completed deliveries",
+      "failures": "{count, plural, one {{formatted} failure} other {{formatted} failures}}",
+      "deliveries": "{count, plural, one {<strong>{formatted}</strong> delivery} other {<strong>{formatted}</strong> deliveries}}"
+    },
+    "reasons": {
+      "title": "Failure reasons",
+      "hint": "Reasons noted by couriers for the period's failed deliveries",
+      "none": "{count, plural, one {No reason was noted for this failure.} other {No reason was noted for these {formatted} failures.}}",
+      "value": "{deliveries} · {percent}%"
+    }
+  },
+  "deliveryActions": {
+    "status": {
+      "inTransit": {
+        "label": "Mark as out for delivery",
+        "consequence": "The courier has left for the customer with the parcel. The pickup is timestamped now.",
+        "doneOne": "Delivery {name} is out for delivery.",
+        "doneMany": "{count, plural, one {# delivery: out for delivery.} other {# deliveries: out for delivery.}}"
+      },
+      "delivered": {
+        "label": "Mark as handed over",
+        "consequence": "You confirm the parcel was handed to the customer. The delivery is complete.",
+        "doneOne": "Delivery {name} handed to the customer.",
+        "doneMany": "{count, plural, one {# delivery: handed to the customer.} other {# deliveries: handed to the customer.}}"
+      },
+      "deliveryFailed": {
+        "label": "Report a failure",
+        "consequence": "The attempt is recorded as failed. You can retry the delivery or give it to another courier.",
+        "doneOne": "Delivery {name} reported as failed.",
+        "doneMany": "{count, plural, one {# delivery: reported as failed.} other {# deliveries: reported as failed.}}"
+      },
+      "pending": {
+        "label": "Return to unassigned",
+        "consequence": "The delivery goes back among those waiting for a courier. Its current courier is released from it.",
+        "doneOne": "Delivery {name} returned to unassigned.",
+        "doneMany": "{count, plural, one {# delivery: returned to unassigned.} other {# deliveries: returned to unassigned.}}"
+      }
+    },
+    "updatedOne": "Delivery {name} updated.",
+    "updatedMany": "{count, plural, one {# delivery: updated.} other {# deliveries: updated.}}",
+    "changeStatus": "Change status",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "statusConfirmTitle": "{action}: delivery {name}?",
+    "statusReasonTitle": "{action}: delivery {name}",
+    "accept": {
+      "title": "Accept delivery {name}?",
+      "description": "Your agency commits to delivering it. You can then assign a courier.",
+      "confirm": "Accept delivery",
+      "done": "Delivery {name} accepted."
+    },
+    "refuse": {
+      "title": "Decline delivery {name}?",
+      "description": "The request goes back to the sender, who will have to choose another agency. This decision cannot be undone.",
+      "confirm": "Decline delivery",
+      "reasonLabel": "Reason for declining",
+      "reasonPlaceholder": "Area not served, no courier available…",
+      "reasonRequired": "Enter the reason for declining: it is passed on to the sender.",
+      "done": "Delivery {name} declined."
+    },
+    "failure": {
+      "reasonLabel": "Reason for the failure",
+      "reasonHint": "Optional. It is kept in the delivery notes.",
+      "reasonPlaceholder": "Customer absent, address not found…"
+    },
+    "price": {
+      "label": "Delivery price",
+      "invalid": "Enter an amount greater than zero.",
+      "title": "Price of delivery {name}",
+      "description": "What the customer pays for delivery. The server rejects an amount too far from the quoted price, and any change once the delivery is paid.",
+      "save": "Save price",
+      "done": "Price of delivery {name} updated."
+    },
+    "assign": {
+      "assign": "Assign",
+      "reassign": "Reassign",
+      "retry": "Retry",
+      "title": "{action} delivery {name}",
+      "currently": "Currently assigned to {courier}. The pickup and handover codes are renewed for the new courier.",
+      "description": "The chosen courier is notified and receives the pickup and handover codes.",
+      "done": "Delivery {name} assigned to {courier}."
+    },
+    "row": {
+      "accept": "Accept",
+      "follow": "Track",
+      "more": "More actions for delivery {name}",
+      "open": "Open the delivery",
+      "callCustomer": "Call the customer",
+      "refuse": "Refuse the delivery"
+    }
+  },
+  "cod": {
+    "loading": "Loading remittances…",
+    "title": "COD remittances",
+    "description": "Cash collected on delivery that your couriers hand over to you. Confirm each remittance received, or dispute it if there is a discrepancy: Feredia then collects it.",
+    "noReference": "Remittance without reference",
+    "courierFallback": "Courier",
+    "outstanding": "Cash not yet collected by Feredia",
+    "outstandingHint": "Remittances to check, received or disputed",
+    "roles": {
+      "title": "Who does what",
+      "body": "Your agency confirms receipt of the cash handed over by the courier, or disputes the remittance. The final collection is made by the Feredia team: it makes the covered orders payable."
+    },
+    "tabs": {
+      "all": "All",
+      "label": "Remittances by status"
+    },
+    "caption": "Couriers' COD remittances",
+    "loadFailed": "The remittances could not be loaded",
+    "columns": {
+      "reference": "Reference",
+      "courier": "Courier",
+      "status": "Status",
+      "amount": "Amount",
+      "items": "Collections",
+      "period": "Period",
+      "settled": "Collected on",
+      "actions": "Actions"
+    },
+    "orders": "{count, plural, one {{formatted} order} other {{formatted} orders}}",
+    "empty": {
+      "filteredTitle": "No remittance with this status",
+      "title": "No remittances yet",
+      "filteredDescription": "Choose another status.",
+      "description": "Cash your couriers collect on delivery will appear here."
+    },
+    "moreActions": "More actions for remittance {reference}",
+    "itemLabel": "remittances",
+    "verify": {
+      "action": "Confirm receipt",
+      "title": "Confirm receipt of remittance {reference}?",
+      "description": "{count, plural, one {You confirm you have received from {courier} the cash for {formatted} order. This cash is then your agency's responsibility until Feredia collects it.} other {You confirm you have received from {courier} the cash for {formatted} orders. This cash is then your agency's responsibility until Feredia collects it.}}",
+      "done": "Remittance {reference} confirmed."
+    },
+    "dispute": {
+      "menu": "Dispute",
+      "title": "Dispute remittance {reference}?",
+      "description": "The remittance is reported to the Feredia team, who will review the discrepancy with you and the courier. A disputed remittance can no longer be confirmed.",
+      "cancel": "Cancel",
+      "submit": "Dispute remittance",
+      "done": "Remittance {reference} disputed.",
+      "required": "Say what is wrong: the reason is sent to the Feredia team.",
+      "reason": "Reason for the dispute",
+      "placeholder": "Amount handed over below the total, cash not received…"
+    }
+  },
+  "messagingScreen": {
+    "mission": "Mission",
+    "loading": "Loading mission",
+    "loadFailed": "This delivery's details could not be loaded.",
+    "noDelivery": "This conversation is not linked to any delivery.",
+    "delivery": "Delivery",
+    "customer": "Customer",
+    "courier": "Courier",
+    "address": "Address",
+    "seeDelivery": "View delivery",
+    "notProvided": "Not provided",
+    "missionActive": "Mission in progress",
+    "missionDone": "Mission completed",
+    "deliveryLink": "Delivery {reference}"
+  },
+  "couriers": {
+    "meta": {
+      "title": "Couriers · Agency workspace",
+      "description": "Your courier fleet: availability, performance, alerts and recruitment."
+    },
+    "pageError": {
+      "title": "Unable to load couriers",
+      "description": "An error occurred while loading the couriers page."
+    },
+    "loading": {
+      "list": "Loading couriers…",
+      "kpis": "Loading indicators"
+    },
+    "groups": {
+      "onDelivery": {
+        "label": "On delivery",
+        "hint": "Currently in the field"
+      },
+      "available": {
+        "label": "Available",
+        "hint": "Waiting for deliveries"
+      },
+      "paused": {
+        "label": "Paused",
+        "hint": "Temporarily unavailable"
+      },
+      "toVerify": {
+        "label": "To verify",
+        "hint": "Documents to check"
+      }
+    },
+    "allStatuses": "All statuses",
+    "allZones": "All zones",
+    "columns": {
+      "name": "Courier",
+      "phone": "Phone",
+      "status": "Status",
+      "zone": "Zone",
+      "today": "Deliveries today",
+      "rate": "Success rate",
+      "revenue": "Today's earnings",
+      "last": "Last activity"
+    },
+    "alerts": {
+      "title": "Alerts and follow-up",
+      "nothing": "Nothing to report.",
+      "andOthers": "{count, plural, one {and {formatted} more.} other {and {formatted} more.}}",
+      "expiresToday": "Expires today",
+      "expiresIn": "{count, plural, one {Expires in # day} other {Expires in # days}}",
+      "expiredSince": "{count, plural, one {Expired # day ago} other {Expired # days ago}}",
+      "loadFailed": "The alerts could not be loaded.",
+      "managerOnly": "Alerts are reserved for the agency manager.",
+      "documents": "Documents to renew",
+      "lowPerformance": "Low performance",
+      "lowRateDetail": "{count, plural, one {Low success rate over {formatted} delivery} other {Low success rate over {formatted} deliveries}}",
+      "inactive": "Recently inactive",
+      "noDelivery": "No deliveries",
+      "inactiveSince": "{count, plural, one {For {formatted} day} other {For {formatted} days}}",
+      "shortDocument": {
+        "id_card": "ID",
+        "driver_license": "Licence",
+        "vehicle_registration": "Registration",
+        "insurance": "Insurance"
+      }
+    },
+    "exportDone": "Courier export downloaded.",
+    "exportFailed": "Export failed. {reason}",
+    "title": "Couriers",
+    "description": "Manage your fleet, track availability and performance.",
+    "newCourier": "New courier",
+    "kpisLabel": "Couriers by status",
+    "active": "Active",
+    "outOf": "{count, plural, one {Out of {formatted} courier} other {Out of {formatted} couriers}}",
+    "searchLabel": "Name, phone or staff ID",
+    "export": "Export",
+    "showAll": "Show all",
+    "filtered": "The list is filtered.",
+    "listTitle": "Courier list",
+    "loadFailed": "The couriers could not be loaded",
+    "emptyFiltered": {
+      "title": "No matching couriers",
+      "description": "Change the search or filters to broaden the results."
+    },
+    "empty": {
+      "title": "No couriers yet",
+      "description": "Add your couriers, or share your recruitment code so they can sign up themselves."
+    },
+    "rowActions": "Actions",
+    "assignTo": "Assign a delivery to {name}",
+    "moreActions": "More actions for {name}",
+    "openProfile": "Open profile",
+    "call": "Call",
+    "editProfile": "Edit profile",
+    "verifyDocuments": "Check documents",
+    "itemLabel": "couriers",
+    "asideLabel": "Alerts and recruitment"
+  },
+  "deliveryDetail": {
+    "slip": {
+      "title": "Delivery note",
+      "agencyFallback": "Delivery agency",
+      "createdOn": "Created on {date}",
+      "sender": "Sender",
+      "notProvided": "Not provided",
+      "recipient": "Recipient",
+      "landmark": "Landmark: {text}",
+      "parcel": "Parcel",
+      "items": "{count, plural, one {# item} other {# items}}",
+      "goodsValue": "Value of the items: {amount}",
+      "instructions": "Instructions: {text}",
+      "payment": "Payment",
+      "codLinePaid": "{label}: {amount} (paid)",
+      "codLineDue": "{label}: {amount} (to pay)",
+      "due": "Left to collect: {amount}",
+      "fee": "Delivery price: {amount}",
+      "order": "Order: {words}",
+      "courier": "Courier",
+      "unassigned": "Unassigned",
+      "receivedBy": "Received by (name and signature)"
+    },
+    "primary": {
+      "accept": "Accept the delivery",
+      "retry": "Retry the delivery",
+      "assign": "Assign a courier"
+    },
+    "expected": {
+      "late": "Promised time passed",
+      "eta": "Expected arrival",
+      "slot": "Planned slot"
+    },
+    "title": "Delivery",
+    "titleOf": "Delivery {name}",
+    "back": "Back to deliveries",
+    "notFound": "This delivery cannot be found",
+    "loadFailed": "The delivery could not be loaded",
+    "actions": {
+      "returnToVendor": "Return to the seller",
+      "print": "Print the note",
+      "callCustomer": "Call the customer",
+      "reassign": "Reassign",
+      "openMap": "Open the map",
+      "editPrice": "Change the price",
+      "refuse": "Refuse the delivery"
+    },
+    "parcel": {
+      "title": "Parcel information",
+      "number": "Delivery no.",
+      "copyNumber": "Copy the delivery number",
+      "origin": "Origin",
+      "manual": "Entered by your agency",
+      "marketplace": "Feredia marketplace",
+      "sender": "Sender",
+      "content": "Contents",
+      "quantity": "Quantity",
+      "items": "{count, plural, one {{formatted} item} other {{formatted} items}}",
+      "goodsValue": "Value of the items",
+      "priority": "Priority",
+      "instructions": "Instructions for the courier"
+    },
+    "note": {
+      "required": "Write the note before saving it.",
+      "added": "Note added.",
+      "title": "Add a note",
+      "description": "On delivery {name}. It is not shown to the customer.",
+      "cancel": "Cancel",
+      "save": "Save the note",
+      "label": "Note",
+      "placeholder": "The customer prefers a call before the visit…"
+    },
+    "code": {
+      "reset": "New delivery code sent to the customer.",
+      "lockedTitle": "Delivery code locked after 3 attempts",
+      "resetAction": "Reset the code",
+      "locked": "{attempts, plural, =0 {The courier entered a wrong code too many times: the handover is locked.} one {The courier entered a wrong code once: the handover is locked.} other {The courier entered a wrong code # times: the handover is locked.}}",
+      "canReset": " After checking with the customer, generate a new code.",
+      "cannotReset": " Contact your agency manager to generate a new code.",
+      "resetTitle": "Reset the code of delivery {name}?",
+      "resetDescription": "A new delivery code is generated and sent to the customer. The old code no longer works, and the attempt counter starts again from zero."
+    },
+    "return": {
+      "done": "Delivery {name}: return to the seller started.",
+      "title": "Return delivery {name} to the seller?",
+      "description": "The refused parcel goes back to the shop. The seller is notified and confirms receipt: the delivery can no longer be retried.",
+      "cancel": "Cancel",
+      "confirm": "Return to the seller",
+      "reason": "Reason for the return",
+      "reasonHint": "Optional. It is passed on to the seller.",
+      "placeholder": "Parcel refused by the customer, customer unreachable…",
+      "inProgressTitle": "Return to the seller in progress",
+      "inProgress": "The parcel is going back to the shop. The delivery will be closed as soon as the seller confirms receipt."
+    },
+    "codMixteHint": "The customer pays for the delivery, then the products, in two steps.",
+    "codMixte": "Split COD",
+    "createdOn": "Created on {date}",
+    "byAgency": "By your agency",
+    "requestFrom": "Request from {shop}",
+    "requestMarketplace": "Marketplace request",
+    "refusedTitle": "Delivery refused by the agency",
+    "lastPosition": "See the last position",
+    "client": {
+      "title": "Recipient customer",
+      "deliveries": "Their deliveries",
+      "avatarFallback": "Customer",
+      "noName": "No recipient given",
+      "copyPhone": "Copy the customer's phone",
+      "email": "Email",
+      "history": "History",
+      "historyValue": "{count, plural, one {{formatted} delivery with your agency} other {{formatted} deliveries with your agency}}"
+    },
+    "address": {
+      "title": "Delivery address",
+      "route": "Directions",
+      "none": "The delivery address is not provided.",
+      "landmark": "Landmark",
+      "pickup": "Pickup"
+    },
+    "courier": {
+      "title": "Assigned courier",
+      "copyPhone": "Copy the courier's phone",
+      "figures": "The courier in figures",
+      "vehicle": "Vehicle: ",
+      "notProvided": "Not provided",
+      "noDeliveries": "Deliveries: —",
+      "deliveries": "{count, plural, one {{formatted} delivery} other {{formatted} deliveries}}",
+      "noRate": "No rate yet",
+      "rate": "Success {rate}",
+      "rating": "Rating: ",
+      "reviews": "{count, plural, one {{formatted} review} other {{formatted} reviews}}",
+      "noReviews": "No reviews",
+      "acceptFirst": "Accept the delivery to be able to assign it a courier.",
+      "none": "No courier is assigned to this delivery yet."
+    },
+    "tracking": {
+      "title": "Delivery tracking",
+      "seeMap": "See on the map",
+      "distance": "The courier is {distance} km from the customer",
+      "lastKnown": "Courier's last known position",
+      "unavailable": "Tracking is not available for this delivery."
+    },
+    "payment": {
+      "title": "Payment information",
+      "paid": "Paid",
+      "due": "To pay",
+      "alreadyPaid": "Amount already paid",
+      "left": "Left to collect",
+      "status": "Status",
+      "fee": "Delivery price",
+      "goodsValue": "Value of the items",
+      "orderTotal": "Order total",
+      "method": "Payment method",
+      "methodLine": "Payment method: {method}"
+    },
+    "notes": {
+      "title": "Internal notes",
+      "add": "Add a note",
+      "empty": "No notes. Notes are only seen by your agency and its couriers."
+    },
+    "loading": "Loading the delivery…"
+  },
+  "settings": {
+    "logo": {
+      "network": "The connection was interrupted. Try again.",
+      "forbidden": "Only the agency owner can change its logo.",
+      "refused": "This image is not accepted (JPG, PNG or WebP, 2 MB at most).",
+      "throttled": "Too many uploads in a short time. Wait a minute.",
+      "failed": "The logo could not be saved. Try again."
+    },
+    "unknownDevice": "Unknown device",
+    "description": "Manage your agency's settings",
+    "sections": {
+      "agency": "My agency",
+      "account": "My account",
+      "vehicles": "Vehicles & fleet",
+      "zones": "Coverage zones",
+      "payments": "Payments",
+      "notifications": "Notifications",
+      "security": "Security",
+      "subscription": "My subscription"
+    },
+    "noAgency": {
+      "title": "Agency not found",
+      "description": "Your account is not linked to any agency."
+    },
+    "unavailable": "Settings unavailable",
+    "save": "Save",
+    "identity": {
+      "nameRequired": "Enter the agency's name.",
+      "emailInvalid": "This email address is not valid.",
+      "phoneInvalid": "This number is not valid.",
+      "saved": "Agency information saved.",
+      "title": "My agency",
+      "description": "General information about your delivery agency",
+      "lockedTitle": "The name, registration and logo are reserved for the owner",
+      "lockedBody": "You can change the agency's description, contact details and address.",
+      "logo": "Agency logo",
+      "logoHint": "PNG, JPG (max. 2 MB)",
+      "logoButton": "Change the logo",
+      "logoLocked": "Only the owner can change the logo.",
+      "logoSaved": "Logo saved.",
+      "name": "Agency name",
+      "descriptionField": "Description",
+      "phone": "Phone",
+      "email": "Email",
+      "addressGroup": "Address",
+      "address": "Address",
+      "quartier": "Neighbourhood",
+      "city": "City",
+      "zones": "Main service areas",
+      "zonesHint": "The zones you deliver to, with their rates, are set in Coverage zones.",
+      "zonesFailed": "The zones could not be loaded.",
+      "addZone": "Add a zone",
+      "manageZones": "Manage zones",
+      "registration": "Registration",
+      "rccm": "RCCM number",
+      "rccmHint": "The agency's trade register number, if it has one."
+    },
+    "account": {
+      "title": "My account",
+      "unavailable": "Account unavailable",
+      "owner": "Owner",
+      "manager": "Manager",
+      "firstNameRequired": "Enter your first name.",
+      "lastNameRequired": "Enter your last name.",
+      "saved": "Your name has been saved.",
+      "description": "Your personal account, separate from the agency.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "loginEmail": "Sign-in email",
+      "loginPhone": "Sign-in phone",
+      "loginHint": "It is used to sign in: it cannot be changed here.",
+      "role": "Role in the agency"
+    },
+    "fleet": {
+      "types": {
+        "moto": "Motorbikes",
+        "velo": "Bicycles",
+        "voiture": "Cars",
+        "tricycle": "Tricycles",
+        "a_pied": "On foot",
+        "autre": "Not provided"
+      },
+      "title": "Vehicles & fleet",
+      "description": "Your couriers' vehicles, as they are registered.",
+      "seeCouriers": "See the couriers",
+      "emptyTitle": "No couriers",
+      "emptyDescription": "Vehicles show here once your couriers have signed up.",
+      "couriers": "Couriers",
+      "ready": "Ready to deliver",
+      "readyCount": "{count, plural, one {# ready} other {# ready}}",
+      "note": "A courier's vehicle is changed on their profile. \"Ready to deliver\": active courier, documents approved, not suspended."
+    },
+    "payments": {
+      "title": "Payments",
+      "description": "The accounts where the agency receives its withdrawals.",
+      "ownerOnlyTitle": "Reserved for the agency owner",
+      "ownerOnly": "The agency's withdrawal methods and payouts can only be seen and changed by its owner.",
+      "methodsTitle": "Withdrawal methods",
+      "methodsDescription": "The agency's funds are paid to the account below when you request it.",
+      "methodsUnavailable": "Methods unavailable",
+      "primary": "Primary",
+      "edit": "Edit",
+      "addMethod": "Add a withdrawal method",
+      "payoutTitle": "Payout settings",
+      "frequency": "Payout frequency",
+      "frequencyHint": "You request each withdrawal from the agency's finances.",
+      "onDemand": "On demand",
+      "minimum": "Minimum amount",
+      "minimumHint": "Set by Feredia for each withdrawal.",
+      "minimumUnavailable": "Unavailable for now",
+      "onRequestTitle": "Payouts are made at your request",
+      "onRequest": "The agency's share joins its balance 72 hours after the parcel is handed over. You then request a withdrawal from <link>the agency's finances</link>. No automatic transfer is scheduled."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "description": "What Feredia sends you, and how.",
+      "newDelivery": "New delivery request",
+      "newDeliveryDescription": "A shop hands you a parcel: notification in the Feredia Partners app and in your portal.",
+      "newDeliveryNote": "Required to handle deliveries.",
+      "newMessage": "New message",
+      "newMessageDescription": "A message arrives in a conversation you supervise: notification in the app and in your portal.",
+      "newMessageNote": "Sent for every message.",
+      "channelsTitle": "No email, SMS or WhatsApp",
+      "channels": "Agency notifications go through the Feredia Partners app and your portal. No other channel is used, so there is nothing to set here for now."
+    },
+    "subscription": {
+      "title": "My subscription",
+      "description": "Your agency's Feredia Partners plan.",
+      "standard": "Standard plan",
+      "standardDescription": "Every feature of the agency portal is included. Feredia takes its commission on each delivery.",
+      "active": "Active",
+      "noPaidTitle": "No paid subscription for now",
+      "noPaid": "No paid plan is offered to agencies: no renewal or subscription invoice. You will be told before any new plan."
+    },
+    "zones": {
+      "delays": {
+        "sameDay": "Same day",
+        "h24": "24 h",
+        "d1to2": "1–2 days",
+        "d2to3": "2–3 days",
+        "d3to5": "3–5 days"
+      },
+      "closed": "Closed by Feredia",
+      "active": "Active",
+      "paused": "Paused",
+      "pausedDone": "{name}: paused.",
+      "resumedDone": "{name}: offered again.",
+      "notServed": "Your agency no longer serves this zone. The list has been refreshed.",
+      "actionsFor": "Actions for {name}",
+      "edit": "Change the rate or lead time",
+      "pause": "Pause",
+      "resume": "Offer again",
+      "remove": "Remove the zone",
+      "title": "Coverage zones",
+      "description": "Set the zones where your agency delivers.",
+      "add": "Add a zone",
+      "unavailable": "Zones unavailable",
+      "emptyTitle": "No zones",
+      "emptyDescription": "Add the first zone you deliver to: it will be offered at checkout.",
+      "caption": "Zones served, rates and lead times",
+      "zone": "Zone",
+      "rate": "Rate (FCFA)",
+      "delay": "Estimated lead time",
+      "status": "Status",
+      "actions": "Actions",
+      "noDelay": "lead time not given",
+      "checkoutTitle": "These are the checkout rates",
+      "checkout": "A customer who chooses your agency pays the rate of their zone, as shown here. A paused zone is no longer offered by your agency.",
+      "removeTitle": "Remove {name}?",
+      "theZone": "the zone",
+      "removeDescription": "Your agency will no longer be offered for this zone at checkout. Deliveries already ordered do not change.",
+      "removed": "{name} removed.",
+      "alreadyGone": "Your agency already no longer serves this zone.",
+      "mapEmpty": "Your zones will show here.",
+      "mapNoPosition": "The position of your zones is unknown: they cannot be placed on the map.",
+      "mapLabel": "Map of the zones: {names}",
+      "approximate": "Approximate position of each locality",
+      "withoutPosition": "{count, plural, one { · # zone with no known position} other { · # zones with no known position}}",
+      "nameRequired": "Enter the zone's name (city, district or neighbourhood).",
+      "rateInteger": "The rate is a whole amount in FCFA, without cents.",
+      "rateMin": "The rate must be at least 1 FCFA: 0 would be offered as free delivery.",
+      "rateMax": "The rate cannot exceed {amount}.",
+      "delayRequired": "Enter the lead time promised to the customer.",
+      "updated": "{name} updated.",
+      "added": "{name} added.",
+      "editTitle": "Edit {name}",
+      "addTitle": "Add a zone",
+      "editDescription": "The new rate applies to future orders.",
+      "addDescription": "The zone will be offered at checkout as soon as it is added, at the rate given.",
+      "zoneHint": "Choose an existing zone or type a new one.",
+      "rateField": "Rate",
+      "offer": "Offer this zone at checkout",
+      "cancel": "Cancel",
+      "save": "Save",
+      "addConfirm": "Add the zone"
+    }
+  },
+  "courierProfile": {
+    "meta": {
+      "title": "Courier · Agency portal",
+      "description": "A courier's profile: current delivery, position, vehicle, earnings and documents."
+    },
+    "pageError": {
+      "title": "Unable to load the courier",
+      "description": "An error occurred while loading the courier's profile."
+    },
+    "events": {
+      "assigned": "Delivery assigned",
+      "picked_up": "Parcel picked up",
+      "in_transit": "Out for delivery",
+      "arrived": "Arrived at the customer",
+      "delivered": "Delivered successfully",
+      "delivery_failed": "Attempt failed",
+      "returning": "Returning to the seller",
+      "returned": "Returned to the seller",
+      "canceled": "Delivery canceled",
+      "incident": "Incident reported",
+      "proof_submitted": "Proof of delivery sent",
+      "note": "Note added",
+      "fallback": "Delivery update"
+    },
+    "day": {
+      "title": "Today's activity",
+      "empty": "Nothing recorded today for this courier.",
+      "noReference": "Delivery without a number",
+      "collapse": "Show less",
+      "showAll": "See the whole day ({count})"
+    },
+    "expiry": {
+      "expired": "Expired on {date}",
+      "expires": "Expires on {date}",
+      "valid": "Valid until {date}"
+    },
+    "document": {
+      "fileRequired": "Choose the document's file.",
+      "fileTooLarge": "The file is larger than 5 MB.",
+      "fileFormat": "Accepted formats: JPG, PNG or PDF.",
+      "added": "Document added. It awaits your review.",
+      "title": "Add a document",
+      "description": "To {name}'s file. Photo or PDF, 5 MB at most.",
+      "cancel": "Cancel",
+      "submit": "Add the document",
+      "type": "Document type",
+      "number": "Document number",
+      "expiresOn": "Expiry date",
+      "file": "File",
+      "fileHint": "JPG, PNG or PDF."
+    },
+    "commission": {
+      "reset": "{name} is back on the agency rate.",
+      "set": "{name}'s share set to {rate}.",
+      "invalid": "Enter a percentage between 0 and 100.",
+      "title": "{name}'s share",
+      "description": "What the courier gets from the price of each delivery they complete; the rest goes to the agency. Deliveries already completed keep the rate of the day they were handed over.",
+      "backToAgency": "Use the agency rate",
+      "save": "Save",
+      "label": "Courier's share"
+    },
+    "columns": {
+      "number": "No.",
+      "client": "Customer",
+      "address": "Address",
+      "amount": "Amount",
+      "status": "Status",
+      "date": "Date"
+    },
+    "title": "Courier",
+    "back": "Back to couriers",
+    "notFound": "This courier cannot be found",
+    "loadFailed": "The courier's profile could not be loaded",
+    "actions": {
+      "assign": "Assign a delivery",
+      "verify": "Approve the documents",
+      "activate": "Reactivate the account",
+      "resume": "Resume activity",
+      "call": "Call",
+      "whatsapp": "WhatsApp",
+      "history": "Full history",
+      "edit": "Edit the profile",
+      "pause": "Pause",
+      "suspend": "Suspend the account"
+    },
+    "personal": {
+      "title": "Personal information",
+      "edit": "Edit",
+      "name": "Full name",
+      "phone": "Phone",
+      "notProvided": "Not provided",
+      "notProvidedF": "Not provided",
+      "email": "Email",
+      "joined": "Joined on",
+      "address": "Address",
+      "identity": "ID document",
+      "identitySent": "Sent",
+      "identityMissing": "Not sent",
+      "emergency": "Emergency contact"
+    },
+    "vehicle": {
+      "title": "Vehicle",
+      "type": "Type",
+      "make": "Make and model",
+      "color": "Colour",
+      "plate": "Licence plate",
+      "year": "Year",
+      "none": "No vehicle given"
+    },
+    "header": {
+      "employeeId": "Staff ID <value>{id}</value>",
+      "kycVerified": "Documents approved",
+      "kycPending": "Documents to review",
+      "suspended": "Account suspended",
+      "active": "Account active",
+      "notActivated": "Account not activated",
+      "paused": "Account paused"
+    },
+    "noActivity": {
+      "title": "Activity unavailable",
+      "body": "This courier's activity details were not sent. Their profile and documents can still be viewed."
+    },
+    "kpis": {
+      "label": "Courier figures",
+      "deliveries": "Deliveries",
+      "thisMonth": "{value} this month",
+      "success": "Success rate",
+      "noDeliveryYet": "No delivery yet",
+      "completed": "{count, plural, one {{formatted} successful delivery} other {{formatted} successful deliveries}}",
+      "averageTime": "Average time",
+      "averageHint": "From pickup to handover, over 90 days",
+      "revenue": "Revenue generated"
+    },
+    "mission": {
+      "title": "Current mission",
+      "see": "See the delivery",
+      "client": "Customer",
+      "address": "Delivery address",
+      "eta": "Expected arrival",
+      "availableEmpty": "No delivery in hand: this courier is available.",
+      "empty": "No delivery in hand."
+    },
+    "position": {
+      "title": "Last position",
+      "openMap": "Open the map",
+      "mapLabel": "Map: last known position of {name}",
+      "sent": "Position sent",
+      "none": "This courier's phone has not sent any position."
+    },
+    "zone": {
+      "title": "Zone and rhythm",
+      "main": "Main zone",
+      "branch": "Branch",
+      "hours": "Active hours",
+      "hoursRange": "{from}:00 – {to}:00",
+      "activeDays": "Active days",
+      "daysLabel": "Days of the week they delivered",
+      "dayActive": ": active",
+      "dayInactive": ": inactive",
+      "observed": "{count, plural, one {Based on their only delivery in the last {days} days.} other {Based on their {formatted} deliveries in the last {days} days.}}",
+      "none": "No delivery completed in the last 30 days."
+    },
+    "weekdays": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    },
+    "earnings": {
+      "title": "This month's earnings",
+      "editRate": "Change the rate",
+      "delivered": "Deliveries completed",
+      "agencyShare": "Agency's share",
+      "courierShare": "Courier's share",
+      "lastMonth": "Last month",
+      "ownRate": "Rate specific to this courier.",
+      "defaultRate": "Agency's default rate.",
+      "rateNote": "Each completed delivery keeps the rate of the day it was handed over.",
+      "none": "The earnings split was not sent."
+    },
+    "recent": {
+      "title": "Latest deliveries",
+      "seeAll": "See all deliveries",
+      "emptyTitle": "No delivery assigned to this courier",
+      "emptyDescription": "Their deliveries will show here from the first one."
+    },
+    "documents": {
+      "title": "Supporting documents",
+      "reject": "Reject",
+      "verify": "Approve the documents",
+      "add": "Add a document",
+      "managerOnly": "Documents are reserved for the agency manager.",
+      "emptyVerified": "No document on file. You can add their ID and driving licence.",
+      "emptyPending": "No document sent. Add their ID and driving licence before approving their account.",
+      "number": "No. {number}",
+      "viewFile": "View the file",
+      "missing": "The file is no longer on the server. Add this document again.",
+      "verifiedOn": "Documents approved on {date}."
+    },
+    "loading": "Loading the courier's profile…",
+    "loadingKpis": "Loading the indicators"
+  },
+  "assignDelivery": {
+    "done": "Delivery {name} assigned to {courier}.",
+    "title": "Assign a delivery to {name}",
+    "thisCourier": "this courier",
+    "description": "Deliveries accepted by the agency that are waiting for a courier, oldest first.",
+    "cancel": "Cancel",
+    "confirm": "Assign the delivery",
+    "loadFailed": "The deliveries could not be loaded",
+    "loading": "Loading deliveries",
+    "emptyTitle": "No delivery is waiting for a courier",
+    "emptyDescription": "New deliveries will show here as soon as the agency accepts them.",
+    "legend": "Delivery to assign",
+    "noRecipient": "No recipient given",
+    "noAddress": "No address given",
+    "createdOn": "created {date}",
+    "shown": "{count} of {total} deliveries shown: the oldest."
+  },
+  "courierPicker": {
+    "suspended": "Account suspended",
+    "toVerify": "Documents to review",
+    "paused": "Paused",
+    "legend": "Courier",
+    "searchLabel": "Search for a courier",
+    "searchPlaceholder": "Name, phone or staff ID",
+    "loadFailed": "The couriers could not be loaded",
+    "loading": "Loading couriers",
+    "noMatch": "No courier matches",
+    "noMatchHint": "Check the spelling, or search by phone.",
+    "none": "No courier in your agency",
+    "noneHint": "Add a courier to be able to assign them deliveries.",
+    "active": "{count} ongoing",
+    "current": "Current courier",
+    "shown": "{count} of {total} couriers shown. Refine the search to find the others."
+  },
+  "staticMap": {
+    "failed": "The map could not be loaded."
+  },
+  "assignCourier": {
+    "cancel": "Cancel",
+    "confirm": "Assign"
+  }
+}

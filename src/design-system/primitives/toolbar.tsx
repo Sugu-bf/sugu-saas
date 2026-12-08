@@ -2,6 +2,9 @@
 
 import { useId, type FormEvent, type ReactNode } from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { formatNumber } from "@/i18n/format";
+import type { Locale } from "@/i18n/locales";
 import { cn } from "../cn";
 import { Select, type SelectOption } from "../forms/input";
 import { Button } from "./button";
@@ -63,6 +66,7 @@ export function Toolbar({
   actions,
   className,
 }: ToolbarProps) {
+  const t = useTranslations("shell.ds.toolbar");
   const collapse = COLLAPSE[collapseFilters];
   return (
     <div className={cn("@container flex flex-col gap-2", className)}>
@@ -79,7 +83,7 @@ export function Toolbar({
                 <SheetTrigger asChild>
                   {/* Next to a view switch, a phone has no room for the word: the icon keeps the name. */}
                   <Button icon={SlidersHorizontal} className={cn(view && "max-md:relative max-md:w-control max-md:px-0 touch:max-md:w-touch touch:max-md:px-0")}>
-                    <span className={cn(view && "max-md:sr-only")}>Filtres</span>
+                    <span className={cn(view && "max-md:sr-only")}>{t("filters")}</span>
                     {activeFilterCount > 0 && (
                       <span
                         className={cn(
@@ -88,23 +92,23 @@ export function Toolbar({
                         )}
                       >
                         {activeFilterCount}
-                        <span className="sr-only"> actifs</span>
+                        <span className="sr-only"> {t("active")}</span>
                       </span>
                     )}
                   </Button>
                 </SheetTrigger>
                 <SheetContent
                   side="bottom"
-                  title="Filtres"
+                  title={t("filters")}
                   footer={
                     <>
                       {onResetFilters && (
                         <Button variant="quiet" icon={X} onClick={onResetFilters}>
-                          Réinitialiser
+                          {t("reset")}
                         </Button>
                       )}
                       <SheetClose asChild>
-                        <Button variant="primary">Voir les résultats</Button>
+                        <Button variant="primary">{t("showResults")}</Button>
                       </SheetClose>
                     </>
                   }
@@ -148,6 +152,7 @@ export interface ToolbarSearchProps {
 }
 
 export function ToolbarSearch({ value, onValueChange, onSubmit, label, className }: ToolbarSearchProps) {
+  const t = useTranslations("shell.ds.toolbar");
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     onSubmit?.(value);
@@ -175,7 +180,7 @@ export function ToolbarSearch({ value, onValueChange, onSubmit, label, className
       {value !== "" && (
         <button
           type="button"
-          aria-label="Effacer la recherche"
+          aria-label={t("clearSearch")}
           onClick={() => {
             onValueChange("");
             onSubmit?.("");
@@ -245,13 +250,15 @@ export interface ToolbarCountProps {
   selected?: number;
 }
 
-const NUMBER = new Intl.NumberFormat("fr-FR");
 
 export function ToolbarCount({ total, noun, selected = 0 }: ToolbarCountProps) {
+  const t = useTranslations("shell.ds.toolbar");
+  const locale = useLocale() as Locale;
+  const NUMBER = { format: (value: number) => formatNumber(value, { locale }) };
   return (
     <p className="text-meta text-foreground-muted tabular-nums" aria-live="polite">
       {total === undefined ? " " : `${NUMBER.format(total)} ${total > 1 ? noun.other : noun.one}`}
-      {selected > 0 && ` · ${NUMBER.format(selected)} sélectionné${selected > 1 ? "s" : ""}`}
+      {selected > 0 && ` · ${t("selected", { count: selected, formatted: NUMBER.format(selected) })}`}
     </p>
   );
 }

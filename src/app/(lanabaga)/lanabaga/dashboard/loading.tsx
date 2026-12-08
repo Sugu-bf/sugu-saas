@@ -1,17 +1,19 @@
+import { useTranslations } from "next-intl";
 import { Skeleton } from "@/design-system";
 import { KpiRow, LanayaPage } from "@/features/lanaya/components/frame";
 
 export default function LanabagaDashboardLoading() {
+  const t = useTranslations("lanaya.dashboard.loading");
   return (
     <LanayaPage aria-busy>
       <p role="status" className="sr-only">
-        Chargement du tableau de bord…
+        {t("page")}
       </p>
       <div className="flex items-center justify-between gap-4">
         <Skeleton className="h-9 w-72" />
         <Skeleton className="h-control w-40 rounded-button" />
       </div>
-      <KpiRow label="Chargement des indicateurs">
+      <KpiRow label={t("kpis")}>
         {Array.from({ length: 4 }, (_, index) => (
           <Skeleton key={index} className="h-28 rounded-panel" />
         ))}

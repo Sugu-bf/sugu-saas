@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Download, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -29,6 +30,7 @@ function wasRecentlyDismissed() {
 }
 
 export function InstallPrompt() {
+  const t = useTranslations("shell.install");
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [visible, setVisible] = useState(false);
 
@@ -66,20 +68,20 @@ export function InstallPrompt() {
         <Download className="h-5 w-5 text-white" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-foreground">Installer Feredia Partenaires</p>
-        <p className="text-xs text-muted-foreground">Accédez à l&apos;application depuis votre écran d&apos;accueil.</p>
+        <p className="text-sm font-semibold text-foreground">{t("title")}</p>
+        <p className="text-xs text-muted-foreground">{t("body")}</p>
       </div>
       <button
         type="button"
         onClick={install}
         className="shrink-0 rounded-full bg-sugu-500 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-sugu-600"
       >
-        Installer
+        {t("install")}
       </button>
       <button
         type="button"
         onClick={dismiss}
-        aria-label="Fermer"
+        aria-label={t("close")}
         className="shrink-0 rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-muted"
       >
         <X className="h-4 w-4" />

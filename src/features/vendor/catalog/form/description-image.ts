@@ -1,3 +1,5 @@
+import type { CatalogT } from "../i18n";
+
 // ============================================================
 // Pictures placed inside a product description.
 //
@@ -82,27 +84,27 @@ async function lighter(file: File): Promise<Blob | null> {
   }
 }
 
-/** Checks a file and turns it into what the editor inserts. Throws `DescriptionImageError`. */
-export async function prepareDescriptionImage(file: File): Promise<DescriptionImage> {
-  const name = file.name || "Cette image";
+/** Checks a file and turns it into what the editor inserts. Throws `DescriptionImageError`, worded in the language of `t`. */
+export async function prepareDescriptionImage(file: File, t: CatalogT): Promise<DescriptionImage> {
+  const name = file.name || t("form.descriptionImage.thisImage");
   if (!DESCRIPTION_IMAGE_TYPES.includes(file.type)) {
-    throw new DescriptionImageError(`« ${name} » n'est pas une image JPG, PNG, WEBP ou GIF.`);
+    throw new DescriptionImageError(t("form.descriptionImage.type", { name }));
   }
 
   let blob: Blob = file;
   try {
     blob = (await lighter(file)) ?? file;
   } catch {
-    throw new DescriptionImageError(`« ${name} » n'a pas pu être lue. Essayez avec une autre image.`);
+    throw new DescriptionImageError(t("form.descriptionImage.unreadable", { name }));
   }
 
   if (blob.size > DESCRIPTION_IMAGE_MAX_BYTES) {
-    throw new DescriptionImageError(`« ${name} » dépasse 5 Mo. Choisissez une image plus légère.`);
+    throw new DescriptionImageError(t("form.descriptionImage.tooLarge", { name }));
   }
 
   try {
     return { src: await readAsDataUrl(blob), alt: altFromFilename(file.name) };
   } catch {
-    throw new DescriptionImageError(`« ${name} » n'a pas pu être lue. Essayez avec une autre image.`);
+    throw new DescriptionImageError(t("form.descriptionImage.unreadable", { name }));
   }
 }

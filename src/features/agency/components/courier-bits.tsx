@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useLocale } from "next-intl";
 import { Avatar, Badge, cn, type Tone } from "@/design-system";
 import type { Courier } from "../couriers/contract";
 import { formatRate } from "../format";
@@ -11,10 +12,11 @@ export function rateTone(rate: number): Tone {
 
 /** Share of deliveries that succeeded, coloured by how good it is; a dash before the first delivery. */
 export function SuccessRate({ rate, className }: { rate: number | null; className?: string }) {
+  const locale = useLocale();
   if (rate === null) return <span className={cn("text-foreground-muted", className)}>—</span>;
   return (
     <Badge tone={rateTone(rate)} className={cn("tabular-nums", className)}>
-      {formatRate(rate)}
+      {formatRate(rate, locale)}
     </Badge>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Bell, CreditCard, Crown, Palette, Puzzle, Scale, Shield, Trash2, Truck, User, Users } from "lucide-react";
 import { Card, ErrorState, Skeleton } from "@/design-system";
 import { SettingsFrame, describeSettingsLoadFailure, type SettingsSection } from "@/features/settings";
@@ -13,27 +14,30 @@ import { CloseVendorAccount, DeliverySection, DisplaySection, IntegrationsSectio
 
 type VendorSection = "profile" | "payments" | "delivery" | "group-buying" | "notifications" | "security" | "integrations" | "display" | "subscription" | "legal" | "delete";
 
-export const VENDOR_SECTIONS: SettingsSection<VendorSection>[] = [
-  { key: "profile", label: "Mon profil", icon: User },
-  { key: "payments", label: "Paiements & Facturation", icon: CreditCard },
-  { key: "delivery", label: "Livraison", icon: Truck },
-  { key: "group-buying", label: "Achat groupé", icon: Users },
-  { key: "notifications", label: "Notifications", icon: Bell },
-  { key: "security", label: "Sécurité", icon: Shield },
-  { key: "integrations", label: "Intégrations", icon: Puzzle },
-  { key: "display", label: "Préférences d'affichage", icon: Palette },
-  { key: "subscription", label: "Mon abonnement", icon: Crown },
-  { key: "legal", label: "Mentions légales", icon: Scale },
-  { key: "delete", label: "Supprimer le compte", icon: Trash2, danger: true },
+/** The sections, in order; their label is the translation of `vendor.settings.sections.<key>`. */
+export const VENDOR_SECTIONS: Omit<SettingsSection<VendorSection>, "label">[] = [
+  { key: "profile", icon: User },
+  { key: "payments", icon: CreditCard },
+  { key: "delivery", icon: Truck },
+  { key: "group-buying", icon: Users },
+  { key: "notifications", icon: Bell },
+  { key: "security", icon: Shield },
+  { key: "integrations", icon: Puzzle },
+  { key: "display", icon: Palette },
+  { key: "subscription", icon: Crown },
+  { key: "legal", icon: Scale },
+  { key: "delete", icon: Trash2, danger: true },
 ];
 
 export function VendorSettingsScreen() {
+  const t = useTranslations("vendor.settings");
   const settings = useVendorSettingsModel();
+  const sections: SettingsSection<VendorSection>[] = VENDOR_SECTIONS.map((section) => ({ ...section, label: t(`sections.${section.key}`) }));
 
   return (
     <SettingsFrame
-      description="Gérez les paramètres de votre boutique"
-      sections={VENDOR_SECTIONS}
+      description={t("description")}
+      sections={sections}
       render={(key) => {
         // The sections that only read other sources do not wait for the settings.
         if (key === "payments") return <PaymentsSection />;
@@ -46,7 +50,7 @@ export function VendorSettingsScreen() {
         if (settings.isError) {
           return (
             <Card>
-              <ErrorState title="Paramètres indisponibles" description={describeSettingsLoadFailure(settings.error)} onRetry={() => settings.refetch()} retrying={settings.isFetching} />
+              <ErrorState title={t("unavailable")} description={describeSettingsLoadFailure(settings.error)} onRetry={() => settings.refetch()} retrying={settings.isFetching} />
             </Card>
           );
         }
@@ -71,10 +75,11 @@ export function VendorSettingsScreen() {
 }
 
 export function SettingsLoading() {
+  const t = useTranslations("vendor.settings");
   return (
     <div className="flex flex-col gap-4" aria-busy>
       <span className="sr-only" role="status">
-        Chargement des paramètres…
+        {t("loading")}
       </span>
       <Skeleton className="h-16 w-full rounded-panel" />
       <Skeleton className="h-80 w-full rounded-panel" />

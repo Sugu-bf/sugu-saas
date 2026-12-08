@@ -3,3 +3,4 @@ export { CountedTextarea, ImageField, LinkRow, PhoneInput, ReadOnlyValue, Settin
 export { useDraft, describeSettingsFailure, describeSettingsLoadFailure, type Draft } from "./use-draft";
 export { LoginHistoryCard, LoginVerificationCard, PasswordCard, SecuritySection, SessionsCard, formatWhen, useLoginVerification, type AccountSession, type PasswordValues } from "./security";
 export { ClosingPanel, UnavailablePanel, type DeletionBlocker } from "./closing";
+export { PreferencesPanel, PREFERENCES_SECTION, PREFERENCE_TIME_ZONES } from "./preferences";

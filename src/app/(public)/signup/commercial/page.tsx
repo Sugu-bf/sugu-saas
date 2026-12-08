@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { commercialApi } from "@/features/commercial/api/commercial.api";
 import CommercialForm from "@/features/commercial/components/CommercialForm";
 import FormDisabled from "@/features/commercial/components/FormDisabled";
@@ -16,8 +17,9 @@ export default async function CommercialSignupPage() {
   }
 
   if (hasError || !config) {
+    const t = await getTranslations("auth.commercialSignup");
     return (
-      <FormDisabled message="La configuration de l'inscription n'a pas pu être récupérée. Veuillez réessayer plus tard." />
+      <FormDisabled message={t("configError")} />
     );
   }
 

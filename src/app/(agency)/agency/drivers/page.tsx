@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { DriversContent } from "./drivers-content";
 import DriversLoading from "./loading";
 
-export const metadata: Metadata = {
-  title: "Livreurs · Espace agence",
-  description: "Votre flotte de livreurs : disponibilité, performance, alertes et recrutement.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("agency.couriers.meta");
+  return { title: t("title"), description: t("description") };
+}
 
 export default function AgencyDriversPage() {
   return (

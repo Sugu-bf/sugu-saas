@@ -1,19 +1,18 @@
 import { ApiError } from "@/lib/http/api-error";
 import { describeFailureWith, type Failure } from "@/lib/http/failure";
+import type { DriverT } from "./i18n";
 
 export type { Failure } from "@/lib/http/failure";
 
 // What to tell the courier when one of their requests fails. The sentences
 // of the backend are shown when it wrote them for the user.
 
-const WORDING = {
-  not_found: "Cette mission est introuvable, ou n'est plus la vôtre.",
-  conflict: "L'état de la mission a changé. Actualisez avant de réessayer.",
-  refused: "Cette action n'est pas possible dans l'état actuel de la mission.",
-} as const;
-
-export function describeDriverFailure(error: unknown): Failure {
-  return describeFailureWith(error, WORDING);
+export function describeDriverFailure(error: unknown, t: DriverT): Failure {
+  return describeFailureWith(error, {
+    not_found: t("errors.notFound"),
+    conflict: t("errors.conflict"),
+    refused: t("errors.refused"),
+  });
 }
 
 /**

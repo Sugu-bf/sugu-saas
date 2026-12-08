@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { useParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useSession } from "@/features/auth/hooks";
 import { useMission } from "@/features/driver/missions/hooks";
 import type { MessagingScope } from "@/features/messaging/api";
@@ -19,6 +20,7 @@ import { MessagingWorkspace, type ThreadExtras } from "@/features/messaging/comp
  * from the same route. Nothing else of the mission comes here.
  */
 function useCourierExtras(conversation: Conversation): ThreadExtras {
+  const t = useTranslations("driver");
   const running = conversation.shipment?.active === true && conversation.shipmentId !== null;
   // An empty identifier asks nothing.
   const mission = useMission(running ? conversation.shipmentId! : "");
@@ -28,7 +30,7 @@ function useCourierExtras(conversation: Conversation): ThreadExtras {
     phone,
     links: {
       context: conversation.shipmentId
-        ? { label: conversation.orderNumber ? `Mission ${conversation.orderNumber}` : "Voir la mission", href: `/driver/deliveries/${conversation.shipmentId}` }
+        ? { label: conversation.orderNumber ? t("missions.label", { reference: conversation.orderNumber }) : t("missions.view"), href: `/driver/deliveries/${conversation.shipmentId}` }
         : null,
     },
   };

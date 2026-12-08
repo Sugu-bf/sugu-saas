@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+import { messagingText } from "./i18n";
 
 // ============================================================
 // Messaging — what Laravel answers the three pro profiles about a
@@ -303,7 +305,8 @@ function toMessage(raw: z.infer<typeof messageSchema>): Message {
       id: file.id,
       kind: file.type,
       path: file.path,
-      name: file.name ?? "Pièce jointe",
+      // Without a name, the screen calls it an attachment, in its own language.
+      name: file.name ?? "",
       size: file.size,
       mime: file.mime_type,
     })),
@@ -436,10 +439,11 @@ export const extensionOf = (name: string): string => (name.includes(".") ? name.
  * Why a file cannot be added, or null. The server checks again, on the
  * content as well: this only spares a round trip for what is plainly refused.
  */
-export function fileRefusal(file: { name: string; size: number }, already: number, limits: FileLimits = MESSAGE_LIMITS): string | null {
-  if (already >= limits.files) return `${limits.files} fichiers au plus par message.`;
-  if (!limits.extensions.includes(extensionOf(file.name))) return `« ${file.name} » : ce type de fichier n'est pas accepté.`;
-  if (file.size > limits.fileBytes) return `« ${file.name} » dépasse ${Math.round(limits.fileBytes / (1024 * 1024))} Mo.`;
-  if (file.size === 0) return `« ${file.name} » est vide.`;
+export function fileRefusal(file: { name: string; size: number }, already: number, limits: FileLimits = MESSAGE_LIMITS, locale: string = DEFAULT_LOCALE): string | null {
+  const t = messagingText(locale);
+  if (already >= limits.files) return t("files.tooMany", { count: limits.files });
+  if (!limits.extensions.includes(extensionOf(file.name))) return t("files.typeRefused", { name: file.name });
+  if (file.size > limits.fileBytes) return t("files.tooLarge", { name: file.name, size: Math.round(limits.fileBytes / (1024 * 1024)) });
+  if (file.size === 0) return t("files.empty", { name: file.name });
   return null;
 }

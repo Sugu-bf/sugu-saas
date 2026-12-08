@@ -1,23 +1,26 @@
 "use client";
 
 import { use } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { ArrowLeft, SearchX, ShieldAlert } from "lucide-react";
 import { Button, EmptyState, ErrorState } from "@/design-system";
-import { describeFailure } from "@/features/vendor/orders/errors";
+import { useDescribeOrderFailure } from "@/features/vendor/orders/errors";
 import { useOrder } from "@/features/vendor/orders/hooks";
 import OrderDetailLoading from "./loading";
 import { OrderDetailContent } from "./order-detail-content";
 
-const backToList = (
-  <Button asChild icon={ArrowLeft}>
-    <Link href="/vendor/orders">Retour aux commandes</Link>
-  </Button>
-);
-
 export default function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const t = useTranslations("vendorOrders.detail");
+  const describeFailure = useDescribeOrderFailure();
   const { id } = use(params);
   const order = useOrder(id);
+
+  const backToList = (
+    <Button asChild icon={ArrowLeft}>
+      <Link href="/vendor/orders">{t("back")}</Link>
+    </Button>
+  );
 
   if (order.data) return <OrderDetailContent order={order.data} />;
   if (!order.isError) return <OrderDetailLoading />;
@@ -30,8 +33,8 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
       <div className="sugu-ui mx-auto w-full max-w-6xl rounded-panel border border-border bg-surface">
         <EmptyState
           icon={SearchX}
-          title="Commande introuvable"
-          description="Cette commande n'existe pas ou n'appartient pas à votre boutique."
+          title={t("notFound.title")}
+          description={t("notFound.description")}
           action={backToList}
         />
       </div>
@@ -41,7 +44,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
   if (failure.kind === "forbidden") {
     return (
       <div className="sugu-ui mx-auto w-full max-w-6xl rounded-panel border border-border bg-surface">
-        <EmptyState icon={ShieldAlert} title="Accès refusé" description={failure.message} action={backToList} />
+        <EmptyState icon={ShieldAlert} title={t("forbidden")} description={failure.message} action={backToList} />
       </div>
     );
   }
@@ -49,7 +52,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
   return (
     <div className="sugu-ui mx-auto w-full max-w-6xl rounded-panel border border-border bg-surface">
       <ErrorState
-        title="La commande n'a pas pu être chargée"
+        title={t("loadError")}
         description={failure.message}
         onRetry={() => order.refetch()}
         retrying={order.isFetching}

@@ -52,6 +52,7 @@ import type { User, UserRole } from "@/types";
 export interface NavItem {
   /** Stable identifier, unique across the whole configuration. */
   id: string;
+  /** Key of the `shell` namespace (`nav.*`), translated by `localizeWorkspace`. */
   label: string;
   /** Shorter label for the phone tab bar, when `label` does not fit. */
   shortLabel?: string;
@@ -108,57 +109,57 @@ export const MOBILE_TAB_COUNT = 4;
 
 const vendor: WorkspaceNavigation = {
   role: "vendor",
-  spaceLabel: "Vendeur",
-  fallbackName: "Ma boutique",
+  spaceLabel: "nav.spaces.vendor",
+  fallbackName: "nav.fallbackNames.vendor",
   home: "/vendor/dashboard",
   immersiveRoutes: [/^\/vendor\/messages\/[^/]+$/],
   groups: [
     {
       id: "vendor-sales",
       items: [
-        { id: "vendor-dashboard", label: "Tableau de bord", shortLabel: "Accueil", href: "/vendor/dashboard", icon: LayoutDashboard, mobilePriority: 1 },
-        { id: "vendor-orders", label: "Commandes", href: "/vendor/orders", icon: ShoppingBag, mobilePriority: 2 },
-        { id: "vendor-products", label: "Produits", shortLabel: "Catalogue", href: "/vendor/products", icon: Package, mobilePriority: 4 },
-        { id: "vendor-clients", label: "Clients", href: "/vendor/clients", icon: Contact },
-        { id: "vendor-inventory", label: "Inventaire", href: "/vendor/inventory", icon: ClipboardList },
+        { id: "vendor-dashboard", label: "nav.dashboard", shortLabel: "nav.home", href: "/vendor/dashboard", icon: LayoutDashboard, mobilePriority: 1 },
+        { id: "vendor-orders", label: "nav.orders", href: "/vendor/orders", icon: ShoppingBag, mobilePriority: 2 },
+        { id: "vendor-products", label: "nav.products", shortLabel: "nav.catalog", href: "/vendor/products", icon: Package, mobilePriority: 4 },
+        { id: "vendor-clients", label: "nav.clients", href: "/vendor/clients", icon: Contact },
+        { id: "vendor-inventory", label: "nav.inventory", href: "/vendor/inventory", icon: ClipboardList },
       ],
     },
     {
       id: "vendor-business",
-      label: "Activité",
+      label: "nav.business",
       items: [
-        { id: "vendor-statistics", label: "Statistiques", href: "/vendor/statistics", icon: ChartColumn },
+        { id: "vendor-statistics", label: "nav.statistics", href: "/vendor/statistics", icon: ChartColumn },
         // The tabs of a phone are those of the money mock-ups (V5): Accueil,
         // Commandes, Finances, Catalogue. Messages are kept, in the menu.
-        { id: "vendor-wallet", label: "Finances", href: "/vendor/wallet", icon: Wallet, mobilePriority: 3 },
-        { id: "vendor-marketing", label: "Marketing", href: "/vendor/marketing", icon: BadgePercent },
+        { id: "vendor-wallet", label: "nav.finances", href: "/vendor/wallet", icon: Wallet, mobilePriority: 3 },
+        { id: "vendor-marketing", label: "nav.marketing", href: "/vendor/marketing", icon: BadgePercent },
         // Achat groupé: the groups customers run on the seller's products, for every seller (the server scopes them).
-        { id: "vendor-group-buys", label: "Achats groupés", href: "/vendor/group-buys", icon: Users },
-        { id: "vendor-messages", label: "Messages", href: "/vendor/messages", icon: MessagesSquare, badge: "messages" },
+        { id: "vendor-group-buys", label: "nav.groupBuys", href: "/vendor/group-buys", icon: Users },
+        { id: "vendor-messages", label: "nav.messages", href: "/vendor/messages", icon: MessagesSquare, badge: "messages" },
         // SUGU Lanaya (maquette 4) : qui a présenté chaque boutique, invitations reçues.
         // Only to a seller linked to the programme (DEC-38); an invitation opens the page by its link.
-        { id: "vendor-lanaya", label: "LanayaFere", href: "/vendor/lanaya", icon: HeartHandshake, visible: sellerSeesLanaya },
+        { id: "vendor-lanaya", label: "nav.lanaya", href: "/vendor/lanaya", icon: HeartHandshake, visible: sellerSeesLanaya },
       ],
     },
     {
       id: "vendor-sugubox",
-      label: "Feredia Box",
+      label: "nav.box",
       collapsible: true,
       items: [
-        { id: "vendor-sugubox-overview", label: "Vue d'ensemble", href: "/vendor/sugubox", icon: Warehouse },
-        { id: "vendor-sugubox-stock", label: "Mon stock", href: "/vendor/sugubox/stock", icon: Boxes },
-        { id: "vendor-sugubox-inbound", label: "Réceptions", href: "/vendor/sugubox/inbound", icon: PackagePlus },
-        { id: "vendor-sugubox-outbound", label: "Expéditions", href: "/vendor/sugubox/outbound", icon: PackageMinus },
-        { id: "vendor-sugubox-movements", label: "Mouvements", href: "/vendor/sugubox/movements", icon: ArrowLeftRight },
+        { id: "vendor-sugubox-overview", label: "nav.overview", href: "/vendor/sugubox", icon: Warehouse },
+        { id: "vendor-sugubox-stock", label: "nav.myStock", href: "/vendor/sugubox/stock", icon: Boxes },
+        { id: "vendor-sugubox-inbound", label: "nav.inbound", href: "/vendor/sugubox/inbound", icon: PackagePlus },
+        { id: "vendor-sugubox-outbound", label: "nav.outbound", href: "/vendor/sugubox/outbound", icon: PackageMinus },
+        { id: "vendor-sugubox-movements", label: "nav.movements", href: "/vendor/sugubox/movements", icon: ArrowLeftRight },
       ],
     },
     {
       id: "vendor-account",
-      label: "Compte et aide",
+      label: "nav.accountHelp",
       items: [
-        { id: "vendor-settings", label: "Paramètres", href: "/vendor/settings", icon: Settings, inUserMenu: true },
-        { id: "vendor-support", label: "Support", href: "/vendor/tickets", icon: Headset, inUserMenu: true },
-        { id: "vendor-help", label: "Aide et FAQ", href: "/faq", icon: CircleHelp, inUserMenu: true, external: true },
+        { id: "vendor-settings", label: "nav.settings", href: "/vendor/settings", icon: Settings, inUserMenu: true },
+        { id: "vendor-support", label: "nav.support", href: "/vendor/tickets", icon: Headset, inUserMenu: true },
+        { id: "vendor-help", label: "nav.helpFaq", href: "/faq", icon: CircleHelp, inUserMenu: true, external: true },
       ],
     },
   ],
@@ -166,39 +167,39 @@ const vendor: WorkspaceNavigation = {
 
 const agency: WorkspaceNavigation = {
   role: "agency",
-  spaceLabel: "Agence de livraison",
-  fallbackName: "Mon agence",
+  spaceLabel: "nav.spaces.agency",
+  fallbackName: "nav.fallbackNames.agency",
   home: "/agency/dashboard",
-  action: { label: "Nouvelle course", href: "/agency/deliveries/new", icon: Plus },
+  action: { label: "nav.newDelivery", href: "/agency/deliveries/new", icon: Plus },
   immersiveRoutes: [/^\/agency\/messages\/[^/]+$/],
   groups: [
     {
       id: "agency-operations",
       items: [
-        { id: "agency-dashboard", label: "Tableau de bord", shortLabel: "Accueil", href: "/agency/dashboard", icon: LayoutDashboard, mobilePriority: 1 },
-        { id: "agency-deliveries", label: "Livraisons", href: "/agency/deliveries", icon: Package, mobilePriority: 2 },
-        { id: "agency-drivers", label: "Livreurs", href: "/agency/drivers", icon: Users, mobilePriority: 4 },
+        { id: "agency-dashboard", label: "nav.dashboard", shortLabel: "nav.home", href: "/agency/dashboard", icon: LayoutDashboard, mobilePriority: 1 },
+        { id: "agency-deliveries", label: "nav.deliveries", href: "/agency/deliveries", icon: Package, mobilePriority: 2 },
+        { id: "agency-drivers", label: "nav.drivers", href: "/agency/drivers", icon: Users, mobilePriority: 4 },
       ],
     },
     {
       id: "agency-business",
-      label: "Activité",
+      label: "nav.business",
       items: [
         // Shown to every agency account: the session carries no capability
         // that tells an owner from a manager. The API decides (403).
         // Third tab of a phone, as its mock-up draws it (V5).
-        { id: "agency-earnings", label: "Finances", href: "/agency/earnings", icon: HandCoins, mobilePriority: 3 },
+        { id: "agency-earnings", label: "nav.finances", href: "/agency/earnings", icon: HandCoins, mobilePriority: 3 },
         // The cash on delivery the couriers hand over: the agency confirms or disputes it (owner or manager, the API decides).
-        { id: "agency-cod-remittances", label: "Remises COD", href: "/agency/cod-remittances", icon: Banknote },
-        { id: "agency-statistics", label: "Statistiques", href: "/agency/statistics", icon: ChartColumn },
-        { id: "agency-messages", label: "Messages", href: "/agency/messages", icon: MessagesSquare },
+        { id: "agency-cod-remittances", label: "nav.codRemittances", href: "/agency/cod-remittances", icon: Banknote },
+        { id: "agency-statistics", label: "nav.statistics", href: "/agency/statistics", icon: ChartColumn },
+        { id: "agency-messages", label: "nav.messages", href: "/agency/messages", icon: MessagesSquare },
       ],
     },
     {
       id: "agency-account",
-      label: "Compte",
+      label: "nav.account",
       items: [
-        { id: "agency-settings", label: "Paramètres", href: "/agency/settings", icon: Settings, inUserMenu: true },
+        { id: "agency-settings", label: "nav.settings", href: "/agency/settings", icon: Settings, inUserMenu: true },
       ],
     },
   ],
@@ -206,8 +207,8 @@ const agency: WorkspaceNavigation = {
 
 const courier: WorkspaceNavigation = {
   role: "courier",
-  spaceLabel: "Coursier",
-  fallbackName: "Mon espace",
+  spaceLabel: "nav.spaces.courier",
+  fallbackName: "nav.fallbackNames.courier",
   home: "/driver/dashboard",
   immersiveRoutes: [/^\/driver\/messages\/[^/]+$/],
   // The entries are those of the courier mock-ups. The four tabs of a phone
@@ -219,22 +220,22 @@ const courier: WorkspaceNavigation = {
       items: [
         // Missions are for a courier who can work; the server refuses them
         // to the others, who land on their file instead.
-        { id: "courier-dashboard", label: "Accueil", href: "/driver/dashboard", icon: House, mobilePriority: 1, visible: courierCanWork },
-        { id: "courier-deliveries", label: "Missions", href: "/driver/deliveries", icon: ClipboardList, mobilePriority: 2, visible: courierCanWork },
-        { id: "courier-file", label: "Mon dossier", shortLabel: "Dossier", href: COURIER_FILE_PATH, icon: FileText, mobilePriority: 1, visible: (user) => !courierCanWork(user) },
-        { id: "courier-earnings", label: "Gains", href: "/driver/earnings", icon: HandCoins, mobilePriority: 3 },
-        { id: "courier-history", label: "Historique", href: "/driver/history", icon: History },
-        { id: "courier-profile", label: "Profil", href: "/driver/profile", icon: UserRound, mobilePriority: 4, inUserMenu: true },
+        { id: "courier-dashboard", label: "nav.home", href: "/driver/dashboard", icon: House, mobilePriority: 1, visible: courierCanWork },
+        { id: "courier-deliveries", label: "nav.missions", href: "/driver/deliveries", icon: ClipboardList, mobilePriority: 2, visible: courierCanWork },
+        { id: "courier-file", label: "nav.myFile", shortLabel: "nav.file", href: COURIER_FILE_PATH, icon: FileText, mobilePriority: 1, visible: (user) => !courierCanWork(user) },
+        { id: "courier-earnings", label: "nav.earnings", href: "/driver/earnings", icon: HandCoins, mobilePriority: 3 },
+        { id: "courier-history", label: "nav.history", href: "/driver/history", icon: History },
+        { id: "courier-profile", label: "nav.profile", href: "/driver/profile", icon: UserRound, mobilePriority: 4, inUserMenu: true },
       ],
     },
     {
       id: "courier-account",
-      label: "Compte",
+      label: "nav.account",
       items: [
-        { id: "courier-documents", label: "Documents", href: COURIER_FILE_PATH, icon: FileText, visible: courierCanWork },
-        { id: "courier-messages", label: "Messages", href: "/driver/messages", icon: MessagesSquare, badge: "messages" },
-        { id: "courier-settings", label: "Paramètres", href: "/driver/settings", icon: Settings, inUserMenu: true },
-        { id: "courier-help", label: "Aide et support", href: "/faq", icon: CircleHelp, inUserMenu: true, external: true },
+        { id: "courier-documents", label: "nav.documents", href: COURIER_FILE_PATH, icon: FileText, visible: courierCanWork },
+        { id: "courier-messages", label: "nav.messages", href: "/driver/messages", icon: MessagesSquare, badge: "messages" },
+        { id: "courier-settings", label: "nav.settings", href: "/driver/settings", icon: Settings, inUserMenu: true },
+        { id: "courier-help", label: "nav.helpSupport", href: "/faq", icon: CircleHelp, inUserMenu: true, external: true },
       ],
     },
   ],
@@ -246,38 +247,38 @@ const courier: WorkspaceNavigation = {
 // the account settings of a Lanabaga-only account do not exist yet (Lot 1).
 const lanabaga: WorkspaceNavigation = {
   role: "lanabaga",
-  spaceLabel: "Lanabaga",
-  fallbackName: "Mon espace Lanabaga",
+  spaceLabel: "nav.spaces.lanabaga",
+  fallbackName: "nav.fallbackNames.lanabaga",
   home: "/lanabaga/dashboard",
   immersiveRoutes: [/^\/lanabaga\/messages\/[^/]+$/],
   groups: [
     {
       id: "lanabaga-network",
       items: [
-        { id: "lanabaga-dashboard", label: "Tableau de bord", shortLabel: "Accueil", href: "/lanabaga/dashboard", icon: LayoutDashboard, mobilePriority: 1, visible: lanabagaCanWork },
-        { id: "lanabaga-sellers", label: "Mes vendeurs", shortLabel: "Vendeurs", href: "/lanabaga/sellers", icon: Store, mobilePriority: 2, visible: lanabagaCanWork },
-        { id: "lanabaga-messages", label: "Messages", href: "/lanabaga/messages", icon: MessagesSquare, badge: "lanabaga-messages", visible: lanabagaCanWork },
-        { id: "lanabaga-prospects", label: "Prospects", href: "/lanabaga/prospects", icon: UserPlus, mobilePriority: 3, visible: lanabagaCanWork },
-        { id: "lanabaga-invitations", label: "Invitations", href: "/lanabaga/invitations", icon: Send, visible: lanabagaCanWork },
-        { id: "lanabaga-orders", label: "Commandes suivies", href: "/lanabaga/orders", icon: PackageSearch, visible: lanabagaCanWork },
+        { id: "lanabaga-dashboard", label: "nav.dashboard", shortLabel: "nav.home", href: "/lanabaga/dashboard", icon: LayoutDashboard, mobilePriority: 1, visible: lanabagaCanWork },
+        { id: "lanabaga-sellers", label: "nav.mySellers", shortLabel: "nav.sellers", href: "/lanabaga/sellers", icon: Store, mobilePriority: 2, visible: lanabagaCanWork },
+        { id: "lanabaga-messages", label: "nav.messages", href: "/lanabaga/messages", icon: MessagesSquare, badge: "lanabaga-messages", visible: lanabagaCanWork },
+        { id: "lanabaga-prospects", label: "nav.prospects", href: "/lanabaga/prospects", icon: UserPlus, mobilePriority: 3, visible: lanabagaCanWork },
+        { id: "lanabaga-invitations", label: "nav.invitations", href: "/lanabaga/invitations", icon: Send, visible: lanabagaCanWork },
+        { id: "lanabaga-orders", label: "nav.followedOrders", href: "/lanabaga/orders", icon: PackageSearch, visible: lanabagaCanWork },
       ],
     },
     {
       id: "lanabaga-file",
-      label: "Mon dossier",
+      label: "nav.myFile",
       items: [
-        { id: "lanabaga-application", label: "Candidature", shortLabel: "Dossier", href: LANABAGA_FILE_PATH, icon: FileUser, mobilePriority: 4 },
-        { id: "lanabaga-documents", label: "Documents", href: "/lanabaga/documents", icon: FolderOpen },
-        { id: "lanabaga-compliance", label: "Conformité", href: "/lanabaga/compliance", icon: ShieldCheck },
+        { id: "lanabaga-application", label: "nav.application", shortLabel: "nav.file", href: LANABAGA_FILE_PATH, icon: FileUser, mobilePriority: 4 },
+        { id: "lanabaga-documents", label: "nav.documents", href: "/lanabaga/documents", icon: FolderOpen },
+        { id: "lanabaga-compliance", label: "nav.compliance", href: "/lanabaga/compliance", icon: ShieldCheck },
       ],
     },
     {
       id: "lanabaga-help",
-      label: "Aide",
+      label: "nav.help",
       items: [
         // A candidate needs SUGU too: their requests are open to every Lanabaga profile (DEC-35).
-        { id: "lanabaga-support", label: "Mes demandes", href: "/lanabaga/support", icon: LifeBuoy },
-        { id: "lanabaga-help", label: "Aide et FAQ", href: "/faq", icon: CircleHelp, inUserMenu: true, external: true },
+        { id: "lanabaga-support", label: "nav.myRequests", href: "/lanabaga/support", icon: LifeBuoy },
+        { id: "lanabaga-help", label: "nav.helpFaq", href: "/faq", icon: CircleHelp, inUserMenu: true, external: true },
       ],
     },
   ],
@@ -373,22 +374,36 @@ export interface SpaceSwitch {
   href: string;
 }
 
-const SPACE_SWITCH_LABEL: Record<UserRole, string> = {
-  vendor: "Passer à l'espace vendeur",
-  agency: "Passer à l'espace agence",
-  courier: "Passer à l'espace coursier",
-  lanabaga: "Passer à l'espace Lanabaga",
-};
+/** A translator of the `shell` namespace, as `useTranslations("shell")` returns it. */
+export type ShellTranslate = (key: string) => string;
+
+/**
+ * Every label of this file is a key of the `shell` namespace
+ * (`nav.*`): the shell translates the workspace once, at render.
+ */
+export function localizeWorkspace(workspace: WorkspaceNavigation, t: ShellTranslate): WorkspaceNavigation {
+  return {
+    ...workspace,
+    spaceLabel: t(workspace.spaceLabel),
+    fallbackName: t(workspace.fallbackName),
+    action: workspace.action ? { ...workspace.action, label: t(workspace.action.label) } : undefined,
+    groups: workspace.groups.map((group) => ({
+      ...group,
+      label: group.label ? t(group.label) : undefined,
+      items: group.items.map((item) => ({ ...item, label: t(item.label), shortLabel: item.shortLabel ? t(item.shortLabel) : undefined })),
+    })),
+  };
+}
 
 /**
  * The other spaces of the session (ADR-03), for the user menu and the phone
  * menu. Switching is a plain navigation: the space is the one of the URL.
  */
-export function otherSpaces(user: User | null | undefined, current: UserRole): SpaceSwitch[] {
+export function otherSpaces(user: User | null | undefined, current: UserRole, t: ShellTranslate): SpaceSwitch[] {
   if (!user) return [];
   return (user.spaces ?? [user.role])
     .filter((space) => space !== current)
-    .map((space) => ({ space, label: SPACE_SWITCH_LABEL[space], href: spaceHomePath(user, space) }));
+    .map((space) => ({ space, label: t(`nav.switchTo.${space}`), href: spaceHomePath(user, space) }));
 }
 
 /** Business name shown by the shell; never a made-up person. */

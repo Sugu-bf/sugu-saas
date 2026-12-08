@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Archive, ArchiveRestore, EyeOff, Globe, PencilLine, type LucideIcon } from "lucide-react";
 import { ConfirmDialog } from "@/design-system";
 import type { ProductListItem, PublicationAction } from "../contract";
-import { describeFailure } from "../errors";
+import { useDescribeCatalogFailure } from "../errors";
 import { useChangeProductStatus } from "../hooks";
+import type { CatalogT } from "../i18n";
 
 // ============================================================
 // What the seller decides alone about publication (ProductStatus::
@@ -27,73 +29,37 @@ interface Wording {
   tone: "default" | "danger";
 }
 
-export function publicationWording(product: Pick<Product, "name" | "status">, action: PublicationAction): Wording {
-  const name = `« ${product.name} »`;
-  switch (action) {
-    case "unpublished":
-      return {
-        label: "Mettre hors ligne",
-        icon: EyeOff,
-        title: `Mettre ${name} hors ligne ?`,
-        description: "Les acheteurs ne le voient plus. Vous le remettez en ligne quand vous voulez, sans nouvelle validation.",
-        confirmLabel: "Mettre hors ligne",
-        done: `${name} est hors ligne.`,
-        tone: "default",
-      };
-    case "published":
-      return {
-        label: "Remettre en ligne",
-        icon: Globe,
-        title: `Remettre ${name} en ligne ?`,
-        description: "Il redevient visible par les acheteurs, tel que l'équipe Feredia l'a approuvé.",
-        confirmLabel: "Remettre en ligne",
-        done: `${name} est de nouveau en ligne.`,
-        tone: "default",
-      };
-    case "archived":
-      return {
-        label: "Archiver",
-        icon: Archive,
-        title: `Archiver ${name} ?`,
-        description: "Il n'est plus proposé aux acheteurs. Vous pourrez le restaurer en brouillon.",
-        confirmLabel: "Archiver",
-        done: `${name} est archivé.`,
-        tone: "default",
-      };
-    case "draft":
-      if (product.status === "archived") {
-        return {
-          label: "Restaurer en brouillon",
-          icon: ArchiveRestore,
-          title: `Restaurer ${name} en brouillon ?`,
-          description: "Il revient dans vos brouillons. Soumettez-le à validation pour le remettre en vente.",
-          confirmLabel: "Restaurer en brouillon",
-          done: `${name} est restauré en brouillon.`,
-          tone: "default",
-        };
-      }
-      if (product.status === "submitted") {
-        return {
-          label: "Retirer de la validation",
-          icon: PencilLine,
-          title: `Retirer ${name} de la validation ?`,
-          description: "Il repasse en brouillon : l'équipe Feredia ne l'examine plus. Soumettez-le à nouveau une fois prêt.",
-          confirmLabel: "Retirer de la validation",
-          done: `${name} est repassé en brouillon.`,
-          tone: "default",
-        };
-      }
-      return {
-        label: "Repasser en brouillon",
-        icon: PencilLine,
-        title: `Repasser ${name} en brouillon ?`,
-        description:
-          "Il n'est plus visible par les acheteurs. Pour le remettre en vente, il faudra le soumettre à nouveau à validation. Pour une simple pause, mettez-le plutôt hors ligne.",
-        confirmLabel: "Repasser en brouillon",
-        done: `${name} est repassé en brouillon.`,
-        tone: "default",
-      };
-  }
+type WordingKey = "unpublished" | "published" | "archived" | "restore" | "withdraw" | "backToDraft";
+
+const ICONS: Record<WordingKey, LucideIcon> = {
+  unpublished: EyeOff,
+  published: Globe,
+  archived: Archive,
+  restore: ArchiveRestore,
+  withdraw: PencilLine,
+  backToDraft: PencilLine,
+};
+
+/** Which wording an action takes: back to draft is said in the words of where the product is. */
+function wordingKey(status: string, action: PublicationAction): WordingKey {
+  if (action !== "draft") return action;
+  if (status === "archived") return "restore";
+  if (status === "submitted") return "withdraw";
+  return "backToDraft";
+}
+
+export function publicationWording(product: Pick<Product, "name" | "status">, action: PublicationAction, t: CatalogT): Wording {
+  const key = wordingKey(product.status, action);
+  const name = product.name;
+  return {
+    label: t(`publication.${key}.label`),
+    icon: ICONS[key],
+    title: t(`publication.${key}.title`, { name }),
+    description: t(`publication.${key}.description`),
+    confirmLabel: t(`publication.${key}.confirm`),
+    done: t(`publication.${key}.done`, { name }),
+    tone: "default",
+  };
 }
 
 /**
@@ -101,6 +67,8 @@ export function publicationWording(product: Pick<Product, "name" | "status">, ac
  * confirms the one chosen. Render `dialog` once in the screen.
  */
 export function usePublicationActions() {
+  const t = useTranslations("vendorCatalog");
+  const describeFailure = useDescribeCatalogFailure();
   const change = useChangeProductStatus();
   const [pending, setPending] = useState<{ product: Product; action: PublicationAction } | null>(null);
   // Kept while the dialog closes, so its text does not empty itself.
@@ -113,7 +81,7 @@ export function usePublicationActions() {
 
   function entries(product: Product) {
     return product.publicationActions.map((action) => {
-      const wording = publicationWording(product, action);
+      const wording = publicationWording(product, action, t);
       return { action, label: wording.label, icon: wording.icon, onSelect: () => ask(product, action) };
     });
   }
@@ -123,7 +91,7 @@ export function usePublicationActions() {
     const { product, action } = pending;
     try {
       await change.mutateAsync({ id: product.id, status: action });
-      toast.success(publicationWording(product, action).done);
+      toast.success(publicationWording(product, action, t).done);
     } catch (error) {
       // The server says why (a suspended product, a status that moved meanwhile).
       toast.error(describeFailure(error).message);
@@ -131,7 +99,7 @@ export function usePublicationActions() {
     }
   }
 
-  const wording = shown ? publicationWording(shown.product, shown.action) : null;
+  const wording = shown ? publicationWording(shown.product, shown.action, t) : null;
   const dialog = (
     <ConfirmDialog
       open={pending !== null}

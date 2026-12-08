@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { ApiError } from "@/lib/http/api-error";
 import { API_PROXY_PREFIX, api, apiFetch } from "@/lib/http/client";
+import { formatNumber } from "@/i18n/format";
+import type { DriverT } from "../i18n";
 
 // ============================================================
 // The file of a courier — `GET courier/settings` (its `kyc` block)
@@ -18,13 +20,10 @@ export type VerificationState = (typeof VERIFICATION_STATES)[number];
 export const DOCUMENT_TYPES = ["id_card", "driver_license", "vehicle_registration", "insurance"] as const;
 export type DocumentType = (typeof DOCUMENT_TYPES)[number];
 
-/** What a courier sends, in the words of the form. */
-export const DOCUMENT_LABEL: Record<DocumentType, { title: string; hint: string }> = {
-  id_card: { title: "Pièce d'identité", hint: "Carte nationale ou passeport" },
-  driver_license: { title: "Permis de conduire", hint: "En cours de validité" },
-  vehicle_registration: { title: "Carte grise", hint: "Du véhicule utilisé pour livrer" },
-  insurance: { title: "Attestation d'assurance", hint: "Du véhicule utilisé pour livrer" },
-};
+/** What a courier sends, in the words of the form (`kyc.documents.<type>` of the catalogue). */
+export function documentLabel(type: DocumentType, t: DriverT): { title: string; hint: string } {
+  return { title: t(`kyc.documents.${type}.title`), hint: t(`kyc.documents.${type}.hint`) };
+}
 
 export type DocumentStatus = "not_uploaded" | "pending" | "verified" | "rejected";
 
@@ -169,11 +168,11 @@ export const ACCEPTED_FILES = ".jpg,.jpeg,.png,.pdf";
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "application/pdf"];
 
-export function fileRefusal(file: File): string | null {
+export function fileRefusal(file: File, t: DriverT): string | null {
   const named = /\.(jpe?g|png|pdf)$/i.test(file.name);
-  if (!named || (file.type !== "" && !ACCEPTED_TYPES.includes(file.type))) return "Le fichier doit être une image (JPG, PNG) ou un PDF.";
-  if (file.size > MAX_FILE_BYTES) return "Le fichier ne doit pas dépasser 5 Mo.";
-  if (file.size === 0) return "Ce fichier est vide.";
+  if (!named || (file.type !== "" && !ACCEPTED_TYPES.includes(file.type))) return t("kyc.file.wrongType");
+  if (file.size > MAX_FILE_BYTES) return t("kyc.file.tooLarge");
+  if (file.size === 0) return t("kyc.file.empty");
   return null;
 }
 
@@ -201,33 +200,33 @@ export async function uploadDocument(type: DocumentType, file: File): Promise<vo
 
 // ── Reading the file ────────────────────────────────────────
 
-/** "2,1 Mo", "640 Ko". */
-export function formatFileSize(bytes: number): string {
-  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} Mo`;
-  return `${Math.max(1, Math.round(bytes / 1024)).toLocaleString("fr-FR")} Ko`;
+/** "2,1 Mo", "640 Ko" — "2.1 MB", "640 KB". */
+export function formatFileSize(bytes: number, locale: string, t: DriverT): string {
+  if (bytes >= 1024 * 1024) return t("kyc.file.megabytes", { size: formatNumber(bytes / (1024 * 1024), { locale }, { maximumFractionDigits: 1 }) });
+  return t("kyc.file.kilobytes", { size: formatNumber(Math.max(1, Math.round(bytes / 1024)), { locale }) });
 }
 
 /** What the courier is told about where their file stands, and what to do. */
-export function verificationMessage(verification: Verification): { tone: "success" | "warning" | "danger" | "info" | "neutral"; title: string; body: string } {
-  const agency = verification.agencyName ?? "votre agence";
+export function verificationMessage(verification: Verification, t: DriverT): { tone: "success" | "warning" | "danger" | "info" | "neutral"; title: string; body: string } {
+  const agency = verification.agencyName ?? t("kyc.verification.yourAgency");
   switch (verification.state) {
     case "approved":
-      return { tone: "success", title: "Votre dossier est validé", body: "Vous pouvez recevoir et effectuer des livraisons." };
+      return { tone: "success", title: t("kyc.verification.approved.title"), body: t("kyc.verification.approved.body") };
     case "incomplete":
-      return { tone: "warning", title: "Dossier incomplet", body: "Transmettez les pièces demandées : votre agence ne peut pas vérifier votre dossier sans elles." };
+      return { tone: "warning", title: t("kyc.verification.incomplete.title"), body: t("kyc.verification.incomplete.body") };
     case "pending":
-      return { tone: "info", title: "Dossier en cours de vérification", body: `Vos pièces sont transmises. Vous pourrez livrer dès que ${agency} les aura validées.` };
+      return { tone: "info", title: t("kyc.verification.pending.title"), body: t("kyc.verification.pending.body", { agency }) };
     case "rejected":
       return {
         tone: "danger",
-        title: "Dossier refusé",
-        body: verification.rejection?.reason ? `Motif donné par ${agency} : ${verification.rejection.reason}` : `${agency} a refusé votre dossier. Transmettez de nouveau vos pièces, ou contactez-la.`,
+        title: t("kyc.verification.rejected.title"),
+        body: verification.rejection?.reason ? t("kyc.verification.rejected.withReason", { agency, reason: verification.rejection.reason }) : t("kyc.verification.rejected.body", { agency }),
       };
     case "paused":
-      return { tone: "neutral", title: "Compte en pause", body: `${agency} a mis votre compte en pause : aucune mission ne vous est proposée pour le moment.` };
+      return { tone: "neutral", title: t("kyc.verification.paused.title"), body: t("kyc.verification.paused.body", { agency }) };
     case "suspended":
-      return { tone: "danger", title: "Compte suspendu", body: `${agency} a suspendu votre compte. Contactez-la pour en savoir plus.` };
+      return { tone: "danger", title: t("kyc.verification.suspended.title"), body: t("kyc.verification.suspended.body", { agency }) };
     default:
-      return { tone: "neutral", title: "État du dossier inconnu", body: "Actualisez la page. Si le message reste, contactez votre agence." };
+      return { tone: "neutral", title: t("kyc.verification.unknown.title"), body: t("kyc.verification.unknown.body") };
   }
 }

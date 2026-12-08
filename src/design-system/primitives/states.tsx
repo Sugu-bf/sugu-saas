@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { AlertTriangle, Inbox, RefreshCw, type LucideIcon } from "lucide-react";
 import { cn } from "../cn";
 import { Button } from "./button";
+import { useTranslations } from "next-intl";
 
 interface StateShellProps {
   icon: LucideIcon;
@@ -59,24 +60,25 @@ export interface ErrorStateProps {
 
 /** A failed load. Never rendered as an empty list. */
 export function ErrorState({
-  title = "Impossible de charger les données",
-  description = "Vérifiez votre connexion, puis réessayez.",
+  title,
+  description,
   onRetry,
   retrying = false,
   className,
 }: ErrorStateProps) {
+  const t = useTranslations("shell.ds.errorState");
   return (
     <StateShell
       role="alert"
       icon={AlertTriangle}
       iconClassName="text-danger-icon"
-      title={title}
-      description={description}
+      title={title ?? t("title")}
+      description={description ?? t("description")}
       className={className}
       action={
         onRetry && (
           <Button icon={RefreshCw} onClick={onRetry} loading={retrying}>
-            Réessayer
+            {t("retry")}
           </Button>
         )
       }

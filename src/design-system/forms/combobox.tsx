@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent } from "react";
 import { Check, Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "../cn";
 import { Input } from "./input";
 
@@ -59,6 +60,7 @@ export function searchOptions(options: ComboboxOption[], query: string): Combobo
  * Inside a `FormField`, it takes its id, description and error from it.
  */
 export function Combobox({ options, selected, onToggle, listLabel, limit = 50, placeholder, disabled, className, onKeyDown, onFocus, ...props }: ComboboxProps) {
+  const t = useTranslations("shell.ds.combobox");
   const listId = useId();
   const root = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -203,18 +205,18 @@ export function Combobox({ options, selected, onToggle, listLabel, limit = 50, p
             })}
           </ul>
           {shown.length === 0 && (
-            <p className="px-3 py-3 text-body text-foreground-muted">{query.trim() ? `Aucun résultat pour « ${query.trim()} ».` : "Aucun choix disponible."}</p>
+            <p className="px-3 py-3 text-body text-foreground-muted">{query.trim() ? t("noResultFor", { query: query.trim() }) : t("noChoice")}</p>
           )}
           {hidden > 0 && (
             <p className="border-t border-border px-3 py-1.5 text-meta text-foreground-muted">
-              {hidden} autre{hidden > 1 ? "s" : ""} : précisez la recherche.
+              {t("moreHidden", { count: hidden })}
             </p>
           )}
         </div>
       )}
 
       <p role="status" className="sr-only">
-        {open ? (matches.length === 0 ? "Aucun résultat" : `${matches.length} résultat${matches.length > 1 ? "s" : ""}`) : ""}
+        {open ? (matches.length === 0 ? t("noResult") : t("results", { count: matches.length })) : ""}
       </p>
     </div>
   );

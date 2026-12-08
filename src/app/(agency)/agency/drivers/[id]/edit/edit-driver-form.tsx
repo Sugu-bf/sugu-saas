@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Bike, Check, User } from "lucide-react";
 import { Button, ErrorState, FormActions, FormErrorSummary, PageHeader, Skeleton } from "@/design-system";
@@ -11,8 +12,8 @@ import { AgencyPage } from "@/features/agency/components/page";
 import { Panel } from "@/features/agency/components/panel";
 import type { Courier } from "@/features/agency/couriers/contract";
 import {
-  COURIER_FIELDS,
   COURIER_SERVER_FIELD,
+  courierFields,
   courierFormOf,
   updateRequestOf,
   validateCourierForm,
@@ -33,15 +34,17 @@ type Errors = Partial<Record<CourierField, string>>;
  */
 export function EditDriverForm({ id }: { id: string }) {
   const query = useCourier(id);
+  const t = useTranslations("agency.courierForm.edit");
+  const locale = useLocale();
 
   if (query.isError) {
-    const failure = describeAgencyFailure(query.error);
+    const failure = describeAgencyFailure(query.error, locale);
     return (
       <AgencyPage className="max-w-3xl">
-        <PageHeader title="Modifier le livreur" back={{ label: "Retour aux livreurs", href: LIST }} />
+        <PageHeader title={t("title")} back={{ label: t("backToList"), href: LIST }} />
         <div className="rounded-panel border border-border bg-surface">
           <ErrorState
-            title={failure.kind === "not_found" ? "Ce livreur est introuvable" : "La fiche du livreur n'a pas pu être chargée"}
+            title={failure.kind === "not_found" ? t("notFound") : t("loadFailed")}
             description={failure.message}
             onRetry={failure.kind === "not_found" ? undefined : () => query.refetch()}
             retrying={query.isFetching}
@@ -55,7 +58,7 @@ export function EditDriverForm({ id }: { id: string }) {
     return (
       <AgencyPage className="max-w-3xl" aria-busy>
         <p role="status" className="sr-only">
-          Chargement de la fiche du livreur…
+          {t("loading")}
         </p>
         <Skeleton className="h-5 w-40" />
         <Skeleton className="h-9 w-72" />
@@ -72,6 +75,8 @@ export function EditDriverForm({ id }: { id: string }) {
 function EditDriverFields({ courier }: { courier: Courier }) {
   const router = useRouter();
   const action = useCourierAction();
+  const t = useTranslations("agency.courierForm.edit");
+  const locale = useLocale();
   const [form, setForm] = useState<CourierForm>(() => courierFormOf(courier));
   const [errors, setErrors] = useState<Errors>({});
   const top = useRef<HTMLDivElement>(null);
@@ -93,17 +98,17 @@ function EditDriverFields({ courier }: { courier: Courier }) {
   }
 
   async function saving() {
-    const found = validateCourierForm(form, "edit");
+    const found = validateCourierForm(form, "edit", undefined, undefined, locale);
     if (Object.keys(found).length > 0) {
       showErrors(found);
       return;
     }
     try {
       await action.mutateAsync({ type: "update", id: courier.id, request: updateRequestOf(form) });
-      toast.success("Fiche du livreur enregistrée.");
+      toast.success(t("saved"));
       router.push(page);
     } catch (error) {
-      const failure = describeAgencyFailure(error);
+      const failure = describeAgencyFailure(error, locale);
       const fromServer: Errors = {};
       for (const [name, message] of Object.entries(failure.fields)) {
         const local = COURIER_SERVER_FIELD[name];
@@ -124,28 +129,28 @@ function EditDriverFields({ courier }: { courier: Courier }) {
     <AgencyPage className="max-w-3xl">
       <div ref={top} className="scroll-mt-4" />
       <PageHeader
-        title={`Modifier ${courier.name}`}
-        description="Sa fiche : identité, coordonnées, véhicule. La pause, la suspension, ses pièces et son taux se gèrent depuis sa page."
-        back={{ label: "Retour à la fiche", href: page }}
+        title={t("titleOf", { name: courier.name })}
+        description={t("description")}
+        back={{ label: t("backToProfile"), href: page }}
       />
 
-      <FormErrorSummary errors={errors as Record<string, string>} fields={COURIER_FIELDS} />
+      <FormErrorSummary errors={errors as Record<string, string>} fields={courierFields(locale)} />
 
       <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-        <Panel title="Identité et coordonnées" icon={User} tone="info">
+        <Panel title={t("identityPanel")} icon={User} tone="info">
           <CourierIdentityFields form={form} set={set} errors={errors} mode="edit" />
         </Panel>
 
-        <Panel title="Véhicule" icon={Bike}>
+        <Panel title={t("vehiclePanel")} icon={Bike}>
           <CourierVehicleFields form={form} set={set} errors={errors} mode="edit" />
         </Panel>
 
         <FormActions sticky>
           <Button asChild disabled={action.isPending}>
-            <Link href={page}>Annuler</Link>
+            <Link href={page}>{t("cancel")}</Link>
           </Button>
           <Button type="submit" variant="primary" icon={Check} loading={action.isPending}>
-            Enregistrer
+            {t("save")}
           </Button>
         </FormActions>
       </form>

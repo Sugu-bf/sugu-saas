@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { LanguageSwitcher } from "@/features/i18n/language-switcher";
 import Link from "next/link";
 import Image from "next/image";
@@ -22,7 +23,30 @@ import {
   Briefcase,
 } from "lucide-react";
 
+const FLOW_STEPS = [
+  { id: "received", badge: "01", bar: "25%" },
+  { id: "prepared", badge: "02", bar: "50%" },
+  { id: "onTheWay", badge: "03", bar: "76%" },
+  { id: "paid", badge: "04", bar: "100%" },
+] as const;
+
+const NAV_LINKS = [
+  { href: "/vendeurs", label: "sellers" },
+  { href: "/agences-de-livraison", label: "agencies" },
+  { href: "/coursiers", label: "couriers" },
+  { href: "/fonctionnalites", label: "features" },
+  { href: "/tarifs", label: "pricing" },
+  { href: "/faq", label: "faq" },
+] as const;
+
+const MARQUEE = ["received", "stock", "courier", "reassured", "payment", "revenue"] as const;
+
+const QUESTIONS = ["buyers", "sellersFees", "sellersRefusal", "agencies", "couriers"] as const;
+
+const SELLER_COUNTRIES = ["BF", "CI", "SN", "ML", "TG", "BJ", "NE", "GW"] as const;
+
 export function LandingPageV3() {
+  const t = useTranslations("marketing");
   const [activeTab, setActiveTab] = useState<"orders" | "delivery" | "money" | "signal">("orders");
   const [currentFlow, setCurrentFlow] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -82,44 +106,16 @@ export function LandingPageV3() {
   };
 
   // Flow items data
-  const flowData = [
-    {
-      title: "Commande reçue",
-      badge: "01",
-      action: "Confirmer la commande",
-      copy: "Le vendeur voit le produit, le client et la ville. Rien ne commence dans le flou.",
-      signal: "client identifié",
-      result: "La vente existe déjà dans le système.",
-      bar: "25%",
-    },
-    {
-      title: "Commande préparée",
-      badge: "02",
-      action: "Préparer le colis",
-      copy: "Le stock est confirmé. L'équipe sait quoi faire avant la livraison.",
-      signal: "stock confirmé",
-      result: "Le vendeur ne cherche plus l'information.",
-      bar: "50%",
-    },
-    {
-      title: "Commande en route",
-      badge: "03",
-      action: "Suivre le livreur",
-      copy: "La livraison avance avec un statut clair. Le client n'est plus laissé dans le silence.",
-      signal: "livreur actif",
-      result: "La confiance avance avec le colis.",
-      bar: "76%",
-    },
-    {
-      title: "Commande payée",
-      badge: "04",
-      action: "Voir le revenu",
-      copy: "Paiement, commission et historique restent visibles dans le même fil.",
-      signal: "revenu suivi",
-      result: "La vente se termine sans brouillard.",
-      bar: "100%",
-    },
-  ];
+  const flowData = FLOW_STEPS.map((step) => ({
+    id: step.id,
+    badge: step.badge,
+    bar: step.bar,
+    title: t(`landing.flow.steps.${step.id}.title`),
+    action: t(`landing.flow.steps.${step.id}.action`),
+    copy: t(`landing.flow.steps.${step.id}.copy`),
+    signal: t(`landing.flow.steps.${step.id}.signal`),
+    result: t(`landing.flow.steps.${step.id}.result`),
+  }));
 
   // Helper to draw animated lines in canvases
   const drawLines = (canvas: HTMLCanvasElement | null, palette = ["#F15412", "#C9F2E2"]) => {
@@ -175,7 +171,7 @@ export function LandingPageV3() {
 
   const handleGetLocation = () => {
     if ("geolocation" in navigator) {
-      setSellerData((prev) => ({ ...prev, useLocation: true, city: "Recherche en cours..." }));
+      setSellerData((prev) => ({ ...prev, useLocation: true, city: t("landing.modal.gpsSearching") }));
       navigator.geolocation.getCurrentPosition(
         async (position) => {
           const { latitude, longitude } = position.coords;
@@ -189,15 +185,15 @@ export function LandingPageV3() {
             setSellerData((prev) => ({
               ...prev,
               ...(detectedCountry && COUNTRY_CODES[detectedCountry] ? { country: detectedCountry } : {}),
-              city: data.address?.city || data.address?.town || data.address?.village || data.address?.county || data.address?.state || "Inconnue",
+              city: data.address?.city || data.address?.town || data.address?.village || data.address?.county || data.address?.state || t("landing.modal.gpsUnknown"),
               neighborhood: data.address?.suburb || data.address?.neighbourhood || data.address?.quarter || data.address?.city_district || "",
             }));
           } catch {
-            setSellerData((prev) => ({ ...prev, city: "Erreur GPS", neighborhood: "" }));
+            setSellerData((prev) => ({ ...prev, city: t("landing.modal.gpsError"), neighborhood: "" }));
           }
         },
         () => {
-          setSellerData((prev) => ({ ...prev, city: "GPS Refusé", useLocation: false }));
+          setSellerData((prev) => ({ ...prev, city: t("landing.modal.gpsDenied"), useLocation: false }));
         }
       );
     }
@@ -218,12 +214,12 @@ export function LandingPageV3() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.message || "Une erreur est survenue.");
+        throw new Error(data.message || t("landing.modal.genericError"));
       }
 
       setIsSellerSubmitted(true);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Une erreur est survenue.";
+      const msg = err instanceof Error ? err.message : t("landing.modal.genericError");
       setSellerError(msg);
     } finally {
       setIsSellerLoading(false);
@@ -759,19 +755,18 @@ export function LandingPageV3() {
 
       {/* Header */}
       <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-night/72 backdrop-blur-xl">
-        <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8" aria-label="Navigation principale">
-          <a href="#top" className="flex items-baseline gap-0.5" aria-label="Feredia Partenaires">
+        <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8" aria-label={t("nav.mainAria")}>
+          <a href="#top" className="flex items-baseline gap-0.5" aria-label={t("nav.brandAria")}>
             <span className="text-2xl font-black tracking-[-0.04em]">Feredia</span>
-            <span className="text-xs font-black text-clay">Partenaires</span>
+            <span className="text-xs font-black text-clay">{t("nav.brandSuffix")}</span>
           </a>
 
           <div className="hidden items-center gap-7 text-sm font-bold text-white/72 lg:flex">
-            <Link className="hover:text-white" href="/vendeurs">Vendeurs</Link>
-            <Link className="hover:text-white" href="/agences-de-livraison">Agences</Link>
-            <Link className="hover:text-white" href="/coursiers">Coursiers</Link>
-            <Link className="hover:text-white" href="/fonctionnalites">Fonctionnalités</Link>
-            <Link className="hover:text-white" href="/tarifs">Tarifs</Link>
-            <Link className="hover:text-white" href="/faq">FAQ</Link>
+            {NAV_LINKS.map((link) => (
+              <Link key={link.href} className="hover:text-white" href={link.href}>
+                {t(`nav.${link.label}`)}
+              </Link>
+            ))}
           </div>
 
           <div className="hidden items-center gap-3 lg:flex">
@@ -783,13 +778,13 @@ export function LandingPageV3() {
                   className="text-sm font-bold text-white/72 hover:text-white bg-transparent border-none cursor-pointer outline-none"
                   disabled={logoutMutation.isPending}
                 >
-                  {logoutMutation.isPending ? "Déconnexion..." : "Déconnexion"}
+                  {logoutMutation.isPending ? t("nav.loggingOut") : t("nav.logout")}
                 </button>
                 <Link
                   href={dashboardUrl}
                   className="rounded-full bg-white px-5 py-2.5 text-sm font-black text-night transition hover:bg-mint no-underline"
                 >
-                  Mon Espace
+                  {t("nav.mySpace")}
                 </Link>
               </>
             ) : (
@@ -798,13 +793,13 @@ export function LandingPageV3() {
                   href="/login"
                   className="text-sm font-bold text-white/72 hover:text-white bg-transparent border-none cursor-pointer outline-none no-underline"
                 >
-                  Connexion
+                  {t("nav.login")}
                 </Link>
                 <button
                   onClick={() => setIsSellerModalOpen(true)}
                   className="rounded-full bg-white px-5 py-2.5 text-sm font-black text-night transition hover:bg-mint cursor-pointer"
                 >
-                  Ouvrir Feredia Partenaires
+                  {t("nav.openPortal")}
                 </button>
               </>
             )}
@@ -814,7 +809,7 @@ export function LandingPageV3() {
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="grid h-10 w-10 place-items-center rounded-full border border-white/15 lg:hidden"
             type="button"
-            aria-label="Ouvrir le menu"
+            aria-label={t("nav.openMenu")}
             aria-controls="mobileNav"
             aria-expanded={mobileMenuOpen}
           >
@@ -825,12 +820,16 @@ export function LandingPageV3() {
         {/* Mobile Navigation */}
         <div id="mobileNav" className={`${mobileMenuOpen ? "block" : "hidden"} border-t border-white/10 bg-night px-4 py-4 lg:hidden`}>
           <div className="grid gap-2 text-base font-bold">
-            <Link className="rounded-xl px-4 py-3 hover:bg-white/10" href="/vendeurs" onClick={() => setMobileMenuOpen(false)}>Vendeurs</Link>
-            <Link className="rounded-xl px-4 py-3 hover:bg-white/10" href="/agences-de-livraison" onClick={() => setMobileMenuOpen(false)}>Agences</Link>
-            <Link className="rounded-xl px-4 py-3 hover:bg-white/10" href="/coursiers" onClick={() => setMobileMenuOpen(false)}>Coursiers</Link>
-            <Link className="rounded-xl px-4 py-3 hover:bg-white/10" href="/fonctionnalites" onClick={() => setMobileMenuOpen(false)}>Fonctionnalités</Link>
-            <Link className="rounded-xl px-4 py-3 hover:bg-white/10" href="/tarifs" onClick={() => setMobileMenuOpen(false)}>Tarifs</Link>
-            <Link className="rounded-xl px-4 py-3 hover:bg-white/10" href="/faq" onClick={() => setMobileMenuOpen(false)}>FAQ</Link>
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                className="rounded-xl px-4 py-3 hover:bg-white/10"
+                href={link.href}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                {t(`nav.${link.label}`)}
+              </Link>
+            ))}
             {user ? (
               <>
                 <Link
@@ -838,7 +837,7 @@ export function LandingPageV3() {
                   className="rounded-xl px-4 py-3 hover:bg-white/10 text-white font-bold no-underline"
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  Mon Espace
+                  {t("nav.mySpace")}
                 </Link>
                 <button
                   onClick={() => {
@@ -848,7 +847,7 @@ export function LandingPageV3() {
                   className="w-full text-left rounded-xl px-4 py-3 hover:bg-white/10 text-white/72 hover:text-white bg-transparent border-none font-bold cursor-pointer"
                   disabled={logoutMutation.isPending}
                 >
-                  {logoutMutation.isPending ? "Déconnexion..." : "Déconnexion"}
+                  {logoutMutation.isPending ? t("nav.loggingOut") : t("nav.logout")}
                 </button>
               </>
             ) : (
@@ -858,7 +857,7 @@ export function LandingPageV3() {
                   className="rounded-xl px-4 py-3 hover:bg-white/10 text-white font-bold no-underline"
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  Connexion
+                  {t("nav.login")}
                 </Link>
                 <button
                   className="mt-2 rounded-full bg-white px-5 py-3 text-center font-black text-night cursor-pointer"
@@ -867,7 +866,7 @@ export function LandingPageV3() {
                     setIsSellerModalOpen(true);
                   }}
                 >
-                  Ouvrir Feredia Partenaires
+                  {t("nav.openPortal")}
                 </button>
               </>
             )}
@@ -883,13 +882,13 @@ export function LandingPageV3() {
           <div className="relative z-10 mx-auto grid w-full max-w-7xl gap-10 px-4 pb-10 sm:px-6 lg:grid-cols-[1.05fr_.95fr] lg:px-8 lg:pb-16">
             <div className="max-w-4xl">
               <p className="reveal mb-5 max-w-lg text-lg font-black text-orange-100 sm:text-2xl">
-                {"Le commerce africain n'attend personne."}
+                {t("landing.hero.kicker")}
               </p>
               <h1 className="reveal text-[clamp(3.2rem,8vw,8.8rem)] leading-[0.9] tracking-[-0.045em] font-black">
-                Chaque commande doit avancer.
+                {t("landing.hero.title")}
               </h1>
               <p className="reveal mt-6 max-w-2xl text-lg font-semibold leading-8 text-white/82 sm:text-2xl sm:leading-9">
-                Feredia Partenaires relie boutique, livraison, paiement et revenus. Un seul fil. Zéro flou.
+                {t("landing.hero.lead")}
               </p>
               
               <div className="reveal mt-8 flex flex-col gap-3 sm:flex-row">
@@ -898,7 +897,7 @@ export function LandingPageV3() {
                     href={dashboardUrl}
                     className="group inline-flex items-center justify-center rounded-full bg-clay px-7 py-4 text-base font-black text-white shadow-glow transition hover:bg-ember no-underline"
                   >
-                    Mon Espace
+                    {t("nav.mySpace")}
                     <span className="ml-3 transition group-hover:translate-x-1">→</span>
                   </Link>
                 ) : (
@@ -906,24 +905,28 @@ export function LandingPageV3() {
                     onClick={() => setIsSellerModalOpen(true)}
                     className="group inline-flex items-center justify-center rounded-full bg-clay px-7 py-4 text-base font-black text-white shadow-glow transition hover:bg-ember cursor-pointer border-none"
                   >
-                    Ouvrir ma boutique
+                    {t("landing.hero.openStore")}
                     <span className="ml-3 transition group-hover:translate-x-1">→</span>
                   </button>
                 )}
                 <a className="inline-flex items-center justify-center rounded-full border border-white/28 bg-white/8 px-7 py-4 text-base font-black text-white backdrop-blur transition hover:bg-white/15" href="#flow">
-                  Voir le fil
+                  {t("landing.hero.seeFlow")}
                 </a>
               </div>
 
               {/* Social Proof Avatars Row */}
               <div className="reveal mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-start">
                 <div className="flex -space-x-3">
-                  <Image src="https://cdn.sugu.pro/p/sugupro/avatars/avatar-fatoumata.jpg" width={40} height={40} className="h-10 w-10 rounded-full border-2 border-[#07111F] object-cover shadow-sm" alt="Avatar Fatoumata" />
-                  <Image src="https://cdn.sugu.pro/p/sugupro/avatars/avatar-mamadou.jpg" width={40} height={40} className="h-10 w-10 rounded-full border-2 border-[#07111F] object-cover shadow-sm" alt="Avatar Mamadou" />
-                  <Image src="https://cdn.sugu.pro/p/sugupro/avatars/avatar-seydou.jpg" width={40} height={40} className="h-10 w-10 rounded-full border-2 border-[#07111F] object-cover shadow-sm" alt="Avatar Seydou" />
+                  <Image src="https://cdn.sugu.pro/p/sugupro/avatars/avatar-fatoumata.jpg" width={40} height={40} className="h-10 w-10 rounded-full border-2 border-[#07111F] object-cover shadow-sm" alt={t("landing.hero.avatarAlt", { name: "Fatoumata" })} />
+                  <Image src="https://cdn.sugu.pro/p/sugupro/avatars/avatar-mamadou.jpg" width={40} height={40} className="h-10 w-10 rounded-full border-2 border-[#07111F] object-cover shadow-sm" alt={t("landing.hero.avatarAlt", { name: "Mamadou" })} />
+                  <Image src="https://cdn.sugu.pro/p/sugupro/avatars/avatar-seydou.jpg" width={40} height={40} className="h-10 w-10 rounded-full border-2 border-[#07111F] object-cover shadow-sm" alt={t("landing.hero.avatarAlt", { name: "Seydou" })} />
                   <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#07111F] bg-clay text-xs font-bold text-white shadow-sm">+</span>
                 </div>
-                <p className="text-sm font-semibold text-white/72">Pensé pour les <span className="font-black text-white">vendeurs et équipes de livraison</span> en {"Afrique de l'Ouest"}</p>
+                <p className="text-sm font-semibold text-white/72">
+                  {t.rich("landing.hero.audience", {
+                    strong: (chunks) => <span className="font-black text-white">{chunks}</span>,
+                  })}
+                </p>
               </div>
             </div>
 
@@ -932,23 +935,23 @@ export function LandingPageV3() {
                 <div className="grid gap-3">
                   <div className="rounded-2xl bg-white p-4 text-ink">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-black uppercase text-slate-400">Commande</span>
-                      <span className="rounded-full bg-mint px-3 py-1 text-xs font-black text-palm">en route</span>
+                      <span className="text-xs font-black uppercase text-slate-400">{t("landing.hero.cardOrder")}</span>
+                      <span className="rounded-full bg-mint px-3 py-1 text-xs font-black text-palm">{t("landing.hero.cardOnTheWay")}</span>
                     </div>
-                    <p className="mt-2 text-xl font-black text-slate-900">Sandales cuir naturel</p>
+                    <p className="mt-2 text-xl font-black text-slate-900">{t("landing.hero.cardProduct")}</p>
                   </div>
                   <div className="grid grid-cols-3 gap-3 text-center">
                     <div className="rounded-2xl bg-white/10 p-4">
                       <p className="text-2xl font-black">01</p>
-                      <p className="mt-1 text-xs font-bold text-white/62">reçue</p>
+                      <p className="mt-1 text-xs font-bold text-white/62">{t("landing.hero.cardReceived")}</p>
                     </div>
                     <div className="pulse rounded-2xl bg-clay p-4">
                       <p className="text-2xl font-black">02</p>
-                      <p className="mt-1 text-xs font-bold text-white/80">livrée</p>
+                      <p className="mt-1 text-xs font-bold text-white/80">{t("landing.hero.cardDelivered")}</p>
                     </div>
                     <div className="rounded-2xl bg-white/10 p-4">
                       <p className="text-2xl font-black">03</p>
-                      <p className="mt-1 text-xs font-bold text-white/62">payée</p>
+                      <p className="mt-1 text-xs font-bold text-white/62">{t("landing.hero.cardPaid")}</p>
                     </div>
                   </div>
                 </div>
@@ -960,8 +963,9 @@ export function LandingPageV3() {
         {/* Marquee Section */}
         <section className="overflow-hidden border-y border-white/10 bg-night py-4">
           <div className="marquee flex min-w-max gap-10 whitespace-nowrap text-xl font-black text-white/22 sm:text-3xl">
-            <span>commande reçue</span><span>stock confirmed</span><span>livreur assigné</span><span>client rassuré</span><span>paiement visible</span><span>revenu suivi</span>
-            <span>commande reçue</span><span>stock confirmed</span><span>livreur assigné</span><span>client rassuré</span><span>paiement visible</span><span>revenu suivi</span>
+            {[0, 1].flatMap((round) =>
+              MARQUEE.map((item) => <span key={`${round}-${item}`}>{t(`landing.marquee.${item}`)}</span>),
+            )}
           </div>
         </section>
 
@@ -970,10 +974,10 @@ export function LandingPageV3() {
           <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[.78fr_1.22fr] lg:px-8 lg:py-24">
             <div className="lg:sticky lg:top-24 lg:self-start">
               <h2 className="reveal text-5xl font-black leading-[.94] tracking-[-0.045em] sm:text-6xl">
-                Du message au paiement.
+                {t("landing.flow.title")}
               </h2>
               <p className="reveal mt-5 max-w-md text-lg font-semibold leading-8 text-white/64">
-                {"Une commande ne traverse plus l'équipe comme une rumeur. Elle avance."}
+                {t("landing.flow.lead")}
               </p>
             </div>
 
@@ -987,9 +991,9 @@ export function LandingPageV3() {
                     type="button"
                   >
                     <span className="text-sm font-black text-clay">{item.badge}</span>
-                    <strong className="mt-2 block text-2xl">{idx === 0 ? "Reçue" : idx === 1 ? "Préparée" : idx === 2 ? "En route" : "Payée"}</strong>
+                    <strong className="mt-2 block text-2xl">{t(`landing.flow.steps.${item.id}.short`)}</strong>
                     <span className="mt-2 block text-sm font-semibold text-white/56">
-                      {idx === 0 ? "Produit, client, ville." : idx === 1 ? "Stock confirmé." : idx === 2 ? "Livreur assigné." : "Revenu suivi."}
+                      {t(`landing.flow.steps.${item.id}.hint`)}
                     </span>
                   </button>
                 ))}
@@ -1011,14 +1015,14 @@ export function LandingPageV3() {
 
                   <div className="mt-6 grid gap-3 sm:grid-cols-[1fr_.9fr]">
                     <div className="rounded-2xl border border-black/10 bg-white p-5">
-                      <p className="text-sm font-black text-slate-400">Action</p>
+                      <p className="text-sm font-black text-slate-400">{t("landing.flow.action")}</p>
                       <p className="mt-2 text-2xl font-black text-slate-900">{flowData[currentFlow].action}</p>
                       <p className="mt-4 min-h-[72px] text-base font-semibold leading-7 text-slate-600">
                         {flowData[currentFlow].copy}
                       </p>
                     </div>
                     <div className="rounded-2xl border border-black/10 bg-white p-5">
-                      <p className="text-sm font-black text-slate-400">Signal</p>
+                      <p className="text-sm font-black text-slate-400">{t("landing.flow.signal")}</p>
                       <div className="mt-4 h-3 rounded-full bg-slate-100">
                         <div
                           className="h-3 rounded-full bg-clay transition-all duration-500"
@@ -1032,7 +1036,7 @@ export function LandingPageV3() {
                   </div>
 
                   <div className="mt-3 rounded-2xl bg-ink p-5 text-white">
-                    <p className="text-sm font-bold text-white/48">Ce que ça change</p>
+                    <p className="text-sm font-bold text-white/48">{t("landing.flow.impact")}</p>
                     <p className="mt-2 text-2xl font-black">
                       {flowData[currentFlow].result}
                     </p>
@@ -1049,61 +1053,61 @@ export function LandingPageV3() {
             <div className="grid gap-10 lg:grid-cols-[.9fr_1.1fr]">
               <div>
                 <h2 className="reveal text-5xl font-black leading-[.94] tracking-[-0.045em] sm:text-6xl text-slate-900">
-                  {"Un cockpit. Pas une pile d'outils."}
+                  {t("landing.cockpit.title")}
                 </h2>
                 <p className="reveal mt-5 max-w-lg text-lg font-semibold leading-8 text-slate-600">
-                  Le vendeur garde la main. La livraison garde le rythme. Le client garde confiance.
+                  {t("landing.cockpit.lead")}
                 </p>
               </div>
 
               <div className="rounded-[2rem] bg-white p-3 shadow-deep">
                 <div className="rounded-[1.4rem] border border-black/10 p-3">
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="tablist" aria-label="Modules Feredia Partenaires">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="tablist" aria-label={t("landing.cockpit.tabsAria")}>
                     <button
                       className={`dash-tab ${activeTab === "orders" ? "is-active" : ""} rounded-xl px-4 py-3 text-sm font-black cursor-pointer text-[#101828] hover:bg-slate-100/80 transition-colors`}
                       onClick={() => setActiveTab("orders")}
                       type="button"
                     >
-                      Commandes
+                      {t("landing.cockpit.tabs.orders")}
                     </button>
                     <button
                       className={`dash-tab ${activeTab === "delivery" ? "is-active" : ""} rounded-xl px-4 py-3 text-sm font-black cursor-pointer text-[#101828] hover:bg-slate-100/80 transition-colors`}
                       onClick={() => setActiveTab("delivery")}
                       type="button"
                     >
-                      Livraison
+                      {t("landing.cockpit.tabs.delivery")}
                     </button>
                     <button
                       className={`dash-tab ${activeTab === "money" ? "is-active" : ""} rounded-xl px-4 py-3 text-sm font-black cursor-pointer text-[#101828] hover:bg-slate-100/80 transition-colors`}
                       onClick={() => setActiveTab("money")}
                       type="button"
                     >
-                      Argent
+                      {t("landing.cockpit.tabs.money")}
                     </button>
                     <button
                       className={`dash-tab ${activeTab === "signal" ? "is-active" : ""} rounded-xl px-4 py-3 text-sm font-black cursor-pointer text-[#101828] hover:bg-slate-100/80 transition-colors`}
                       onClick={() => setActiveTab("signal")}
                       type="button"
                     >
-                      Chiffres
+                      {t("landing.cockpit.tabs.signal")}
                     </button>
                   </div>
 
                   <div className="mt-3 min-h-[330px] rounded-2xl bg-[#F7F0E7] p-5">
                     {/* Orders Panel */}
                     <div className={`dash-panel gap-4 ${activeTab === "orders" ? "is-active" : ""}`}>
-                      <h3 className="text-4xl font-black tracking-[-0.04em] text-slate-900">Tout arrive ici.</h3>
+                      <h3 className="text-4xl font-black tracking-[-0.04em] text-slate-900">{t("landing.cockpit.ordersTitle")}</h3>
                       <div className="grid gap-3 sm:grid-cols-3">
                         <div className="rounded-2xl bg-white p-4">
-                          <p className="text-sm font-black text-slate-400">Nouvelles</p>
+                          <p className="text-sm font-black text-slate-400">{t("landing.cockpit.ordersNew")}</p>
                           <p className="mt-2 text-4xl font-black text-slate-900">18</p>
                         </div>
                         <div className="rounded-2xl bg-white p-4">
-                          <p className="text-sm font-black text-slate-400">À préparer</p>
+                          <p className="text-sm font-black text-slate-400">{t("landing.cockpit.ordersToPrepare")}</p>
                           <p className="mt-2 text-4xl font-black text-slate-900">07</p>
                         </div>
                         <div className="rounded-2xl bg-white p-4">
-                          <p className="text-sm font-black text-slate-400">En route</p>
+                          <p className="text-sm font-black text-slate-400">{t("landing.cockpit.ordersOnTheWay")}</p>
                           <p className="mt-2 text-4xl font-black text-slate-900">12</p>
                         </div>
                       </div>
@@ -1111,23 +1115,23 @@ export function LandingPageV3() {
 
                     {/* Delivery Panel */}
                     <div className={`dash-panel gap-4 ${activeTab === "delivery" ? "is-active" : ""}`}>
-                      <h3 className="text-4xl font-black tracking-[-0.04em] text-slate-900">Le trajet parle.</h3>
+                      <h3 className="text-4xl font-black tracking-[-0.04em] text-slate-900">{t("landing.cockpit.deliveryTitle")}</h3>
                       <div className="relative h-44 overflow-hidden rounded-2xl bg-night">
                         <canvas ref={routeCanvasRef} id="routeCanvas" className="absolute inset-0 h-full w-full pointer-events-none"></canvas>
-                        <div className="absolute bottom-4 left-4 rounded-full bg-white px-4 py-2 text-sm font-black text-slate-900">Bamako → client</div>
+                        <div className="absolute bottom-4 left-4 rounded-full bg-white px-4 py-2 text-sm font-black text-slate-900">{t("landing.cockpit.deliveryRoute")}</div>
                       </div>
                     </div>
 
                     {/* Money Panel */}
                     <div className={`dash-panel gap-4 ${activeTab === "money" ? "is-active" : ""}`}>
-                      <h3 className="text-4xl font-black tracking-[-0.04em] text-slate-900">{"L'argent sort du brouillard."}</h3>
+                      <h3 className="text-4xl font-black tracking-[-0.04em] text-slate-900">{t("landing.cockpit.moneyTitle")}</h3>
                       <div className="grid gap-3 sm:grid-cols-2">
                         <div className="rounded-2xl bg-white p-5">
-                          <p className="text-sm font-black text-slate-400">Payé</p>
+                          <p className="text-sm font-black text-slate-400">{t("landing.cockpit.moneyPaid")}</p>
                           <p className="mt-2 text-4xl font-black text-[#0E6B57]">+125k</p>
                         </div>
                         <div className="rounded-2xl bg-white p-5">
-                          <p className="text-sm font-black text-slate-400">Attente</p>
+                          <p className="text-sm font-black text-slate-400">{t("landing.cockpit.moneyPending")}</p>
                           <p className="mt-2 text-4xl font-black text-slate-900">03</p>
                         </div>
                       </div>
@@ -1135,7 +1139,7 @@ export function LandingPageV3() {
 
                     {/* Signal Panel */}
                     <div className={`dash-panel gap-4 ${activeTab === "signal" ? "is-active" : ""}`}>
-                      <h3 className="text-4xl font-black tracking-[-0.04em] text-slate-900">Le vendeur voit ce qui marche.</h3>
+                      <h3 className="text-4xl font-black tracking-[-0.04em] text-slate-900">{t("landing.cockpit.signalTitle")}</h3>
                       <div className="grid grid-cols-5 items-end gap-3 rounded-2xl bg-white p-5">
                         <span className="h-14 rounded-t-xl bg-[#F15412]/30"></span>
                         <span className="h-24 rounded-t-xl bg-[#F15412]/50"></span>
@@ -1157,45 +1161,45 @@ export function LandingPageV3() {
             <div className="grid gap-10 lg:grid-cols-[.95fr_1.05fr]">
               <div>
                 <h2 className="reveal text-5xl font-black leading-[.94] tracking-[-0.045em] sm:text-6xl text-slate-900">
-                  Conçu pour le terrain.
+                  {t("landing.terrain.title")}
                 </h2>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="rounded-[1.6rem] bg-[#F7F0E7] p-6">
-                  <p className="text-3xl font-black text-slate-900">Boutiques</p>
-                  <p className="mt-3 text-lg font-semibold leading-8 text-slate-600">Produits clairs. Commandes suivies.</p>
+                  <p className="text-3xl font-black text-slate-900">{t("landing.terrain.shopsTitle")}</p>
+                  <p className="mt-3 text-lg font-semibold leading-8 text-slate-600">{t("landing.terrain.shopsText")}</p>
                 </div>
                 <div className="rounded-[1.6rem] bg-ink p-6 text-white">
-                  <p className="text-3xl font-black">WhatsApp</p>
-                  <p className="mt-3 text-lg font-semibold leading-8 text-white/62">La vente sort du chat.</p>
+                  <p className="text-3xl font-black">{t("landing.terrain.whatsappTitle")}</p>
+                  <p className="mt-3 text-lg font-semibold leading-8 text-white/62">{t("landing.terrain.whatsappText")}</p>
                 </div>
                 <div className="rounded-[1.6rem] bg-clay p-6 text-white">
-                  <p className="text-3xl font-black">Livreurs</p>
-                  <p className="mt-3 text-lg font-semibold leading-8 text-white/74">Un statut. Une route. Une preuve.</p>
+                  <p className="text-3xl font-black">{t("landing.terrain.couriersTitle")}</p>
+                  <p className="mt-3 text-lg font-semibold leading-8 text-white/74">{t("landing.terrain.couriersText")}</p>
                 </div>
                 <div className="rounded-[1.6rem] bg-mint p-6">
-                  <p className="text-3xl font-black text-[#0E6B57]">Marques</p>
-                  <p className="mt-3 text-lg font-semibold leading-8 text-slate-700">Plus de ventes. Moins de chaos.</p>
+                  <p className="text-3xl font-black text-[#0E6B57]">{t("landing.terrain.brandsTitle")}</p>
+                  <p className="mt-3 text-lg font-semibold leading-8 text-slate-700">{t("landing.terrain.brandsText")}</p>
                 </div>
               </div>
             </div>
 
             <div className="mt-14 grid gap-4 md:grid-cols-4">
               <div className="rounded-[1.4rem] border border-black/10 p-6">
-                <p className="text-3xl font-black text-slate-900">Vendeurs</p>
-                <p className="mt-3 font-bold text-slate-500">catalogue et commandes</p>
+                <p className="text-3xl font-black text-slate-900">{t("landing.terrain.roleSellersTitle")}</p>
+                <p className="mt-3 font-bold text-slate-500">{t("landing.terrain.roleSellersText")}</p>
               </div>
               <div className="rounded-[1.4rem] border border-black/10 p-6">
-                <p className="text-3xl font-black text-slate-900">Agences</p>
-                <p className="mt-3 font-bold text-slate-500">équipe et livraisons</p>
+                <p className="text-3xl font-black text-slate-900">{t("landing.terrain.roleAgenciesTitle")}</p>
+                <p className="mt-3 font-bold text-slate-500">{t("landing.terrain.roleAgenciesText")}</p>
               </div>
               <div className="rounded-[1.4rem] border border-black/10 p-6">
-                <p className="text-3xl font-black text-slate-900">Coursiers</p>
-                <p className="mt-3 font-bold text-slate-500">missions et gains</p>
+                <p className="text-3xl font-black text-slate-900">{t("landing.terrain.roleCouriersTitle")}</p>
+                <p className="mt-3 font-bold text-slate-500">{t("landing.terrain.roleCouriersText")}</p>
               </div>
               <div className="rounded-[1.4rem] border border-black/10 p-6">
-                <p className="text-3xl font-black text-slate-900">Un seul fil</p>
-                <p className="mt-3 font-bold text-slate-500">de la commande au revenu</p>
+                <p className="text-3xl font-black text-slate-900">{t("landing.terrain.roleThreadTitle")}</p>
+                <p className="mt-3 font-bold text-slate-500">{t("landing.terrain.roleThreadText")}</p>
               </div>
             </div>
           </div>
@@ -1205,49 +1209,19 @@ export function LandingPageV3() {
         <section id="questions" className="bg-[#F7F0E7] text-ink">
           <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
             <h2 className="reveal max-w-3xl text-5xl font-black leading-[.94] tracking-[-0.045em] sm:text-6xl text-slate-900">
-              Les vraies questions, sans détour.
+              {t("landing.questions.title")}
             </h2>
             <div className="mt-10 divide-y divide-black/10 rounded-[1.5rem] bg-white shadow-deep">
-              <details className="group p-6" open>
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-xl font-black text-slate-900 outline-none">
-                  Acheteurs : Est-ce que je peux vérifier mon colis avant de payer le livreur ? <span className="text-clay group-open:rotate-45 transition-transform duration-200">+</span>
-                </summary>
-                <p className="mt-4 max-w-2xl text-lg font-semibold leading-8 text-slate-600">
-                  {"Oui, absolument. Avec Feredia, vous examinez votre produit devant le livreur pour vous assurer qu'il correspond à votre commande. Si tout est conforme, vous payez et donnez le code de validation reçu sur votre téléphone au livreur pour terminer la course."}
-                </p>
-              </details>
-              <details className="group p-6">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-xl font-black text-slate-900 outline-none">
-                  {"Vendeurs : Combien coûte l'utilisation de Feredia Partenaires et comment retirer mon argent ?"} <span className="text-clay group-open:rotate-45 transition-transform duration-200">+</span>
-                </summary>
-                <p className="mt-4 max-w-2xl text-lg font-semibold leading-8 text-slate-600">
-                  {"L'inscription et l'ouverture de votre boutique sont entièrement gratuites. Nous prenons seulement une commission fixe de 5 % sur les ventes réussies. Pour récupérer vos gains, vous pouvez faire une demande de retrait gratuite (0 % de frais) par Orange Money, Moov Money, Wave ou virement bancaire dès 5 000 FCFA. L'argent arrive directement sur votre téléphone."}
-                </p>
-              </details>
-              <details className="group p-6">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-xl font-black text-slate-900 outline-none">
-                  {"Vendeurs : Que se passe-t-il si un client refuse le colis ou ne répond pas aux appels ?"} <span className="text-clay group-open:rotate-45 transition-transform duration-200">+</span>
-                </summary>
-                <p className="mt-4 max-w-2xl text-lg font-semibold leading-8 text-slate-600">
-                  {"Si le client change d'avis ou est injoignable, le livreur ramène immédiatement votre colis à votre stock ou à l'agence partenaire. Vous ne perdez pas votre marchandise et vous pouvez suivre le retour du colis en temps réel directement sur votre application."}
-                </p>
-              </details>
-              <details className="group p-6">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-xl font-black text-slate-900 outline-none">
-                  {"Agences : Comment Feredia Partenaires nous aide à trouver plus de courses et à gérer nos livreurs ?"} <span className="text-clay group-open:rotate-45 transition-transform duration-200">+</span>
-                </summary>
-                <p className="mt-4 max-w-2xl text-lg font-semibold leading-8 text-slate-600">
-                  En connectant votre agence de livraison à la plateforme, les boutiques locales peuvent vous déléguer leurs commandes en un clic. Depuis votre espace agence, vous suivez le trajet de vos livreurs sur la carte en temps réel, optimisez leurs tournées et gérez les encaissements en toute simplicité.
-                </p>
-              </details>
-              <details className="group p-6">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-xl font-black text-slate-900 outline-none">
-                  {"Livreurs : Comment être sûr que je recevrai la paie de mes courses ?"} <span className="text-clay group-open:rotate-45 transition-transform duration-200">+</span>
-                </summary>
-                <p className="mt-4 max-w-2xl text-lg font-semibold leading-8 text-slate-600">
-                  {"Chaque livraison est sécurisée par un code unique. Dès que le client valide la commande en vous donnant ce code et que vous le saisissez dans votre application, la course est marquée comme réussie et le prix de votre livraison est instantanément déposé sur votre compte. Vous pouvez transférer vos gains vers votre compte Mobile Money quand vous le souhaitez."}
-                </p>
-              </details>
+              {QUESTIONS.map((question, index) => (
+                <details key={question} className="group p-6" open={index === 0}>
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-xl font-black text-slate-900 outline-none">
+                    {t(`landing.questions.${question}Question`)} <span className="text-clay group-open:rotate-45 transition-transform duration-200">+</span>
+                  </summary>
+                  <p className="mt-4 max-w-2xl text-lg font-semibold leading-8 text-slate-600">
+                    {t(`landing.questions.${question}Answer`)}
+                  </p>
+                </details>
+              ))}
             </div>
           </div>
         </section>
@@ -1258,24 +1232,24 @@ export function LandingPageV3() {
           <div className="relative z-10 mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_.8fr] lg:px-8 lg:py-28">
             <div>
               <h2 className="reveal max-w-4xl text-6xl font-black leading-[.9] tracking-[-0.05em] sm:text-7xl">
-                La prochaine commande ne doit plus se perdre.
+                {t("landing.final.title")}
               </h2>
               <p className="reveal mt-6 max-w-2xl text-xl font-semibold leading-9 text-white/68">
-                Ouvrez Feredia Partenaires. Donnez un fil à vos ventes.
+                {t("landing.final.lead")}
               </p>
             </div>
 
             <div className="reveal self-end rounded-[1.7rem] border border-white/12 bg-white/8 p-6 backdrop-blur-xl text-center sm:text-left">
-              <h3 className="text-2xl font-black mb-3">Rejoignez Feredia Partenaires</h3>
+              <h3 className="text-2xl font-black mb-3">{t("landing.final.cardTitle")}</h3>
               <p className="text-sm font-semibold text-white/64 mb-6 leading-relaxed">
-                Prêt à numériser votre activité et à suivre chaque commande en temps réel ?
+                {t("landing.final.cardText")}
               </p>
               {user ? (
                 <Link
                   href={dashboardUrl}
                   className="group w-full inline-flex items-center justify-center rounded-full bg-clay px-7 py-4 text-base font-black text-white shadow-glow transition hover:bg-ember no-underline"
                 >
-                  Mon Espace
+                  {t("nav.mySpace")}
                   <span className="ml-3 transition group-hover:translate-x-1">→</span>
                 </Link>
               ) : (
@@ -1284,7 +1258,7 @@ export function LandingPageV3() {
                   className="group w-full inline-flex items-center justify-center rounded-full bg-clay px-7 py-4 text-base font-black text-white shadow-glow transition hover:bg-ember cursor-pointer border-none"
                   type="button"
                 >
-                  Ouvrir ma boutique
+                  {t("landing.hero.openStore")}
                   <span className="ml-3 transition group-hover:translate-x-1">→</span>
                 </button>
               )}
@@ -1298,15 +1272,15 @@ export function LandingPageV3() {
         <div className="mx-auto grid max-w-7xl gap-5 lg:grid-cols-[auto_1fr_auto] lg:items-center">
           <a href="#top" className="flex items-baseline gap-0.5 text-white">
             <span className="text-2xl font-black tracking-[-0.04em]">Feredia</span>
-            <span className="text-xs font-black text-clay">Partenaires</span>
+            <span className="text-xs font-black text-clay">{t("nav.brandSuffix")}</span>
           </a>
-          <nav className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold lg:justify-center" aria-label="Liens publics Feredia Partenaires">
-            <Link href="/vendeurs" className="hover:text-white">Vendeurs</Link>
-            <Link href="/agences-de-livraison" className="hover:text-white">Agences</Link>
-            <Link href="/coursiers" className="hover:text-white">Coursiers</Link>
-            <Link href="/fonctionnalites" className="hover:text-white">Fonctionnalités</Link>
-            <Link href="/tarifs" className="hover:text-white">Tarifs</Link>
-            <a href={PUBLIC_MARKETPLACE_URL} className="hover:text-white">Marketplace Feredia</a>
+          <nav className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold lg:justify-center" aria-label={t("nav.footerAria")}>
+            {NAV_LINKS.filter((link) => link.href !== "/faq").map((link) => (
+              <Link key={link.href} href={link.href} className="hover:text-white">
+                {t(`nav.${link.label}`)}
+              </Link>
+            ))}
+            <a href={PUBLIC_MARKETPLACE_URL} className="hover:text-white">{t("nav.marketplace")}</a>
             <a href="https://sugupay.net/" className="hover:text-white">SuguPay</a>
           </nav>
           <p className="text-sm font-semibold">© 2026 SCYENS SARL.</p>
@@ -1319,10 +1293,15 @@ export function LandingPageV3() {
           <div className="modalContent" onClick={(e) => e.stopPropagation()}>
             {/* Modal Header */}
             <div className="modalHeader">
-              <button className="modalBackBtn" onClick={() => setIsSellerModalOpen(false)}>
+              <button
+                type="button"
+                className="modalBackBtn"
+                aria-label={t("landing.modal.close")}
+                onClick={() => setIsSellerModalOpen(false)}
+              >
                 <ArrowLeft size={24} />
               </button>
-              <h2 className="modalTitle">Portail B2B : Grossistes</h2>
+              <h2 className="modalTitle">{t("landing.modal.title")}</h2>
               <div style={{ width: 24 }}></div> {/* spacer for centering */}
             </div>
 
@@ -1331,7 +1310,7 @@ export function LandingPageV3() {
               <div className="modalHeroIllustration">
                 <Image
                   src="https://cdn.sugu.pro/p/seller-hero.png"
-                  alt="Feredia Seller Illustration"
+                  alt={t("landing.modal.imageAlt")}
                   width={180}
                   height={180}
                   className="modalHeroImg"
@@ -1344,9 +1323,9 @@ export function LandingPageV3() {
             {isSellerSubmitted ? (
               <div className="successBox" style={{ margin: "40px 10px" }}>
                 <div className="successIcon"><Check size={28} aria-hidden="true" /></div>
-                <h3 className="successTitle">Demande envoyée !</h3>
+                <h3 className="successTitle">{t("landing.modal.successTitle")}</h3>
                 <p className="successSub">
-                  {"Merci de votre intérêt. Notre équipe d'intégration va vous contacter très prochainement sur WhatsApp."}
+                  {t("landing.modal.successText")}
                 </p>
               </div>
             ) : (
@@ -1357,7 +1336,7 @@ export function LandingPageV3() {
                   <User className="sInputIcon" size={20} />
                   <input
                     type="text"
-                    placeholder="Nom complet"
+                    placeholder={t("landing.modal.fullName")}
                     className="sInput"
                     value={sellerData.fullName}
                     onChange={(e) => setSellerData({ ...sellerData, fullName: e.target.value })}
@@ -1369,7 +1348,7 @@ export function LandingPageV3() {
                   <Store className="sInputIcon" size={20} />
                   <input
                     type="text"
-                    placeholder="Nom de la boutique / Entreprise"
+                    placeholder={t("landing.modal.storeName")}
                     className="sInput"
                     value={sellerData.storeName}
                     onChange={(e) => setSellerData({ ...sellerData, storeName: e.target.value })}
@@ -1387,12 +1366,12 @@ export function LandingPageV3() {
                     required
                   >
                     <option value="" disabled hidden>
-                      {"Profil d'entreprise (Obligatoire)"}
+                      {t("landing.modal.profilePlaceholder")}
                     </option>
-                    <option value="fabricant">Fabricant / Usine locale</option>
-                    <option value="importateur">Grand Importateur direct</option>
-                    <option value="grossiste">Grossiste principal</option>
-                    <option value="revendeur">Revendeur indépendant</option>
+                    <option value="fabricant">{t("landing.modal.profileManufacturer")}</option>
+                    <option value="importateur">{t("landing.modal.profileImporter")}</option>
+                    <option value="grossiste">{t("landing.modal.profileWholesaler")}</option>
+                    <option value="revendeur">{t("landing.modal.profileReseller")}</option>
                   </select>
                 </div>
 
@@ -1406,13 +1385,13 @@ export function LandingPageV3() {
                     required
                   >
                     <option value="" disabled hidden>
-                      Comment vendez-vous actuellement ?
+                      {t("landing.modal.channelPlaceholder")}
                     </option>
-                    <option value="physique">Boutique physique</option>
-                    <option value="whatsapp">WhatsApp / Réseaux sociaux</option>
-                    <option value="marche">Marché hebdomadaire</option>
-                    <option value="plateforme">Autre plateforme en ligne</option>
-                    <option value="aucun">Je ne vends pas encore en ligne</option>
+                    <option value="physique">{t("landing.modal.channelPhysical")}</option>
+                    <option value="whatsapp">{t("landing.modal.channelWhatsapp")}</option>
+                    <option value="marche">{t("landing.modal.channelMarket")}</option>
+                    <option value="plateforme">{t("landing.modal.channelPlatform")}</option>
+                    <option value="aucun">{t("landing.modal.channelNone")}</option>
                   </select>
                 </div>
 
@@ -1426,11 +1405,11 @@ export function LandingPageV3() {
                     required
                   >
                     <option value="" disabled hidden>
-                      Capacité Logistique / Volume
+                      {t("landing.modal.volumePlaceholder")}
                     </option>
-                    <option value="palette">Palette / Petit entrepôt</option>
-                    <option value="camion">Stock massif / Semi-remorque</option>
-                    <option value="conteneur">Importation par Conteneurs entiers</option>
+                    <option value="palette">{t("landing.modal.volumePallet")}</option>
+                    <option value="camion">{t("landing.modal.volumeTruck")}</option>
+                    <option value="conteneur">{t("landing.modal.volumeContainer")}</option>
                   </select>
                 </div>
 
@@ -1444,23 +1423,20 @@ export function LandingPageV3() {
                     required
                   >
                     <option value="" disabled hidden>
-                      Pays
+                      {t("landing.modal.countryPlaceholder")}
                     </option>
-                    <option value="BF">Burkina Faso</option>
-                    <option value="CI">{"Côte d'Ivoire"}</option>
-                    <option value="SN">Sénégal</option>
-                    <option value="ML">Mali</option>
-                    <option value="TG">Togo</option>
-                    <option value="BJ">Bénin</option>
-                    <option value="NE">Niger</option>
-                    <option value="GW">Guinée-Bissau</option>
+                    {SELLER_COUNTRIES.map((code) => (
+                      <option key={code} value={code}>
+                        {t(`landing.modal.countries.${code}`)}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
                 <div className="sBtnGpsWrap">
                   <button type="button" className="sBtnGps" onClick={handleGetLocation}>
                     <Locate size={16} />
-                    {sellerData.useLocation ? "Localisation trouvée" : "Utiliser mon GPS (Automatique)"}
+                    {sellerData.useLocation ? t("landing.modal.gpsFound") : t("landing.modal.gpsUse")}
                   </button>
                 </div>
 
@@ -1468,7 +1444,7 @@ export function LandingPageV3() {
                   <MapPin className="sInputIcon" size={20} />
                   <input
                     type="text"
-                    placeholder="Ville"
+                    placeholder={t("landing.modal.city")}
                     className="sInput"
                     value={sellerData.city}
                     onChange={(e) => setSellerData({ ...sellerData, city: e.target.value })}
@@ -1480,7 +1456,7 @@ export function LandingPageV3() {
                   <Locate className="sInputIcon" size={20} />
                   <input
                     type="text"
-                    placeholder="Quartier"
+                    placeholder={t("landing.modal.neighborhood")}
                     className="sInput"
                     value={sellerData.neighborhood}
                     onChange={(e) => setSellerData({ ...sellerData, neighborhood: e.target.value })}
@@ -1494,7 +1470,7 @@ export function LandingPageV3() {
                   )}
                   <input
                     type="tel"
-                    placeholder="Téléphone (WhatsApp)"
+                    placeholder={t("landing.modal.phone")}
                     className="sInput"
                     value={sellerData.phone}
                     onChange={(e) => setSellerData({ ...sellerData, phone: e.target.value })}
@@ -1506,7 +1482,7 @@ export function LandingPageV3() {
                   <Mail className="sInputIcon" size={20} />
                   <input
                     type="email"
-                    placeholder="E-mail (facultatif)"
+                    placeholder={t("landing.modal.email")}
                     className="sInput"
                     value={sellerData.email}
                     onChange={(e) => setSellerData({ ...sellerData, email: e.target.value })}
@@ -1515,7 +1491,7 @@ export function LandingPageV3() {
 
                 <div className="sInputWrap sInputWrapTextarea">
                   <textarea
-                    placeholder="Décrivez votre activité en quelques mots (facultatif)"
+                    placeholder={t("landing.modal.description")}
                     className="sInput sTextarea"
                     value={sellerData.description}
                     onChange={(e) => setSellerData({ ...sellerData, description: e.target.value })}
@@ -1532,7 +1508,7 @@ export function LandingPageV3() {
                       checked={sellerData.hasPhotos}
                       onChange={(e) => setSellerData({ ...sellerData, hasPhotos: e.target.checked })}
                     />
-                    <span>{"J'ai déjà des photos de mes produits"}</span>
+                    <span>{t("landing.modal.hasPhotos")}</span>
                   </label>
                   <label className="sCheckLabel">
                     <input
@@ -1541,14 +1517,14 @@ export function LandingPageV3() {
                       checked={sellerData.hasRCCM}
                       onChange={(e) => setSellerData({ ...sellerData, hasRCCM: e.target.checked })}
                     />
-                    <span>Je possède un Registre de Commerce (RCCM) et un NIF valides</span>
+                    <span>{t("landing.modal.hasRccm")}</span>
                   </label>
                 </div>
 
-                <p className="sFooterNote">Vous serez contacté pour une qualification de compte.</p>
+                <p className="sFooterNote">{t("landing.modal.footerNote")}</p>
 
                 <button type="submit" className="sSubmitBtn" disabled={isSellerLoading}>
-                  {isSellerLoading ? <div className="loader" /> : "Demander mon accès B2B"}
+                  {isSellerLoading ? <div className="loader" /> : t("landing.modal.submit")}
                 </button>
               </form>
             )}

@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { AlertCircle, ArrowLeft, ArrowRight, Check, Circle, Pencil, Save, Send, X } from "lucide-react";
 import {
@@ -29,17 +30,18 @@ import {
 } from "@/design-system";
 import { ApiError } from "@/lib/http/api-error";
 import type { ProductCategoryOption } from "../api";
-import { ProductImage, StockLine, formatUnits } from "../components/product-bits";
+import { ProductImage, StockLine } from "../components/product-bits";
 import type { ProductDetail } from "../contract";
-import { describeFailure } from "../errors";
+import { useDescribeCatalogFailure } from "../errors";
 import { useProductCategoryOptions, useSaveProduct, useSubmitProduct } from "../hooks";
 import {
   EMPTY_FORM,
-  ORIGIN_COUNTRIES,
   buildProductBody,
   combinationLabel,
   formFromProduct,
+  isOriginCountry,
   keptPhotos,
+  originCountryOptions,
   plainText,
   validateForm,
   type FormErrors,
@@ -66,29 +68,50 @@ import { TiersEditor, VariantsField } from "./variants-field";
 // still needs. Narrower, the last step says both.
 // ============================================================
 
-const STEPS: StepDefinition[] = [
-  { id: "informations", label: "Informations" },
-  { id: "photos", label: "Photos" },
-  { id: "pricing", label: "Prix et stock" },
-  { id: "review", label: "Récapitulatif" },
-];
+type FormT = ReturnType<typeof useTranslations<"vendorCatalog.form">>;
+
+/** The steps, named by `vendorCatalog.form.steps.<id>`. */
+const STEPS = [{ id: "informations" }, { id: "photos" }, { id: "pricing" }, { id: "review" }] as const;
+type StepId = (typeof STEPS)[number]["id"];
 const REVIEW = STEPS.length - 1;
 
-/** Label, control id and step of each field, for the error summary. */
-const FIELDS: Record<string, { label: string; id: string; step: number }> = {
-  name: { label: "Nom du produit", id: "product-name", step: 0 },
-  categoryIds: { label: "Catégorie", id: "product-category", step: 0 },
-  descriptionHtml: { label: "Description", id: "product-description", step: 0 },
-  weight: { label: "Poids", id: "product-weight", step: 0 },
-  photos: { label: "Photos", id: "product-photos", step: 1 },
-  price: { label: "Prix de vente", id: "product-price", step: 2 },
-  compareAtPrice: { label: "Prix barré", id: "product-compare-price", step: 2 },
-  stock: { label: "Stock", id: "product-stock", step: 2 },
-  minOrderQuantity: { label: "Quantité minimale", id: "product-min-quantity", step: 2 },
-  lowStockThreshold: { label: "Seuil d'alerte", id: "product-threshold", step: 2 },
-  tiers: { label: "Prix par quantité", id: "product-tiers", step: 2 },
-  axes: { label: "Options des variantes", id: "product-variants", step: 2 },
-  variants: { label: "Variantes", id: "product-variants", step: 2 },
+const stepName = (t: FormT, id: StepId) => t(`steps.${id}`);
+
+/** The steps with their names, for the stepper. */
+function stepDefinitions(t: FormT): StepDefinition[] {
+  return STEPS.map((item) => ({ id: item.id, label: stepName(t, item.id) }));
+}
+
+type FieldKey =
+  | "name"
+  | "categoryIds"
+  | "descriptionHtml"
+  | "weight"
+  | "photos"
+  | "price"
+  | "compareAtPrice"
+  | "stock"
+  | "minOrderQuantity"
+  | "lowStockThreshold"
+  | "tiers"
+  | "axes"
+  | "variants";
+
+/** Label (key of `vendorCatalog.form.fields`), control id and step of each field, for the error summary. */
+const FIELDS: Record<string, { label: FieldKey; id: string; step: number }> = {
+  name: { label: "name", id: "product-name", step: 0 },
+  categoryIds: { label: "categoryIds", id: "product-category", step: 0 },
+  descriptionHtml: { label: "descriptionHtml", id: "product-description", step: 0 },
+  weight: { label: "weight", id: "product-weight", step: 0 },
+  photos: { label: "photos", id: "product-photos", step: 1 },
+  price: { label: "price", id: "product-price", step: 2 },
+  compareAtPrice: { label: "compareAtPrice", id: "product-compare-price", step: 2 },
+  stock: { label: "stock", id: "product-stock", step: 2 },
+  minOrderQuantity: { label: "minOrderQuantity", id: "product-min-quantity", step: 2 },
+  lowStockThreshold: { label: "lowStockThreshold", id: "product-threshold", step: 2 },
+  tiers: { label: "tiers", id: "product-tiers", step: 2 },
+  axes: { label: "axes", id: "product-variants", step: 2 },
+  variants: { label: "variants", id: "product-variants", step: 2 },
 };
 
 /** Field of a Laravel validation error → field of the form. */
@@ -110,24 +133,21 @@ const SERVER_FIELD: Record<string, string> = {
   variants: "variants",
 };
 
-/** What saving changes for a product that is not waiting for the seller. */
-const STATUS_NOTE: Record<string, { title: string; body: string }> = {
-  active: { title: "Ce produit est en ligne", body: "Vos modifications sont visibles par les acheteurs dès l'enregistrement." },
-  submitted: { title: "En cours de validation", body: "Vous pouvez encore corriger ce produit : l'équipe Feredia verra la version enregistrée." },
-  suspended: { title: "Ce produit est suspendu", body: "Vous pouvez le corriger, mais seule l'équipe Feredia peut le remettre en vente." },
-  archived: { title: "Ce produit est archivé", body: "Il n'est plus proposé aux acheteurs. Vos modifications sont enregistrées sans le remettre en vente." },
-};
+/** What saving changes for a product that is not waiting for the seller (`vendorCatalog.form.statusNote.<status>`). */
+const STATUS_NOTE = ["active", "submitted", "suspended", "archived"] as const;
+type StatusNote = (typeof STATUS_NOTE)[number];
+const statusNoteOf = (status: string): StatusNote | undefined => STATUS_NOTE.find((candidate) => candidate === status);
 
-/** A product moderation sent back to the seller. */
-const CORRECTION: Record<string, { tone: "warning" | "danger"; title: string }> = {
-  rejected: { tone: "danger", title: "Ce produit a été rejeté" },
-  changes_requested: { tone: "warning", title: "Des corrections sont demandées" },
+/** A product moderation sent back to the seller (`vendorCatalog.form.correction.<key>`). */
+const CORRECTION: Record<string, { tone: "warning" | "danger"; key: "rejected" | "changesRequested" }> = {
+  rejected: { tone: "danger", key: "rejected" },
+  changes_requested: { tone: "warning", key: "changesRequested" },
 };
 
 const stepOfError = (key: string) => (key.startsWith("variant.") ? 2 : (FIELDS[key]?.step ?? 0));
 
 /** Variant errors are shown on their rows; the summary counts them once. */
-function summarised(errors: FormErrors): FormErrors {
+function summarised(errors: FormErrors, t: FormT): FormErrors {
   const summary: FormErrors = {};
   let variantCount = 0;
   for (const [key, message] of Object.entries(errors)) {
@@ -135,7 +155,7 @@ function summarised(errors: FormErrors): FormErrors {
     else summary[key] = message;
   }
   if (variantCount > 0 && !summary.variants) {
-    summary.variants = variantCount > 1 ? `${variantCount} valeurs à corriger dans les variantes.` : "Une valeur à corriger dans les variantes.";
+    summary.variants = t("variantErrors", { count: variantCount });
   }
   return summary;
 }
@@ -151,17 +171,24 @@ function serverErrors(error: unknown): FormErrors {
 }
 
 /** What moderation needs, and the step where each is filled. */
-function readiness(form: FormState) {
+interface ReadinessCheck {
+  /** Key of `vendorCatalog.form.readiness.checks`. */
+  label: "name" | "category" | "description" | "photo" | "price";
+  done: boolean;
+  step: number;
+  field: string;
+}
+
+function readiness(form: FormState): ReadinessCheck[] {
   return [
-    { label: "Un nom d'au moins 3 caractères", done: form.name.trim().length >= 3, step: 0, field: "name" },
-    { label: "Une catégorie", done: form.categoryIds.length > 0, step: 0, field: "categoryIds" },
-    { label: "Une description", done: plainText(form.descriptionHtml).length > 0, step: 0, field: "descriptionHtml" },
-    { label: "Au moins une photo", done: keptPhotos(form).length > 0, step: 1, field: "photos" },
-    { label: "Un prix de vente", done: Number(form.price.replace(",", ".")) > 0, step: 2, field: "price" },
+    { label: "name", done: form.name.trim().length >= 3, step: 0, field: "name" },
+    { label: "category", done: form.categoryIds.length > 0, step: 0, field: "categoryIds" },
+    { label: "description", done: plainText(form.descriptionHtml).length > 0, step: 0, field: "descriptionHtml" },
+    { label: "photo", done: keptPhotos(form).length > 0, step: 1, field: "photos" },
+    { label: "price", done: Number(form.price.replace(",", ".")) > 0, step: 2, field: "price" },
   ];
 }
 
-type ReadinessCheck = ReturnType<typeof readiness>[number];
 
 const FOCUSABLE = "input:not([type='hidden']), select, textarea, button, [contenteditable='true']";
 
@@ -183,6 +210,9 @@ export interface ProductFormProps {
 }
 
 export function ProductForm({ product, initialStep }: ProductFormProps) {
+  const tc = useTranslations("vendorCatalog");
+  const t = useTranslations("vendorCatalog.form");
+  const describeFailure = useDescribeCatalogFailure();
   const router = useRouter();
   const editing = Boolean(product);
   const [form, setForm] = useState<FormState>(() => (product ? formFromProduct(product) : EMPTY_FORM));
@@ -206,7 +236,8 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
   const canSubmit = product ? product.canSubmit : true;
   const set: SetField = (field, value) => setForm((current) => ({ ...current, [field]: value }));
 
-  const summary = useMemo(() => summarised(errors), [errors]);
+  const summary = useMemo(() => summarised(errors, t), [errors, t]);
+  const stepDefs = useMemo(() => stepDefinitions(t), [t]);
   const checks = useMemo(() => readiness(form), [form]);
   // A step is ticked once nothing moderation asks for is missing from it.
   const completedSteps = useMemo(
@@ -220,11 +251,11 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
   const busy = running !== null;
   const last = step === REVIEW;
 
-  const note = product && !canSubmit ? STATUS_NOTE[product.status] : undefined;
+  const note = product && !canSubmit ? statusNoteOf(product.status) : undefined;
   const correction = product ? CORRECTION[product.status] : undefined;
   // Saving never changes the status: only a draft is saved "as a draft".
   const isDraft = !product || product.status === "draft";
-  const saveLabel = isDraft ? "Enregistrer le brouillon" : "Enregistrer les modifications";
+  const saveLabel = isDraft ? t("actions.saveDraft") : t("actions.saveChanges");
   const cancelHref = product ? `/vendor/products/${product.id}` : "/vendor/products";
 
   // A new step starts at its top, under the steps that say where it stands,
@@ -254,7 +285,7 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
     wanted.current = null;
     if (busy || target === step) return;
     if (target > step) {
-      const found = Object.fromEntries(Object.entries(validateForm(form, "draft")).filter(([key]) => stepOfError(key) < target));
+      const found = Object.fromEntries(Object.entries(validateForm(form, "draft", tc)).filter(([key]) => stepOfError(key) < target));
       if (Object.keys(found).length > 0) {
         refuse(found);
         return;
@@ -280,7 +311,7 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
 
   async function run(intent: SaveIntent) {
     if (busy) return;
-    const found = validateForm(form, intent);
+    const found = validateForm(form, intent, tc);
     if (Object.keys(found).length > 0) {
       refuse(found);
       return;
@@ -296,22 +327,22 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
     } catch (error) {
       setRunning(null);
       const fields = serverErrors(error);
-      refuse(fields, Object.keys(fields).length > 0 ? null : `Le produit n'a pas été enregistré. ${describeFailure(error).message}`);
+      refuse(fields, Object.keys(fields).length > 0 ? null : t("feedback.notSaved", { reason: describeFailure(error).message }));
       return;
     }
 
     if (intent === "draft") {
-      toast.success(editing ? "Modifications enregistrées." : "Brouillon enregistré.");
+      toast.success(editing ? t("feedback.changesSaved") : t("feedback.draftSaved"));
       router.push(`/vendor/products/${id}`);
       return;
     }
 
     try {
       await submit.mutateAsync(id);
-      toast.success("Produit soumis à validation.");
+      toast.success(t("feedback.submitted"));
     } catch (error) {
       // Saved, but not queued: the product page says why and offers to retry.
-      toast.error(`Le produit est enregistré, mais n'a pas pu être soumis. ${describeFailure(error).message}`);
+      toast.error(t("feedback.savedNotSubmitted", { reason: describeFailure(error).message }));
     }
     router.push(`/vendor/products/${id}`);
   }
@@ -331,11 +362,11 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
       }}
     >
       <PageHeader
-        title={product ? `Modifier « ${product.name} »` : "Nouveau produit"}
+        title={product ? t("header.editTitle", { name: product.name }) : t("header.newTitle")}
         breadcrumbs={
           product
-            ? [{ label: "Produits", href: "/vendor/products" }, { label: product.name, href: `/vendor/products/${product.id}` }, { label: "Modifier" }]
-            : [{ label: "Produits", href: "/vendor/products" }, { label: "Nouveau produit" }]
+            ? [{ label: t("header.products"), href: "/vendor/products" }, { label: product.name, href: `/vendor/products/${product.id}` }, { label: t("header.edit") }]
+            : [{ label: t("header.products"), href: "/vendor/products" }, { label: t("header.newTitle") }]
         }
         titleAddon={product ? <StatusBadge domain="product" code={product.status} /> : undefined}
       />
@@ -345,48 +376,48 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
       <div className="flex min-w-0 flex-col gap-4">
       {/* Why the product was sent back: read before correcting it. */}
       {product && correction && (
-        <Alert tone={correction.tone} title={correction.title}>
-          {product.moderation?.reason ? <span className="block font-medium">Motif : {product.moderation.reason}</span> : null}
+        <Alert tone={correction.tone} title={t(`correction.${correction.key}`)}>
+          {product.moderation?.reason ? <span className="block font-medium">{t("correction.reason", { reason: product.moderation.reason })}</span> : null}
           {product.moderation?.note && product.moderation.note !== product.moderation.reason ? <span className="block">{product.moderation.note}</span> : null}
-          <span className="block">Corrigez le produit, puis soumettez-le à nouveau.</span>
+          <span className="block">{t("correction.body")}</span>
         </Alert>
       )}
       {note && (
-        <Alert tone="info" title={note.title}>
-          {note.body}
+        <Alert tone="info" title={t(`statusNote.${note}.title`)}>
+          {t(`statusNote.${note}.body`)}
         </Alert>
       )}
 
       <div ref={steps} className="scroll-mt-4">
         <Stepper
-          steps={STEPS}
+          steps={stepDefs}
           currentStep={step}
           errorSteps={errorSteps}
           completedSteps={completedSteps}
-          label={product ? "Étapes de la modification du produit" : "Étapes de la création du produit"}
+          label={product ? t("stepper.edit") : t("stepper.create")}
           onStepSelect={goTo}
         />
       </div>
 
       <h2 ref={heading} tabIndex={-1} className="sr-only">
-        Étape {step + 1} sur {STEPS.length} : {STEPS[step].label}
+        {t("stepper.heading", { number: step + 1, total: STEPS.length, name: stepName(t, STEPS[step].id) })}
       </h2>
 
       {(failure || errorCount > 0) && (
         <div className="flex flex-col gap-3" role="alert">
           {failure && (
-            <Alert tone="danger" title="Enregistrement impossible">
+            <Alert tone="danger" title={t("summary.failed")}>
               {failure}
             </Alert>
           )}
           {errorCount > 0 && (
-            <Alert tone="danger" title={errorCount === 1 ? "1 champ à corriger" : `${errorCount} champs à corriger`}>
+            <Alert tone="danger" title={t("summary.title", { count: errorCount })}>
               <ul className="mt-1 flex flex-col gap-1">
                 {Object.entries(summary).map(([key, message]) => {
                   const field = FIELDS[key];
                   return (
                     <li key={key}>
-                      <span className="font-medium">{field?.label ?? key} :</span> {message}
+                      <span className="font-medium">{t("summary.field", { label: field ? t(`fields.${field.label}`) : key })}</span> {message}
                       {field && field.step !== step && (
                         <>
                           {" "}
@@ -398,7 +429,7 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
                               setMoves((count) => count + 1);
                             }}
                           >
-                            Aller à l&apos;étape {STEPS[field.step].label}
+                            {t("summary.goTo", { name: stepName(t, STEPS[field.step].id) })}
                           </button>
                         </>
                       )}
@@ -425,22 +456,22 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
         href={cancelHref}
         className={cn("self-center rounded-button px-3 py-2 text-body text-foreground-muted underline underline-offset-2 md:hidden", busy && "pointer-events-none opacity-60")}
       >
-        Annuler et quitter le formulaire
+        {t("actions.leave")}
       </Link>
 
       <FormActions sticky>
         <Button asChild variant="quiet" className={cn("hidden md:inline-flex", busy && "pointer-events-none opacity-60")}>
-          <Link href={cancelHref}>Annuler</Link>
+          <Link href={cancelHref}>{t("actions.cancel")}</Link>
         </Button>
 
         {step > 0 && (
           <>
             <Button icon={ArrowLeft} onClick={() => goTo(step - 1)} disabled={busy} className="hidden md:inline-flex">
-              Précédent
+              {t("actions.previous")}
             </Button>
             {/* On a phone the final step needs the width for its two decisions: the stepper goes back. */}
             {!(last && canSubmit) && (
-              <IconButton icon={ArrowLeft} label="Étape précédente" variant="secondary" tooltip={false} onClick={() => goTo(step - 1)} disabled={busy} className="md:hidden" />
+              <IconButton icon={ArrowLeft} label={t("actions.previousStep")} variant="secondary" tooltip={false} onClick={() => goTo(step - 1)} disabled={busy} className="md:hidden" />
             )}
           </>
         )}
@@ -449,18 +480,18 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
         {(canSubmit || !last) && (
           <Button variant="secondary" loading={running === "draft"} disabled={busy} onClick={() => run("draft")} aria-label={saveLabel}>
             <Save className="hidden size-4 shrink-0 md:block" aria-hidden="true" />
-            <span className="md:hidden">{isDraft ? "Brouillon" : "Enregistrer"}</span>
+            <span className="md:hidden">{isDraft ? t("actions.draftShort") : t("actions.saveShort")}</span>
             <span className="hidden md:inline">{saveLabel}</span>
           </Button>
         )}
 
         {!last ? (
           <Button variant="primary" trailingIcon={ArrowRight} onClick={() => goTo(step + 1)} disabled={busy}>
-            Suivant
+            {t("actions.next")}
           </Button>
         ) : canSubmit ? (
           <Button variant="primary" icon={Send} loading={running === "submit"} disabled={busy} onClick={() => run("submit")}>
-            Soumettre à validation
+            {t("actions.submit")}
           </Button>
         ) : (
           <Button variant="primary" icon={Save} loading={running === "draft"} disabled={busy} onClick={() => run("draft")}>
@@ -494,6 +525,7 @@ function FormAside({
   checks: ReadinessCheck[] | null;
   onComplete: (check: ReadinessCheck) => void;
 }) {
+  const t = useTranslations("vendorCatalog.form");
   const photos = keptPhotos(form);
   const cover = photos.find((photo) => photo.isMain) ?? photos[0] ?? null;
   const price = amountOf(form.price);
@@ -504,9 +536,9 @@ function FormAside({
   const stock = withVariants ? form.variants.reduce((sum, variant) => sum + (Number(variant.stock) || 0), 0) : form.stock.trim() === "" ? null : Number(form.stock) || 0;
 
   return (
-    <aside aria-label="Aperçu du produit" className="hidden flex-col gap-4 @[65rem]/form:sticky @[65rem]/form:top-0 @[65rem]/form:flex">
+    <aside aria-label={t("aside.label")} className="hidden flex-col gap-4 @[65rem]/form:sticky @[65rem]/form:top-0 @[65rem]/form:flex">
       <Card>
-        <Section title="Aperçu" description="La carte du produit dans votre catalogue." headingLevel={3}>
+        <Section title={t("aside.title")} description={t("aside.description")} headingLevel={3}>
           <div className="overflow-hidden rounded-control border border-border">
             <div className="relative aspect-[4/3] border-b border-border bg-surface-subtle">
               <ProductImage src={cover?.url ?? null} alt="" sizes="320px" fit="contain" caption />
@@ -514,9 +546,9 @@ function FormAside({
             <div className="flex flex-col items-start p-3">
               {/* A new product is stored as a draft. */}
               <StatusBadge domain="product" code={product?.status ?? "draft"} />
-              <p className="mt-1.5 line-clamp-2 font-semibold break-words text-foreground">{form.name.trim() || missing("Nom du produit")}</p>
-              <p className="mt-0.5 max-w-full truncate text-label font-normal text-foreground-muted">{reference || "Sans catégorie"}</p>
-              <p className="mt-2 text-body">{price > 0 ? <Money francs={asFrancs(price)} className="text-section-title text-foreground" /> : missing("Prix à renseigner")}</p>
+              <p className="mt-1.5 line-clamp-2 font-semibold break-words text-foreground">{form.name.trim() || missing(t("fields.name"))}</p>
+              <p className="mt-0.5 max-w-full truncate text-label font-normal text-foreground-muted">{reference || t("aside.noCategory")}</p>
+              <p className="mt-2 text-body">{price > 0 ? <Money francs={asFrancs(price)} className="text-section-title text-foreground" /> : missing(t("aside.noPrice"))}</p>
               <StockLine stock={stock} level={null} />
             </div>
           </div>
@@ -525,7 +557,7 @@ function FormAside({
 
       {checks && (
         <Card>
-          <Section title="Prêt pour la validation ?" description={`${checks.filter((check) => check.done).length} sur ${checks.length}`} headingLevel={3}>
+          <Section title={t("readiness.title")} description={t("readiness.progress", { done: checks.filter((check) => check.done).length, total: checks.length })} headingLevel={3}>
             <ReadinessList checks={checks} onComplete={onComplete} />
           </Section>
         </Card>
@@ -536,6 +568,7 @@ function FormAside({
 
 /** What moderation needs, ticked or not, with the way to the step that fills it. */
 function ReadinessList({ checks, onComplete }: { checks: ReadinessCheck[]; onComplete: (check: ReadinessCheck) => void }) {
+  const t = useTranslations("vendorCatalog.form.readiness");
   return (
     <ul className="flex flex-col gap-1">
       {checks.map((check) => (
@@ -547,13 +580,13 @@ function ReadinessList({ checks, onComplete }: { checks: ReadinessCheck[]; onCom
               <Circle className="mt-0.5 size-4 shrink-0 text-foreground-subtle" aria-hidden="true" />
             )}
             <span className={check.done ? "text-foreground" : "text-foreground-muted"}>
-              {check.label}
-              <span className="sr-only">{check.done ? " : fait" : " : à faire"}</span>
+              {t(`checks.${check.label}`)}
+              <span className="sr-only">{check.done ? t("done") : t("todo")}</span>
             </span>
           </span>
           {!check.done && (
-            <Button size="compact" variant="quiet" onClick={() => onComplete(check)} aria-label={`Compléter : ${check.label}`}>
-              Compléter
+            <Button size="compact" variant="quiet" onClick={() => onComplete(check)} aria-label={t("completeLabel", { label: t(`checks.${check.label}`) })}>
+              {t("complete")}
             </Button>
           )}
         </li>
@@ -579,11 +612,13 @@ function StepInformations({
   categoriesLoading: boolean;
   categoriesFailed: boolean;
 }) {
+  const tc = useTranslations("vendorCatalog");
+  const t = useTranslations("vendorCatalog.form");
   return (
     <>
       <Card className="@container">
-        <Section title="Informations générales" description="Ce que les acheteurs lisent en premier." headingLevel={3}>
-          <FormField id={FIELDS.name.id} label="Nom du produit" required error={errors.name} hint="Tel que les acheteurs le verront.">
+        <Section title={t("informations.title")} description={t("informations.description")} headingLevel={3}>
+          <FormField id={FIELDS.name.id} label={t("fields.name")} required error={errors.name} hint={t("informations.nameHint")}>
             <Input value={form.name} maxLength={200} onChange={(event) => set("name", event.target.value)} autoComplete="off" />
           </FormField>
 
@@ -594,25 +629,25 @@ function StepInformations({
       </Card>
 
       <Card className="@container">
-        <Section title="Livraison" description="Facultatif. Ces informations aident les agences à estimer le transport." headingLevel={3}>
+        <Section title={t("shipping.title")} description={t("shipping.description")} headingLevel={3}>
           <div className="grid grid-cols-1 items-start gap-3 @md:grid-cols-2">
-            <FormField id={FIELDS.weight.id} label="Poids" error={errors.weight}>
+            <FormField id={FIELDS.weight.id} label={t("fields.weight")} error={errors.weight}>
               <div className="flex gap-2">
                 <Input inputMode="decimal" value={form.weight} onChange={(event) => set("weight", event.target.value)} className="min-w-0 flex-1" />
                 <Select
-                  aria-label="Unité de poids"
+                  aria-label={t("shipping.weightUnit")}
                   value={form.weightUnit}
                   onChange={(event) => set("weightUnit", event.target.value as FormState["weightUnit"])}
                   options={[
-                    { value: "g", label: "grammes" },
-                    { value: "kg", label: "kilogrammes" },
+                    { value: "g", label: t("shipping.grams") },
+                    { value: "kg", label: t("shipping.kilograms") },
                   ]}
                   className="w-36"
                 />
               </div>
             </FormField>
-            <FormField label="Pays d'origine">
-              <Select value={form.originCountry} onChange={(event) => set("originCountry", event.target.value)} placeholder="Non précisé" options={ORIGIN_COUNTRIES} />
+            <FormField label={t("shipping.origin")}>
+              <Select value={form.originCountry} onChange={(event) => set("originCountry", event.target.value)} placeholder={t("shipping.originNone")} options={originCountryOptions(tc)} />
             </FormField>
           </div>
         </Section>
@@ -622,34 +657,35 @@ function StepInformations({
 }
 
 function CategoryField({ value, onChange, options, loading, failed, error }: { value: string[]; onChange: (ids: string[]) => void; options: ProductCategoryOption[]; loading: boolean; failed: boolean; error?: string }) {
-  const selected = value.map((id) => options.find((option) => option.id === id) ?? { id, name: "Catégorie enregistrée" });
+  const t = useTranslations("vendorCatalog.form.category");
+  const selected = value.map((id) => options.find((option) => option.id === id) ?? { id, name: t("stored") });
   const choices = useMemo(() => options.map((option) => ({ value: option.id, label: option.name })), [options]);
   const toggle = (id: string) => onChange(value.includes(id) ? value.filter((other) => other !== id) : [...value, id]);
 
   return (
     <FormField
       id={FIELDS.categoryIds.id}
-      label="Catégorie"
+      label={t("label")}
       required
       error={error}
       hint={
         failed
-          ? "Les catégories n'ont pas pu être chargées. Rechargez la page pour en choisir une."
+          ? t("loadFailed")
           : value.length > 1
-            ? "La première est la catégorie principale."
-            : "Recherchez par nom. Vous pouvez en choisir plusieurs."
+            ? t("firstIsMain")
+            : t("hint")
       }
     >
       <div className="flex flex-col gap-2">
         {selected.length > 0 && (
-          <ul className="flex flex-wrap gap-1.5" aria-label="Catégories choisies">
+          <ul className="flex flex-wrap gap-1.5" aria-label={t("chosen")}>
             {selected.map((category, index) => (
               <li key={category.id} className="inline-flex items-center gap-1 rounded-pill border border-border bg-surface-subtle py-0.5 pr-1 pl-2.5 text-meta text-foreground">
                 {category.name}
-                {index === 0 && value.length > 1 && <span className="text-foreground-muted">· principale</span>}
+                {index === 0 && value.length > 1 && <span className="text-foreground-muted">{t("main")}</span>}
                 <button
                   type="button"
-                  aria-label={`Retirer la catégorie ${category.name}`}
+                  aria-label={t("remove", { name: category.name })}
                   onClick={() => onChange(value.filter((id) => id !== category.id))}
                   className="flex size-5 items-center justify-center rounded-pill text-foreground-muted hover:bg-surface-hover hover:text-foreground touch:size-8"
                 >
@@ -664,8 +700,8 @@ function CategoryField({ value, onChange, options, loading, failed, error }: { v
           options={choices}
           selected={value}
           onToggle={toggle}
-          listLabel="Catégories"
-          placeholder={loading ? "Chargement des catégories…" : value.length === 0 ? "Rechercher une catégorie" : "Ajouter une autre catégorie"}
+          listLabel={t("list")}
+          placeholder={loading ? t("loading") : value.length === 0 ? t("search") : t("addAnother")}
           disabled={loading || failed}
           // The field is required, not the search typed in it.
           required={false}
@@ -681,23 +717,24 @@ function CategoryField({ value, onChange, options, loading, failed, error }: { v
  * not a form control: it carries its own name, hint and error.
  */
 function DescriptionField({ value, onChange, error }: { value: string; onChange: (html: string) => void; error?: string }) {
+  const t = useTranslations("vendorCatalog.form");
   const id = FIELDS.descriptionHtml.id;
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <p className="text-label text-foreground" aria-hidden="true">
-        Description
+        {t("fields.descriptionHtml")}
       </p>
       <RichTextEditor
         id={id}
-        label="Description"
+        label={t("fields.descriptionHtml")}
         value={value}
         onChange={onChange}
         describedBy={error ? `${id}-error ${id}-hint` : `${id}-hint`}
         invalid={Boolean(error)}
-        placeholder="Décrivez votre produit"
+        placeholder={t("informations.descriptionPlaceholder")}
       />
       <p id={`${id}-hint`} className="text-meta text-foreground-muted">
-        Matière, dimensions, usage, entretien : ce qui aide à choisir.
+        {t("informations.descriptionHint")}
       </p>
       {/* Always mounted so that a message appearing later is announced. */}
       <p id={`${id}-error`} role="alert" className={cn("flex items-start gap-1 text-meta text-danger-fg", !error && "hidden")}>
@@ -715,13 +752,14 @@ function DescriptionField({ value, onChange, error }: { value: string; onChange:
 // ── Step 2: Photos ──────────────────────────────────────────
 
 function StepPhotos({ form, setForm, productId, error }: { form: FormState; setForm: SetForm; productId?: string; error?: string }) {
+  const t = useTranslations("vendorCatalog.form.photosStep");
   return (
     <Card className="@container" id={FIELDS.photos.id}>
-      <Section title="Photos du produit" description="La photo principale est celle des listes et des résultats de recherche." headingLevel={3}>
+      <Section title={t("title")} description={t("description")} headingLevel={3}>
         <PhotosField photos={form.photos} setForm={setForm} productId={productId} error={error} />
         <ul className="flex list-disc flex-col gap-0.5 pl-5 text-meta text-foreground-muted">
-          <li>Un fond clair et uni met le produit en valeur.</li>
-          <li>Montrez le produit entier, puis ses détails.</li>
+          <li>{t("tipBackground")}</li>
+          <li>{t("tipDetails")}</li>
         </ul>
       </Section>
     </Card>
@@ -731,35 +769,36 @@ function StepPhotos({ form, setForm, productId, error }: { form: FormState; setF
 // ── Step 3: Prix et stock ───────────────────────────────────
 
 function StepPricing({ form, set, setForm, errors }: { form: FormState; set: SetField; setForm: SetForm; errors: FormErrors }) {
+  const t = useTranslations("vendorCatalog.form");
   const id = useId();
   return (
     <>
       <Card className="@container">
-        <Section title="Prix et stock" headingLevel={3}>
+        <Section title={t("steps.pricing")} headingLevel={3}>
           {/* Short figures go by pairs, on a phone too: less scrolling, same reading order. */}
           <div className="grid grid-cols-2 items-start gap-3">
-            <FormField id={FIELDS.price.id} label="Prix de vente" required error={errors.price} hint={form.hasVariants ? "Prix de départ des variantes." : undefined}>
+            <FormField id={FIELDS.price.id} label={t("fields.price")} required error={errors.price} hint={form.hasVariants ? t("pricing.priceHintVariants") : undefined}>
               <Input inputMode="decimal" value={form.price} onChange={(event) => set("price", event.target.value)} suffix="FCFA" />
             </FormField>
-            <FormField id={FIELDS.compareAtPrice.id} label="Prix barré" error={errors.compareAtPrice} hint="Facultatif : l'ancien prix.">
+            <FormField id={FIELDS.compareAtPrice.id} label={t("fields.compareAtPrice")} error={errors.compareAtPrice} hint={t("pricing.compareAtHint")}>
               <Input inputMode="decimal" value={form.compareAtPrice} onChange={(event) => set("compareAtPrice", event.target.value)} suffix="FCFA" />
             </FormField>
             {!form.hasVariants && (
-              <FormField id={FIELDS.stock.id} label="Stock" error={errors.stock} hint="Unités à vendre.">
+              <FormField id={FIELDS.stock.id} label={t("fields.stock")} error={errors.stock} hint={t("pricing.stockHint")}>
                 <Input inputMode="numeric" value={form.stock} onChange={(event) => set("stock", event.target.value)} />
               </FormField>
             )}
-            <FormField id={FIELDS.lowStockThreshold.id} label="Seuil d'alerte" error={errors.lowStockThreshold} hint="Stock faible sous ce seuil.">
+            <FormField id={FIELDS.lowStockThreshold.id} label={t("fields.lowStockThreshold")} error={errors.lowStockThreshold} hint={t("pricing.thresholdHint")}>
               <Input inputMode="numeric" value={form.lowStockThreshold} onChange={(event) => set("lowStockThreshold", event.target.value)} />
             </FormField>
-            <FormField id={FIELDS.minOrderQuantity.id} label="Quantité minimale" error={errors.minOrderQuantity} hint="Par commande." className={cn(!form.hasVariants && "col-span-2 @md:col-span-1")}>
+            <FormField id={FIELDS.minOrderQuantity.id} label={t("fields.minOrderQuantity")} error={errors.minOrderQuantity} hint={t("pricing.minQuantityHint")} className={cn(!form.hasVariants && "col-span-2 @md:col-span-1")}>
               <Input inputMode="numeric" value={form.minOrderQuantity} onChange={(event) => set("minOrderQuantity", event.target.value)} />
             </FormField>
           </div>
 
           <Checkbox
-            label="Suivre le stock de ce produit"
-            description="Chaque vente diminue le stock ; le produit passe en rupture à zéro."
+            label={t("pricing.trackStock")}
+            description={t("pricing.trackStockHint")}
             checked={form.trackStock}
             onChange={(event) => set("trackStock", event.target.checked)}
           />
@@ -767,22 +806,22 @@ function StepPricing({ form, set, setForm, errors }: { form: FormState; set: Set
           <Disclosure
             id={`${id}-tiers`}
             anchor={FIELDS.tiers.id}
-            label="Prix par quantité"
-            description="Un prix unitaire plus bas à partir d'une certaine quantité."
+            label={t("fields.tiers")}
+            description={t("pricing.tiersHint")}
             checked={form.hasTiers}
             onCheckedChange={(checked) => setForm((current) => ({ ...current, hasTiers: checked }))}
           >
-            <TiersEditor tiers={form.tiers} onChange={(tiers) => set("tiers", tiers)} error={errors.tiers} legend="Prix par quantité du produit" />
+            <TiersEditor tiers={form.tiers} onChange={(tiers) => set("tiers", tiers)} error={errors.tiers} legend={t("pricing.tiersLegend")} />
           </Disclosure>
         </Section>
       </Card>
 
       <Card className="@container" id={FIELDS.axes.id}>
-        <Section title="Variantes" description="Pour un produit vendu en plusieurs tailles, couleurs ou formats." headingLevel={3}>
+        <Section title={t("fields.variants")} description={t("pricing.variantsDescription")} headingLevel={3}>
           <Disclosure
             id={`${id}-variants`}
-            label="Ce produit a des variantes"
-            description="Chaque variante a son prix, son stock et sa référence."
+            label={t("pricing.hasVariants")}
+            description={t("pricing.hasVariantsHint")}
             checked={form.hasVariants}
             onCheckedChange={(checked) => setForm((current) => ({ ...current, hasVariants: checked }))}
           >
@@ -838,12 +877,13 @@ function Disclosure({
 
 /** One block of the summary, with the way back to its step. */
 function ReviewBlock({ title, step, goTo, children }: { title: string; step: number; goTo: (step: number) => void; children: ReactNode }) {
+  const t = useTranslations("vendorCatalog.form.review");
   return (
     <section className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
       <div className="flex items-center justify-between gap-3">
         <h4 className="text-label font-medium text-foreground-muted">{title}</h4>
-        <Button size="compact" variant="quiet" icon={Pencil} onClick={() => goTo(step)} aria-label={`Modifier : ${title}`}>
-          Modifier
+        <Button size="compact" variant="quiet" icon={Pencil} onClick={() => goTo(step)} aria-label={t("editLabel", { title })}>
+          {t("edit")}
         </Button>
       </div>
       {children}
@@ -873,64 +913,71 @@ function StepReview({
   goTo: (step: number) => void;
   onComplete: (check: ReadinessCheck) => void;
 }) {
+  const tc = useTranslations("vendorCatalog");
+  const t = useTranslations("vendorCatalog.form");
   const photos = keptPhotos(form);
   const removed = form.photos.length - photos.length;
   const checks = readiness(form);
   const done = checks.filter((check) => check.done).length;
   const price = amountOf(form.price);
   const comparePrice = amountOf(form.compareAtPrice);
-  const categoryNames = form.categoryIds.map((id) => categories.find((category) => category.id === id)?.name ?? "Catégorie enregistrée");
-  const origin = ORIGIN_COUNTRIES.find((country) => country.value === form.originCountry)?.label;
+  const categoryNames = form.categoryIds.map((id) => categories.find((category) => category.id === id)?.name ?? t("category.stored"));
+  const origin = isOriginCountry(form.originCountry) ? tc(`form.countries.${form.originCountry}`) : undefined;
   const withVariants = form.hasVariants && form.variants.length > 0;
   const totalStock = withVariants ? form.variants.reduce((sum, variant) => sum + (Number(variant.stock) || 0), 0) : Number(form.stock) || 0;
 
   return (
     <>
       <Card className="@container">
-        <Section title="Récapitulatif" description="Relisez le produit tel qu'il sera enregistré." headingLevel={3}>
+        <Section title={t("steps.review")} description={t("review.description")} headingLevel={3}>
           <div className="divide-y divide-border">
-            <ReviewBlock title="Informations" step={0} goTo={goTo}>
-              <p className="text-section-title break-words text-foreground">{form.name.trim() || missing("Sans nom")}</p>
-              <p className="text-body text-foreground">{categoryNames.length > 0 ? categoryNames.join(" · ") : missing("Aucune catégorie")}</p>
+            <ReviewBlock title={t("steps.informations")} step={0} goTo={goTo}>
+              <p className="text-section-title break-words text-foreground">{form.name.trim() || missing(t("review.noName"))}</p>
+              <p className="text-body text-foreground">{categoryNames.length > 0 ? categoryNames.join(" · ") : missing(t("review.noCategory"))}</p>
               {plainText(form.descriptionHtml) ? (
                 <div className="max-h-40 overflow-hidden rounded-control border border-border bg-surface-subtle p-3">
                   <RichText html={form.descriptionHtml} />
                 </div>
               ) : (
-                <p className="text-body">{missing("Aucune description")}</p>
+                <p className="text-body">{missing(t("review.noDescription"))}</p>
               )}
               {(form.weight.trim() || origin) && (
                 <p className="text-meta text-foreground-muted">
-                  {[form.weight.trim() ? `Poids : ${form.weight.trim()} ${form.weightUnit}` : null, origin ? `Origine : ${origin}` : null].filter(Boolean).join(" · ")}
+                  {[
+                    form.weight.trim() ? t("review.weight", { weight: form.weight.trim(), unit: form.weightUnit }) : null,
+                    origin ? t("review.origin", { country: origin }) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </p>
               )}
             </ReviewBlock>
 
-            <ReviewBlock title="Photos" step={1} goTo={goTo}>
+            <ReviewBlock title={t("steps.photos")} step={1} goTo={goTo}>
               {photos.length > 0 ? (
-                <ul className="flex flex-wrap gap-2" aria-label="Photos retenues">
+                <ul className="flex flex-wrap gap-2" aria-label={t("review.photosKept")}>
                   {photos.map((photo, index) => (
                     <li key={photo.key} className={cn("relative size-16 overflow-hidden rounded-control border bg-surface-subtle", photo.isMain ? "border-primary ring-1 ring-primary" : "border-border")}>
-                      <ProductImage src={photo.url} alt={`Photo ${index + 1}${photo.isMain ? ", principale" : ""}`} sizes="64px" />
+                      <ProductImage src={photo.url} alt={t(photo.isMain ? "photos.altMain" : "photos.alt", { number: index + 1 })} sizes="64px" />
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-body">{missing("Aucune photo")}</p>
+                <p className="text-body">{missing(t("review.noPhoto"))}</p>
               )}
               {removed > 0 && (
                 <p className="text-meta text-warning-fg">
-                  {removed > 1 ? `${removed} photos seront retirées` : "1 photo sera retirée"} à l&apos;enregistrement.
+                  {t("photos.willBeRemoved", { count: removed })}.
                 </p>
               )}
             </ReviewBlock>
 
-            <ReviewBlock title="Prix et stock" step={2} goTo={goTo}>
+            <ReviewBlock title={t("steps.pricing")} step={2} goTo={goTo}>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-2 @md:grid-cols-3">
                 <div>
-                  <dt className="text-meta text-foreground-muted">Prix de vente</dt>
+                  <dt className="text-meta text-foreground-muted">{t("fields.price")}</dt>
                   <dd className="flex flex-wrap items-baseline gap-x-2 text-body text-foreground">
-                    {price > 0 ? <Money francs={asFrancs(price)} className="text-section-title" /> : missing("Non renseigné")}
+                    {price > 0 ? <Money francs={asFrancs(price)} className="text-section-title" /> : missing(t("review.notSet"))}
                     {comparePrice > 0 && (
                       <span className="text-meta text-foreground-muted line-through">
                         <Money francs={asFrancs(comparePrice)} />
@@ -939,24 +986,25 @@ function StepReview({
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-meta text-foreground-muted">Stock</dt>
+                  <dt className="text-meta text-foreground-muted">{t("fields.stock")}</dt>
                   <dd className="text-section-title text-foreground tabular-nums">
-                    {formatUnits(totalStock)} unité{totalStock > 1 ? "s" : ""}
+                    {t("review.units", { count: totalStock })}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-meta text-foreground-muted">Quantité minimale</dt>
+                  <dt className="text-meta text-foreground-muted">{t("fields.minOrderQuantity")}</dt>
                   <dd className="text-body text-foreground tabular-nums">{form.minOrderQuantity || "1"}</dd>
                 </div>
               </dl>
 
               {withVariants && (
-                <ul className="divide-y divide-border rounded-control border border-border" aria-label="Variantes">
+                <ul className="divide-y divide-border rounded-control border border-border" aria-label={t("fields.variants")}>
                   {form.variants.map((variant) => (
                     <li key={variant.id} className="flex items-baseline justify-between gap-3 px-3 py-1.5 text-body">
                       <span className="min-w-0 break-words text-foreground">{combinationLabel(variant.combination)}</span>
                       <span className="shrink-0 text-right text-foreground-muted tabular-nums">
-                        {amountOf(variant.price) > 0 ? <Money francs={asFrancs(amountOf(variant.price))} className="text-foreground" /> : "—"} · {variant.stock || "0"} en stock
+                        {amountOf(variant.price) > 0 ? <Money francs={asFrancs(amountOf(variant.price))} className="text-foreground" /> : "—"} ·{" "}
+                        {t("review.inStock", { stock: variant.stock || "0" })}
                       </span>
                     </li>
                   ))}
@@ -965,7 +1013,11 @@ function StepReview({
 
               {form.hasTiers && form.tiers.length > 0 && (
                 <p className="text-meta text-foreground-muted">
-                  Prix par quantité : {form.tiers.map((tier) => `${tier.minQuantity} unités et plus à ${formatMoneyFromFrancs(amountOf(tier.price))}`).join(" ; ")}
+                  {t("review.tiers", {
+                    tiers: form.tiers
+                      .map((tier) => t("review.tier", { quantity: tier.minQuantity, price: formatMoneyFromFrancs(amountOf(tier.price)) }))
+                      .join(t("review.tierSeparator")),
+                  })}
                 </p>
               )}
             </ReviewBlock>
@@ -975,17 +1027,17 @@ function StepReview({
 
       {canSubmit ? (
         <Card>
-          <Section title="Prêt pour la validation ?" description={`${done} sur ${checks.length}`} headingLevel={3}>
+          <Section title={t("readiness.title")} description={t("readiness.progress", { done, total: checks.length })} headingLevel={3}>
             <ReadinessList checks={checks} onComplete={onComplete} />
             <p className="text-meta text-foreground-muted">
               <span className="font-medium text-foreground">{saveLabel}</span>{" "}
-              {isDraft ? "garde le produit pour vous seul." : "garde vos corrections sans les envoyer."}{" "}
-              <span className="font-medium text-foreground">Soumettre à validation</span> l&apos;envoie à l&apos;équipe Feredia, qui le vérifie avant sa mise en ligne.
+              {isDraft ? t("review.draftKeeps") : t("review.changesKeep")}{" "}
+              <span className="font-medium text-foreground">{t("actions.submit")}</span> {t("review.submitSends")}
             </p>
           </Section>
         </Card>
       ) : (
-        editing && <p className="text-meta text-foreground-muted">Le statut du produit ne change pas : seules vos modifications sont enregistrées.</p>
+        editing && <p className="text-meta text-foreground-muted">{t("review.statusUnchanged")}</p>
       )}
     </>
   );

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { FileText, ImageIcon, MessagesSquare, Package, RefreshCw, Search } from "lucide-react";
 import { Avatar, Button, EmptyState, ErrorState, IconButton, Input, Select, Skeleton, cn } from "@/design-system";
 import { routeOf, type ConversationFilters, type MessagingScope } from "../api";
@@ -16,13 +17,6 @@ import { UnreadCount } from "./bits";
 // the reader; the next page is asked with what the previous one
 // answered (a cursor, or a page number for an agency).
 // ============================================================
-
-const HEADINGS: Record<Profile, { title: string; description: string }> = {
-  vendor: { title: "Messages", description: "Discutez avec vos clients" },
-  courier: { title: "Messages", description: "Vos échanges avec les clients et les boutiques de vos missions" },
-  agency: { title: "Conversations", description: "Suivez les échanges liés à vos livraisons" },
-  lanabaga: { title: "Messages", description: "Échangez avec les vendeurs des boutiques que vous accompagnez" },
-};
 
 export interface CourierOption {
   /** User account of the courier: what the filter expects. */
@@ -50,6 +44,7 @@ function useDebounced(value: string, delay = 300): string {
 }
 
 export function ConversationList({ scope, activeId, couriers = [], className }: ConversationListProps) {
+  const t = useTranslations("messaging");
   const profile = scope.profile;
   const [typed, setTyped] = useState("");
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -60,7 +55,7 @@ export function ConversationList({ scope, activeId, couriers = [], className }: 
   const list = useConversations(scope, filters);
   useListRealtime(scope);
 
-  const heading = HEADINGS[profile];
+  const heading = { title: t(`list.headings.${profile}.title`), description: t(`list.headings.${profile}.description`) };
   const filtered = search.trim() !== "" || filters.unreadOnly || filters.courierId !== null;
   // Counts of the whole list, whatever the search or the filter: the server answers them with each page.
   const all = list.counts?.all;
@@ -82,8 +77,8 @@ export function ConversationList({ scope, activeId, couriers = [], className }: 
               leadingIcon={Search}
               value={typed}
               onChange={(event) => setTyped(event.target.value)}
-              placeholder="Rechercher…"
-              aria-label="Rechercher une conversation"
+              placeholder={t("list.searchPlaceholder")}
+              aria-label={t("list.searchLabel")}
               maxLength={80}
             />
           </div>
@@ -91,18 +86,18 @@ export function ConversationList({ scope, activeId, couriers = [], className }: 
             // From 1280px up: a select. Narrower, the list column leaves too little
             // room beside the search, which gets the two tabs below instead.
             <div className="hidden w-28 shrink-0 xl:block">
-              <Select aria-label="Filtrer les conversations" value={unreadOnly ? "unread" : "all"} onChange={(event) => setUnreadOnly(event.target.value === "unread")}>
-                <option value="all">Toutes</option>
-                <option value="unread">Non lues</option>
+              <Select aria-label={t("list.filterLabel")} value={unreadOnly ? "unread" : "all"} onChange={(event) => setUnreadOnly(event.target.value === "unread")}>
+                <option value="all">{t("list.all")}</option>
+                <option value="unread">{t("list.unreadOption")}</option>
               </Select>
             </div>
           )}
-          <IconButton icon={RefreshCw} label="Actualiser" variant="secondary" loading={list.isRefetching && !list.isFetchingNextPage} onClick={() => void list.refetch()} />
+          <IconButton icon={RefreshCw} label={t("list.refresh")} variant="secondary" loading={list.isRefetching && !list.isFetchingNextPage} onClick={() => void list.refetch()} />
         </div>
 
         {profile === "agency" && couriers.length > 0 && (
-          <Select aria-label="Coursier" value={courierId} onChange={(event) => setCourierId(event.target.value)}>
-            <option value="">Tous les coursiers</option>
+          <Select aria-label={t("list.courier")} value={courierId} onChange={(event) => setCourierId(event.target.value)}>
+            <option value="">{t("list.allCouriers")}</option>
             {couriers.map((courier) => (
               <option key={courier.id} value={courier.id}>
                 {courier.name}
@@ -112,10 +107,10 @@ export function ConversationList({ scope, activeId, couriers = [], className }: 
         )}
 
         {profile !== "agency" && (
-          <div role="group" aria-label="Filtrer les conversations" className="grid grid-cols-2 gap-1 rounded-pill bg-surface-subtle p-1 xl:hidden">
+          <div role="group" aria-label={t("list.filterLabel")} className="grid grid-cols-2 gap-1 rounded-pill bg-surface-subtle p-1 xl:hidden">
             {[
-              { value: false, label: "Toutes", count: all },
-              { value: true, label: "Non lus", count: unread },
+              { value: false, label: t("list.all"), count: all },
+              { value: true, label: t("list.unreadTab"), count: unread },
             ].map((tab) => (
               <button
                 key={tab.label}
@@ -139,12 +134,12 @@ export function ConversationList({ scope, activeId, couriers = [], className }: 
         {list.isLoading ? (
           <ListSkeleton />
         ) : list.isError && list.rows.length === 0 ? (
-          <ErrorState title="Impossible de charger les conversations" onRetry={() => void list.refetch()} retrying={list.isRefetching} />
+          <ErrorState title={t("list.loadError")} onRetry={() => void list.refetch()} retrying={list.isRefetching} />
         ) : list.rows.length === 0 ? (
           filtered ? (
-            <EmptyState icon={Search} title="Aucune conversation ne correspond" description="Modifiez la recherche ou le filtre." />
+            <EmptyState icon={Search} title={t("list.noMatch")} description={t("list.noMatchHint")} />
           ) : (
-            <EmptyState icon={MessagesSquare} title="Aucune conversation" description={EMPTY[profile]} />
+            <EmptyState icon={MessagesSquare} title={t("list.emptyTitle")} description={t(`list.empty.${profile}`)} />
           )
         ) : (
           <>
@@ -158,13 +153,13 @@ export function ConversationList({ scope, activeId, couriers = [], className }: 
             {list.hasNextPage && (
               <div className="flex justify-center p-3">
                 <Button onClick={() => void list.fetchNextPage()} loading={list.isFetchingNextPage}>
-                  Afficher plus de conversations
+                  {t("list.more")}
                 </Button>
               </div>
             )}
             {list.isError && (
               <p role="alert" className="px-4 pb-3 text-meta text-danger-fg">
-                La liste n&apos;a pas pu être actualisée. Elle peut ne plus être à jour.
+                {t("list.stale")}
               </p>
             )}
           </>
@@ -174,18 +169,13 @@ export function ConversationList({ scope, activeId, couriers = [], className }: 
   );
 }
 
-const EMPTY: Record<Profile, string> = {
-  vendor: "Les messages de vos clients apparaîtront ici.",
-  courier: "Écrivez à un client ou à une boutique depuis la fiche d'une mission : l'échange apparaîtra ici.",
-  agency: "Les échanges de vos coursiers avec les clients et les boutiques de vos livraisons apparaîtront ici.",
-  lanabaga: "Écrivez au vendeur d'une boutique confiée depuis « Mes vendeurs » : l'échange apparaîtra ici.",
-};
-
 const PREVIEW_ICON = { image: ImageIcon, file: FileText, product: Package } as const;
 
 function ConversationRow({ conversation, profile, active }: { conversation: Conversation; profile: Profile; active: boolean }) {
-  const title = titleOf(conversation, profile);
-  const preview = previewOf(conversation, profile);
+  const t = useTranslations("messaging");
+  const locale = useLocale();
+  const title = titleOf(conversation, profile, locale);
+  const preview = previewOf(conversation, profile, locale);
   const Icon = preview.kind === "image" || preview.kind === "file" || preview.kind === "product" ? PREVIEW_ICON[preview.kind] : null;
   const unread = conversation.unread > 0;
   const closed = conversation.status === "closed" || conversation.status === "blocked";
@@ -204,7 +194,7 @@ function ConversationRow({ conversation, profile, active }: { conversation: Conv
         <Avatar name={conversation.peer.name} src={conversation.peer.avatarUrl} size="lg" />
         {conversation.peer.online === true && (
           <span className="absolute right-0 bottom-0 size-2.5 rounded-pill border-2 border-surface bg-success-icon">
-            <span className="sr-only">En ligne</span>
+            <span className="sr-only">{t("presence.online")}</span>
           </span>
         )}
       </span>
@@ -212,12 +202,12 @@ function ConversationRow({ conversation, profile, active }: { conversation: Conv
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline justify-between gap-2">
           <span className={cn("truncate text-body text-foreground", unread ? "font-semibold" : "font-medium")}>{title}</span>
-          <span className={cn("shrink-0 text-meta tabular-nums", unread ? "font-medium text-primary" : "text-foreground-subtle")}>{formatListDate(conversation.lastMessage?.at ?? conversation.updatedAt)}</span>
+          <span className={cn("shrink-0 text-meta tabular-nums", unread ? "font-medium text-primary" : "text-foreground-subtle")}>{formatListDate(conversation.lastMessage?.at ?? conversation.updatedAt, undefined, locale)}</span>
         </span>
         <span className="mt-0.5 flex items-center justify-between gap-2">
           <span className={cn("flex min-w-0 items-center gap-1.5 text-label", unread ? "text-foreground" : "text-foreground-muted")}>
             {profile === "agency" ? (
-              <span className="truncate">{agencyRowDetail(conversation)}</span>
+              <span className="truncate">{agencyRowDetail(conversation, locale)}</span>
             ) : (
               <>
                 {Icon && <Icon className="size-3.5 shrink-0" aria-hidden="true" />}
@@ -226,7 +216,7 @@ function ConversationRow({ conversation, profile, active }: { conversation: Conv
             )}
           </span>
           <span className="flex shrink-0 items-center gap-1.5">
-            {closed && <span className="text-meta text-foreground-subtle">{conversation.status === "blocked" ? "Bloquée" : "Fermée"}</span>}
+            {closed && <span className="text-meta text-foreground-subtle">{conversation.status === "blocked" ? t("list.blocked") : t("list.closed")}</span>}
             <UnreadCount count={conversation.unread} />
           </span>
         </span>
@@ -242,8 +232,9 @@ function ConversationRow({ conversation, profile, active }: { conversation: Conv
 }
 
 function ListSkeleton() {
+  const t = useTranslations("messaging");
   return (
-    <ul aria-busy="true" aria-label="Chargement des conversations" className="divide-y divide-border">
+    <ul aria-busy="true" aria-label={t("list.loading")} className="divide-y divide-border">
       {Array.from({ length: 6 }, (_, index) => (
         <li key={index} className="flex items-center gap-3 px-4 py-3">
           <Skeleton className="size-10 rounded-pill" />

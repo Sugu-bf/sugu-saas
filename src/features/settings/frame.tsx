@@ -3,8 +3,10 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ChevronLeft, ChevronRight, LogOut, type LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { ChevronLeft, ChevronRight, Languages, LogOut, type LucideIcon } from "lucide-react";
 import { ConfirmDialog, cn } from "@/design-system";
+import { PREFERENCES_SECTION, PreferencesPanel } from "./preferences";
 
 // ============================================================
 // The settings of a profile, after the V9 mock-up: a page title,
@@ -55,7 +57,19 @@ export interface SettingsFrameProps<K extends string> {
   render: (key: K) => ReactNode;
 }
 
-export function SettingsFrame<K extends string>({ description, sections, render }: SettingsFrameProps<K>) {
+export function SettingsFrame<K extends string>({ description, sections: ownSections, render: renderOwn }: SettingsFrameProps<K>) {
+  const t = useTranslations("settings.frame");
+  const tp = useTranslations("settings.preferences");
+  // Every profile gets "Langue, devise et fuseau horaire", before the sections
+  // that cannot be taken back (closing the account).
+  const sections = useMemo<SettingsSection<K>[]>(() => {
+    if (ownSections.some((section) => section.key === PREFERENCES_SECTION)) return ownSections;
+    const preferences = { key: PREFERENCES_SECTION as K, label: tp("title"), icon: Languages };
+    const firstDanger = ownSections.findIndex((section) => section.danger);
+    if (firstDanger === -1) return [...ownSections, preferences];
+    return [...ownSections.slice(0, firstDanger), preferences, ...ownSections.slice(firstDanger)];
+  }, [ownSections, tp]);
+  const render = (key: K) => (key === PREFERENCES_SECTION && !ownSections.some((section) => section.key === key) ? <PreferencesPanel /> : renderOwn(key));
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -102,7 +116,7 @@ export function SettingsFrame<K extends string>({ description, sections, render 
                 go(hrefOf(null));
               }}
               className="-ml-2 flex size-touch shrink-0 items-center justify-center rounded-pill text-foreground hover:bg-surface-hover"
-              aria-label="Retour aux paramètres"
+              aria-label={t("backToSettings")}
             >
               <ChevronLeft className="size-5" aria-hidden="true" />
             </a>
@@ -111,12 +125,12 @@ export function SettingsFrame<K extends string>({ description, sections, render 
         )}
 
         <header className={cn("min-w-0", current && "hidden lg:block")}>
-          <h1 className="text-page-title text-foreground">Paramètres</h1>
+          <h1 className="text-page-title text-foreground">{t("title")}</h1>
           <p className="mt-0.5 hidden text-body text-foreground-muted md:block">{description}</p>
         </header>
 
         <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)]">
-          <nav aria-label="Sections des paramètres" className={cn("min-w-0", current && "hidden lg:block")}>
+          <nav aria-label={t("sectionsLabel")} className={cn("min-w-0", current && "hidden lg:block")}>
             <ul className="flex flex-col gap-0.5 rounded-panel border border-border bg-surface p-1.5 lg:sticky lg:top-4">
               {sections.map((section) => {
                 const selected = section.key === active.key;
@@ -164,10 +178,10 @@ export function SettingsFrame<K extends string>({ description, sections, render 
         onOpenChange={(open) => {
           if (!open) setPendingHref(null);
         }}
-        title="Quitter sans enregistrer ?"
-        description="Vos modifications de cette section ne sont pas enregistrées. Si vous la quittez maintenant, elles seront perdues."
-        cancelLabel="Rester"
-        confirmLabel="Quitter sans enregistrer"
+        title={t("leaveTitle")}
+        description={t("leaveDescription")}
+        cancelLabel={t("stay")}
+        confirmLabel={t("leave")}
         confirmIcon={LogOut}
         tone="danger"
         onConfirm={() => {

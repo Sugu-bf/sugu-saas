@@ -7,8 +7,13 @@ import laravel from "../../../../../e2e/orders/laravel-order-tracking.json";
 import { OrderTrackingBanner, OrderTrackingSteps } from "../components/order-tracking";
 import { formatOrderDateTime } from "../components/order-bits";
 import { parseOrderDetail, type OrderTracking } from "../contract";
-import { UNDATED_LABEL, buildTrackingView, type TrackingView } from "../tracking";
+import { buildTrackingView as buildView, type TrackingI18n, type TrackingView } from "../tracking";
+import { testTranslator } from "@/tests/intl";
 import { detailPayload } from "./fixtures";
+
+const UNDATED_LABEL = "Date non enregistrée";
+const I18N: TrackingI18n = { t: testTranslator("vendorOrders") as unknown as TrackingI18n["t"], locale: "fr" };
+const buildTrackingView = (order: Parameters<typeof buildView>[0]) => buildView(order, I18N);
 
 // `laravel-order-tracking.json` is written by the Laravel projection
 // (../sugu, OrderTrackingProjectionTest): these tests read what the backend
@@ -73,7 +78,7 @@ describe("presentation mapping", () => {
         // Not happened: no date, and no "not recorded" either.
         expect([step.dateTime, step.dateLabel]).toEqual([null, null]);
       } else if (sent.timestamp) {
-        expect([step.dateTime, step.dateLabel]).toEqual([sent.timestamp, formatOrderDateTime(sent.timestamp)]);
+        expect([step.dateTime, step.dateLabel]).toEqual([sent.timestamp, formatOrderDateTime(sent.timestamp, "fr")]);
       } else {
         expect([step.dateTime, step.dateLabel]).toEqual([null, UNDATED_LABEL]);
       }

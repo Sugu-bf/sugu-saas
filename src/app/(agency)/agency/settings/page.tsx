@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { SettingsPageLoading } from "@/features/settings/loading";
 import { AgencySettingsScreen } from "@/features/agency/settings/screen";
 
-export const metadata: Metadata = {
-  title: "Paramètres · Espace agence",
-  description: "L'agence, votre compte, la flotte, les zones et tarifs, les paiements et la sécurité.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("agency.pages.settings");
+  return { title: t("title"), description: t("description") };
+}
 
 export default function AgencySettingsPage() {
   // The open section is read from the address (?section=…).

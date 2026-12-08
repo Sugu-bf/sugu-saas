@@ -1,10 +1,12 @@
+import { useTranslations } from "next-intl";
 import { Skeleton } from "@/design-system";
 
 export default function VendorProductsLoading() {
+  const t = useTranslations("vendorCatalog.loading");
   return (
     <div className="sugu-ui mx-auto flex w-full max-w-7xl flex-col gap-4" aria-busy="true">
       <p role="status" className="sr-only">
-        Chargement des produits…
+        {t("products")}
       </p>
       <div className="flex items-center justify-between gap-4">
         <Skeleton className="h-7 w-32" />

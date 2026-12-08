@@ -7,6 +7,10 @@ import { ApiError } from "@/lib/http/api-error";
 import { publicationWording, usePublicationActions } from "../components/publication-actions";
 import { parseProductListItem, type ProductListItem } from "../contract";
 import { productRow } from "./fixtures";
+import type { CatalogT } from "../i18n";
+import { testTranslator } from "@/tests/intl";
+
+const T = testTranslator("vendorCatalog") as unknown as CatalogT;
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
@@ -54,9 +58,9 @@ describe("publication actions in the contract", () => {
 
 describe("publication wording", () => {
   it("says back to draft in the words of where the product is", () => {
-    expect(publicationWording({ name: "Pagne", status: "archived" }, "draft").label).toBe("Restaurer en brouillon");
-    expect(publicationWording({ name: "Pagne", status: "submitted" }, "draft").label).toBe("Retirer de la validation");
-    expect(publicationWording({ name: "Pagne", status: "active" }, "draft").label).toBe("Repasser en brouillon");
+    expect(publicationWording({ name: "Pagne", status: "archived" }, "draft", T).label).toBe("Restaurer en brouillon");
+    expect(publicationWording({ name: "Pagne", status: "submitted" }, "draft", T).label).toBe("Retirer de la validation");
+    expect(publicationWording({ name: "Pagne", status: "active" }, "draft", T).label).toBe("Repasser en brouillon");
   });
 });
 

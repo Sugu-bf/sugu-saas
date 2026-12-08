@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { cn } from "@/design-system";
 import { useLogout, useSession } from "@/features/auth";
 import type { UserRole } from "@/types";
@@ -10,6 +11,7 @@ import { MobileNavigation } from "./mobile-navigation";
 import {
   WORKSPACES,
   findActiveItem,
+  localizeWorkspace,
   isImmersiveRoute,
   mobileMenuGroups,
   mobileTabs,
@@ -45,7 +47,8 @@ type OpenMenu = { side: "bottom" | "left"; pathname: string } | null;
  * opts in by carrying the class itself.
  */
 export function AppShell({ role, children }: AppShellProps) {
-  const workspace = WORKSPACES[role];
+  const t = useTranslations("shell");
+  const workspace = localizeWorkspace(WORKSPACES[role], (key) => t(key as never));
   const pathname = usePathname();
   const { data: user } = useSession();
   const logout = useLogout();
@@ -57,7 +60,7 @@ export function AppShell({ role, children }: AppShellProps) {
   const activeId = findActiveItem(groups, pathname)?.id ?? null;
   const tabs = mobileTabs(groups);
   const name = workspaceName(workspace, user);
-  const switches = otherSpaces(user, role);
+  const switches = otherSpaces(user, role, (key) => t(key as never));
   const immersive = isImmersiveRoute(workspace, pathname);
   // A menu opened on another page is closed: navigating dismisses it.
   const menu = openMenu && openMenu.pathname === pathname ? openMenu : null;
@@ -83,7 +86,7 @@ export function AppShell({ role, children }: AppShellProps) {
         href={`#${MAIN_CONTENT_ID}`}
         className="sugu-ui sr-only z-tooltip rounded-control bg-surface px-3 py-2 text-body font-medium text-foreground shadow-overlay focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
-        Aller au contenu
+        {t("skipToContent")}
       </a>
 
       <Sidebar

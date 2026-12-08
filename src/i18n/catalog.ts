@@ -24,6 +24,7 @@ import agency from "../../messages/fr/agency.json";
 import messaging from "../../messages/fr/messaging.json";
 import driver from "../../messages/fr/driver.json";
 import lanaya from "../../messages/fr/lanaya.json";
+import currency from "../../messages/fr/currency.json";
 
 export const frCatalog = {
   common,
@@ -44,6 +45,7 @@ export const frCatalog = {
   messaging,
   driver,
   lanaya,
+  currency,
 };
 
 export type Messages = typeof frCatalog;

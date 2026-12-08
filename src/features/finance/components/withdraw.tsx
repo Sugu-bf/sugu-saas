@@ -2,14 +2,16 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowUpFromLine, Check, CheckCircle2, CreditCard, Info, Plus, SearchCheck } from "lucide-react";
 import { Alert, Button, DescriptionList, EmptyState, ErrorState, FormField, Input, Money, Skeleton, StatusBadge, Stepper, asFrancs, cn, formatMoneyFromCents, francsToCents, type MoneyCents } from "@/design-system";
 import { useOneAtATime } from "@/features/agency/single-flight";
 import { WithdrawalOutcomeUnknown, type FinanceProfile } from "../api";
 import type { PayoutMethod, WalletSummary, Withdrawal, WithdrawalQuote } from "../contract";
 import { useFinanceScope, useLookupWithdrawal, useMethods, useQuote, useRequestWithdrawal, useSummary } from "../hooks";
-import { FINANCE_SPACES, financePaths } from "../spaces";
-import { describeFinanceFailure } from "../wording";
+import { formatNumber } from "@/i18n/format";
+import { FINANCE_SPACES, financePaths, spaceWording } from "../spaces";
+import { describeFinanceFailure, methodName } from "../wording";
 import { FinanceHeader, FinancePage, MethodIdentity, withdrawalItems, withdrawalNote } from "./bits";
 
 // Asking for a withdrawal, in the three steps of its mock-up: the amount, the
@@ -19,11 +21,7 @@ import { FinanceHeader, FinancePage, MethodIdentity, withdrawalItems, withdrawal
 // net are read; the refusal of an amount is the server's sentence; and a
 // request is shown as recorded only once the server said so.
 
-const STEPS = [
-  { id: "amount", label: "Montant" },
-  { id: "method", label: "Méthode" },
-  { id: "review", label: "Validation" },
-];
+const STEPS = ["amount", "method", "review"] as const;
 
 /** Amounts offered under the field, in francs, when the balance and the ceilings allow them. */
 const QUICK_FRANCS = [10_000, 25_000, 50_000, 100_000, 200_000, 500_000];
@@ -35,8 +33,8 @@ function parseFrancs(text: string): number | null {
   return Number(digits);
 }
 
-/** "150 000": the thousands apart, with a plain space the field can be typed over. */
-const groupDigits = (francs: number) => francs.toLocaleString("fr-FR").replace(/\s/g, " ");
+/** "150 000": the thousands apart, with a plain space the field can be typed over (in every language: `parseFrancs` reads it back). */
+const groupDigits = (francs: number) => String(Math.trunc(francs)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 
 /** The most that can be asked now: the balance, in whole francs, under the two ceilings. */
 function mostAllowed(summary: WalletSummary): MoneyCents {
@@ -53,7 +51,8 @@ export function FinanceWithdraw({ profile }: { profile: FinanceProfile }) {
   const paths = financePaths(space);
   const scope = useFinanceScope(profile);
   const summary = useSummary(scope);
-  const back = { label: `Retour : ${space.title}`, href: paths.overview };
+  const t = useTranslations("finance");
+  const back = { label: t("common.back", { title: spaceWording(profile, t).title }), href: paths.overview };
 
   // One attempt, one key. A new attempt (after a result) is a new form and a new key.
   const [attempt, setAttempt] = useState(0);
@@ -61,8 +60,8 @@ export function FinanceWithdraw({ profile }: { profile: FinanceProfile }) {
   if (summary.isError && !summary.data) {
     return (
       <FinancePage narrow>
-        <FinanceHeader title="Demander un retrait" back={back} />
-        <ErrorState title="Impossible de préparer le retrait" description={describeFinanceFailure(summary.error).message} onRetry={() => summary.refetch()} retrying={summary.isFetching} />
+        <FinanceHeader title={t("common.requestWithdrawal")} back={back} />
+        <ErrorState title={t("withdraw.prepareError")} description={describeFinanceFailure(summary.error, t).message} onRetry={() => summary.refetch()} retrying={summary.isFetching} />
       </FinancePage>
     );
   }
@@ -71,9 +70,9 @@ export function FinanceWithdraw({ profile }: { profile: FinanceProfile }) {
     return (
       <FinancePage narrow aria-busy>
         <p role="status" className="sr-only">
-          Chargement…
+          {t("common.loading")}
         </p>
-        <FinanceHeader title="Demander un retrait" back={back} />
+        <FinanceHeader title={t("common.requestWithdrawal")} back={back} />
         <Skeleton className="h-10 rounded-panel" />
         <Skeleton className="h-24 rounded-panel" />
         <Skeleton className="h-40 rounded-panel" />
@@ -83,7 +82,7 @@ export function FinanceWithdraw({ profile }: { profile: FinanceProfile }) {
 
   return (
     <FinancePage narrow>
-      <FinanceHeader title="Demander un retrait" back={back} />
+      <FinanceHeader title={t("common.requestWithdrawal")} back={back} />
       <Wizard key={attempt} profile={profile} summary={summary.data} onAgain={() => setAttempt((count) => count + 1)} />
     </FinancePage>
   );
@@ -98,6 +97,9 @@ function Wizard({ profile, summary, onAgain }: { profile: FinanceProfile; summar
   const methods = useMethods(scope);
   const request = useRequestWithdrawal(scope);
   const lookup = useLookupWithdrawal(scope);
+  const t = useTranslations("finance");
+  const words = spaceWording(profile, t);
+  const steps = STEPS.map((id) => ({ id, label: t(`withdraw.steps.${id}`) }));
 
   const [step, setStep] = useState(0);
   const [typed, setTyped] = useState("");
@@ -129,7 +131,7 @@ function Wizard({ profile, summary, onAgain }: { profile: FinanceProfile; summar
       setOutcome({ type: "recorded", withdrawal });
     } catch (error) {
       if (error instanceof WithdrawalOutcomeUnknown) setOutcome({ type: "unknown", key: error.idempotencyKey });
-      else setOutcome({ type: "refused", message: describeFinanceFailure(error).message });
+      else setOutcome({ type: "refused", message: describeFinanceFailure(error, t).message });
     }
   });
 
@@ -137,7 +139,7 @@ function Wizard({ profile, summary, onAgain }: { profile: FinanceProfile; summar
     try {
       const withdrawal = await lookup.mutateAsync(key);
       // Not found: the server holds no request under this key, sending it again is safe.
-      setOutcome(withdrawal ? { type: "recorded", withdrawal } : { type: "refused", message: "Aucune demande n'a été enregistrée : votre solde n'a pas bougé. Vous pouvez la renvoyer." });
+      setOutcome(withdrawal ? { type: "recorded", withdrawal } : { type: "refused", message: t("withdraw.notRecorded") });
     } catch {
       setOutcome({ type: "unknown", key });
     }
@@ -147,27 +149,27 @@ function Wizard({ profile, summary, onAgain }: { profile: FinanceProfile; summar
 
   if (!summary.withdrawal.allowed) {
     return (
-      <Alert tone="warning" title="Retrait indisponible">
-        {summary.withdrawal.blockedMessage ?? "Un retrait ne peut pas être demandé pour le moment."}
+      <Alert tone="warning" title={t("common.unavailableTitle")}>
+        {summary.withdrawal.blockedMessage ?? t("common.unavailableText")}
       </Alert>
     );
   }
 
-  const amountError = typed.trim() !== "" && francs === null ? "Saisissez un montant en francs CFA, sans décimales." : current && !current.acceptable ? current.refusal : null;
+  const amountError = typed.trim() !== "" && francs === null ? t("withdraw.amountInvalid") : current && !current.acceptable ? current.refusal : null;
   const amountReady = current !== null && current.acceptable;
   const busy = request.isPending || lookup.isPending;
 
   return (
     <div className="flex flex-col gap-4">
-      <Stepper steps={STEPS} currentStep={step} label="Étapes du retrait" completedSteps={STEPS.slice(0, step).map((entry) => entry.id)} onStepSelect={(index) => index < step && !busy && setStep(index)} />
+      <Stepper steps={steps} currentStep={step} label={t("withdraw.stepsLabel")} completedSteps={steps.slice(0, step).map((entry) => entry.id)} onStepSelect={(index) => index < step && !busy && setStep(index)} />
 
       {step === 0 && (
         <>
-          <Balance label={space.balanceLabel} summary={summary} />
+          <Balance label={words.balanceLabel} summary={summary} />
           <AmountField typed={typed} onTyped={setTyped} error={amountError} summary={summary} />
           <Recap quote={current} loading={amount !== null && current === null && !quote.isError} failed={quote.isError} onRetry={() => quote.refetch()} />
           <Button variant="primary" className="w-full" disabled={!amountReady} onClick={() => setStep(1)}>
-            Continuer
+            {t("withdraw.continue")}
           </Button>
         </>
       )}
@@ -177,10 +179,10 @@ function Wizard({ profile, summary, onAgain }: { profile: FinanceProfile; summar
           <MethodChoice methods={methods.data} payable={payable} selected={selected} onSelect={setMethodId} loading={!methods.data && !methods.isError} failed={methods.isError && !methods.data} error={methods.error} onRetry={() => methods.refetch()} methodsHref={paths.methods} />
           <div className="flex flex-col-reverse gap-2 md:flex-row md:justify-between">
             <Button variant="secondary" onClick={() => setStep(0)}>
-              Retour
+              {t("withdraw.back")}
             </Button>
             <Button variant="primary" disabled={!selected} onClick={() => setStep(2)}>
-              Continuer
+              {t("withdraw.continue")}
             </Button>
           </div>
         </>
@@ -189,22 +191,22 @@ function Wizard({ profile, summary, onAgain }: { profile: FinanceProfile; summar
       {step === 2 && current && selected && (
         <>
           <section className="rounded-panel border border-border bg-surface p-4">
-            <h2 className="text-section-title text-foreground">Vérifiez avant de confirmer</h2>
+            <h2 className="text-section-title text-foreground">{t("withdraw.reviewTitle")}</h2>
             <DescriptionList
               className="mt-2"
               items={[
-                { label: "Montant demandé", value: <Money cents={current.amount} /> },
-                { label: "Frais de retrait", value: <Money cents={current.fee} /> },
-                { label: "Montant net à recevoir", value: <Money cents={current.net} className="font-semibold text-foreground" /> },
-                { label: "Méthode", value: selected.label },
-                { label: "Compte", value: selected.account ?? "—" },
-                ...(selected.holder ? [{ label: "Titulaire", value: selected.holder }] : []),
+                { label: t("withdraw.requested"), value: <Money equivalent={false} cents={current.amount} /> },
+                { label: t("withdraw.fee"), value: <Money equivalent={false} cents={current.fee} /> },
+                { label: t("withdraw.netToReceive"), value: <Money equivalent={false} cents={current.net} className="font-semibold text-foreground" /> },
+                { label: t("withdraw.method"), value: methodName(selected, t) },
+                { label: t("withdraw.account"), value: selected.account ?? "—" },
+                ...(selected.holder ? [{ label: t("withdraw.holder"), value: selected.holder }] : []),
               ]}
             />
           </section>
 
-          <Alert tone="info" title="Le montant quitte votre solde dès la confirmation.">
-            Il est réservé le temps qu&apos;un opérateur Feredia vérifie la demande, puis transféré sur ce compte. Si la demande est refusée, il vous est restitué.
+          <Alert tone="info" title={t("withdraw.leavesBalanceTitle")}>
+            {t("withdraw.leavesBalanceText")}
           </Alert>
 
           {outcome?.type === "refused" && <Alert tone="danger" title={outcome.message} />}
@@ -212,24 +214,24 @@ function Wizard({ profile, summary, onAgain }: { profile: FinanceProfile; summar
           {outcome?.type === "unknown" && (
             <Alert
               tone="warning"
-              title="Nous n'avons pas pu confirmer votre demande."
+              title={t("withdraw.unknownTitle")}
               actions={
                 <Button variant="secondary" size="compact" icon={SearchCheck} loading={lookup.isPending} onClick={() => check(outcome.key)}>
-                  Vérifier l&apos;état de la demande
+                  {t("withdraw.checkState")}
                 </Button>
               }
             >
-              La connexion a été interrompue avant la réponse du serveur. La demande est peut-être enregistrée : vérifiez avant d&apos;en refaire une.
+              {t("withdraw.unknownText")}
             </Alert>
           )}
 
           <div className="flex flex-col-reverse gap-2 md:flex-row md:justify-between">
             <Button variant="secondary" disabled={busy} onClick={() => setStep(1)}>
-              Retour
+              {t("withdraw.back")}
             </Button>
             {/* While the outcome is unknown the request is not sent again from here: it is looked for. */}
             <Button variant="primary" icon={Check} loading={request.isPending} disabled={busy || outcome?.type === "unknown"} onClick={() => submit()}>
-              Confirmer le retrait
+              {t("withdraw.confirm")}
             </Button>
           </div>
         </>
@@ -251,10 +253,11 @@ function AmountField({ typed, onTyped, error, summary }: { typed: string; onType
   const most = mostAllowed(summary);
   const quick = QUICK_FRANCS.filter((francs) => francs * 100 >= summary.limits.min && francs * 100 <= most).slice(-3);
   const groupId = useId();
+  const t = useTranslations("finance");
 
   return (
     <div className="flex flex-col gap-2">
-      <FormField label="Montant à retirer" required error={error} hint={`De ${formatMoneyFromCents(summary.limits.min)} à ${formatMoneyFromCents(summary.limits.max)} par demande, en francs entiers.`}>
+      <FormField label={t("withdraw.amountLabel")} required error={error} hint={t("withdraw.amountHint", { min: formatMoneyFromCents(summary.limits.min), max: formatMoneyFromCents(summary.limits.max) })}>
         <Input
           inputMode="numeric"
           autoComplete="off"
@@ -273,7 +276,7 @@ function AmountField({ typed, onTyped, error, summary }: { typed: string; onType
       {(quick.length > 0 || most >= summary.limits.min) && (
         <div role="group" aria-labelledby={groupId} className="flex flex-wrap gap-2">
           <span id={groupId} className="sr-only">
-            Montants proposés
+            {t("withdraw.quickAmounts")}
           </span>
           {quick.map((francs) => (
             <Button key={francs} variant="secondary" size="compact" className="flex-1" aria-pressed={parseFrancs(typed) === francs} onClick={() => onTyped(groupDigits(francs))}>
@@ -282,7 +285,7 @@ function AmountField({ typed, onTyped, error, summary }: { typed: string; onType
           ))}
           {most >= summary.limits.min && (
             <Button variant="secondary" size="compact" className="flex-1" aria-pressed={parseFrancs(typed) === most / 100} onClick={() => onTyped(groupDigits(most / 100))}>
-              Max
+              {t("withdraw.max")}
             </Button>
           )}
         </div>
@@ -293,39 +296,41 @@ function AmountField({ typed, onTyped, error, summary }: { typed: string; onType
 
 /** What the amount costs and pays: the three lines of the server's quote. */
 function Recap({ quote, loading, failed, onRetry }: { quote: WithdrawalQuote | null; loading: boolean; failed: boolean; onRetry: () => void }) {
-  const line = (value: MoneyCents | undefined) => (loading ? <Skeleton className="h-4 w-20" /> : <Money cents={value} />);
+  const t = useTranslations("finance");
+  const locale = useLocale();
+  const line = (value: MoneyCents | undefined) => (loading ? <Skeleton className="h-4 w-20" /> : <Money equivalent={false} cents={value} />);
 
   if (failed) {
     return (
       <Alert
         tone="warning"
-        title="Les frais n'ont pas pu être calculés."
+        title={t("withdraw.feeFailedTitle")}
         actions={
           <Button variant="secondary" size="compact" onClick={onRetry}>
-            Réessayer
+            {t("withdraw.retry")}
           </Button>
         }
       >
-        Ils sont calculés par le serveur : sans eux, la demande ne peut pas continuer.
+        {t("withdraw.feeFailedText")}
       </Alert>
     );
   }
 
   return (
-    <section aria-label="Récapitulatif" aria-busy={loading || undefined} className="overflow-hidden rounded-panel border border-border bg-surface">
+    <section aria-label={t("withdraw.recap")} aria-busy={loading || undefined} className="overflow-hidden rounded-panel border border-border bg-surface">
       <dl className="flex flex-col">
         <div className="flex items-center justify-between gap-3 px-4 py-2.5">
-          <dt className="text-label font-normal text-foreground-muted">Montant demandé</dt>
+          <dt className="text-label font-normal text-foreground-muted">{t("withdraw.requested")}</dt>
           <dd className="text-body text-foreground">{line(quote?.amount)}</dd>
         </div>
         <div className="flex items-center justify-between gap-3 px-4 py-2.5">
           <dt className="text-label font-normal text-foreground-muted">
-            Frais de retrait{quote && quote.feeRate > 0 ? ` (${(quote.feeRate * 100).toLocaleString("fr-FR")} %)` : ""}
+            {quote && quote.feeRate > 0 ? t("withdraw.feeWithRate", { rate: formatNumber(quote.feeRate * 100, { locale }) }) : t("withdraw.fee")}
           </dt>
           <dd className="text-body text-foreground">{line(quote?.fee)}</dd>
         </div>
         <div className="flex items-center justify-between gap-3 bg-brand-subtle px-4 py-3">
-          <dt className="text-body font-semibold text-foreground">Montant net</dt>
+          <dt className="text-body font-semibold text-foreground">{t("withdraw.net")}</dt>
           <dd className={cn("text-body font-semibold", quote ? "text-primary" : "text-foreground")}>{line(quote?.net)}</dd>
         </div>
       </dl>
@@ -355,10 +360,11 @@ function MethodChoice({
   methodsHref: string;
 }) {
   const name = useId();
+  const t = useTranslations("finance");
 
   if (loading) return <Skeleton className="h-32 rounded-panel" />;
   // A failure is not "no method": it is said, with a way to ask again.
-  if (failed) return <ErrorState title="Méthodes de paiement indisponibles" description={describeFinanceFailure(error).message} onRetry={onRetry} />;
+  if (failed) return <ErrorState title={t("common.methodsUnavailable")} description={describeFinanceFailure(error, t).message} onRetry={onRetry} />;
 
   const waiting = (methods ?? []).filter((method) => !method.payable);
 
@@ -366,11 +372,11 @@ function MethodChoice({
     return (
       <EmptyState
         icon={CreditCard}
-        title={waiting.length > 0 ? "Aucune méthode vérifiée pour l'instant" : "Aucune méthode de paiement"}
-        description={waiting.length > 0 ? "Votre compte est en cours de vérification par Feredia. Un retrait sera possible dès qu'il sera vérifié." : "Ajoutez un compte mobile money ou bancaire pour recevoir vos retraits."}
+        title={waiting.length > 0 ? t("withdraw.noVerifiedTitle") : t("withdraw.noMethodTitle")}
+        description={waiting.length > 0 ? t("withdraw.noVerifiedText") : t("withdraw.noMethodText")}
         action={
           <Button asChild variant="primary" icon={waiting.length > 0 ? CreditCard : Plus}>
-            <Link href={methodsHref}>{waiting.length > 0 ? "Voir mes méthodes" : "Ajouter une méthode"}</Link>
+            <Link href={methodsHref}>{waiting.length > 0 ? t("withdraw.seeMethods") : t("withdraw.addMethod")}</Link>
           </Button>
         }
       />
@@ -379,7 +385,7 @@ function MethodChoice({
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-section-title text-foreground">Méthode de paiement</legend>
+      <legend className="mb-2 text-section-title text-foreground">{t("withdraw.methodLegend")}</legend>
       {payable.map((method) => {
         const checked = selected?.id === method.id;
         return (
@@ -396,24 +402,26 @@ function MethodChoice({
       {waiting.length > 0 && (
         <p className="flex items-start gap-2 text-label font-normal text-foreground-muted">
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          {waiting.length === 1 ? "Une autre méthode attend" : `${waiting.length} autres méthodes attendent`} la vérification de Feredia et ne peu{waiting.length === 1 ? "t" : "vent"} pas encore recevoir de retrait.
+          {t("withdraw.waiting", { count: waiting.length })}
         </p>
       )}
 
       <Link href={methodsHref} className="self-start rounded-compact text-label font-semibold text-primary hover:underline">
-        Gérer mes méthodes de paiement
+        {t("withdraw.manageMethods")}
       </Link>
     </fieldset>
   );
 }
 
 function StatusBadgeDefault() {
-  return <span className="inline-flex h-5 items-center rounded-pill border border-success-border bg-success-bg px-2 text-meta font-medium text-success-fg">Par défaut</span>;
+  const t = useTranslations("finance");
+  return <span className="inline-flex h-5 items-center rounded-pill border border-success-border bg-success-bg px-2 text-meta font-medium text-success-fg">{t("common.defaultBadge")}</span>;
 }
 
 /** What the server recorded: its reference, its amounts, its state. */
 function Recorded({ withdrawal, historyHref, overviewHref, onAgain }: { withdrawal: Withdrawal; historyHref: string; overviewHref: string; onAgain: () => void }) {
-  const note = withdrawalNote(withdrawal);
+  const t = useTranslations("finance");
+  const note = withdrawalNote(withdrawal, t);
   // The result replaces the last step: it is brought to the top of the screen, and read out.
   const top = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -427,27 +435,27 @@ function Recorded({ withdrawal, historyHref, overviewHref, onAgain }: { withdraw
           <CheckCircle2 className="size-8" aria-hidden="true" />
         </span>
         <h2 ref={top} tabIndex={-1} className="text-page-title text-foreground outline-none">
-          Demande enregistrée
+          {t("withdraw.recordedTitle")}
         </h2>
-        <p className="text-body text-foreground-muted">Votre demande de retrait {withdrawal.number ?? ""} est enregistrée.</p>
+        <p className="text-body text-foreground-muted">{t("withdraw.recordedText", { number: withdrawal.number ?? "" })}</p>
         <StatusBadge domain="payout" code={withdrawal.status} />
       </section>
 
       <section className="rounded-panel border border-border bg-surface px-4 py-2">
-        <DescriptionList items={withdrawalItems(withdrawal)} />
+        <DescriptionList items={withdrawalItems(withdrawal, t)} />
       </section>
 
       {note && <Alert tone={note.tone} title={note.text} />}
 
       <div className="flex flex-col gap-2 md:flex-row md:justify-end">
         <Button variant="quiet" icon={ArrowUpFromLine} onClick={onAgain}>
-          Nouvelle demande
+          {t("withdraw.newRequest")}
         </Button>
         <Button asChild variant="secondary">
-          <Link href={overviewHref}>Retour aux finances</Link>
+          <Link href={overviewHref}>{t("withdraw.backToFinances")}</Link>
         </Button>
         <Button asChild variant="primary">
-          <Link href={historyHref}>Voir mes demandes</Link>
+          <Link href={historyHref}>{t("withdraw.seeRequests")}</Link>
         </Button>
       </div>
     </div>

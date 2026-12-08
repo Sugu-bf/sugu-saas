@@ -1,0 +1,17 @@
+{
+  "indicative": "Montant indicatif, payé en FCFA",
+  "switcher": {
+    "label": "Devise d'affichage",
+    "current": "Devise affichée : {currency}",
+    "loading": "Chargement des devises…",
+    "unavailable": "Devises indisponibles pour le moment.",
+    "note": "Les montants restent payés en FCFA.",
+    "failed": "La devise n'a pas pu être enregistrée. Réessayez."
+  },
+  "groups": {
+    "africa": "Afrique",
+    "international": "International"
+  },
+  "option": "{name} ({code})",
+  "baseName": "Franc CFA"
+}

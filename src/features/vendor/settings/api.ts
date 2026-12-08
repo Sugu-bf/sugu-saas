@@ -147,25 +147,33 @@ export const saveTimezone = (timezone: string) => api.put(`${BASE}/profile`, { t
 
 export const saveShowSocial = (show: boolean) => api.put(`${BASE}/business-hours`, { showSocialOnShop: show });
 
+/** What a refused upload says, in the language of the screen (`vendor.settings.profile.upload`). */
+export interface UploadWording {
+  network: string;
+  rejected: string;
+  throttled: string;
+  failed: string;
+}
+
 /** Sends a picture; resolves with the address the server kept. */
-export async function uploadStorePicture(kind: "logo" | "cover", file: File): Promise<string> {
+export async function uploadStorePicture(kind: "logo" | "cover", file: File, wording: UploadWording): Promise<string> {
   const form = new FormData();
   form.append(kind, file);
   let response: Response;
   try {
     response = await apiFetch(`${BASE}/upload-${kind}`, { method: "POST", body: form });
   } catch {
-    throw new ApiError({ message: "La connexion a été interrompue. Réessayez.", status: 0, code: "NETWORK" });
+    throw new ApiError({ message: wording.network, status: 0, code: "NETWORK" });
   }
   const body = (await response.json().catch(() => ({}))) as { url?: string; message?: string; errors?: Record<string, string[]> };
   if (!response.ok || !body.url) {
     const fieldMessage = body.errors?.[kind]?.[0];
     const message =
       response.status === 422
-        ? fieldMessage ?? "Cette image n'est pas acceptée (JPG, PNG ou WebP)."
+        ? fieldMessage ?? wording.rejected
         : response.status === 429
-          ? "Trop d'envois en peu de temps. Patientez une minute."
-          : "L'image n'a pas pu être enregistrée. Réessayez.";
+          ? wording.throttled
+          : wording.failed;
     throw new ApiError({ message, status: response.status || 0, errors: body.errors });
   }
   return body.url;
@@ -184,13 +192,16 @@ export const saveLegal = (legal: VendorSettingsModel["legal"]) =>
 
 // ── Notifications ────────────────────────────────────────────
 
-/** The events the platform notifies a seller of, and by which channels (sugu SellerSettingsService::NOTIFIED_EVENTS). */
+/**
+ * The events the platform notifies a seller of, and by which channels (sugu SellerSettingsService::NOTIFIED_EVENTS).
+ * Label and description: `vendor.settings.notifications.events.<key>`.
+ */
 export const VENDOR_EVENTS = [
-  { key: "new_order", label: "Nouvelle commande", description: "Une commande arrive et attend votre confirmation.", channels: ["email", "push", "whatsapp"] },
-  { key: "order_shipped", label: "Commande expédiée", description: "Le colis a quitté votre boutique.", channels: ["push", "whatsapp"] },
-  { key: "order_delivered", label: "Commande livrée", description: "Le client a reçu sa commande.", channels: ["email", "push", "whatsapp"] },
-  { key: "order_cancelled", label: "Commande annulée", description: "Le client ou la plateforme a annulé une commande.", channels: ["email", "push", "whatsapp"] },
-  { key: "low_stock", label: "Stock bas", description: "Un produit passe sous son seuil d'alerte (dans votre espace Pro).", channels: ["app"] },
+  { key: "new_order", channels: ["email", "push", "whatsapp"] },
+  { key: "order_shipped", channels: ["push", "whatsapp"] },
+  { key: "order_delivered", channels: ["email", "push", "whatsapp"] },
+  { key: "order_cancelled", channels: ["email", "push", "whatsapp"] },
+  { key: "low_stock", channels: ["app"] },
 ] as const;
 
 export type VendorChannel = "email" | "push" | "whatsapp" | "app";
@@ -233,12 +244,13 @@ const sessionSchema = z.object({
   current: z.boolean().nullish(),
 });
 
-export async function fetchVendorSessions(): Promise<AccountSession[]> {
+/** `unknownDevice` names a session whose device the server did not record, in the language of the screen. */
+export async function fetchVendorSessions(unknownDevice: string): Promise<AccountSession[]> {
   const response = await api.get<{ data?: unknown[] }>(`${BASE}/security/sessions`);
   return z
     .array(sessionSchema)
     .parse(response.data ?? [])
-    .map((session) => ({ id: session.id, device: session.device || "Appareil inconnu", location: session.location ?? null, lastActive: session.time ?? null, current: Boolean(session.current) }));
+    .map((session) => ({ id: session.id, device: session.device || unknownDevice, location: session.location ?? null, lastActive: session.time ?? null, current: Boolean(session.current) }));
 }
 
 export const revokeVendorSession = (id: string) => api.delete(`${BASE}/security/sessions/${encodeURIComponent(id)}`);

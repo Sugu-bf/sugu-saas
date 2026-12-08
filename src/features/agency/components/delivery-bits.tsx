@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { Clock, MapPin } from "lucide-react";
 import { Avatar, Badge, StatusBadge, cn } from "@/design-system";
 import { deliveryLabel, displayStatusOf, type DeliveryCourier, type DeliveryRow } from "../deliveries/contract";
@@ -27,18 +28,19 @@ export function DeliveryStatus({
   stacked?: boolean;
   className?: string;
 }) {
+  const t = useTranslations("agency.deliveries.bits");
   return (
     <span className={cn("inline-flex gap-1", stacked ? "flex-col items-end" : "items-center", late === "label" && !stacked && "flex-wrap", className)}>
       <StatusBadge domain="agencyDelivery" code={displayStatusOf(delivery)} />
       {delivery.late &&
         (late === "icon" ? (
-          <Badge tone="danger" title="En retard : l'heure annoncée au client est dépassée." className="px-1">
+          <Badge tone="danger" title={t("lateTitle")} className="px-1">
             <Clock className="size-3.5 text-danger-icon" aria-hidden="true" />
-            <span className="sr-only">En retard</span>
+            <span className="sr-only">{t("late")}</span>
           </Badge>
         ) : (
-          <Badge tone="danger" icon={Clock} title="L'heure annoncée au client est dépassée.">
-            En retard
+          <Badge tone="danger" icon={Clock} title={t("lateHint")}>
+            {t("late")}
           </Badge>
         ))}
     </span>
@@ -69,24 +71,26 @@ export function DeliveryPayment({ delivery, className }: { delivery: PaymentSour
 
 /** The number of a delivery, linking to its page. */
 export function DeliveryLink({ delivery, className }: { delivery: Pick<DeliveryRow, "id" | "reference">; className?: string }) {
+  const locale = useLocale();
   return (
     <Link
       href={`/agency/deliveries/${delivery.id}`}
       className={cn("rounded-compact font-semibold whitespace-nowrap text-foreground tabular-nums underline-offset-2 hover:underline", className)}
     >
-      {deliveryLabel(delivery.reference)}
+      {deliveryLabel(delivery.reference, locale)}
     </Link>
   );
 }
 
 /** Who receives the parcel: the name, and the phone under it. */
 export function Recipient({ delivery }: { delivery: Pick<DeliveryRow, "recipient"> }) {
+  const t = useTranslations("agency.deliveries.bits");
   const { name, phone } = delivery.recipient;
   return (
     <span className="flex min-w-0 flex-col">
       {/* One line in a table cell: the whole name is its tooltip, as for the address. */}
       <span className="truncate font-medium text-foreground" title={name ?? undefined}>
-        {name ?? <span className="font-normal text-foreground-muted">Destinataire non renseigné</span>}
+        {name ?? <span className="font-normal text-foreground-muted">{t("noRecipient")}</span>}
       </span>
       {phone && <span className="truncate text-meta text-foreground-muted tabular-nums">{phone}</span>}
     </span>
@@ -99,9 +103,10 @@ export function Recipient({ delivery }: { delivery: Pick<DeliveryRow, "recipient
  * lets it run on, where there is room for it.
  */
 export function Destination({ delivery, icon = true, wrap = false }: { delivery: Pick<DeliveryRow, "recipient" | "zone">; icon?: boolean; wrap?: boolean }) {
+  const t = useTranslations("agency.deliveries.bits");
   const { address, city } = delivery.recipient;
   const place = delivery.zone?.name ?? city;
-  if (!address && !place) return <span className="text-foreground-muted">Adresse non renseignée</span>;
+  if (!address && !place) return <span className="text-foreground-muted">{t("noAddress")}</span>;
   return (
     <span className="flex min-w-0 items-start gap-2">
       {icon && <MapPin className="mt-0.5 size-4 shrink-0 text-foreground-subtle" aria-hidden="true" />}
@@ -121,7 +126,8 @@ export function Destination({ delivery, icon = true, wrap = false }: { delivery:
  * whole name, which stays its tooltip and what assistive tech reads.
  */
 export function CourierIdentity({ courier, size = "sm", short = false }: { courier: Pick<DeliveryCourier, "id" | "name"> | null; size?: "sm" | "md"; short?: boolean }) {
-  if (!courier) return <span className="text-foreground-muted">Non assigné</span>;
+  const t = useTranslations("agency.deliveries.bits");
+  if (!courier) return <span className="text-foreground-muted">{t("unassigned")}</span>;
   return (
     <Link href={`/agency/drivers/${courier.id}`} title={short ? courier.name : undefined} className="group inline-flex max-w-full items-center gap-2 rounded-compact">
       <Avatar name={courier.name} size={size} />

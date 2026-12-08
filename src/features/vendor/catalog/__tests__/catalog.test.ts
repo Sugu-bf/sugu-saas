@@ -11,8 +11,10 @@ import {
   parseProductListItem,
   parseProductListPage,
 } from "../contract";
-import { describeFailure } from "../errors";
+import { catalogFailureWording, describeFailure } from "../errors";
+import type { CatalogT } from "../i18n";
 import { adjustableVariants, checkAdjustment, variantLabel } from "../stock";
+import { testTranslator } from "@/tests/intl";
 import { inventoryRow, productDetail, productRow } from "./fixtures";
 
 vi.mock("@/lib/http/client", () => ({
@@ -21,6 +23,9 @@ vi.mock("@/lib/http/client", () => ({
 }));
 
 afterEach(() => vi.clearAllMocks());
+
+const T = testTranslator("vendorCatalog") as unknown as CatalogT;
+const WORDING = catalogFailureWording(T);
 
 describe("product row", () => {
   it("reads the price as francs, without conversion", () => {
@@ -189,7 +194,7 @@ describe("inventory", () => {
 });
 
 describe("stock adjustment", () => {
-  const draft = (operation: "add" | "remove", quantity: string, currentStock = 10) => checkAdjustment({ operation, quantity, currentStock });
+  const draft = (operation: "add" | "remove", quantity: string, currentStock = 10) => checkAdjustment({ operation, quantity, currentStock }, T);
 
   it("signs the quantity by the operation and previews the result", () => {
     expect(draft("add", "6")).toEqual({ delta: 6, resultingStock: 16, error: null });
@@ -216,7 +221,7 @@ describe("stock adjustment", () => {
       }),
     );
     expect(adjustableVariants(row).map((variant) => variant.id)).toEqual(["v1", "v2"]);
-    expect(adjustableVariants(row).map(variantLabel)).toEqual(["Rouge", "SKU-2"]);
+    expect(adjustableVariants(row).map((variant) => variantLabel(variant, T))).toEqual(["Rouge", "SKU-2"]);
     expect(adjustableVariants(parseInventoryRow(inventoryRow({ variants: undefined })))).toEqual([]);
   });
 });
@@ -260,16 +265,16 @@ describe("requests", () => {
 
 describe("failures", () => {
   it("words a missing product as a product, not as an order", () => {
-    expect(describeFailure(new ApiError({ message: "Produit non trouvé.", status: 404 })).message).toBe("Ce produit est introuvable.");
+    expect(describeFailure(new ApiError({ message: "Produit non trouvé.", status: 404 }), WORDING).message).toBe("Ce produit est introuvable.");
   });
 
   it("shows the sentence the server wrote for a refused stock change", () => {
-    const failure = describeFailure(new ApiError({ message: "Le stock ne peut pas descendre sous zéro.", status: 400 }));
+    const failure = describeFailure(new ApiError({ message: "Le stock ne peut pas descendre sous zéro.", status: 400 }), WORDING);
     expect(failure).toMatchObject({ kind: "refused", message: "Le stock ne peut pas descendre sous zéro." });
   });
 
   it("never shows a server error message", () => {
-    const failure = describeFailure(new ApiError({ message: "SQLSTATE[42P01]: relation does not exist", status: 500 }));
+    const failure = describeFailure(new ApiError({ message: "SQLSTATE[42P01]: relation does not exist", status: 500 }), WORDING);
     expect(failure.message).not.toContain("SQLSTATE");
   });
 });

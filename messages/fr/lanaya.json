@@ -1,1 +1,745 @@
-{}
+{
+  "meta": {
+    "application": {
+      "title": "Candidature · Espace Lanabaga",
+      "description": "Votre candidature au programme LanayaFere : profil, pièces, références et engagements."
+    },
+    "compliance": {
+      "title": "Conformité · Espace Lanabaga",
+      "description": "L'état de votre compte, de votre convention et de vos engagements."
+    },
+    "dashboard": {
+      "title": "Tableau de bord · Espace Lanabaga",
+      "description": "Votre espace Lanabaga : vendeurs présentés, invitations en attente, actions à suivre et statut de votre compte."
+    },
+    "documents": {
+      "title": "Documents · Espace Lanabaga",
+      "description": "Les pièces de votre dossier Lanabaga et leur examen par Feredia."
+    },
+    "invitations": {
+      "title": "Invitations · Espace Lanabaga",
+      "description": "Les invitations envoyées aux vendeurs et leur réponse."
+    },
+    "orders": {
+      "title": "Commandes suivies · Espace Lanabaga",
+      "description": "Les commandes des boutiques que vous accompagnez, dont Feredia vous a confié le suivi."
+    },
+    "prospects": {
+      "title": "Prospects · Espace Lanabaga",
+      "description": "Vos prospects : suivi, invitations et capacité."
+    },
+    "sellers": {
+      "title": "Mes vendeurs · Espace Lanabaga",
+      "description": "Les boutiques que vous avez présentées à Feredia."
+    },
+    "support": {
+      "title": "Mes demandes · Espace Lanabaga",
+      "description": "Vos demandes à l'équipe LanayaFere de Feredia : candidature, pièces, convention, boutiques confiées."
+    },
+    "seller": {
+      "title": "Programme LanayaFere · Espace vendeur",
+      "description": "Le Lanabaga qui vous a présenté Feredia, et votre réponse à une invitation du programme LanayaFere."
+    },
+    "inbox": {
+      "title": "Messages · Espace Lanabaga",
+      "description": "Vos échanges avec les vendeurs des boutiques que vous accompagnez."
+    },
+    "thread": {
+      "title": "Conversation · Espace Lanabaga",
+      "description": "Conversation avec le vendeur d'une boutique que vous accompagnez."
+    }
+  },
+  "format": {
+    "today": "Aujourd'hui, {time}",
+    "yesterday": "Hier, {time}",
+    "daysAgo": "Il y a {count} jours",
+    "weekAgo": "Il y a 1 semaine"
+  },
+  "options": {
+    "experience": {
+      "lessThan1": "Moins d'1 an",
+      "oneToThree": "1 à 3 ans",
+      "threeToFive": "3 à 5 ans",
+      "fiveToTen": "5 à 10 ans",
+      "moreThan10": "Plus de 10 ans"
+    },
+    "sources": {
+      "recommendation": "Recommandation",
+      "personalNetwork": "Réseau personnel",
+      "tradeFair": "Salon commercial",
+      "socialNetwork": "Réseaux sociaux",
+      "website": "Site web",
+      "other": "Autre"
+    },
+    "relations": {
+      "regularClient": "Client régulier",
+      "businessPartner": "Partenaire commercial",
+      "supplier": "Fournisseur",
+      "formerEmployer": "Ancien employeur",
+      "other": "Autre"
+    }
+  },
+  "errors": {
+    "notFound": "Cet élément est introuvable, ou ne vous appartient pas.",
+    "conflict": "La situation a changé entre-temps. Actualisez la page avant de réessayer.",
+    "refused": "Cette action n'est pas possible dans l'état actuel de votre dossier.",
+    "forbidden": "Cette action ne vous est pas ouverte pour le moment.",
+    "storageUnavailable": "Le dépôt de pièces est momentanément indisponible. Réessayez plus tard.",
+    "fileTooLarge": "Le fichier dépasse 5 Mo.",
+    "fileFormat": "Formats acceptés : PDF, JPG ou PNG."
+  },
+  "share": {
+    "greeting": "Bonjour, je vous présente Feredia pour {company}.",
+    "open": "Ouvrez l'invitation officielle de Feredia : {link}"
+  },
+  "supportError": {
+    "title": "Erreur de chargement",
+    "description": "Impossible de charger vos demandes."
+  },
+  "messaging": {
+    "sellersLink": "Mes vendeurs"
+  },
+  "dashboard": {
+    "loading": {
+      "page": "Chargement du tableau de bord…",
+      "kpis": "Chargement des indicateurs"
+    },
+    "greeting": "Bonjour",
+    "greetingNamed": "Bonjour, {name}",
+    "admitted": "Compte admis",
+    "description": "Voici un aperçu de votre espace Lanabaga et des actions à suivre.",
+    "invite": "Inviter un vendeur",
+    "loadError": "Le tableau de bord n'a pas pu être chargé",
+    "kpis": {
+      "label": "Votre activité",
+      "active": "Vendeurs actifs",
+      "activeHint": "Sur votre capacité actuelle",
+      "invitations": "Invitations en attente",
+      "invitationsHint": "En attente de réponse",
+      "actions": "Actions requises",
+      "actionsHint": "À traiter rapidement",
+      "capacity": "Capacité disponible",
+      "capacityHint": "Places disponibles"
+    },
+    "sellers": {
+      "title": "Mes vendeurs",
+      "description": "Les boutiques que Feredia vous confie, et celles que vous avez présentées.",
+      "seeAll": "Voir tous les vendeurs",
+      "emptyTitle": "Aucun vendeur pour l'instant",
+      "emptyDescription": "Une boutique apparaît ici quand son propriétaire accepte votre invitation, ou quand Feredia vous la confie.",
+      "addLead": "Ajouter un prospect",
+      "storeFallback": "Boutique",
+      "columns": {
+        "seller": "Vendeur",
+        "status": "Statut",
+        "city": "Ville",
+        "since": "Depuis le"
+      },
+      "relation": {
+        "active": "Confiée",
+        "proposed": "Accord du vendeur attendu",
+        "introduced": "Présentée"
+      }
+    },
+    "actions": {
+      "title": "Actions prioritaires",
+      "description": "Les éléments qui demandent votre attention.",
+      "count": "{count, plural, one {# action} other {# actions}}",
+      "none": "Rien à traiter pour l'instant.",
+      "agreement": {
+        "title": "Convention à renouveler",
+        "body": "Votre convention arrive à échéance dans {count, plural, one {# jour} other {# jours}}."
+      },
+      "invitationsExpiring": {
+        "title": "Invitations bientôt expirées",
+        "body": "{count, plural, one {# invitation expire} other {# invitations expirent}} dans moins de 3 jours."
+      },
+      "invitationsWaiting": {
+        "title": "Invitations en attente",
+        "body": "{count, plural, one {# invitation est} other {# invitations sont}} en attente de réponse depuis plus de 5 jours."
+      }
+    },
+    "leads": {
+      "title": "Prospects récents",
+      "description": "Les derniers prospects ajoutés.",
+      "seeAll": "Voir tous",
+      "none": "Aucun prospect pour l'instant."
+    },
+    "status": {
+      "title": "Statut LanayaFere",
+      "description": "État de votre compte et de votre conformité.",
+      "agreementValid": "Convention valide",
+      "agreementToFix": "Convention à régulariser",
+      "signed": "Signée le {signed}",
+      "signedUntil": "Signée le {signed}, jusqu'au {until}",
+      "noAgreement": "Aucune convention en vigueur",
+      "identity": "Identité : {status}",
+      "identityBody": "Vérifiée par l'équipe Risk & Compliance de Feredia",
+      "level": "Niveau : {level}",
+      "levelBody": "Aucun badge n'est attribué pendant le pilote : il se mérite par des commandes réellement accompagnées."
+    },
+    "commissions": {
+      "title": "Commissions et honoraires",
+      "description": "Votre rémunération LanayaFere.",
+      "body": "Pas encore ouvert : aucune commission n'est calculée pendant cette phase du programme. Présenter une boutique ne donne pas, à lui seul, droit à une commission."
+    }
+  },
+  "common": {
+    "noFile": "Aucun dossier pour l'instant",
+    "startApplication": "Commencer ma candidature",
+    "fileCode": "Dossier {code}",
+    "version": "Version {version}",
+    "showAll": "Tout afficher"
+  },
+  "compliance": {
+    "title": "Conformité",
+    "description": "L'état de votre compte, de votre convention et de vos engagements.",
+    "loadError": "Votre conformité n'a pas pu être chargée",
+    "noFileDescription": "Votre conformité se suit à partir de votre candidature.",
+    "account": {
+      "title": "Votre compte",
+      "seeApplication": "Voir ma candidature",
+      "application": "Candidature",
+      "account": "Compte",
+      "identity": "Identité",
+      "admittedOn": "Admis le"
+    },
+    "agreement": {
+      "title": "Convention Lanabaga",
+      "description": "Le contrat qui ouvre votre compte.",
+      "status": "Statut",
+      "reference": "Référence",
+      "version": "Version",
+      "signedOn": "Signée le",
+      "valid": "Valable",
+      "validRange": "du {from} au {to}",
+      "validSince": "depuis le {from}",
+      "noneApproved": "Aucune convention en vigueur : l'équipe Feredia vous la remet après votre admission.",
+      "noneYet": "La convention vient après l'admission de votre candidature."
+    },
+    "consents": {
+      "title": "Vos engagements",
+      "description": "Ce que vous avez accepté, dans sa version.",
+      "given": "Accepté",
+      "notGiven": "Non accepté"
+    },
+    "rules": {
+      "title": "Règles du programme",
+      "description": "Ce qu'un Lanabaga fait, et ce qu'il ne fait jamais.",
+      "do": {
+        "introduce": "Présenter Feredia aux vendeurs que vous connaissez, avec leur accord.",
+        "officialInvitation": "Utiliser l'invitation officielle de Feredia, sans en changer le texte.",
+        "declareLinks": "Déclarer tout lien familial ou financier avec un vendeur."
+      },
+      "dont": {
+        "collectMoney": "Encaisser de l'argent, en espèces ou autrement, au nom de Feredia ou d'un vendeur.",
+        "changePayee": "Modifier le bénéficiaire d'un paiement ou débloquer des fonds.",
+        "arbitrate": "Arbitrer un litige, ou vous présenter comme agent bancaire ou assureur.",
+        "promise": "Promettre une garantie, des ventes ou une visibilité que Feredia n'offre pas."
+      }
+    },
+    "history": {
+      "title": "Historique",
+      "description": "Les étapes de votre dossier."
+    }
+  },
+  "documents": {
+    "title": "Documents",
+    "description": "Les pièces de votre dossier Lanabaga et leur examen par Feredia.",
+    "loadError": "Vos documents n'ont pas pu être chargés",
+    "noFileDescription": "Vos pièces se déposent pendant votre candidature.",
+    "lockedTitle": "Vos pièces ne se modifient plus depuis cet espace",
+    "lockedBody": "Votre dossier est en cours d'examen ou déjà décidé. Pour remplacer une pièce, contactez l'équipe Risk & Compliance de Feredia.",
+    "panelTitle": "Vos pièces",
+    "panelDescription": "Chaque pièce est examinée par l'équipe Risk & Compliance de Feredia.",
+    "requiredTitle": "Documents requis",
+    "requiredDescription": "Téléchargez les documents nécessaires pour valider votre candidature.",
+    "noneRequired": "Aucune pièce n'est demandée pour votre pays.",
+    "formatsTitle": "Formats acceptés : PDF, JPG, PNG (5 Mo maximum par fichier)",
+    "formatsBody": "Vos pièces sont conservées sur un espace privé de Feredia. Seule l'équipe Risk & Compliance peut les consulter.",
+    "received": "{label} reçue.",
+    "required": "(obligatoire)",
+    "rejected": "Refusée : {reason}",
+    "toUpload": "À déposer",
+    "replace": "Remplacer",
+    "upload": "Télécharger",
+    "hints": {
+      "identity": "Carte nationale d'identité, passeport ou titre de séjour",
+      "professionalPhoto": "Photo nette de votre visage, de face",
+      "referenceLetter": "Lettre d'un partenaire ou d'un client",
+      "structureRegistration": "Registre de commerce de votre structure"
+    }
+  },
+  "orders": {
+    "title": "Commandes suivies",
+    "description": "Les commandes des boutiques que vous accompagnez, dont Feredia vous a confié le suivi.",
+    "noticeTitle": "Suivre n'est pas encaisser",
+    "noticeBody": "Vous voyez où en est chaque commande, sans montant ni données de l'acheteur. Aucune commission n'est calculée pendant cette phase du programme.",
+    "count": "{count, plural, one {# commande} other {# commandes}}",
+    "loadError": "Les commandes n'ont pas pu être chargées",
+    "emptyTitle": "Aucune commande suivie pour l'instant",
+    "emptyDescription": "Feredia vous attribue le suivi d'une commande d'une boutique que vous accompagnez.",
+    "itemLabel": "commandes",
+    "columns": {
+      "order": "Commande",
+      "store": "Boutique",
+      "status": "Statut de la commande",
+      "placed": "Passée le",
+      "since": "Suivie depuis"
+    }
+  },
+  "invitations": {
+    "allStatuses": "Tous les statuts",
+    "revoked": "Invitation révoquée : son lien ne fonctionne plus.",
+    "title": "Invitations",
+    "description": "Les invitations que vous avez envoyées et la réponse des vendeurs.",
+    "tableTitle": "Invitations envoyées",
+    "tableDescription": "Son lien n'est montré qu'à la création de l'invitation.",
+    "loadError": "Les invitations n'ont pas pu être chargées",
+    "emptyFiltered": "Aucune invitation avec ce statut",
+    "emptyTitle": "Aucune invitation pour l'instant",
+    "emptyDescription": "Invitez un vendeur depuis la page Prospects, ou depuis la fiche d'un prospect.",
+    "revoke": "Révoquer",
+    "revokeTitle": "Révoquer cette invitation ?",
+    "revokeDescription": "Le lien envoyé à {name} ({company}) ne fonctionnera plus. Vous pourrez l'inviter de nouveau.",
+    "revokeConfirm": "Révoquer l'invitation",
+    "outcome": {
+      "until": "Jusqu'au {date}",
+      "on": "Le {date}"
+    },
+    "columns": {
+      "seller": "Vendeur",
+      "phone": "Téléphone",
+      "status": "Statut",
+      "outcome": "Réponse",
+      "created": "Envoyée le"
+    }
+  },
+  "sellers": {
+    "title": "Mes vendeurs",
+    "description": "Les boutiques dont le propriétaire a accepté votre mise en relation avec Feredia.",
+    "active": "Active",
+    "inactive": "Inactive",
+    "writeTo": "Écrire au vendeur de {store}",
+    "writeToFallback": "Écrire au vendeur de la boutique",
+    "write": "Écrire",
+    "proposedOn": "Proposée le {date}",
+    "past": "Accompagnements terminés ou non aboutis : {list}.",
+    "noticeTitle": "Une boutique présentée n'est pas forcément confiée",
+    "noticeBody": "Présenter une boutique enregistre seulement que vous l'avez fait connaître à Feredia. Aucune commission n'est calculée pour l'instant.",
+    "seeStore": "Voir la boutique",
+    "columns": {
+      "store": "Boutique",
+      "phone": "Téléphone",
+      "status": "Statut",
+      "city": "Ville",
+      "introducedOn": "Présentée le",
+      "since": "Depuis"
+    },
+    "assigned": {
+      "title": "Boutiques confiées",
+      "description": "Les boutiques dont Feredia vous a fait le Lanabaga principal, avec l'accord de leur vendeur.",
+      "loadError": "Vos boutiques confiées n'ont pas pu être chargées",
+      "emptyTitle": "Aucune boutique ne vous est confiée pour l'instant",
+      "emptyDescription": "Feredia vous confie une boutique quand son vendeur accepte de vous avoir comme Lanabaga principal."
+    },
+    "introduced": {
+      "title": "Vendeurs présentés",
+      "count": "{count, plural, one {# boutique} other {# boutiques}}",
+      "loadError": "Vos vendeurs n'ont pas pu être chargés",
+      "emptyTitle": "Aucun vendeur présenté pour l'instant",
+      "emptyDescription": "Une boutique apparaît ici quand son propriétaire accepte votre invitation."
+    }
+  },
+  "prospects": {
+    "title": "Prospects",
+    "description": "Gérez vos prospects, suivez les invitations et convertissez-les en vendeurs.",
+    "search": "Rechercher un prospect, un téléphone",
+    "allCities": "Toutes les villes",
+    "listTitle": "Liste des prospects",
+    "listDescription": "Tous vos prospects et leur statut d'évolution.",
+    "loadError": "Les prospects n'ont pas pu être chargés",
+    "emptyFiltered": "Aucun prospect ne correspond",
+    "emptyFilteredDescription": "Modifiez la recherche ou les filtres.",
+    "emptyDescription": "Ajoutez les vendeurs que vous connaissez et qui acceptent d'être contactés.",
+    "actions": "Actions",
+    "view": "Voir",
+    "itemLabel": "prospects",
+    "period": {
+      "label": "Période",
+      "all": "Toute la période",
+      "last": "{days} derniers jours"
+    },
+    "kpis": {
+      "label": "Vos prospects",
+      "active": "Prospects actifs",
+      "activeHint": "Nouveaux et en discussion",
+      "conversion": "Taux de conversion",
+      "percent": "{value} %",
+      "conversionHint": "{converted, plural, one {# vendeur} other {# vendeurs}} sur {total, plural, one {# prospect} other {# prospects}}"
+    },
+    "columns": {
+      "lead": "Prospect",
+      "contact": "Contact",
+      "city": "Ville",
+      "source": "Source",
+      "status": "Statut",
+      "activity": "Dernière activité"
+    },
+    "sheet": {
+      "statusUpdated": "Statut du prospect mis à jour.",
+      "invite": "Inviter ce prospect",
+      "email": "E-mail",
+      "sector": "Secteur",
+      "relation": "Votre lien",
+      "addedOn": "Ajouté le",
+      "call": "Appeler",
+      "followUp": "Statut du suivi",
+      "followUpHint": "« Invitation envoyée » et « Converti » suivent ses invitations.",
+      "registered": "Ce prospect a accepté votre invitation : sa boutique figure dans vos vendeurs.",
+      "invited": "Une invitation est en cours : son statut suit la réponse du vendeur."
+    }
+  },
+  "application": {
+    "title": "Candidature Lanabaga",
+    "description": "Complétez votre candidature pour rejoindre le programme LanayaFere comme partenaire indépendant de Feredia.",
+    "loadError": "Votre candidature n'a pas pu être chargée",
+    "loading": "Chargement de votre candidature…",
+    "stepperLabel": "Étapes de la candidature",
+    "steps": {
+      "profile": "Profil",
+      "identity": "Identité",
+      "references": "Références",
+      "validation": "Validation",
+      "agreement": "Convention"
+    },
+    "errors": {
+      "country": "Choisissez votre pays.",
+      "city": "Indiquez votre ville.",
+      "specialties": "Ajoutez au moins une spécialité.",
+      "experience": "Indiquez vos années d'expérience.",
+      "documents": "Déposez chacune des pièces obligatoires.",
+      "reference": "Complétez la référence {index}.",
+      "consents": "Cochez chacun des engagements pour soumettre."
+    },
+    "fields": {
+      "fullName": "Nom complet",
+      "email": "E-mail",
+      "fromAccount": "Celui de votre compte Feredia.",
+      "city": "Ville",
+      "cityPlaceholder": "Ex. Ouagadougou",
+      "country": "Pays",
+      "countryLocked": "Le pays ne change plus une fois la candidature commencée.",
+      "countryOpen": "Seuls les pays ouverts au programme sont proposés.",
+      "countryPlaceholder": "Choisir un pays",
+      "specialties": "Spécialités",
+      "specialtiesHint": "Les familles de produits que vous connaissez. Huit au maximum.",
+      "experience": "Années d'expérience",
+      "choose": "Choisir",
+      "structure": "Nom de votre structure",
+      "structureHint": "Facultatif, si vous travaillez au sein d'une entreprise.",
+      "conflicts": "Liens à déclarer",
+      "conflictsHint": "Facultatif. Un lien familial ou financier avec un vendeur ou un employé de Feredia."
+    },
+    "agreementCard": {
+      "title": "Convention Lanabaga",
+      "body": "Une fois votre candidature admise, l'équipe Feredia vous remet la convention à signer. Votre compte s'ouvre quand elle est signée et contrôlée.",
+      "badge": "Signature après validation"
+    },
+    "started": "Candidature commencée. Déposez maintenant vos pièces.",
+    "closedTitle": "Le programme n'accepte pas de candidature pour l'instant",
+    "closedBody": "Les candidatures ouvrent pays par pays. Revenez plus tard : rien n'a été enregistré.",
+    "profile": {
+      "title": "Informations professionnelles",
+      "description": "Renseignez votre activité pour que Feredia puisse examiner votre candidature."
+    },
+    "draftSaved": "Brouillon enregistré.",
+    "submitted": "Candidature soumise : Feredia va l'examiner.",
+    "completion": "Profil complété à {percent} %",
+    "infoRequestedTitle": "Feredia vous demande un complément",
+    "infoRequestedBody": "Complétez votre dossier puis soumettez-le de nouveau.",
+    "references": {
+      "title": "Références",
+      "description": "Les coordonnées de {count, plural, =0 {une personne} one {une personne} other {# personnes}} qui peuvent attester de votre sérieux. Feredia peut les appeler.",
+      "none": "Aucune référence n'est demandée pour votre pays.",
+      "legend": "Référence {index}",
+      "company": "Entreprise",
+      "phone": "Téléphone",
+      "relation": "Relation"
+    },
+    "toComplete": "À compléter",
+    "complete": "Complet",
+    "recap": {
+      "title": "Récapitulatif",
+      "description": "Ce que Feredia recevra.",
+      "documents": "Pièces déposées : {done} sur {total}",
+      "references": "Références : {done} sur {total}"
+    },
+    "consentsDescription": "Chaque engagement se coche séparément. Rien n'est coché à votre place.",
+    "actions": {
+      "previous": "Précédent",
+      "save": "Enregistrer",
+      "saveDraft": "Enregistrer le brouillon",
+      "uploading": "Envoi des pièces en cours…",
+      "continue": "Continuer",
+      "submit": "Soumettre ma candidature",
+      "backToValidation": "Revenir à la validation",
+      "edit": "Modifier"
+    },
+    "withdrawn": "Candidature retirée.",
+    "fileSubmitted": "Dossier {code}, soumis le {date}.",
+    "fileOnly": "Dossier {code}.",
+    "documentsDescription": "Les pièces jointes à votre candidature et leur examen.",
+    "withdraw": {
+      "action": "Retirer ma candidature",
+      "title": "Retirer votre candidature ?",
+      "description": "Feredia arrêtera son examen. Vos pièces sont conservées le temps prévu par la politique de conservation, puis supprimées."
+    },
+    "status": {
+      "inReviewTitle": "Votre candidature est en cours d'examen",
+      "inReviewBody": "L'équipe Feredia vérifie votre identité et vos références. Vous serez prévenu de sa décision ; vous ne pouvez plus modifier le dossier pendant l'examen.",
+      "activeTitle": "Vous êtes Lanabaga",
+      "openDashboard": "Ouvrir mon tableau de bord",
+      "activeBody": "Votre candidature est admise et votre convention est en vigueur.",
+      "suspendedTitle": "Votre compte Lanabaga est suspendu",
+      "suspendedBody": "Vous ne pouvez plus inviter de vendeurs pour l'instant. Contactez l'équipe Feredia pour en connaître la raison.",
+      "approvedTitle": "Votre candidature est admise",
+      "approvedBody": "Dernière étape : l'équipe Feredia vous remet la convention Lanabaga. Votre compte s'ouvre dès qu'elle est signée et contrôlée.",
+      "rejectedTitle": "Votre candidature n'a pas été retenue",
+      "rejectedBody": "Contactez l'équipe Feredia pour en savoir plus.",
+      "withdrawnTitle": "Vous avez retiré votre candidature",
+      "withdrawnBody": "Pour candidater de nouveau, contactez l'équipe Feredia."
+    }
+  },
+  "tags": {
+    "chosen": "Spécialités choisies",
+    "remove": "Retirer {tag}",
+    "max": "{max} spécialités au maximum",
+    "placeholder": "Ex. Électronique, puis Entrée"
+  },
+  "consents": {
+    "givenVersion": "Accepté · version {version}"
+  },
+  "history": {
+    "none": "Aucun événement pour l'instant.",
+    "update": "Mise à jour du dossier",
+    "byFeredia": "Équipe Feredia",
+    "byYou": "Vous",
+    "events": {
+      "applicationCreated": "Candidature commencée",
+      "applicationSubmitted": "Candidature soumise",
+      "applicationReviewStarted": "Examen commencé par Feredia",
+      "applicationInfoRequested": "Complément demandé par Feredia",
+      "applicationApproved": "Candidature admise",
+      "applicationRejected": "Candidature refusée",
+      "applicationWithdrawn": "Candidature retirée",
+      "accountActivated": "Compte activé",
+      "accountSuspended": "Compte suspendu",
+      "accountReactivated": "Compte réactivé",
+      "documentUploaded": "Pièce déposée",
+      "documentReviewed": "Pièce examinée",
+      "agreementVerified": "Convention contrôlée",
+      "identityVerified": "Identité vérifiée",
+      "identityRejected": "Identité non vérifiée"
+    }
+  },
+  "provisional": "Programme pilote : les textes et la liste des pièces peuvent évoluer. Rien de ce que vous avez accepté ne sera modifié sans vous le demander.",
+  "network": {
+    "label": "Votre réseau",
+    "tabs": {
+      "prospects": "Prospects",
+      "invitations": "Invitations",
+      "sellers": "Vendeurs"
+    }
+  },
+  "capacity": {
+    "title": "Capacité actuelle",
+    "description": "Suivi de votre capacité de vendeurs.",
+    "active": "Vendeurs actifs",
+    "available": "Places disponibles",
+    "noneActive": "Un vendeur devient « actif » quand Feredia vous confie son accompagnement : cette étape n'est pas encore ouverte."
+  },
+  "quickInvitation": {
+    "title": "Invitation rapide",
+    "description": "Invitez directement un vendeur à rejoindre Feredia.",
+    "contactName": "Nom du vendeur",
+    "contactNamePlaceholder": "Ex. Amadou Diallo",
+    "phone": "Téléphone",
+    "phoneHint": "Sans indicatif, le {prefix} est ajouté.",
+    "companyName": "Nom de l'entreprise",
+    "companyNamePlaceholder": "Ex. Boutique Diallo",
+    "message": "Mot personnel",
+    "messageHint": "Ajouté sous le texte de Feredia. Les liens et numéros sont retirés.",
+    "messagePlaceholder": "Ex. Je vous accompagne pour ouvrir votre boutique.",
+    "create": "Créer l'invitation",
+    "errors": {
+      "contactName": "Indiquez le nom du vendeur.",
+      "phone": "Indiquez son numéro de téléphone.",
+      "companyName": "Indiquez le nom de son entreprise."
+    },
+    "result": {
+      "copied": "Message d'invitation copié.",
+      "copyFailed": "La copie n'a pas été possible. Sélectionnez le message pour le recopier.",
+      "created": "Invitation créée pour {company}.",
+      "sendIt": "Envoyez ce message au vendeur. Le lien ne sera plus affiché : Feredia n'en garde qu'une empreinte.",
+      "copy": "Copier le message",
+      "whatsapp": "Envoyer par WhatsApp",
+      "existing": "Cette invitation existait déjà : son lien a été donné à sa création.",
+      "another": "Préparer une autre invitation"
+    }
+  },
+  "addLead": {
+    "title": "Ajouter un prospect",
+    "description": "Un vendeur que vous connaissez et qui accepte d'être contacté.",
+    "cancel": "Annuler",
+    "submit": "Ajouter le prospect",
+    "added": "Prospect ajouté.",
+    "companyName": "Nom de l'entreprise",
+    "contactName": "Nom du contact",
+    "phone": "Téléphone",
+    "phoneHint": "Sans indicatif, le {prefix} est ajouté.",
+    "email": "E-mail",
+    "city": "Ville",
+    "cityPlaceholder": "Ex. Ouagadougou",
+    "sector": "Secteur d'activité",
+    "sectorPlaceholder": "Ex. Électronique",
+    "source": "Comment l'avez-vous connu ?",
+    "sourcePlaceholder": "Choisir une source",
+    "relation": "Votre lien avec lui",
+    "relationHint": "Facultatif. Un lien familial ou financier est à déclarer.",
+    "permission": "Cette personne accepte d'être contactée au sujet de Feredia.",
+    "permissionHint": "Vous l'attestez. Le prospect reste visible de vous seul et de l'équipe Feredia.",
+    "errors": {
+      "companyName": "Indiquez le nom de l'entreprise.",
+      "contactName": "Indiquez le nom du contact.",
+      "phone": "Indiquez un numéro de téléphone.",
+      "city": "Indiquez la ville.",
+      "source": "Indiquez comment vous l'avez connu.",
+      "permission": "Confirmez que cette personne accepte d'être contactée."
+    }
+  },
+  "seller": {
+    "title": "Programme LanayaFere",
+    "description": "Un Lanabaga, partenaire indépendant admis par Feredia, peut vous présenter Feredia et vous accompagner dans votre activité.",
+    "loading": "Chargement du programme LanayaFere…",
+    "consentRequired": "Cochez la case pour confirmer votre accord.",
+    "decline": "Refuser",
+    "apply": "Vous souhaitez accompagner vous-même des vendeurs ? <link>Candidatez au programme LanayaFere</link>. Votre propre boutique se déclare alors dans les liens à déclarer.",
+    "hero": {
+      "eyebrow": "Accompagnement",
+      "title": "Un accompagnement commercial par un Lanabaga admis par Feredia.",
+      "body": "Le programme LanayaFere vous met en relation avec un Lanabaga : une personne de votre région, examinée et admise par Feredia, qui connaît votre secteur et vous aide à vendre sur Feredia.",
+      "personalTitle": "Un accompagnement personnalisé",
+      "personalBody": "Par une personne de votre région",
+      "admittedTitle": "Un partenaire admis par Feredia",
+      "admittedBody": "Son identité a été vérifiée"
+    },
+    "yours": {
+      "title": "Votre Lanabaga",
+      "inviting": "Le Lanabaga qui vous invite à rejoindre le programme.",
+      "main": "Le Lanabaga principal qui accompagne votre boutique.",
+      "introducer": "Le Lanabaga qui vous a présenté Feredia.",
+      "loadError": "Votre Lanabaga n'a pas pu être chargé",
+      "none": "Aucun Lanabaga ne vous a présenté Feredia. Si un Lanabaga vous a envoyé une invitation, ouvrez le lien qu'il vous a transmis : elle s'affichera ici."
+    },
+    "support": {
+      "title": "Votre accompagnement",
+      "description": "Ce que votre Lanabaga principal fait, et ce qu'il ne fait pas.",
+      "body": "Votre Lanabaga principal vous conseille pour vendre sur Feredia. Il n'a aucun accès à votre compte, à vos commandes ni à vos paiements, et vous pouvez mettre fin à son accompagnement à tout moment."
+    },
+    "next": {
+      "title": "Prochaine étape",
+      "description": "Ce qui vient après la mise en relation.",
+      "body": "Feredia peut vous proposer un Lanabaga principal pour votre boutique. La proposition s'affichera ici, et rien ne sera actif sans votre accord. D'ici là, rien ne change pour votre boutique ni pour vos paiements."
+    },
+    "join": {
+      "title": "Rejoindre le programme",
+      "description": "Le programme est ouvert sur invitation pendant le pilote.",
+      "step1": "Un Lanabaga vous envoie l'invitation officielle de Feredia, avec un lien.",
+      "step2": "Vous ouvrez le lien connecté à votre compte vendeur et choisissez votre boutique.",
+      "step3": "Vous acceptez ou refusez la mise en relation. Rien n'est enregistré sans votre accord."
+    },
+    "changes": {
+      "title": "Ce que cela change",
+      "description": "Ce que le programme fait, et ce qu'il ne fait pas.",
+      "identifiedTitle": "Un interlocuteur identifié",
+      "identifiedBody": "Il est connu de Feredia sous un code que vous pouvez vérifier.",
+      "adviceTitle": "Des conseils pour démarrer",
+      "adviceBody": "Vous restez seul à agir sur votre compte et votre boutique.",
+      "paymentsTitle": "Vos paiements ne changent pas",
+      "paymentsBody": "Un Lanabaga n'encaisse rien et ne modifie jamais vos comptes de versement.",
+      "feesTitle": "Aucun frais à ce stade",
+      "feesBody": "Aucun honoraire n'est prélevé sur vos ventes pendant cette phase du programme.",
+      "disclaimer": "L'accompagnement LanayaFere n'est ni une garantie de ventes, ni une assurance."
+    },
+    "fallback": {
+      "yours": "votre Lanabaga",
+      "this": "Ce Lanabaga",
+      "a": "un Lanabaga",
+      "aCapital": "Un Lanabaga"
+    },
+    "main": {
+      "ended": "L'accompagnement de votre boutique est terminé.",
+      "since": "Lanabaga principal de {store} depuis le {date}.",
+      "write": "Écrire à {name}",
+      "end": "Mettre fin à l'accompagnement",
+      "endTitle": "Mettre fin à l'accompagnement ?",
+      "endDescription": "{name} ne sera plus le Lanabaga principal de {store}. Vous pourrez accepter plus tard une autre proposition de Feredia.",
+      "endConfirm": "Mettre fin"
+    },
+    "proposal": {
+      "accepted": "Votre Lanabaga principal est enregistré.",
+      "declined": "Proposition refusée.",
+      "title": "Proposition d'accompagnement",
+      "description": "Pour {store}, reçue le {date}.",
+      "body": "Feredia vous propose {name} comme Lanabaga principal de <strong>{store}</strong>.",
+      "replaces": "{name} remplacera {current}.",
+      "declineFor": "Refuser la proposition pour {store}",
+      "accept": "Accepter ce Lanabaga",
+      "declineTitle": "Refuser cette proposition ?",
+      "declineDescription": "{name} ne deviendra pas le Lanabaga principal de {store}. Feredia pourra vous en proposer un autre.",
+      "declineConfirm": "Refuser la proposition"
+    },
+    "card": {
+      "admitted": "Lanabaga admis par Feredia",
+      "inactive": "Ce compte Lanabaga n'est plus actif",
+      "code": "Code {code}",
+      "specialties": "Spécialités"
+    },
+    "decision": {
+      "title": "Décision du vendeur",
+      "description": "Vous êtes invité à rejoindre le programme LanayaFere.",
+      "goneTitle": "Cette invitation n'est plus valable",
+      "openFailed": "L'invitation n'a pas pu être ouverte",
+      "close": "Fermer l'invitation",
+      "goneBody": "Elle a expiré, a été retirée, ou a déjà reçu une réponse. Demandez au Lanabaga de vous en envoyer une nouvelle.",
+      "selfTitle": "C'est votre propre invitation",
+      "selfBody": "Un Lanabaga ne peut pas se présenter lui-même. Envoyez ce lien au vendeur concerné.",
+      "noStoreTitle": "Aucune boutique à rattacher",
+      "noStoreBody": "Cette invitation se rattache à une boutique. Créez d'abord votre boutique, puis rouvrez le lien de l'invitation.",
+      "chooseStore": "Choisissez la boutique concernée.",
+      "accepted": "Mise en relation enregistrée.",
+      "declined": "Invitation refusée.",
+      "body": "{name} vous invite à rejoindre le programme pour <strong>{company}</strong>. Invitation valable jusqu'au {date}.",
+      "store": "Boutique concernée",
+      "storeLine": "Boutique concernée : <strong>{store}</strong>",
+      "accept": "Accepter la mise en relation",
+      "declineTitle": "Refuser cette invitation ?",
+      "declineDescription": "Votre refus apparaîtra dans les invitations de {name}. Vous pourrez accepter une autre invitation plus tard.",
+      "declineConfirm": "Refuser l'invitation"
+    },
+    "history": {
+      "title": "Historique",
+      "description": "Les étapes de votre relation avec le programme.",
+      "none": "Aucun événement pour l'instant.",
+      "introducedTitle": "Mise en relation acceptée",
+      "introducedBody": "{store} a été présentée par {name}.",
+      "assignedTitle": "Lanabaga principal accepté",
+      "assignedBody": "{name} accompagne {store}.",
+      "proposedTitle": "Proposition de Feredia reçue",
+      "proposedBody": "{name} est proposé pour {store}.",
+      "invitedTitle": "Invitation reçue",
+      "invitedBody": "{name} vous invite à rejoindre le programme."
+    }
+  }
+}

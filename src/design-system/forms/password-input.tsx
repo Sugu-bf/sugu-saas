@@ -2,6 +2,7 @@
 
 import { forwardRef, useState, type InputHTMLAttributes } from "react";
 import { Eye, EyeOff, type LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "../cn";
 import { controlClass, useFieldControl } from "./field";
 
@@ -17,6 +18,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(fu
   { leadingIcon: Icon, className, ...props },
   ref,
 ) {
+  const t = useTranslations("shell.ds.password");
   const [visible, setVisible] = useState(false);
   const { isInvalid: _isInvalid, ...control } = useFieldControl(props);
   void _isInvalid;
@@ -40,7 +42,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(fu
       <button
         type="button"
         onClick={() => setVisible((current) => !current)}
-        aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+        aria-label={visible ? t("hide") : t("show")}
         aria-pressed={visible}
         disabled={control.disabled}
         className="absolute top-0 right-0 flex h-control w-10 items-center justify-center rounded-control text-foreground-subtle hover:text-foreground disabled:text-disabled-foreground touch:h-touch touch:w-11"

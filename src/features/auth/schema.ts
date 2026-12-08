@@ -2,11 +2,21 @@ import { z } from "zod";
 
 // ============================================================
 // Auth Zod Schemas
+//
+// Validation messages are keys of the `auth` namespace, translated where
+// they are displayed (e.g. `t(issue.message as AuthValidationKey)`).
 // ============================================================
 
+export type AuthValidationKey =
+  | "validation.emailInvalid"
+  | "validation.passwordMin6"
+  | "validation.otpLength";
+
+const message = (key: AuthValidationKey) => key;
+
 export const loginSchema = z.object({
-  email: z.string().email("Email invalide"),
-  password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
+  email: z.string().email(message("validation.emailInvalid")),
+  password: z.string().min(6, message("validation.passwordMin6")),
 });
 
 export type LoginPayload = z.infer<typeof loginSchema>;
@@ -70,7 +80,7 @@ export const meResponseSchema = z.object({
 
 export const verifyOtpSchema = z.object({
   identifier: z.string(),
-  code: z.string().length(6, "Le code doit contenir 6 chiffres"),
+  code: z.string().length(6, message("validation.otpLength")),
   type: z.number(),
 });
 

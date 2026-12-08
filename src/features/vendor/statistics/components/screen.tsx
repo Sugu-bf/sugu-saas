@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { BarChart3, ChartNoAxesCombined, ShoppingBag, ShoppingCart, UserPlus, Wallet } from "lucide-react";
 import { Card, EmptyState, ErrorState, PageHeader, Skeleton, asFrancs, formatMoneyFromFrancs } from "@/design-system";
 import { ProductThumb } from "@/features/vendor/catalog/components/product-bits";
@@ -9,22 +10,23 @@ import { Amount, Figure, KpiGrid } from "@/features/vendor/clients/components/bi
 import { Panel, PeriodControl, RankedBar, Trend } from "@/features/insights/bits";
 import { DayChart, RANKED_SHADES, ShareRing, periodLabel } from "@/features/insights/charts";
 import { PERIODS, type PeriodKey } from "@/features/insights/contract";
+import { formatNumber } from "@/i18n/format";
 import { ApiError } from "@/lib/http/api-error";
 import type { ReportRange } from "../api";
 import { useSalesReport } from "../hooks";
 
-const UNITS = new Intl.NumberFormat("fr-FR");
-const units = (value: number) => UNITS.format(value);
 const francs = (value: number) => formatMoneyFromFrancs(asFrancs(value));
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-function describeFailure(error: unknown): string {
+type StatisticsT = ReturnType<typeof useTranslations<"vendor.statistics">>;
+
+function describeFailure(error: unknown, t: StatisticsT): string {
   if (error instanceof ApiError) {
-    if (error.status === 0) return "La connexion a été interrompue. Vérifiez votre réseau, puis réessayez.";
-    if (error.status === 422) return "Cette période n'est pas valide. Choisissez-en une autre.";
-    if (error.status === 429) return "Trop de demandes en peu de temps. Patientez une minute, puis réessayez.";
+    if (error.status === 0) return t("failure.offline");
+    if (error.status === 422) return t("failure.invalidPeriod");
+    if (error.status === 429) return t("failure.tooMany");
   }
-  return "Vos statistiques n'ont pas pu être chargées. Réessayez dans un instant.";
+  return t("failure.generic");
 }
 
 function StatisticsPage({ children, ...props }: { children: React.ReactNode; "aria-busy"?: boolean }) {
@@ -41,6 +43,9 @@ function StatisticsPage({ children, ...props }: { children: React.ReactNode; "ar
  * for that period; a figure it does not measure is not shown.
  */
 export function StatisticsScreen() {
+  const t = useTranslations("vendor.statistics");
+  const locale = useLocale();
+  const units = (value: number) => formatNumber(value, { locale });
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -66,7 +71,7 @@ export function StatisticsScreen() {
   // The header keeps the period beside the title on a wide screen; on a phone it comes under it.
   const header = (
     <>
-      <PageHeader title="Statistiques" description="Analysez les performances de votre boutique" meta={control} />
+      <PageHeader title={t("title")} description={t("description")} meta={control} />
       <div className="md:hidden">{control}</div>
     </>
   );
@@ -75,14 +80,14 @@ export function StatisticsScreen() {
     return (
       <StatisticsPage aria-busy>
         {header}
-        <KpiGrid label="Chiffres de la période">
-          {["Commandes", "Chiffre d'affaires", "Nouveaux clients", "Panier moyen"].map((label) => (
+        <KpiGrid label={t("kpisLabel")}>
+          {[t("orders"), t("revenue"), t("newCustomers"), t("averageBasket")].map((label) => (
             <Figure key={label} icon={BarChart3} label={label} value={undefined} loading />
           ))}
         </KpiGrid>
         <Skeleton className="h-72 w-full rounded-panel" />
         <span className="sr-only" role="status">
-          Chargement des statistiques…
+          {t("loading")}
         </span>
       </StatisticsPage>
     );
@@ -93,15 +98,15 @@ export function StatisticsScreen() {
       <StatisticsPage>
         {header}
         <Card>
-          <ErrorState title="Statistiques indisponibles" description={describeFailure(error)} onRetry={() => refetch()} retrying={isFetching} />
+          <ErrorState title={t("unavailable")} description={describeFailure(error, t)} onRetry={() => refetch()} retrying={isFetching} />
         </Card>
       </StatisticsPage>
     );
   }
 
   const { period, kpis, series, topProducts, categories, cities } = data;
-  const span = periodLabel(period.from, period.to);
-  const before = periodLabel(period.previousFrom, period.previousTo);
+  const span = periodLabel(period.from, period.to, locale);
+  const before = periodLabel(period.previousFrom, period.previousTo, locale);
   const nothing = kpis.orders.value === 0 && kpis.canceledOrders === 0;
   const topRevenue = Math.max(1, ...topProducts.map((product) => product.revenue));
 
@@ -111,52 +116,52 @@ export function StatisticsScreen() {
       {header}
 
       <p className="text-label text-foreground-muted" data-period={period.key}>
-        <span className="font-medium text-foreground">{span}</span> ({period.days} jour{period.days > 1 ? "s" : ""}), comparé à la période précédente ({before}).
+        {t.rich("periodLine", { span, before, days: period.days, strong: (chunks) => <span className="font-medium text-foreground">{chunks}</span> })}
       </p>
 
       <div className={isPlaceholderData ? "flex flex-col gap-4 opacity-60 transition-opacity" : "flex flex-col gap-4"}>
-        <KpiGrid label="Chiffres de la période">
-          <Figure icon={ShoppingCart} label="Commandes" value={units(kpis.orders.value)} trend={<Trend figure={kpis.orders} before={units(kpis.orders.previous)} />} />
-          <Figure icon={ChartNoAxesCombined} label="Chiffre d'affaires" value={<Amount francs={kpis.revenue.value} />} trend={<Trend figure={kpis.revenue} before={francs(kpis.revenue.previous)} />} />
-          <Figure icon={UserPlus} label="Nouveaux clients" value={units(kpis.newCustomers.value)} trend={<Trend figure={kpis.newCustomers} before={units(kpis.newCustomers.previous)} />} />
-          <Figure icon={ShoppingBag} label="Panier moyen" value={kpis.deliveredOrders > 0 ? <Amount francs={kpis.averageBasket.value} /> : "—"} trend={<Trend figure={kpis.averageBasket} before={francs(kpis.averageBasket.previous)} />} />
+        <KpiGrid label={t("kpisLabel")}>
+          <Figure icon={ShoppingCart} label={t("orders")} value={units(kpis.orders.value)} trend={<Trend figure={kpis.orders} before={units(kpis.orders.previous)} />} />
+          <Figure icon={ChartNoAxesCombined} label={t("revenue")} value={<Amount francs={kpis.revenue.value} />} trend={<Trend figure={kpis.revenue} before={francs(kpis.revenue.previous)} />} />
+          <Figure icon={UserPlus} label={t("newCustomers")} value={units(kpis.newCustomers.value)} trend={<Trend figure={kpis.newCustomers} before={units(kpis.newCustomers.previous)} />} />
+          <Figure icon={ShoppingBag} label={t("averageBasket")} value={kpis.deliveredOrders > 0 ? <Amount francs={kpis.averageBasket.value} /> : "—"} trend={<Trend figure={kpis.averageBasket} before={francs(kpis.averageBasket.previous)} />} />
         </KpiGrid>
 
         <p className="text-meta text-foreground-muted">
-          Commandes passées sur la période, hors annulées, échouées, retournées et en attente de paiement. Chiffre d&apos;affaires et panier moyen : commandes livrées ({units(kpis.deliveredOrders)}), vos articles uniquement, remises déduites, hors frais de livraison.
-          {kpis.inProgressAmount > 0 && <> {francs(kpis.inProgressAmount)} de commandes sont encore en cours et s&apos;ajouteront à leur livraison.</>}
-          {kpis.canceledOrders > 0 && <> {units(kpis.canceledOrders)} commande{kpis.canceledOrders > 1 ? "s annulées" : " annulée"} sur la période.</>}
-          {kpis.returningCustomers > 0 && <> {units(kpis.returningCustomers)} client{kpis.returningCustomers > 1 ? "s avaient" : " avait"} déjà commandé chez vous.</>}
+          {t("note", { delivered: units(kpis.deliveredOrders) })}
+          {kpis.inProgressAmount > 0 && <> {t("inProgress", { amount: francs(kpis.inProgressAmount) })}</>}
+          {kpis.canceledOrders > 0 && <> {t("canceled", { count: kpis.canceledOrders })}</>}
+          {kpis.returningCustomers > 0 && <> {t("returning", { count: kpis.returningCustomers })}</>}
         </p>
 
         {nothing ? (
           <Card>
-            <EmptyState icon={Wallet} title="Aucune commande sur cette période" description="Les ventes apparaissent ici dès qu'une commande est passée dans votre boutique. Essayez une période plus longue." />
+            <EmptyState icon={Wallet} title={t("empty.title")} description={t("empty.description")} />
           </Card>
         ) : (
           <div className="grid gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,4fr)]">
-            <Panel title="Ventes" hint={`Chiffre d'affaires livré, par jour de commande · ${span}`} className="xl:col-span-1">
+            <Panel title={t("sales.title")} hint={t("sales.hint", { span })} className="xl:col-span-1">
               <DayChart
                 form="area"
-                label={`Ventes par jour, ${span}`}
-                summary={`Ventes du ${span} : ${francs(kpis.revenue.value)} de chiffre d'affaires pour ${units(kpis.orders.value)} commande${kpis.orders.value > 1 ? "s" : ""}.`}
+                label={t("sales.chartLabel", { span })}
+                summary={t("sales.summary", { span, revenue: francs(kpis.revenue.value), orders: kpis.orders.value })}
                 points={series.map((day) => ({
                   date: day.date,
                   value: day.revenue,
                   readout: [
-                    { label: "Chiffre d'affaires", value: francs(day.revenue) },
-                    { label: "Commandes", value: units(day.orders) },
+                    { label: t("revenue"), value: francs(day.revenue) },
+                    { label: t("orders"), value: units(day.orders) },
                   ],
                 }))}
               />
             </Panel>
 
-            <Panel title="Répartition par catégorie" hint="Part du chiffre d'affaires livré">
+            <Panel title={t("categories.title")} hint={t("categories.hint")}>
               {categories.length === 0 ? (
-                <p className="text-body text-foreground-muted">Aucune vente livrée sur cette période.</p>
+                <p className="text-body text-foreground-muted">{t("categories.empty")}</p>
               ) : (
                 <ShareRing
-                  caption={`Chiffre d'affaires par catégorie : ${categories.map((category) => `${category.name} ${units(category.percent)} %`).join(", ")}.`}
+                  caption={t("categories.caption", { list: categories.map((category) => t("categories.item", { name: category.name, percent: units(category.percent) })).join(", ") })}
                   center={{ value: formatMoneyFromFrancs(asFrancs(kpis.revenue.value), { currency: false }), label: "FCFA" }}
                   shares={categories.map((category, index) => ({
                     key: category.name,
@@ -171,16 +176,16 @@ export function StatisticsScreen() {
             </Panel>
 
             <Panel
-              title="Produits les plus vendus"
-              hint="Par chiffre d'affaires livré"
+              title={t("top.title")}
+              hint={t("top.hint")}
               action={
                 <Link href="/vendor/products" className="inline-flex min-h-6 items-center text-label font-medium whitespace-nowrap text-primary underline-offset-4 hover:underline">
-                  Voir tout
+                  {t("top.seeAll")}
                 </Link>
               }
             >
               {topProducts.length === 0 ? (
-                <p className="text-body text-foreground-muted">Aucun produit livré sur cette période.</p>
+                <p className="text-body text-foreground-muted">{t("top.empty")}</p>
               ) : (
                 <ol className="flex flex-col divide-y divide-border">
                   {topProducts.map((product, index) => {
@@ -192,7 +197,7 @@ export function StatisticsScreen() {
                           <span className="block truncate text-meta text-foreground-muted tabular-nums">{[product.sku, francs(product.revenue)].filter(Boolean).join(" · ")}</span>
                         </span>
                         <span className="text-label whitespace-nowrap text-foreground-muted tabular-nums">
-                          <span className="font-semibold text-foreground">{units(product.quantity)}</span> vente{product.quantity > 1 ? "s" : ""}
+                          {t.rich("top.sales", { count: product.quantity, strong: (chunks) => <span className="font-semibold text-foreground">{chunks}</span> })}
                         </span>
                       </>
                     );
@@ -216,10 +221,10 @@ export function StatisticsScreen() {
         )}
 
         {cities.length > 0 && (
-          <Panel title="Villes de livraison" hint="Part des commandes de la période dont la ville est connue">
+          <Panel title={t("cities.title")} hint={t("cities.hint")}>
             <ul className="grid gap-x-8 gap-y-3 md:grid-cols-2">
               {cities.map((city) => (
-                <RankedBar key={city.city} label={city.city} value={`${units(city.orders)} commande${city.orders > 1 ? "s" : ""} · ${units(city.percent)} %`} share={city.percent} />
+                <RankedBar key={city.city} label={city.city} value={t("cities.value", { orders: city.orders, percent: units(city.percent) })} share={city.percent} />
               ))}
             </ul>
           </Panel>

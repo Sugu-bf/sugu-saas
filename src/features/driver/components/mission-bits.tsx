@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { Check, Clock, MapPin, Route, Store, type LucideIcon } from "lucide-react";
 import { Button, Card, StatusBadge, cn, formatMoneyFromCents, iconTileClass } from "@/design-system";
-import { formatDuration, formatTime } from "@/features/agency/format";
+import { formatDuration, formatKm, formatTime } from "../format";
+import type { DriverT } from "../i18n";
 import { JOURNEY, collectionOf, journeyOf, type Mission } from "../missions/contract";
 
 // The pieces every courier screen shows of a mission: where it stands, where
@@ -14,6 +16,7 @@ export function MissionStatus({ mission, className }: { mission: Pick<Mission, "
 
 /** A place of the mission: the boutique (green) or the recipient (red), as the two ends of the trip. */
 export function Place({ kind, name, detail, time }: { kind: "pickup" | "dropoff"; name: string | null; detail: ReactNode; time?: string | null }) {
+  const t = useTranslations("driver");
   const Icon: LucideIcon = kind === "pickup" ? Store : MapPin;
   return (
     <div className="flex min-w-0 items-center gap-3">
@@ -21,8 +24,8 @@ export function Place({ kind, name, detail, time }: { kind: "pickup" | "dropoff"
         <Icon className="size-[1.125rem]" aria-hidden="true" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="sr-only">{kind === "pickup" ? "Collecte : " : "Livraison : "}</span>
-        <span className="truncate text-body font-medium text-foreground">{name ?? (kind === "pickup" ? "Point de collecte" : "Destinataire non renseigné")}</span>
+        <span className="sr-only">{kind === "pickup" ? t("place.pickupPrefix") : t("place.dropoffPrefix")}</span>
+        <span className="truncate text-body font-medium text-foreground">{name ?? (kind === "pickup" ? t("place.pickupPoint") : t("place.recipientMissing"))}</span>
         <span className="truncate text-label font-normal text-foreground-muted">{detail}</span>
       </span>
       {time && <span className="shrink-0 text-body text-foreground-muted tabular-nums">{time}</span>}
@@ -31,16 +34,16 @@ export function Place({ kind, name, detail, time }: { kind: "pickup" | "dropoff"
 }
 
 /** Where the parcel goes, on one line: « Secteur 22, Ouagadougou ». */
-export function addressLine(mission: Pick<Mission, "recipient">): string {
+export function addressLine(mission: Pick<Mission, "recipient">, t: DriverT): string {
   const { address, city } = mission.recipient;
   const parts = [address, city].filter((part, index, all): part is string => Boolean(part) && all.indexOf(part) === index);
-  return parts.length > 0 ? parts.join(", ") : "Adresse non renseignée";
+  return parts.length > 0 ? parts.join(", ") : t("place.addressMissing");
 }
 
 /** Under the boutique: when the parcel was collected, else where the boutique is. */
-export function pickupLine(mission: Pick<Mission, "pickup" | "pickedAt">): string {
-  if (mission.pickedAt) return `Collecté à ${formatTime(mission.pickedAt)}`;
-  return mission.pickup.address ?? "Adresse non renseignée";
+export function pickupLine(mission: Pick<Mission, "pickup" | "pickedAt">, t: DriverT, locale: string): string {
+  if (mission.pickedAt) return t("place.collectedAt", { time: formatTime(mission.pickedAt, locale) });
+  return mission.pickup.address ?? t("place.addressMissing");
 }
 
 /**
@@ -48,7 +51,9 @@ export function pickupLine(mission: Pick<Mission, "pickup" | "pickedAt">): strin
  * knows it. A distance or a duration nobody measured is not written.
  */
 export function MissionMoney({ mission, className }: { mission: Pick<Mission, "paymentMode" | "cashToCollect" | "codMixte" | "orderTotal" | "distanceKm" | "durationMin">; className?: string }) {
-  const { amount, label } = collectionOf(mission);
+  const t = useTranslations("driver");
+  const locale = useLocale();
+  const { amount, label } = collectionOf(mission, t);
   return (
     <div className={cn("flex flex-wrap items-end justify-between gap-x-4 gap-y-1", className)}>
       <p className="flex min-w-0 flex-col">
@@ -60,13 +65,13 @@ export function MissionMoney({ mission, className }: { mission: Pick<Mission, "p
           {mission.distanceKm !== null && (
             <span className="inline-flex items-center gap-1">
               <Route className="size-4 text-foreground-subtle" aria-hidden="true" />
-              {mission.distanceKm.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} km
+              {formatKm(mission.distanceKm, locale, t)}
             </span>
           )}
           {mission.durationMin !== null && (
             <span className="inline-flex items-center gap-1">
               <Clock className="size-4 text-foreground-subtle" aria-hidden="true" />
-              {formatDuration(mission.durationMin)}
+              {formatDuration(mission.durationMin, t)}
             </span>
           )}
         </p>
@@ -80,6 +85,8 @@ export function MissionMoney({ mission, className }: { mission: Pick<Mission, "p
  * trip, what is to be collected, and the one thing to do now.
  */
 export function MissionCard({ mission, action, headingLevel = 3 }: { mission: Mission; action: ReactNode; headingLevel?: 2 | 3 }) {
+  const t = useTranslations("driver");
+  const locale = useLocale();
   const Heading = `h${headingLevel}` as "h2" | "h3";
   return (
     <Card data-mission={mission.id} className="flex flex-col gap-3">
@@ -88,17 +95,17 @@ export function MissionCard({ mission, action, headingLevel = 3 }: { mission: Mi
           {/* A mission that is free in the agency has no page yet: it is not the courier's own. */}
           {mission.mine ? (
             <Link href={`/driver/deliveries/${mission.id}`} className="rounded-compact underline-offset-2 hover:underline">
-              {mission.reference ?? "Mission"}
+              {mission.reference ?? t("missions.labelNone")}
             </Link>
           ) : (
-            (mission.reference ?? "Mission")
+            (mission.reference ?? t("missions.labelNone"))
           )}
         </Heading>
         <MissionStatus mission={mission} className="shrink-0" />
       </div>
       <div className="flex flex-col gap-2.5">
-        <Place kind="pickup" name={mission.pickup.name} detail={pickupLine(mission)} />
-        <Place kind="dropoff" name={mission.recipient.name} detail={addressLine(mission)} />
+        <Place kind="pickup" name={mission.pickup.name} detail={pickupLine(mission, t, locale)} />
+        <Place kind="dropoff" name={mission.recipient.name} detail={addressLine(mission, t)} />
       </div>
       <MissionMoney mission={mission} />
       {action}
@@ -120,9 +127,10 @@ export function OpenMission({ mission, children }: { mission: Pick<Mission, "id"
  * each step says whether it is done, in progress or to come.
  */
 export function MissionJourney({ mission }: { mission: Pick<Mission, "stage" | "acceptedAt" | "pickedAt"> }) {
+  const t = useTranslations("driver");
   const states = journeyOf(mission);
   return (
-    <ol aria-label="Avancement de la mission" className="flex items-start">
+    <ol aria-label={t("journey.label")} className="flex items-start">
       {JOURNEY.map((step, index) => {
         const state = states[index];
         return (
@@ -141,8 +149,8 @@ export function MissionJourney({ mission }: { mission: Pick<Mission, "stage" | "
               {state !== "upcoming" && <Check className="size-3.5" strokeWidth={3} />}
             </span>
             <span className={cn("max-w-full truncate px-0.5 text-meta", state === "current" ? "font-medium text-info-fg" : state === "done" ? "text-foreground" : "text-foreground-muted")}>
-              {step.label}
-              <span className="sr-only">{state === "done" ? " : fait" : state === "current" ? " : en cours" : " : à venir"}</span>
+              {t(`journey.steps.${step.key}`)}
+              <span className="sr-only">{state === "done" ? t("journey.done") : state === "current" ? t("journey.current") : t("journey.upcoming")}</span>
             </span>
           </li>
         );

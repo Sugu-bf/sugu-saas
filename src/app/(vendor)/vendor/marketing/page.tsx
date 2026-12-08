@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { MarketingLoading, MarketingScreen } from "@/features/vendor/marketing/components/screen";
 
-export const metadata: Metadata = {
-  title: "Marketing · Espace vendeur",
-  description: "Les codes promotionnels et les promotions produits de votre boutique.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("vendor.marketing.meta");
+  return { title: t("title"), description: t("description") };
+}
 
 export default function Page() {
   // The screen reads its tab from the address.

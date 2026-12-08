@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { UserPlus } from "lucide-react";
 import { Button, Dialog, DialogClose, DialogContent } from "@/design-system";
 import type { Courier } from "../couriers/contract";
@@ -34,12 +35,13 @@ function AssignCourierPanel({
   title,
   description,
   currentCourierUserId = null,
-  confirmLabel = "Assigner",
+  confirmLabel,
   onAssign,
   pending,
   setPending,
   close,
 }: Omit<AssignCourierDialogProps, "open" | "onOpenChange"> & { pending: boolean; setPending: (pending: boolean) => void; close: () => void }) {
+  const t = useTranslations("agency.assignCourier");
   const [chosen, setChosen] = useState<Courier | null>(null);
 
   async function confirm() {
@@ -62,10 +64,11 @@ function AssignCourierPanel({
         footer={
           <>
             <DialogClose asChild>
-              <Button disabled={pending}>Annuler</Button>
+              <Button disabled={pending}>{t("cancel")}</Button>
             </DialogClose>
             <Button variant="primary" icon={UserPlus} disabled={!chosen} loading={pending} onClick={confirm}>
-              {confirmLabel}
+              {confirmLabel ?? t("confirm")}
+
             </Button>
           </>
         }

@@ -1,6 +1,7 @@
 "use client";
 
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
+import { useLocale, useTranslations } from "next-intl";
 import { describeFailureWith, type Failure } from "@/lib/http/failure";
 import { closeTicket, createTicket, fetchReplies, fetchTicket, fetchTickets, sendReply, type OutgoingReply, type TicketQuery } from "./api";
 import type { NewTicket, ReplyPage } from "./contract";
@@ -16,13 +17,12 @@ export const supportKeys = {
   replies: (desk: string, id: string) => ["support", desk, "replies", id] as const,
 };
 
-const WORDING = {
-  not_found: "Ce ticket est introuvable.",
-  forbidden: "Vous n'avez pas accès à ce ticket.",
-  throttled: "Trop de demandes en peu de temps. Patientez une minute, puis réessayez.",
-};
-
-export const describeSupportFailure = (error: unknown): Failure => describeFailureWith(error, WORDING);
+/** Reads a failure of the support calls, in the language of the screen. */
+export function useDescribeSupportFailure(): (error: unknown) => Failure {
+  const t = useTranslations("vendor.support.failures");
+  const wording = { not_found: t("notFound"), forbidden: t("forbidden"), throttled: t("throttled") };
+  return (error) => describeFailureWith(error, wording);
+}
 
 // The support team answers while the seller looks: the list and the open
 // ticket are asked again when the page comes back to the front, and every
@@ -39,9 +39,10 @@ export function useTicket(id: string | null) {
 
 export function useReplies(id: string) {
   const desk = useSupportDesk();
+  const locale = useLocale();
   return useInfiniteQuery({
     queryKey: supportKeys.replies(desk.id, id),
-    queryFn: ({ pageParam }) => fetchReplies(desk.apiBase, id, pageParam),
+    queryFn: ({ pageParam }) => fetchReplies(desk.apiBase, id, pageParam, locale),
     initialPageParam: null as string | null,
     getNextPageParam: (oldest) => (oldest.hasMore && oldest.replies[0] ? oldest.replies[0].id : undefined),
     staleTime: 0,
@@ -54,9 +55,11 @@ export function useReplies(id: string) {
 export function useCreateTicket(storeId: string | null) {
   const desk = useSupportDesk();
   const queryClient = useQueryClient();
+  const t = useTranslations("vendor.support.failures");
+  const unknownStore = t("unknownStore");
   return useMutation({
     mutationFn: (values: NewTicket) => {
-      if (desk.needsStore && !storeId) throw new Error("Boutique inconnue.");
+      if (desk.needsStore && !storeId) throw new Error(unknownStore);
       return createTicket(desk.apiBase, values, kindFields(desk, values.category), desk.needsStore ? storeId : null);
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: supportKeys.lists(desk.id) }),
@@ -66,8 +69,9 @@ export function useCreateTicket(storeId: string | null) {
 export function useSendReply(id: string) {
   const desk = useSupportDesk();
   const queryClient = useQueryClient();
+  const locale = useLocale();
   return useMutation({
-    mutationFn: (reply: OutgoingReply) => sendReply(desk.apiBase, id, reply),
+    mutationFn: (reply: OutgoingReply) => sendReply(desk.apiBase, id, reply, locale),
     onSuccess: (reply) => {
       queryClient.setQueryData<InfiniteData<ReplyPage, string | null>>(supportKeys.replies(desk.id, id), (cache) => {
         if (!cache || cache.pages.length === 0) return cache;

@@ -1,5 +1,8 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { intlLocale } from "@/i18n/locales";
+import { runtimeLocale } from "@/lib/i18n/runtime";
+import { shellLibText } from "@/lib/i18n/shell-text";
 
 /** Merge tailwind classes safely */
 export function cn(...inputs: ClassValue[]) {
@@ -15,9 +18,9 @@ export function formatCurrency(amount: number): string {
   }).format(amount);
 }
 
-/** Format a date string */
+/** Format a date string, in the language of the page. */
 export function formatDate(date: string | Date, options?: Intl.DateTimeFormatOptions): string {
-  return new Intl.DateTimeFormat("fr-FR", {
+  return new Intl.DateTimeFormat(intlLocale(runtimeLocale()), {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -56,8 +59,9 @@ export function formatRelativeTime(dateStr: string): string {
   const isToday = date.toDateString() === now.toDateString();
   const hours = String(date.getHours()).padStart(2, "0");
   const minutes = String(date.getMinutes()).padStart(2, "0");
+  const t = shellLibText(runtimeLocale());
   if (isToday) {
-    return `Aujourd'hui à ${hours}h${minutes}m`;
+    return t("todayAt", { hours, minutes });
   }
-  return formatDate(dateStr, { day: "2-digit", month: "short" }) + ` à ${hours}h${minutes}m`;
+  return t("dateAt", { date: formatDate(dateStr, { day: "2-digit", month: "short" }), hours, minutes });
 }

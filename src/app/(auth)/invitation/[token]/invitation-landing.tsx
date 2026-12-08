@@ -3,11 +3,12 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { LogIn, MessageSquareQuote } from "lucide-react";
 import { Alert, Button, Skeleton } from "@/design-system";
 import { useSession } from "@/features/auth";
 import { AuthCard } from "@/features/auth/components/auth-frame";
-import { formatDate } from "@/features/lanaya/components/frame";
+import { formatDate } from "@/i18n/format";
 import { LanabagaCard } from "@/features/lanaya/components/seller-screen";
 import { describeLanayaFailure } from "@/features/lanaya/errors";
 import { isInvitationToken, useInvitationPreview } from "@/features/lanaya/hooks";
@@ -20,6 +21,8 @@ import { ApiError } from "@/lib/http/api-error";
  * in first. Nothing is recorded on this page.
  */
 export function InvitationLanding({ token: raw }: { token: string }) {
+  const t = useTranslations("auth.invitation");
+  const locale = useLocale();
   const router = useRouter();
   const token = isInvitationToken(raw) ? raw : null;
   const { data: user, isLoading } = useSession();
@@ -34,9 +37,9 @@ export function InvitationLanding({ token: raw }: { token: string }) {
   if (!token || preview.isError) {
     const gone = !token || (preview.error instanceof ApiError && preview.error.status === 404);
     return (
-      <AuthCard title={gone ? "Invitation introuvable" : "Invitation indisponible"}>
-        <Alert tone="info" title={gone ? "Ce lien n'est plus valable" : "L'invitation n'a pas pu être ouverte"}>
-          {gone ? "Il a expiré, a été retiré, ou l'invitation a déjà reçu une réponse. Demandez au Lanabaga de vous en envoyer une nouvelle." : describeLanayaFailure(preview.error).message}
+      <AuthCard title={gone ? t("notFoundTitle") : t("unavailableTitle")}>
+        <Alert tone="info" title={gone ? t("goneAlert") : t("failedAlert")}>
+          {gone ? t("goneText") : describeLanayaFailure(preview.error).message}
         </Alert>
       </AuthCard>
     );
@@ -44,9 +47,9 @@ export function InvitationLanding({ token: raw }: { token: string }) {
 
   if (isLoading || isSeller || !preview.data) {
     return (
-      <AuthCard title="Invitation au programme LanayaFere">
+      <AuthCard title={t("title")}>
         <p role="status" className="sr-only">
-          Ouverture de l&apos;invitation…
+          {t("opening")}
         </p>
         <Skeleton className="h-40 rounded-control" />
       </AuthCard>
@@ -54,11 +57,11 @@ export function InvitationLanding({ token: raw }: { token: string }) {
   }
 
   const data = preview.data;
-  const name = data.lanabaga.name ?? "Un Lanabaga";
+  const name = data.lanabaga.name ?? t("someone");
   const loginHref = `/login?redirect=${encodeURIComponent(answerPath)}`;
 
   return (
-    <AuthCard wide title="Invitation au programme LanayaFere" description={`${name} vous invite à rejoindre Feredia pour ${data.company_name}.`}>
+    <AuthCard wide title={t("title")} description={t("invites", { name, company: data.company_name })}>
       <div className="flex flex-col gap-4">
         <LanabagaCard card={data.lanabaga} />
         {data.message && (
@@ -68,19 +71,19 @@ export function InvitationLanding({ token: raw }: { token: string }) {
           </blockquote>
         )}
         <p className="text-body text-foreground-muted">
-          Un Lanabaga est un partenaire indépendant admis par Feredia. Accepter cette invitation enregistre qu&apos;il vous a présenté Feredia ; ce n&apos;est ni une garantie de ventes, ni une assurance. Invitation valable jusqu&apos;au {formatDate(data.expires_at)}.
+          {t("disclaimer", { date: formatDate(data.expires_at, { locale }) || "—" })}
         </p>
         {user ? (
-          <Alert tone="info" title="Cette invitation s'adresse à un compte vendeur">
-            Le compte connecté n&apos;a pas d&apos;espace vendeur. Connectez-vous avec le compte de votre boutique pour répondre.
+          <Alert tone="info" title={t("wrongAccountTitle")}>
+            {t("wrongAccountText")}
           </Alert>
         ) : (
           <Button asChild variant="primary" icon={LogIn} className="h-touch w-full">
-            <Link href={loginHref}>Me connecter pour répondre</Link>
+            <Link href={loginHref}>{t("signInToAnswer")}</Link>
           </Button>
         )}
         <p className="text-label font-normal text-foreground-muted">
-          Pas encore de compte vendeur ? Le Lanabaga qui vous invite ou l&apos;équipe Feredia vous aide à ouvrir votre boutique ; rouvrez ensuite ce lien.
+          {t("noAccount")}
         </p>
       </div>
     </AuthCard>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Send } from "lucide-react";
 import { Button, Dialog, DialogClose, DialogContent, EmptyState, ErrorState, Money, Skeleton, cn } from "@/design-system";
@@ -33,6 +34,8 @@ export function AssignDeliveryDialog({ open, onOpenChange, courier }: AssignDeli
 }
 
 function AssignDeliveryPanel({ courier, action, close }: { courier: AssignDeliveryDialogProps["courier"]; action: ReturnType<typeof useDeliveryAction>; close: () => void }) {
+  const t = useTranslations("agency.assignDelivery");
+  const locale = useLocale();
   const groupName = useId();
   const [chosen, setChosen] = useState<string | null>(null);
   const waiting = useDeliveries({ scope: "to_assign", sort: "created_at", direction: "asc", page: 1, pageSize: 50 });
@@ -44,47 +47,47 @@ function AssignDeliveryPanel({ courier, action, close }: { courier: AssignDelive
     if (!selected || !courier) return;
     try {
       await action.mutateAsync({ type: "assign", id: selected.id, courierUserId: courier.userId });
-      toast.success(`Livraison ${deliveryLabel(selected.reference)} confiée à ${courier.name}.`);
+      toast.success(t("done", { name: deliveryLabel(selected.reference, locale), courier: courier.name }));
       close();
     } catch (error) {
-      toast.error(describeAgencyFailure(error).message);
+      toast.error(describeAgencyFailure(error, locale).message);
     }
   });
 
   return (
       <DialogContent
-        title={`Confier une course à ${courier?.name ?? "ce livreur"}`}
-        description="Les courses acceptées par l'agence qui attendent un livreur, la plus ancienne d'abord."
+        title={t("title", { name: courier?.name ?? t("thisCourier") })}
+        description={t("description")}
         footer={
           <>
             <DialogClose asChild>
-              <Button disabled={action.isPending}>Annuler</Button>
+              <Button disabled={action.isPending}>{t("cancel")}</Button>
             </DialogClose>
             <Button variant="primary" icon={Send} disabled={!selected} loading={action.isPending} onClick={confirm}>
-              Confier la course
+              {t("confirm")}
             </Button>
           </>
         }
       >
         {waiting.isError ? (
           <ErrorState
-            title="Les courses n'ont pas pu être chargées"
-            description={describeAgencyFailure(waiting.error).message}
+            title={t("loadFailed")}
+            description={describeAgencyFailure(waiting.error, locale).message}
             onRetry={() => waiting.refetch()}
             retrying={waiting.isFetching}
             className="py-6"
           />
         ) : !waiting.isSuccess ? (
-          <div className="flex flex-col gap-2" role="status" aria-label="Chargement des courses">
+          <div className="flex flex-col gap-2" role="status" aria-label={t("loading")}>
             {Array.from({ length: 3 }, (_, index) => (
               <Skeleton key={index} className="h-14 w-full" />
             ))}
           </div>
         ) : rows.length === 0 ? (
-          <EmptyState title="Aucune course n'attend de livreur" description="Les nouvelles courses apparaîtront ici dès que l'agence les aura acceptées." className="py-6" />
+          <EmptyState title={t("emptyTitle")} description={t("emptyDescription")} className="py-6" />
         ) : (
           <fieldset disabled={action.isPending} className="flex min-w-0 flex-col gap-1.5">
-            <legend className="sr-only">Course à confier</legend>
+            <legend className="sr-only">{t("legend")}</legend>
             {rows.map((row) => (
               <label
                 key={row.id}
@@ -97,11 +100,11 @@ function AssignDeliveryPanel({ courier, action, close }: { courier: AssignDelive
                 <input type="radio" name={groupName} value={row.id} checked={chosen === row.id} onChange={() => setChosen(row.id)} className="sr-only" />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-body font-medium text-foreground tabular-nums">
-                    {deliveryLabel(row.reference)}
-                    <span className="font-normal text-foreground-muted"> · {row.recipient.name ?? "Destinataire non renseigné"}</span>
+                    {deliveryLabel(row.reference, locale)}
+                    <span className="font-normal text-foreground-muted"> · {row.recipient.name ?? t("noRecipient")}</span>
                   </span>
                   <span className="truncate text-meta text-foreground-muted">
-                    {[row.recipient.address, row.zone?.name ?? row.recipient.city].filter(Boolean).join(", ") || "Adresse non renseignée"} · créée le {formatDayTime(row.createdAt)}
+                    {[row.recipient.address, row.zone?.name ?? row.recipient.city].filter(Boolean).join(", ") || t("noAddress")} · {t("createdOn", { date: formatDayTime(row.createdAt, undefined, locale) })}
                   </span>
                 </span>
                 <Money francs={row.feeFrancs} className="shrink-0 text-body font-medium" />
@@ -111,7 +114,8 @@ function AssignDeliveryPanel({ courier, action, close }: { courier: AssignDelive
         )}
         {waiting.isSuccess && waiting.data.total > rows.length && rows.length > 0 && (
           <p className="mt-3 text-meta text-foreground-muted">
-            {rows.length} courses affichées sur {waiting.data.total} : les plus anciennes.
+            {t("shown", { count: rows.length, total: waiting.data.total })}
+
           </p>
         )}
       </DialogContent>

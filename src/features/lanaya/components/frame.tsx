@@ -1,7 +1,11 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Card, Section, cn } from "@/design-system";
+import { formatDate as formatLocalDate } from "@/i18n/format";
+import { DEFAULT_LOCALE, intlLocale } from "@/i18n/locales";
+import { lanayaText } from "../i18n";
 
 // ============================================================
 // Lanaya — page frame and small shared pieces.
@@ -41,42 +45,56 @@ export function KpiRow({ children, columns = 4, label }: { children: ReactNode; 
   );
 }
 
-const DATE = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" });
-const SHORT_DATE = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" });
-const DATE_TIME = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" };
+const SHORT_DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
+const DATE_TIME: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" };
 
-export function formatDate(iso: string | null | undefined): string {
+function dated(iso: string | null | undefined, locale: string, options: Intl.DateTimeFormatOptions): string {
   if (!iso) return "—";
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? "—" : DATE.format(date);
+  return formatLocalDate(iso, { locale }, options) || "—";
+}
+
+export function formatDate(iso: string | null | undefined, locale: string = DEFAULT_LOCALE): string {
+  return dated(iso, locale, DATE);
 }
 
 /** "21 oct. 2026": for a column of a table. */
-export function formatShortDate(iso: string | null | undefined): string {
-  if (!iso) return "—";
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? "—" : SHORT_DATE.format(date);
+export function formatShortDate(iso: string | null | undefined, locale: string = DEFAULT_LOCALE): string {
+  return dated(iso, locale, SHORT_DATE);
 }
 
-export function formatDateTime(iso: string | null | undefined): string {
-  if (!iso) return "—";
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? "—" : DATE_TIME.format(date);
+export function formatDateTime(iso: string | null | undefined, locale: string = DEFAULT_LOCALE): string {
+  return dated(iso, locale, DATE_TIME);
 }
 
 /** "Aujourd'hui, 10:24", "Hier, 16:30", "Il y a 3 jours", or the date. */
-export function formatRelative(iso: string | null | undefined, now: Date = new Date()): string {
+export function formatRelative(iso: string | null | undefined, now: Date = new Date(), locale: string = DEFAULT_LOCALE): string {
   if (!iso) return "—";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
-  const time = date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  const t = lanayaText(locale);
+  const time = date.toLocaleTimeString(intlLocale(locale), { hour: "2-digit", minute: "2-digit" });
   const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const days = Math.round((startOfDay(now) - startOfDay(date)) / 86_400_000);
-  if (days === 0) return `Aujourd'hui, ${time}`;
-  if (days === 1) return `Hier, ${time}`;
-  if (days > 1 && days < 7) return `Il y a ${days} jours`;
-  if (days >= 7 && days < 14) return "Il y a 1 semaine";
-  return formatDate(iso);
+  if (days === 0) return t("format.today", { time });
+  if (days === 1) return t("format.yesterday", { time });
+  if (days > 1 && days < 7) return t("format.daysAgo", { count: days });
+  if (days >= 7 && days < 14) return t("format.weekAgo");
+  return formatDate(iso, locale);
+}
+
+/** The date helpers above, in the language of the screen. */
+export function useLanayaDates() {
+  const locale = useLocale();
+  return useMemo(
+    () => ({
+      date: (iso: string | null | undefined) => formatDate(iso, locale),
+      shortDate: (iso: string | null | undefined) => formatShortDate(iso, locale),
+      dateTime: (iso: string | null | undefined) => formatDateTime(iso, locale),
+      relative: (iso: string | null | undefined) => formatRelative(iso, new Date(), locale),
+    }),
+    [locale],
+  );
 }
 
 /** Capacity as a ring: active sellers over the effective capacity, from the server. */
@@ -110,29 +128,42 @@ export function CapacityRing({ active, effective, className }: { active: number;
 }
 
 export const EXPERIENCE_BANDS = [
-  { value: "<1", label: "Moins d'1 an" },
-  { value: "1-3", label: "1 à 3 ans" },
-  { value: "3-5", label: "3 à 5 ans" },
-  { value: "5-10", label: "5 à 10 ans" },
-  { value: "10+", label: "Plus de 10 ans" },
-];
+  { value: "<1", key: "lessThan1" },
+  { value: "1-3", key: "oneToThree" },
+  { value: "3-5", key: "threeToFive" },
+  { value: "5-10", key: "fiveToTen" },
+  { value: "10+", key: "moreThan10" },
+] as const;
 
 export const LEAD_SOURCES = [
-  { value: "recommendation", label: "Recommandation" },
-  { value: "personal_network", label: "Réseau personnel" },
-  { value: "trade_fair", label: "Salon commercial" },
-  { value: "social_network", label: "Réseaux sociaux" },
-  { value: "website", label: "Site web" },
-  { value: "other", label: "Autre" },
-];
+  { value: "recommendation", key: "recommendation" },
+  { value: "personal_network", key: "personalNetwork" },
+  { value: "trade_fair", key: "tradeFair" },
+  { value: "social_network", key: "socialNetwork" },
+  { value: "website", key: "website" },
+  { value: "other", key: "other" },
+] as const;
 
 export const REFERENCE_RELATIONS = [
-  { value: "regular_client", label: "Client régulier" },
-  { value: "business_partner", label: "Partenaire commercial" },
-  { value: "supplier", label: "Fournisseur" },
-  { value: "former_employer", label: "Ancien employeur" },
-  { value: "other", label: "Autre" },
-];
+  { value: "regular_client", key: "regularClient" },
+  { value: "business_partner", key: "businessPartner" },
+  { value: "supplier", key: "supplier" },
+  { value: "former_employer", key: "formerEmployer" },
+  { value: "other", key: "other" },
+] as const;
+
+/** The option lists above, labelled in the language of the screen. */
+export function useLanayaOptions() {
+  const t = useTranslations("lanaya.options");
+  return useMemo(
+    () => ({
+      experience: EXPERIENCE_BANDS.map(({ value, key }) => ({ value, label: t(`experience.${key}`) })),
+      sources: LEAD_SOURCES.map(({ value, key }) => ({ value, label: t(`sources.${key}`) })),
+      relations: REFERENCE_RELATIONS.map(({ value, key }) => ({ value, label: t(`relations.${key}`) })),
+    }),
+    [t],
+  );
+}
 
 /** Phone numbers are typed without their country code; the server adds it. */
 export const PHONE_PREFIX = "+226";

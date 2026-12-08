@@ -1,4 +1,6 @@
 import { Check } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { formatDate } from "@/i18n/format";
 
 import { cn } from "@/lib/utils";
 
@@ -24,17 +26,11 @@ export interface CanonicalTimelineStep {
   description?: string | null;
 }
 
-const TIME_FMT = new Intl.DateTimeFormat("fr-FR", {
-  day: "2-digit",
-  month: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-});
+const TIME_FORMAT: Intl.DateTimeFormatOptions = { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" };
 
-function formatStepTime(ts: string | null): string {
+function formatStepTime(ts: string | null, locale: string): string {
   if (!ts) return "";
-  const d = new Date(ts);
-  return Number.isNaN(d.getTime()) ? "" : TIME_FMT.format(d);
+  return formatDate(ts, { locale }, TIME_FORMAT);
 }
 
 interface CanonicalTimelineProps {
@@ -50,15 +46,17 @@ interface CanonicalTimelineProps {
  * suffixes per-boutique steps with the boutique name when provided.
  */
 export function CanonicalTimeline({ steps, storeNames, className }: CanonicalTimelineProps) {
+  const t = useTranslations("shell");
+  const locale = useLocale();
   return (
-    <ol className={cn("space-y-0", className)} aria-label="Étapes de la commande">
+    <ol className={cn("space-y-0", className)} aria-label={t("orderSteps")}>
       {steps.map((step, i) => {
         const isLast = i === steps.length - 1;
         const done = step.status === "done";
         const current = step.status === "current";
         const storeName = step.store_id ? storeNames?.[step.store_id] : undefined;
         const label = storeName ? `${step.label} — ${storeName}` : step.label;
-        const time = formatStepTime(step.timestamp);
+        const time = formatStepTime(step.timestamp, locale);
 
         return (
           <li key={`${step.key}-${step.store_id ?? ""}-${i}`} className="flex items-start gap-3">

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { FileQuestion } from "lucide-react";
 
@@ -13,12 +14,14 @@ interface EmptyStateProps {
  * Empty state component for pages / sections with no data.
  */
 export function EmptyState({
-  title = "Aucune donnée",
-  description = "Il n'y a rien à afficher pour le moment.",
+  title: titleProp,
+  description,
   icon,
   action,
   className,
 }: EmptyStateProps) {
+  const t = useTranslations("shell.emptyState");
+  const title = titleProp ?? t("title");
   return (
     <div
       className={cn(
@@ -32,7 +35,7 @@ export function EmptyState({
         {icon ?? <FileQuestion className="h-7 w-7" />}
       </div>
       <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{title}</h3>
-      <p className="mt-1 max-w-sm text-sm text-gray-500 dark:text-gray-400">{description}</p>
+      <p className="mt-1 max-w-sm text-sm text-gray-500 dark:text-gray-400">{description ?? t("description")}</p>
       {action && <div className="mt-6">{action}</div>}
     </div>
   );

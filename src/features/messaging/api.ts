@@ -134,13 +134,8 @@ export const closeConversation = (scope: MessagingScope, id: string) => api.post
 export const blockConversation = (scope: MessagingScope, id: string, reason: string | null) =>
   api.post<unknown>(`${base(scope)}/${segment(id)}/block`, reason ? { reason_code: reason } : {});
 
-export const REPORT_REASONS = [
-  { value: "spam", label: "Message indésirable" },
-  { value: "harassment", label: "Harcèlement ou menace" },
-  { value: "inappropriate", label: "Contenu inapproprié" },
-  { value: "fraud", label: "Tentative de fraude" },
-  { value: "other", label: "Autre raison" },
-] as const;
+/** Reasons a message can be reported for; their words are `messaging.report.reasons.*`. */
+export const REPORT_REASONS = ["spam", "harassment", "inappropriate", "fraud", "other"] as const;
 
 export const reportMessage = (scope: MessagingScope, id: string, messageId: string, report: { reason: string; note: string }) =>
   api.post<unknown>(`${base(scope)}/${segment(id)}/messages/${segment(messageId)}/report`, {

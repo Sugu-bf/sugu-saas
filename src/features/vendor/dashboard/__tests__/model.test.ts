@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { parseDashboardBoard, type BoardTasks, type DashboardBoard } from "../contract";
-import { boardState, chartDay, chartDayCompact, currentStep, formatFrancs, orderPill, priorities, productsColumn, stockLeft, storefrontUrl, timeAgo } from "../model";
+import { boardState, chartDay, chartDayCompact, currentStep, formatFrancs, orderPill, priorities as prioritiesWith, productsColumn, stockLeft as stockLeftWith, storefrontUrl, timeAgo as timeAgoWith, type DashboardT } from "../model";
+import { testTranslator } from "@/tests/intl";
+
+const T = testTranslator("vendor.dashboard") as unknown as DashboardT;
+const priorities = (value: BoardTasks, now: Date) => prioritiesWith(value, T, now);
+const stockLeft = (stock: number) => stockLeftWith(stock, T);
+const timeAgo = (iso: string, now: Date) => timeAgoWith(iso, T, "fr", now);
 
 const NOW = new Date("2026-10-12T16:00:00Z");
 
@@ -123,10 +129,10 @@ describe("words and numbers", () => {
   });
 
   it("names the status of an order", () => {
-    expect(orderPill("confirmed")).toEqual({ label: "À préparer", tone: "warning" });
-    expect(orderPill("shipped").label).toBe("En livraison");
-    expect(orderPill("delivered").tone).toBe("success");
-    expect(orderPill("mystery").label).toBe("Statut inconnu");
+    expect(orderPill("confirmed", T)).toEqual({ label: "À préparer", tone: "warning" });
+    expect(orderPill("shipped", T).label).toBe("En livraison");
+    expect(orderPill("delivered", T).tone).toBe("success");
+    expect(orderPill("mystery", T).label).toBe("Statut inconnu");
   });
 
   it("says how long ago", () => {

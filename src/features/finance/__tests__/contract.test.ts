@@ -23,7 +23,11 @@ import { formatMoneyFromCents } from "@/design-system";
 import { ApiError } from "@/lib/http/api-error";
 import { WithdrawalOutcomeUnknown, createMethod, fetchEntries, fetchMethods, fetchQuote, fetchSummary, fetchWithdrawals, requestWithdrawal, type FinanceScope } from "../api";
 import { methodPayload, parseEntryPage, parseMethod, parseQuote, parseSummary, parseWithdrawal, signedAmount } from "../contract";
+import { testTranslator } from "@/tests/intl";
+import type { FinanceT } from "../i18n";
 import { entryTitle, kindWording } from "../wording";
+
+const t = testTranslator("finance") as unknown as FinanceT;
 
 /** An amount as the portal writes it, its no-break spaces made plain. */
 const shown = (cents: number, options?: Parameters<typeof formatMoneyFromCents>[1]) => formatMoneyFromCents(cents, options).replace(/\s/g, " ");
@@ -131,16 +135,16 @@ describe("entries", () => {
 
   it("names an entry from what it refers to, and a kind it does not know as such", () => {
     const [credit, debit] = parseEntryPage(page([sale, hold])).rows;
-    expect(entryTitle(credit, "vendor")).toBe("Vente #SU-2026-000123");
-    expect(entryTitle(debit, "vendor")).toBe("Retrait PO-AB12CD34");
-    expect(entryTitle({ kind: "delivery", reference: { type: "shipment", id: "s1", number: "SU-2026-000200" } }, "agency")).toBe("Livraison #SU-2026-000200");
-    expect(entryTitle({ kind: "delivery", reference: { type: "shipment", id: "s1", number: "SU-2026-000200" } }, "courier")).toBe("Mission #SU-2026-000200");
-    expect(entryTitle({ kind: "adjustment", reference: null }, "vendor")).toBe("Ajustement");
+    expect(entryTitle(credit, "vendor", t)).toBe("Vente #SU-2026-000123");
+    expect(entryTitle(debit, "vendor", t)).toBe("Retrait PO-AB12CD34");
+    expect(entryTitle({ kind: "delivery", reference: { type: "shipment", id: "s1", number: "SU-2026-000200" } }, "agency", t)).toBe("Livraison #SU-2026-000200");
+    expect(entryTitle({ kind: "delivery", reference: { type: "shipment", id: "s1", number: "SU-2026-000200" } }, "courier", t)).toBe("Mission #SU-2026-000200");
+    expect(entryTitle({ kind: "adjustment", reference: null }, "vendor", t)).toBe("Ajustement");
 
     // Never folded into a kind that exists.
     const unknown = parseEntryPage(page([{ ...sale, kind: "loyalty_bonus", reference: null }])).rows[0];
     expect(unknown.kind).toBe("loyalty_bonus");
-    expect(kindWording(unknown.kind, "vendor").label).toBe("Opération");
+    expect(kindWording(unknown.kind, "vendor", t).label).toBe("Opération");
   });
 
   it("refuses an entry whose direction is not one of the two", () => {

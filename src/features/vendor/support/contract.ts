@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Attachment } from "@/features/messaging/contract";
 import type { FileLimits } from "@/features/messaging/contract";
+import { supportText } from "./i18n";
 
 // ============================================================
 // Support tickets of a seller — what `sellers/support/tickets*`
@@ -24,35 +25,46 @@ const count = z.coerce.number().int().nonnegative().catch(0);
 export const TICKET_STATUSES = ["open", "pending_customer", "pending_internal", "escalated", "resolved", "closed"] as const;
 export type TicketStatus = (typeof TICKET_STATUSES)[number];
 
-/** `App\Enums\Support\TicketCategory`, in the order the form lists them. */
+/** `App\Enums\Support\TicketCategory`, in the order the form lists them. Labels: `vendor.support.categories.<value>`. */
 export const TICKET_CATEGORIES = [
-  { value: "order", label: "Commande" },
-  { value: "payment", label: "Paiement" },
-  { value: "delivery", label: "Livraison" },
-  { value: "refund", label: "Remboursement" },
-  { value: "product", label: "Produit" },
-  { value: "account", label: "Compte" },
-  { value: "vendor", label: "Boutique" },
-  { value: "other", label: "Autre" },
+  { value: "order" },
+  { value: "payment" },
+  { value: "delivery" },
+  { value: "refund" },
+  { value: "product" },
+  { value: "account" },
+  { value: "vendor" },
+  { value: "other" },
 ] as const;
 
-/** What a ticket is about: the topic of a request to the programme, or its category. */
-export const ticketKindLabel = (ticket: { category: string | null; topic: { label: string } | null }): string =>
-  ticket.topic ? (ticket.category === "lanaya" ? `Programme LanayaFere – ${ticket.topic.label}` : ticket.topic.label) : ticket.category === "lanaya" ? "Programme LanayaFere" : categoryLabel(ticket.category);
+type TicketCategory = (typeof TICKET_CATEGORIES)[number]["value"];
+const isCategory = (code: string): code is TicketCategory => TICKET_CATEGORIES.some((category) => category.value === code);
 
-const CATEGORY_LABEL: Record<string, string> = Object.fromEntries(TICKET_CATEGORIES.map((category) => [category.value, category.label]));
-export const categoryLabel = (code: string | null): string => (code ? (CATEGORY_LABEL[code] ?? "Autre") : "Non renseignée");
+/** What a ticket is about: the topic of a request to the programme, or its category. */
+export const ticketKindLabel = (ticket: { category: string | null; topic: { label: string } | null }, locale?: string): string => {
+  const t = supportText(locale);
+  if (ticket.topic) return ticket.category === "lanaya" ? t("programmeTopic", { topic: ticket.topic.label }) : ticket.topic.label;
+  return ticket.category === "lanaya" ? t("programme") : categoryLabel(ticket.category, locale);
+};
+
+export const categoryLabel = (code: string | null, locale?: string): string => {
+  const t = supportText(locale);
+  return code ? t(`categories.${isCategory(code) ? code : "other"}`) : t("categoryNotProvided");
+};
 
 /** `App\Enums\Support\TicketPriority`. Set by the support team; shown, never edited here. */
-const PRIORITY_LABEL: Record<string, string> = { low: "Basse", medium: "Normale", high: "Haute", urgent: "Urgente" };
-export const priorityLabel = (code: string | null): string | null => (code ? (PRIORITY_LABEL[code] ?? null) : null);
+const PRIORITIES = ["low", "medium", "high", "urgent"] as const;
+export const priorityLabel = (code: string | null, locale?: string): string | null => {
+  const known = PRIORITIES.find((priority) => priority === code);
+  return known ? supportText(locale)(`priorities.${known}`) : null;
+};
 
-/** The groups a list can be narrowed to. Each one names real statuses, sent as they are. */
+/** The groups a list can be narrowed to. Each one names real statuses, sent as they are. Labels: `vendor.support.filters.<value>`. */
 export const TICKET_FILTERS = [
-  { value: "all", label: "Tous les statuts", short: "Tous", statuses: [] },
-  { value: "active", label: "Ouverts", short: "Ouverts", statuses: ["open", "pending_customer", "pending_internal", "escalated"] },
-  { value: "done", label: "Résolus et fermés", short: "Résolus", statuses: ["resolved", "closed"] },
-] as const satisfies readonly { value: string; label: string; short: string; statuses: readonly TicketStatus[] }[];
+  { value: "all", statuses: [] },
+  { value: "active", statuses: ["open", "pending_customer", "pending_internal", "escalated"] },
+  { value: "done", statuses: ["resolved", "closed"] },
+] as const satisfies readonly { value: string; statuses: readonly TicketStatus[] }[];
 export type TicketFilter = (typeof TICKET_FILTERS)[number]["value"];
 
 export const SUBJECT_MAX = 255;
@@ -188,6 +200,7 @@ export interface TicketReply {
   id: string;
   /** `customer` (who opened it), `seller` or `admin` (the support team). */
   senderType: string;
+  /** As the server names the sender, or « Inconnu » in the language of the screen. */
   senderName: string;
   own: boolean;
   body: string;
@@ -195,18 +208,19 @@ export interface TicketReply {
   at: string;
 }
 
-function toReply(raw: z.infer<typeof replySchema>): TicketReply {
+function toReply(raw: z.infer<typeof replySchema>, locale?: string): TicketReply {
+  const t = supportText(locale);
   return {
     id: raw.id,
     senderType: raw.sender_type,
-    senderName: raw.sender_name ?? "Inconnu",
+    senderName: raw.sender_name ?? t("unknownSender"),
     own: raw.is_own,
     body: raw.body ?? "",
     attachments: (raw.attachments ?? []).map((file) => ({
       id: file.id,
       kind: file.mime?.startsWith("image/") ? "image" : "file",
       path: file.path,
-      name: file.name ?? "Pièce jointe",
+      name: file.name ?? t("attachment"),
       size: file.size,
       mime: file.mime,
     })),
@@ -220,17 +234,17 @@ export interface ReplyPage {
   hasMore: boolean;
 }
 
-export function parseReplyPage(payload: unknown): ReplyPage {
+export function parseReplyPage(payload: unknown, locale?: string): ReplyPage {
   const page = z.object({ messages: z.array(z.unknown()), has_more: flag }).parse(payload);
   const replies: TicketReply[] = [];
   for (const row of page.messages) {
     const parsed = replySchema.safeParse(row);
-    if (parsed.success) replies.push(toReply(parsed.data));
+    if (parsed.success) replies.push(toReply(parsed.data, locale));
   }
   return { replies, hasMore: page.has_more };
 }
 
-export const parseReply = (payload: unknown): TicketReply => toReply(z.object({ data: replySchema }).parse(payload).data);
+export const parseReply = (payload: unknown, locale?: string): TicketReply => toReply(z.object({ data: replySchema }).parse(payload).data, locale);
 
 // ── The form of a new ticket ────────────────────────────────
 
@@ -241,18 +255,19 @@ export interface NewTicket {
 }
 
 /** What the form refuses before asking the server, field by field. */
-export function validateNewTicket(values: NewTicket, kinds: readonly { value: string }[] = TICKET_CATEGORIES): Partial<Record<keyof NewTicket, string>> {
+export function validateNewTicket(values: NewTicket, kinds: readonly { value: string }[] = TICKET_CATEGORIES, locale?: string): Partial<Record<keyof NewTicket, string>> {
+  const t = supportText(locale);
   const errors: Partial<Record<keyof NewTicket, string>> = {};
   const subject = values.subject.trim();
   const description = values.description.trim();
 
-  if (subject === "") errors.subject = "Indiquez le sujet de votre demande.";
-  else if (subject.length > SUBJECT_MAX) errors.subject = `${SUBJECT_MAX} caractères au plus.`;
+  if (subject === "") errors.subject = t("validation.subject");
+  else if (subject.length > SUBJECT_MAX) errors.subject = t("validation.tooLong", { max: String(SUBJECT_MAX) });
 
-  if (!kinds.some((kind) => kind.value === values.category)) errors.category = kinds === TICKET_CATEGORIES ? "Choisissez une catégorie." : "Choisissez le thème de votre demande.";
+  if (!kinds.some((kind) => kind.value === values.category)) errors.category = kinds === TICKET_CATEGORIES ? t("validation.category") : t("validation.theme");
 
-  if (description === "") errors.description = "Décrivez votre demande.";
-  else if (description.length > DESCRIPTION_MAX) errors.description = `${DESCRIPTION_MAX} caractères au plus.`;
+  if (description === "") errors.description = t("validation.description");
+  else if (description.length > DESCRIPTION_MAX) errors.description = t("validation.tooLong", { max: String(DESCRIPTION_MAX) });
 
   return errors;
 }

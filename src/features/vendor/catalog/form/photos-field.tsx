@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import Image from "next/image";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Check, ImagePlus, Loader2, MoreHorizontal, RotateCcw, Sparkles, Star, Trash2, Undo2 } from "lucide-react";
 import { Button, DropdownMenu, DropdownMenuItem, DropdownMenuSeparator, IconButton, cn } from "@/design-system";
@@ -12,7 +13,7 @@ import {
   getImageProcessingCapabilities,
   previewProductBackgroundRemoval,
 } from "@/features/vendor/services/products.service";
-import { describeFailure } from "../errors";
+import { useDescribeCatalogFailure } from "../errors";
 import { ACCEPTED_PHOTO_TYPES, MAX_PHOTOS, MAX_PHOTO_BYTES, keptPhotos, localKey, type PhotoDraft, type ProductForm } from "./model";
 
 // Pictures of a product. Nothing is sent before the form is saved, except
@@ -31,6 +32,8 @@ interface PhotosFieldProps {
 const TRANSPARENCY = "bg-[image:repeating-conic-gradient(var(--color-surface-hover)_0_25%,var(--color-surface)_0_50%)] bg-[length:16px_16px]";
 
 export function PhotosField({ photos, setForm, productId, error }: PhotosFieldProps) {
+  const t = useTranslations("vendorCatalog.form.photos");
+  const describeFailure = useDescribeCatalogFailure();
   const inputId = useId();
   const errorId = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -71,16 +74,16 @@ export function PhotosField({ photos, setForm, productId, error }: PhotosFieldPr
     const files = Array.from(list ?? []);
     if (files.length === 0) return;
     if (room <= 0) {
-      toast.error(`Un produit a ${MAX_PHOTOS} photos au plus.`);
+      toast.error(t("tooMany", { max: MAX_PHOTOS }));
       return;
     }
 
     const accepted: PhotoDraft[] = [];
     for (const file of files.slice(0, room)) {
       if (!ACCEPTED_PHOTO_TYPES.includes(file.type)) {
-        toast.error(`« ${file.name} » : utilisez une image JPG, PNG ou WEBP.`);
+        toast.error(t("wrongType", { name: file.name }));
       } else if (file.size > MAX_PHOTO_BYTES) {
-        toast.error(`« ${file.name} » dépasse 5 Mo.`);
+        toast.error(t("tooLarge", { name: file.name }));
       } else {
         accepted.push({
           key: localKey("photo"),
@@ -97,7 +100,7 @@ export function PhotosField({ photos, setForm, productId, error }: PhotosFieldPr
       }
     }
     if (files.length > room) {
-      toast.error(`${MAX_PHOTOS} photos au plus par produit : ${room > 1 ? `seules les ${room} premières ont été ajoutées` : "seule la première a été ajoutée"}.`);
+      toast.error(t("partlyAdded", { max: MAX_PHOTOS, count: room }));
     }
     if (input.current) input.current.value = "";
     if (accepted.length === 0) return;
@@ -138,7 +141,7 @@ export function PhotosField({ photos, setForm, productId, error }: PhotosFieldPr
 
   function restore(photo: PhotoDraft) {
     if (room <= 0) {
-      toast.error(`Un produit a ${MAX_PHOTOS} photos au plus.`);
+      toast.error(t("tooMany", { max: MAX_PHOTOS }));
       return;
     }
     setForm((form) => {
@@ -182,7 +185,7 @@ export function PhotosField({ photos, setForm, productId, error }: PhotosFieldPr
         addFiles(event.dataTransfer.files);
       }}
     >
-      <ul className="grid grid-cols-3 gap-2 @md:grid-cols-4 @2xl:grid-cols-6" aria-label="Photos du produit">
+      <ul className="grid grid-cols-3 gap-2 @md:grid-cols-4 @2xl:grid-cols-6" aria-label={t("listLabel")}>
         {kept.map((photo) => {
           const number = numberOf(photo);
           return (
@@ -195,19 +198,19 @@ export function PhotosField({ photos, setForm, productId, error }: PhotosFieldPr
               )}
             >
               {/* Local blobs and signed previews are not for the image optimiser. */}
-              <Image src={photo.url} alt={`Photo ${number}${photo.isMain ? ", principale" : ""}${photo.detour === "accepted" ? ", détourée" : ""}`} fill unoptimized sizes="160px" className="object-cover" />
+              <Image src={photo.url} alt={t(photo.isMain ? (photo.detour === "accepted" ? "altMainDetoured" : "altMain") : photo.detour === "accepted" ? "altDetoured" : "alt", { number })} fill unoptimized sizes="160px" className="object-cover" />
 
               <span className="pointer-events-none absolute inset-x-1 bottom-1 flex flex-wrap gap-1">
                 {photo.isMain && (
                   <span className="inline-flex items-center gap-1 rounded-pill bg-primary px-1.5 py-0.5 text-meta font-medium text-primary-foreground">
                     <Star className="size-3" aria-hidden="true" />
-                    Principale
+                    {t("main")}
                   </span>
                 )}
                 {photo.detour === "accepted" && (
                   <span className="inline-flex items-center gap-1 rounded-pill border border-success-border bg-success-bg px-1.5 py-0.5 text-meta font-medium text-success-fg">
                     <Sparkles className="size-3" aria-hidden="true" />
-                    Détourée
+                    {t("detoured")}
                   </span>
                 )}
               </span>
@@ -215,30 +218,30 @@ export function PhotosField({ photos, setForm, productId, error }: PhotosFieldPr
               {photo.detour === "processing" ? (
                 <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-surface/85 text-meta text-foreground" role="status">
                   <Loader2 className="size-5 animate-spin" aria-hidden="true" />
-                  Détourage…
+                  {t("detouring")}
                 </span>
               ) : (
                 <span className="absolute top-1 right-1">
-                  <DropdownMenu trigger={<IconButton icon={MoreHorizontal} label={`Actions pour la photo ${number}`} variant="secondary" size="compact" tooltip={false} />}>
+                  <DropdownMenu trigger={<IconButton icon={MoreHorizontal} label={t("actions", { number })} variant="secondary" size="compact" tooltip={false} />}>
                     {!photo.isMain && (
                       <DropdownMenuItem icon={Star} onSelect={() => makeMain(photo)}>
-                        Définir comme photo principale
+                        {t("makeMain")}
                       </DropdownMenuItem>
                     )}
                     {photo.detour === "accepted" || photo.detour === "preview" ? (
                       <DropdownMenuItem icon={Undo2} onSelect={() => keepOriginal(photo)}>
-                        Revenir à l&apos;original
+                        {t("backToOriginal")}
                       </DropdownMenuItem>
                     ) : (
                       canDetour && (
                         <DropdownMenuItem icon={Sparkles} onSelect={() => detour(photo)}>
-                          {photo.detour === "error" ? "Réessayer le détourage" : "Détourer le fond"}
+                          {photo.detour === "error" ? t("retryDetour") : t("detour")}
                         </DropdownMenuItem>
                       )
                     )}
                     <DropdownMenuSeparator />
                     <DropdownMenuItem icon={Trash2} tone="danger" onSelect={() => remove(photo)}>
-                      Retirer la photo
+                      {t("remove")}
                     </DropdownMenuItem>
                   </DropdownMenu>
                 </span>
@@ -258,7 +261,7 @@ export function PhotosField({ photos, setForm, productId, error }: PhotosFieldPr
               )}
             >
               <ImagePlus className="size-5 text-foreground-muted" aria-hidden="true" />
-              <span className="text-meta font-medium text-foreground">{kept.length === 0 ? "Ajouter des photos" : "Ajouter"}</span>
+              <span className="text-meta font-medium text-foreground">{kept.length === 0 ? t("addPhotos") : t("add")}</span>
               <input
                 ref={input}
                 id={inputId}
@@ -276,8 +279,8 @@ export function PhotosField({ photos, setForm, productId, error }: PhotosFieldPr
       </ul>
 
       <p id={`${inputId}-hint`} className="text-meta text-foreground-muted">
-        {kept.length} photo{kept.length > 1 ? "s" : ""} sur {MAX_PHOTOS}. JPG, PNG ou WEBP, 5 Mo au plus par photo.
-        {capabilities.data?.temporarily_unavailable && " Le détourage est momentanément indisponible."}
+        {t("hint", { count: kept.length, max: MAX_PHOTOS })}
+        {capabilities.data?.temporarily_unavailable && ` ${t("detourUnavailable")}`}
       </p>
 
       {error && (
@@ -288,35 +291,35 @@ export function PhotosField({ photos, setForm, productId, error }: PhotosFieldPr
 
       {failed.map((photo) => (
         <p key={photo.key} className="text-meta text-danger-fg" role="alert">
-          Photo {numberOf(photo)} : le détourage a échoué. {photo.detourError} L&apos;original est conservé.
+          {t("detourFailed", { number: numberOf(photo), reason: photo.detourError ?? "" })}
         </p>
       ))}
 
       {/* A detoured version is compared with its original before it is kept. */}
       {reviewing.map((photo) => (
-        <div key={photo.key} className="flex flex-col gap-3 rounded-control border border-border bg-surface-subtle p-3" role="group" aria-label={`Détourage de la photo ${numberOf(photo)}`}>
-          <p className="text-label font-medium text-foreground">Détourage de la photo {numberOf(photo)}</p>
+        <div key={photo.key} className="flex flex-col gap-3 rounded-control border border-border bg-surface-subtle p-3" role="group" aria-label={t("detourOf", { number: numberOf(photo) })}>
+          <p className="text-label font-medium text-foreground">{t("detourOf", { number: numberOf(photo) })}</p>
           <div className="grid grid-cols-2 gap-2">
             <figure className="flex flex-col gap-1">
               <span className="relative block aspect-square overflow-hidden rounded-control border border-border bg-surface">
-                <Image src={photo.originalUrl ?? photo.url} alt="Photo d'origine" fill unoptimized sizes="240px" className="object-contain" />
+                <Image src={photo.originalUrl ?? photo.url} alt={t("originalAlt")} fill unoptimized sizes="240px" className="object-contain" />
               </span>
-              <figcaption className="text-meta text-foreground-muted">Original</figcaption>
+              <figcaption className="text-meta text-foreground-muted">{t("original")}</figcaption>
             </figure>
             <figure className="flex flex-col gap-1">
               <span className={cn("relative block aspect-square overflow-hidden rounded-control border border-border", TRANSPARENCY)}>
-                <Image src={photo.url} alt="Photo détourée" fill unoptimized sizes="240px" className="object-contain" />
+                <Image src={photo.url} alt={t("detouredAlt")} fill unoptimized sizes="240px" className="object-contain" />
               </span>
-              <figcaption className="text-meta text-foreground-muted">Fond retiré</figcaption>
+              <figcaption className="text-meta text-foreground-muted">{t("backgroundRemoved")}</figcaption>
             </figure>
           </div>
-          <p className="text-meta text-foreground-muted">Si vous gardez le détourage, l&apos;original reste enregistré avec le produit.</p>
+          <p className="text-meta text-foreground-muted">{t("keepHint")}</p>
           <div className="flex flex-wrap gap-2">
             <Button variant="primary" icon={Check} onClick={() => update(photo.key, { detour: "accepted" })}>
-              Garder le détourage
+              {t("keepDetour")}
             </Button>
             <Button icon={Undo2} onClick={() => keepOriginal(photo)}>
-              Revenir à l&apos;original
+              {t("backToOriginal")}
             </Button>
           </div>
         </div>
@@ -325,7 +328,7 @@ export function PhotosField({ photos, setForm, productId, error }: PhotosFieldPr
       {removed.length > 0 && (
         <div className="flex flex-col gap-2 rounded-control border border-warning-border bg-warning-bg p-3" role="status">
           <p className="text-label font-medium text-warning-fg">
-            {removed.length > 1 ? `${removed.length} photos seront retirées à l'enregistrement` : "1 photo sera retirée à l'enregistrement"}
+            {t("willBeRemoved", { count: removed.length })}
           </p>
           <ul className="flex flex-wrap gap-2">
             {removed.map((photo) => (
@@ -334,7 +337,7 @@ export function PhotosField({ photos, setForm, productId, error }: PhotosFieldPr
                   <Image src={photo.url} alt="" fill unoptimized sizes="40px" className="object-cover opacity-60" />
                 </span>
                 <Button size="compact" icon={RotateCcw} onClick={() => restore(photo)}>
-                  Garder
+                  {t("keep")}
                 </Button>
               </li>
             ))}

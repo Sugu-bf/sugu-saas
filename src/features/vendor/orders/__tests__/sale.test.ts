@@ -16,10 +16,16 @@ import {
   parseWholeNumber,
   saleFieldOfApiError,
   searchSaleProducts,
-  validateSale,
+  validateSale as validate,
   type SaleDraft,
   type SaleLine,
+  type SaleStep,
 } from "../sale";
+import { testTranslator } from "@/tests/intl";
+import type { OrdersT } from "../i18n";
+
+const validateSale = (draft: SaleDraft, step?: SaleStep) =>
+  validate(draft, testTranslator("vendorOrders") as unknown as OrdersT, step);
 
 const line = (overrides: Partial<SaleLine> = {}): SaleLine => ({
   productId: "p1",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Ban, CirclePause, CirclePlay, ShieldCheck, ShieldX, UserCheck } from "lucide-react";
 import { Button, ConfirmDialog, Dialog, DialogClose, DialogContent, FormField, Textarea } from "@/design-system";
@@ -51,6 +52,7 @@ const SUSPEND_FORM = "courier-suspend-form";
 
 /** Why the account is suspended. Lives inside the dialog: a dialog reopened mounts a new one, empty. */
 function SuspendForm({ onSubmit }: { onSubmit: (reason: string) => void }) {
+  const t = useTranslations("agency.courierActions");
   const [reason, setReason] = useState("");
   return (
     <form
@@ -61,8 +63,8 @@ function SuspendForm({ onSubmit }: { onSubmit: (reason: string) => void }) {
         onSubmit(reason);
       }}
     >
-      <FormField label="Motif" hint="Facultatif. Il est conservé dans l'historique du compte.">
-        <Textarea rows={3} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Absences répétées, colis non remis…" />
+      <FormField label={t("reason")} hint={t("suspendReasonHint")}>
+        <Textarea rows={3} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} placeholder={t("suspendReasonPlaceholder")} />
       </FormField>
     </form>
   );
@@ -75,6 +77,7 @@ const REJECT_FORM = "courier-reject-form";
  * without it they are told they were refused, and not what to send again.
  */
 function RejectForm({ onSubmit }: { onSubmit: (reason: string) => void }) {
+  const t = useTranslations("agency.courierActions");
   const [reason, setReason] = useState("");
   return (
     <form
@@ -85,8 +88,8 @@ function RejectForm({ onSubmit }: { onSubmit: (reason: string) => void }) {
         onSubmit(reason);
       }}
     >
-      <FormField label="Motif" hint="Facultatif. Le livreur le lit dans son espace : dites-lui quelle pièce refaire.">
-        <Textarea rows={3} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Photo du permis floue, pièce expirée…" />
+      <FormField label={t("reason")} hint={t("rejectReasonHint")}>
+        <Textarea rows={3} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} placeholder={t("rejectReasonPlaceholder")} />
       </FormField>
     </form>
   );
@@ -94,6 +97,8 @@ function RejectForm({ onSubmit }: { onSubmit: (reason: string) => void }) {
 
 export function CourierActionDialogs({ intent, onClose }: { intent: CourierIntent | null; onClose: () => void }) {
   const action = useCourierAction();
+  const t = useTranslations("agency.courierActions");
+  const locale = useLocale();
 
   const courier = intent?.courier ?? null;
   const name = courier?.name ?? "";
@@ -104,20 +109,20 @@ export function CourierActionDialogs({ intent, onClose }: { intent: CourierInten
       await action.mutateAsync(request);
       toast.success(done);
     } catch (error) {
-      toast.error(describeAgencyFailure(error).message);
+      toast.error(describeAgencyFailure(error, locale).message);
       throw error;
     }
   });
 
   function reject(reason: string) {
     if (!courier) return;
-    run({ type: "verify", id: courier.id, approved: false, notes: reason.trim() || undefined }, `Pièces de ${name} refusées : son compte est suspendu.`).then(onClose, () => undefined);
+    run({ type: "verify", id: courier.id, approved: false, notes: reason.trim() || undefined }, t("rejectDone", { name })).then(onClose, () => undefined);
   }
 
   function suspend(reason: string) {
     if (!courier) return;
     // Closes on success; a refusal is reported by `run` and leaves the dialog open.
-    run({ type: "suspend", id: courier.id, reason }, `Compte de ${name} suspendu.`).then(onClose, () => undefined);
+    run({ type: "suspend", id: courier.id, reason }, t("suspendDone", { name })).then(onClose, () => undefined);
   }
 
   return (
@@ -125,55 +130,55 @@ export function CourierActionDialogs({ intent, onClose }: { intent: CourierInten
       <ConfirmDialog
         open={intent?.kind === "pause"}
         onOpenChange={(open) => !open && onClose()}
-        title={`Mettre ${name} en pause ?`}
-        description="Plus aucune course ne lui sera proposée tant que la pause dure. Celles qu'il a déjà en main restent les siennes."
-        confirmLabel="Mettre en pause"
+        title={t("pauseTitle", { name })}
+        description={t("pauseDescription")}
+        confirmLabel={t("pause")}
         confirmIcon={CirclePause}
-        onConfirm={() => (courier ? run({ type: "pause", id: courier.id }, `${name} est en pause.`) : undefined)}
+        onConfirm={() => (courier ? run({ type: "pause", id: courier.id }, t("pauseDone", { name })) : undefined)}
       />
 
       <ConfirmDialog
         open={intent?.kind === "resume"}
         onOpenChange={(open) => !open && onClose()}
-        title={`Reprendre l'activité de ${name} ?`}
-        description="Des courses pourront de nouveau lui être confiées."
-        confirmLabel="Reprendre l'activité"
+        title={t("resumeTitle", { name })}
+        description={t("resumeDescription")}
+        confirmLabel={t("resume")}
         confirmIcon={CirclePlay}
-        onConfirm={() => (courier ? run({ type: "resume", id: courier.id }, `${name} est de nouveau disponible.`) : undefined)}
+        onConfirm={() => (courier ? run({ type: "resume", id: courier.id }, t("resumeDone", { name })) : undefined)}
       />
 
       <ConfirmDialog
         open={intent?.kind === "activate"}
         onOpenChange={(open) => !open && onClose()}
-        title={`Réactiver le compte de ${name} ?`}
-        description="La suspension est levée : il peut de nouveau se connecter et recevoir des courses."
-        confirmLabel="Réactiver le compte"
+        title={t("activateTitle", { name })}
+        description={t("activateDescription")}
+        confirmLabel={t("activate")}
         confirmIcon={UserCheck}
-        onConfirm={() => (courier ? run({ type: "activate", id: courier.id }, `Compte de ${name} réactivé.`) : undefined)}
+        onConfirm={() => (courier ? run({ type: "activate", id: courier.id }, t("activateDone", { name })) : undefined)}
       />
 
       <ConfirmDialog
         open={intent?.kind === "verify"}
         onOpenChange={(open) => !open && onClose()}
-        title={`Valider les pièces de ${name} ?`}
-        description="Vous confirmez avoir vérifié ses pièces justificatives. Son compte devient actif et il peut recevoir des courses."
-        confirmLabel="Valider les pièces"
+        title={t("verifyTitle", { name })}
+        description={t("verifyDescription")}
+        confirmLabel={t("verify")}
         confirmIcon={ShieldCheck}
-        onConfirm={() => (courier ? run({ type: "verify", id: courier.id, approved: true }, `Pièces de ${name} validées : son compte est actif.`) : undefined)}
+        onConfirm={() => (courier ? run({ type: "verify", id: courier.id, approved: true }, t("verifyDone", { name })) : undefined)}
       />
 
       <Dialog open={intent?.kind === "reject"} onOpenChange={(open) => !open && !action.isPending && onClose()}>
         <DialogContent
           size="sm"
-          title={`Refuser les pièces de ${name} ?`}
-          description="Ses pièces ne sont pas validées et son compte est suspendu. Il lit le motif dans son espace, transmet de nouveau ses pièces, et revient alors dans vos livreurs à vérifier."
+          title={t("rejectTitle", { name })}
+          description={t("rejectDescription")}
           footer={
             <>
               <DialogClose asChild>
-                <Button disabled={action.isPending}>Annuler</Button>
+                <Button disabled={action.isPending}>{t("cancel")}</Button>
               </DialogClose>
               <Button type="submit" form={REJECT_FORM} variant="destructive" icon={ShieldX} loading={action.isPending}>
-                Refuser les pièces
+                {t("reject")}
               </Button>
             </>
           }
@@ -185,15 +190,15 @@ export function CourierActionDialogs({ intent, onClose }: { intent: CourierInten
       <Dialog open={intent?.kind === "suspend"} onOpenChange={(open) => !open && !action.isPending && onClose()}>
         <DialogContent
           size="sm"
-          title={`Suspendre le compte de ${name} ?`}
-          description="Il ne peut plus recevoir de course tant que vous ne réactivez pas son compte. Ses livraisons passées et ses gains sont conservés."
+          title={t("suspendTitle", { name })}
+          description={t("suspendDescription")}
           footer={
             <>
               <DialogClose asChild>
-                <Button disabled={action.isPending}>Annuler</Button>
+                <Button disabled={action.isPending}>{t("cancel")}</Button>
               </DialogClose>
               <Button type="submit" form={SUSPEND_FORM} variant="destructive" icon={Ban} loading={action.isPending}>
-                Suspendre le compte
+                {t("suspend")}
               </Button>
             </>
           }

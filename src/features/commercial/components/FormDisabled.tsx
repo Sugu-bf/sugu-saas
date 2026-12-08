@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { ShieldAlert } from "lucide-react";
 import { SectionCard } from "@/components/shared/settings-ui";
 
@@ -6,6 +7,7 @@ interface FormDisabledProps {
 }
 
 export default function FormDisabled({ message }: FormDisabledProps) {
+  const t = useTranslations("commercial.disabled");
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
       <div className="w-full max-w-md animate-fade-in">
@@ -15,15 +17,15 @@ export default function FormDisabled({ message }: FormDisabledProps) {
           </div>
           
           <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-3">
-            Inscription Suspendue
+            {t("title")}
           </h1>
           
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-            {message || "Le formulaire d'inscription commerciale terrain est actuellement désactivé."}
+            {message || t("defaultMessage")}
           </p>
 
           <div className="text-xs text-gray-400 dark:text-gray-500 border-t border-gray-100 dark:border-gray-800/40 pt-4">
-            {"Veuillez contacter votre superviseur ou administrateur de la plateforme pour plus d'informations."}
+            {t("contact")}
           </div>
         </SectionCard>
       </div>

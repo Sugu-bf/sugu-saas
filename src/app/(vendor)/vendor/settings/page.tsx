@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { SettingsPageLoading } from "@/features/settings/loading";
 import { VendorSettingsScreen } from "@/features/vendor/settings/screen";
 
-export const metadata: Metadata = {
-  title: "Paramètres · Espace vendeur",
-  description: "Le profil, les paiements, la livraison, les notifications et la sécurité de votre boutique.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("vendor.settings.meta");
+  return { title: t("title"), description: t("description") };
+}
 
 export default function VendorSettingsPage() {
   // The open section is read from the address (?section=…).

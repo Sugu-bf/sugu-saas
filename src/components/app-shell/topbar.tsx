@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ChevronRight, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { IconButton } from "@/design-system";
 import type { User } from "@/types";
@@ -9,6 +10,7 @@ import type { NavItem, ShellContext, SpaceSwitch } from "./navigation";
 import { SIDEBAR_ID } from "./sidebar";
 import { UserMenu } from "./user-menu";
 import { LanguageSwitcher } from "@/features/i18n/language-switcher";
+import { CurrencySwitcher } from "@/features/i18n/currency-switcher";
 
 export const TOPBAR_ID = "shell-topbar";
 
@@ -50,6 +52,7 @@ export function Topbar({
   onLogout,
   loggingOut,
 }: TopbarProps) {
+  const t = useTranslations("shell");
   return (
     <header
       id={TOPBAR_ID}
@@ -65,7 +68,7 @@ export function Topbar({
 
       <IconButton
         icon={Menu}
-        label="Ouvrir le menu"
+        label={t("openMenu")}
         aria-haspopup="dialog"
         aria-expanded={drawerOpen}
         onClick={(event) => onOpenDrawer(event.currentTarget)}
@@ -73,7 +76,7 @@ export function Topbar({
       />
       <IconButton
         icon={sidebarCollapsed ? PanelLeftOpen : PanelLeftClose}
-        label={sidebarCollapsed ? "Étendre le menu" : "Réduire le menu"}
+        label={sidebarCollapsed ? t("expandMenu") : t("collapseMenu")}
         aria-controls={SIDEBAR_ID}
         aria-expanded={!sidebarCollapsed}
         onClick={onToggleSidebar}
@@ -110,6 +113,7 @@ export function Topbar({
 
       <div className="ml-auto flex shrink-0 items-center gap-1">
         <LanguageSwitcher className="mr-1 text-muted-foreground" />
+        <CurrencySwitcher className="mr-1 text-muted-foreground" />
         {user && (
           <UserMenu
             user={user}

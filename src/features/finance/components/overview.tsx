@@ -3,13 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowUpFromLine, Banknote, ChevronRight, Clock, Coins, CreditCard, Hourglass, ListChecks, PiggyBank, Receipt, ShieldAlert, Wallet } from "lucide-react";
 import { Alert, Button, ErrorState, Select, Skeleton, Stat, cn, formatMoneyFromCents } from "@/design-system";
 import type { FinanceProfile } from "../api";
 import type { WalletEntry, WalletSummary } from "../contract";
 import { useEntries, useFinanceScope, useMethods, useSummary } from "../hooks";
-import { FINANCE_SPACES, financePaths, type FinanceSpace } from "../spaces";
-import { describeFinanceFailure, isForbidden } from "../wording";
+import { formatNumber } from "@/i18n/format";
+import { FINANCE_SPACES, financePaths, spaceWording, type FinanceSpace, type SpaceWording } from "../spaces";
+import { describeFinanceFailure, isForbidden, methodName } from "../wording";
 import { Block, EntrySheet, FigureAmount, FinanceHeader, FinancePage, LinkRow, OperationList, useReturnFocus } from "./bits";
 import { MonthlyBars, ShareRing, longMonth } from "./charts";
 
@@ -23,6 +25,9 @@ export function FinanceOverview({ profile }: { profile: FinanceProfile }) {
   const space = FINANCE_SPACES[profile];
   const paths = financePaths(space);
   const scope = useFinanceScope(profile);
+  const t = useTranslations("finance");
+  const locale = useLocale();
+  const words = spaceWording(profile, t);
 
   const router = useRouter();
   const pathname = usePathname();
@@ -46,21 +51,21 @@ export function FinanceOverview({ profile }: { profile: FinanceProfile }) {
   if (summary.isError && !summary.data) {
     return (
       <FinancePage>
-        <FinanceHeader title={space.title} />
+        <FinanceHeader title={words.title} />
         {isForbidden(summary.error) ? (
-          <Alert tone="warning" title="Accès réservé">
-            {describeFinanceFailure(summary.error).message}
+          <Alert tone="warning" title={t("common.restricted")}>
+            {describeFinanceFailure(summary.error, t).message}
           </Alert>
         ) : (
           // A failure is said as one: never as a balance of zero.
-          <ErrorState title="Impossible d'afficher vos finances" description={describeFinanceFailure(summary.error).message} onRetry={() => summary.refetch()} retrying={summary.isFetching} />
+          <ErrorState title={t("overview.loadError")} description={describeFinanceFailure(summary.error, t).message} onRetry={() => summary.refetch()} retrying={summary.isFetching} />
         )}
       </FinancePage>
     );
   }
 
   const data = summary.data;
-  if (!data) return <OverviewSkeleton title={space.title} />;
+  if (!data) return <OverviewSkeleton title={words.title} />;
 
   const month = data.period.month;
   const setMonth = (value: string) => {
@@ -75,83 +80,87 @@ export function FinanceOverview({ profile }: { profile: FinanceProfile }) {
 
   const defaultMethod = methods.data?.find((method) => method.isDefault) ?? methods.data?.[0];
   const methodsLine = methods.isError
-    ? "Momentanément indisponibles"
+    ? t("overview.methodsUnavailableShort")
     : !methods.data
-      ? "Chargement…"
+      ? t("common.loading")
       : methods.data.length === 0
-        ? "Aucune méthode : ajoutez-en une pour retirer"
-        : `${defaultMethod?.label ?? ""}${defaultMethod?.account ? ` ${defaultMethod.account}` : ""}`;
+        ? t("overview.noMethod")
+        : `${defaultMethod ? methodName(defaultMethod, t) : ""}${defaultMethod?.account ? ` ${defaultMethod.account}` : ""}`;
 
   return (
     <FinancePage>
       <FinanceHeader
-        title={space.title}
+        title={words.title}
         actions={
           <div className="w-40 md:w-48">
-            <Select aria-label="Mois affiché" compact value={month} onChange={(event) => setMonth(event.target.value)} options={[...data.monthly].reverse().map((entry) => ({ value: entry.month, label: capital(longMonth(entry.month)) }))} />
+            <Select aria-label={t("overview.monthShown")} compact value={month} onChange={(event) => setMonth(event.target.value)} options={[...data.monthly].reverse().map((entry) => ({ value: entry.month, label: capital(longMonth(entry.month, locale)) }))} />
           </div>
         }
       />
 
       {!data.wallet.active && (
-        <Alert tone="danger" title="Portefeuille suspendu">
-          Aucune opération n&apos;est possible sur ce portefeuille pour le moment. Contactez le support Feredia.
+        <Alert tone="danger" title={t("overview.suspendedTitle")}>
+          {t("overview.suspendedText")}
         </Alert>
       )}
 
-      <Figures space={space} data={data} historyHref={paths.history} refreshing={summary.isFetching} />
+      <Figures space={space} words={words} data={data} historyHref={paths.history} refreshing={summary.isFetching} />
 
       <WithdrawAction data={data} href={paths.withdraw} />
 
       <p className="flex items-start gap-2 text-label font-normal text-foreground-muted">
         <Clock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        {space.settlementNote}
+        {words.settlementNote}
       </p>
 
       {/* On a phone the last operations come first, as on its mock-up; these two rows follow them. */}
       <div className="grid gap-3 max-md:order-last md:grid-cols-2">
-        <LinkRow href={paths.methods} icon={CreditCard} tone="info" title="Méthodes de paiement" description={methodsLine} />
+        <LinkRow href={paths.methods} icon={CreditCard} tone="info" title={t("overview.methods")} description={methodsLine} />
         <LinkRow
           href={paths.withdrawals}
           icon={ListChecks}
           tone="brand"
-          title="Demandes de retrait"
-          description={data.limits.pendingCount > 0 ? `${data.limits.pendingCount} en cours sur ${data.limits.maxPending} possibles` : "Aucune demande en cours"}
+          title={t("overview.withdrawals")}
+          description={data.limits.pendingCount > 0 ? t("overview.pendingOf", { count: formatNumber(data.limits.pendingCount, { locale }), max: formatNumber(data.limits.maxPending, { locale }) }) : t("overview.noPending")}
         />
       </div>
 
       <div className={cn("grid gap-4", profile === "agency" ? "xl:grid-cols-3" : "lg:grid-cols-5")}>
-        <Block title={space.chartTitle} className={profile === "agency" ? "" : "lg:col-span-3"}>
+        <Block title={words.chartTitle} className={profile === "agency" ? "" : "lg:col-span-3"}>
           <p className="mb-4 text-label font-normal text-foreground-muted">
-            {capital(longMonth(month))} : <span className="font-semibold text-foreground tabular-nums">{formatMoneyFromCents(data.period.earned)}</span> en {data.period.count.toLocaleString("fr-FR")} {space.earningNoun}
-            {data.period.count > 1 ? "s" : ""}
+            {t.rich("overview.period", {
+              month: capital(longMonth(month, locale)),
+              amount: formatMoneyFromCents(data.period.earned),
+              earnings: words.earnings(data.period.count),
+              strong: (chunks) => <span className="font-semibold text-foreground tabular-nums">{chunks}</span>,
+            })}
           </p>
-          <MonthlyBars months={data.monthly} selected={month} label={space.chartTitle} />
+          <MonthlyBars months={data.monthly} selected={month} label={words.chartTitle} />
         </Block>
 
         {profile === "agency" && (
-          <Block title="Répartition par paiement" className="@container">
-            <p className="mb-4 text-label font-normal text-foreground-muted">Revenus de {longMonth(month)}, selon la façon dont le client a payé sa commande.</p>
+          <Block title={t("overview.byPayment")} className="@container">
+            <p className="mb-4 text-label font-normal text-foreground-muted">{t("overview.byPaymentText", { month: longMonth(month, locale) })}</p>
             <ShareRing
-              caption={`Revenus de livraison de ${longMonth(month)}`}
+              caption={t("overview.byPaymentCaption", { month: longMonth(month, locale) })}
               total={data.period.earned}
               shares={[
-                { key: "online", label: "Payé en ligne", amount: data.period.byPayment.online, stroke: "stroke-info-icon", dot: "bg-info-icon" },
-                { key: "cod", label: "Payé à la livraison", amount: data.period.byPayment.cod, stroke: "stroke-success-icon", dot: "bg-success-icon" },
-                { key: "cod_mixte", label: "COD Mixte", amount: data.period.byPayment.codMixte, stroke: "stroke-brand", dot: "bg-brand" },
+                { key: "online", label: t("overview.paidOnline"), amount: data.period.byPayment.online, stroke: "stroke-info-icon", dot: "bg-info-icon" },
+                { key: "cod", label: t("overview.paidOnDelivery"), amount: data.period.byPayment.cod, stroke: "stroke-success-icon", dot: "bg-success-icon" },
+                { key: "cod_mixte", label: t("overview.codMixte"), amount: data.period.byPayment.codMixte, stroke: "stroke-brand", dot: "bg-brand" },
               ]}
             />
           </Block>
         )}
 
-        <Block title={space.recentTitle} action={{ label: "Voir tout", href: paths.history }} className={cn("max-lg:order-first", profile === "agency" ? "max-xl:order-first" : "lg:col-span-2")}>
+        <Block title={words.recentTitle} action={{ label: t("overview.seeAll"), href: paths.history }} className={cn("max-lg:order-first", profile === "agency" ? "max-xl:order-first" : "lg:col-span-2")}>
           <OperationList
-            label={space.recentTitle}
+            label={words.recentTitle}
             entries={recent.data?.rows ?? []}
             profile={profile}
             onOpen={open}
-            load={{ loading: !recent.data && !recent.isError, failed: recent.isError && !recent.data, errorMessage: describeFinanceFailure(recent.error).message, onRetry: () => recent.refetch() }}
-            empty={{ icon: Receipt, title: "Aucune opération", description: "Vos ventes, vos gains et vos retraits apparaîtront ici." }}
+            load={{ loading: !recent.data && !recent.isError, failed: recent.isError && !recent.data, errorMessage: describeFinanceFailure(recent.error, t).message, onRetry: () => recent.refetch() }}
+            empty={{ icon: Receipt, title: t("overview.emptyTitle"), description: t("overview.emptyText") }}
           />
         </Block>
       </div>
@@ -165,51 +174,55 @@ export function FinanceOverview({ profile }: { profile: FinanceProfile }) {
  * The balance, first and largest, then the figures around it. Two a row on a
  * phone, the balance on a row of its own; one row on a desk.
  */
-function Figures({ space, data, historyHref, refreshing }: { space: FinanceSpace; data: WalletSummary; historyHref: string; refreshing: boolean }) {
-  const month = longMonth(data.period.month);
+function Figures({ space, words, data, historyHref, refreshing }: { space: FinanceSpace; words: SpaceWording; data: WalletSummary; historyHref: string; refreshing: boolean }) {
+  const t = useTranslations("finance");
+  const locale = useLocale();
+  const month = longMonth(data.period.month, locale);
   const columns = space.holdsCash ? "lg:grid-cols-5" : "lg:grid-cols-4";
 
   return (
-    <section aria-label="Chiffres clés" aria-busy={refreshing || undefined} className={cn("grid grid-cols-2 gap-2.5 md:gap-3", columns)}>
+    <section aria-label={t("overview.keyFigures")} aria-busy={refreshing || undefined} className={cn("grid grid-cols-2 gap-2.5 md:gap-3", columns)}>
       <Link
         href={historyHref}
-        aria-label={`${space.balanceLabel} : ${formatMoneyFromCents(data.available)}. Voir l'historique`}
+        aria-label={t("overview.balanceLink", { label: words.balanceLabel, amount: formatMoneyFromCents(data.available) })}
         className="col-span-2 flex min-w-0 items-center gap-3 rounded-panel border border-border-strong bg-surface p-4 transition-colors duration-100 hover:border-primary lg:col-span-1 lg:flex-col lg:items-start lg:gap-0"
       >
         <Wallet className="size-6 shrink-0 text-foreground lg:size-5" strokeWidth={1.75} aria-hidden="true" />
         <span className="flex min-w-0 flex-1 flex-col lg:mt-3 lg:w-full">
-          <span className="text-label text-foreground-muted lg:order-2 lg:mt-0.5">{space.balanceLabel}</span>
+          <span className="text-label text-foreground-muted lg:order-2 lg:mt-0.5">{words.balanceLabel}</span>
           {/* Never cut: a balance of several millions wraps before it hides a digit. */}
           <span className="text-[1.625rem] leading-9 font-bold tracking-tight text-foreground tabular-nums [overflow-wrap:anywhere] lg:order-1 lg:text-kpi">{formatMoneyFromCents(data.available)}</span>
         </span>
         <ChevronRight className="size-5 shrink-0 text-foreground-subtle lg:hidden" aria-hidden="true" />
       </Link>
 
-      <Stat layout="figure" icon={Hourglass} label="Retraits en cours" value={<FigureAmount cents={data.inWithdrawal} />} hint={data.limits.pendingCount > 0 ? `${data.limits.pendingCount} demande${data.limits.pendingCount > 1 ? "s" : ""}` : "Aucune demande"} />
-      <Stat layout="figure" icon={PiggyBank} label={space.totalLabel} value={<FigureAmount cents={data.earnedTotal} />} hint={`Déjà retiré : ${formatMoneyFromCents(data.withdrawn)}`} />
+      <Stat layout="figure" icon={Hourglass} label={t("overview.inWithdrawal")} value={<FigureAmount cents={data.inWithdrawal} />} hint={data.limits.pendingCount > 0 ? t("overview.requests", { count: data.limits.pendingCount }) : t("overview.noRequest")} />
+      <Stat layout="figure" icon={PiggyBank} label={words.totalLabel} value={<FigureAmount cents={data.earnedTotal} />} hint={t("overview.withdrawn", { amount: formatMoneyFromCents(data.withdrawn) })} />
       <Stat
         layout="figure"
         icon={Banknote}
-        label={space.monthLabel}
+        label={words.monthLabel}
         value={<FigureAmount cents={data.period.earned} />}
-        hint={data.period.withdrawalFees > 0 ? `Frais de retrait : ${formatMoneyFromCents(data.period.withdrawalFees)}` : month}
+        hint={data.period.withdrawalFees > 0 ? t("overview.periodFees", { amount: formatMoneyFromCents(data.period.withdrawalFees) }) : month}
         className={cn(!space.holdsCash && "max-lg:col-span-2")}
       />
-      {data.cashHeld !== null && <Stat layout="figure" icon={Coins} label="Espèces à reverser" value={<FigureAmount cents={data.cashHeld} />} hint="Encaissées pour des tiers, hors de votre solde" />}
+      {data.cashHeld !== null && <Stat layout="figure" icon={Coins} label={t("overview.cashHeld")} value={<FigureAmount cents={data.cashHeld} />} hint={t("overview.cashHeldHint")} />}
     </section>
   );
 }
 
 /** The one action of the screen. It is offered only when the server says a withdrawal can be asked. */
 function WithdrawAction({ data, href }: { data: WalletSummary; href: string }) {
+  const t = useTranslations("finance");
+  const locale = useLocale();
   if (!data.withdrawal.allowed) {
     return (
       <div className="flex flex-col gap-3">
-        <Alert tone="warning" title="Retrait indisponible">
-          {data.withdrawal.blockedMessage ?? "Un retrait ne peut pas être demandé pour le moment."}
+        <Alert tone="warning" title={t("common.unavailableTitle")}>
+          {data.withdrawal.blockedMessage ?? t("common.unavailableText")}
         </Alert>
         <Button variant="primary" icon={ShieldAlert} disabled className="w-full md:w-auto md:self-end">
-          Demander un retrait
+          {t("common.requestWithdrawal")}
         </Button>
       </div>
     );
@@ -218,21 +231,22 @@ function WithdrawAction({ data, href }: { data: WalletSummary; href: string }) {
   return (
     <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
       <p className="text-label font-normal text-foreground-muted max-md:order-2 max-md:text-center">
-        Minimum {formatMoneyFromCents(data.limits.min)} · maximum {formatMoneyFromCents(data.limits.max)} par demande
-        {data.limits.feeRate > 0 ? ` · frais de ${(data.limits.feeRate * 100).toLocaleString("fr-FR")} %` : " · sans frais"}
+        {t("overview.limits", { min: formatMoneyFromCents(data.limits.min), max: formatMoneyFromCents(data.limits.max) })}
+        {data.limits.feeRate > 0 ? t("overview.feeRate", { rate: formatNumber(data.limits.feeRate * 100, { locale }) }) : t("overview.noFee")}
       </p>
       <Button asChild variant="primary" icon={ArrowUpFromLine} className="w-full md:w-auto">
-        <Link href={href}>Demander un retrait</Link>
+        <Link href={href}>{t("common.requestWithdrawal")}</Link>
       </Button>
     </div>
   );
 }
 
 export function OverviewSkeleton({ title }: { title: string }) {
+  const t = useTranslations("finance");
   return (
     <FinancePage aria-busy>
       <p role="status" className="sr-only">
-        Chargement de vos finances…
+        {t("common.loadingFinances")}
       </p>
       <FinanceHeader title={title} />
       <div className="grid grid-cols-2 gap-2.5 md:gap-3 lg:grid-cols-4">

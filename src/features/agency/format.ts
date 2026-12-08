@@ -1,5 +1,10 @@
 // Dates, durations and links, as the agency screens print them.
 // Nothing here knows about a delivery: it only formats what it is given.
+// Every function takes the locale of the screen last (French by default).
+
+import { formatNumber } from "@/i18n/format";
+import { DEFAULT_LOCALE, intlLocale } from "@/i18n/locales";
+import { agencyText } from "./i18n";
 
 export function parseDate(iso: string | null | undefined): Date | null {
   if (!iso) return null;
@@ -8,62 +13,77 @@ export function parseDate(iso: string | null | undefined): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-const TIME = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" });
-const DAY = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
-const DAY_YEAR = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" });
-const LONG = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" });
-const TODAY = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+// Formatters per locale and shape, built once: the screens print many dates.
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+function dateFormat(locale: string, shape: "time" | "day" | "dayYear" | "long" | "today"): Intl.DateTimeFormat {
+  const key = `${locale}|${shape}`;
+  let formatter = formatters.get(key);
+  if (!formatter) {
+    const options: Record<typeof shape, Intl.DateTimeFormatOptions> = {
+      time: { hour: "2-digit", minute: "2-digit" },
+      day: { day: "numeric", month: "short" },
+      dayYear: { day: "numeric", month: "short", year: "numeric" },
+      long: { day: "numeric", month: "long", year: "numeric" },
+      today: { weekday: "short", day: "numeric", month: "long", year: "numeric" },
+    };
+    formatter = new Intl.DateTimeFormat(intlLocale(locale), options[shape]);
+    formatters.set(key, formatter);
+  }
+  return formatter;
+}
 
 /** "08:24", or a dash when the backend sent no usable date. */
-export function formatTime(iso: string | null | undefined): string {
+export function formatTime(iso: string | null | undefined, locale: string = DEFAULT_LOCALE): string {
   const date = parseDate(iso);
-  return date ? TIME.format(date) : "—";
+  return date ? dateFormat(locale, "time").format(date) : "—";
 }
 
 /** "24 mars" (the year only when it is not the current one), or a dash. */
-export function formatDay(iso: string | null | undefined, now: Date = new Date()): string {
+export function formatDay(iso: string | null | undefined, now: Date = new Date(), locale: string = DEFAULT_LOCALE): string {
   const date = parseDate(iso);
   if (!date) return "—";
-  return date.getFullYear() === now.getFullYear() ? DAY.format(date) : DAY_YEAR.format(date);
+  return dateFormat(locale, date.getFullYear() === now.getFullYear() ? "day" : "dayYear").format(date);
 }
 
 /** "24 mars, 10:30": a moment in a list or a timeline. */
-export function formatDayTime(iso: string | null | undefined, now: Date = new Date()): string {
+export function formatDayTime(iso: string | null | undefined, now: Date = new Date(), locale: string = DEFAULT_LOCALE): string {
   const date = parseDate(iso);
   if (!date) return "—";
-  return `${formatDay(iso, now)}, ${TIME.format(date)}`;
+  return `${formatDay(iso, now, locale)}, ${dateFormat(locale, "time").format(date)}`;
 }
 
 /** "24 mars 2025 à 10:24": the date of a record, spelled out. */
-export function formatLongDateTime(iso: string | null | undefined): string {
+export function formatLongDateTime(iso: string | null | undefined, locale: string = DEFAULT_LOCALE): string {
   const date = parseDate(iso);
-  return date ? `${LONG.format(date)} à ${TIME.format(date)}` : "—";
+  return date ? agencyText(locale)("format.dateAtTime", { date: dateFormat(locale, "long").format(date), time: dateFormat(locale, "time").format(date) }) : "—";
 }
 
 /** "12 janvier 2023". */
-export function formatLongDate(iso: string | null | undefined): string {
+export function formatLongDate(iso: string | null | undefined, locale: string = DEFAULT_LOCALE): string {
   const date = parseDate(iso);
-  return date ? LONG.format(date) : "—";
+  return date ? dateFormat(locale, "long").format(date) : "—";
 }
 
 /** "Lun. 24 mars 2025": the day a board is about. */
-export function formatToday(now: Date = new Date()): string {
-  const text = TODAY.format(now);
+export function formatToday(now: Date = new Date(), locale: string = DEFAULT_LOCALE): string {
+  const text = dateFormat(locale, "today").format(now);
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /** "Il y a 5 min", "Il y a 2 h", "Il y a 3 j", then the date. Null without a usable date. */
-export function relativeTime(iso: string | null | undefined, now: Date = new Date()): string | null {
+export function relativeTime(iso: string | null | undefined, now: Date = new Date(), locale: string = DEFAULT_LOCALE): string | null {
   const date = parseDate(iso);
   if (!date) return null;
+  const t = agencyText(locale);
   const minutes = Math.round((now.getTime() - date.getTime()) / 60_000);
-  if (minutes < 1) return "À l'instant";
-  if (minutes < 60) return `Il y a ${minutes} min`;
+  if (minutes < 1) return t("format.justNow");
+  if (minutes < 60) return t("format.minutesAgo", { count: minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `Il y a ${hours} h`;
+  if (hours < 24) return t("format.hoursAgo", { count: hours });
   const days = Math.floor(hours / 24);
-  if (days < 30) return `Il y a ${days} j`;
-  return formatDay(iso, now);
+  if (days < 30) return t("format.daysAgo", { count: days });
+  return formatDay(iso, now, locale);
 }
 
 /** "28 min", "1 h 05". */
@@ -75,23 +95,21 @@ export function formatDuration(minutes: number): string {
 }
 
 /** "Depuis 2 ans", "Depuis 5 mois": how long ago a date was, in the largest unit. */
-export function since(iso: string | null | undefined, now: Date = new Date()): string | null {
+export function since(iso: string | null | undefined, now: Date = new Date(), locale: string = DEFAULT_LOCALE): string | null {
   const date = parseDate(iso);
   if (!date) return null;
   const months = (now.getFullYear() - date.getFullYear()) * 12 + now.getMonth() - date.getMonth() - (now.getDate() < date.getDate() ? 1 : 0);
-  if (months < 1) return "Depuis moins d'un mois";
-  if (months < 12) return `Depuis ${months} mois`;
-  const years = Math.floor(months / 12);
-  return `Depuis ${years} an${years > 1 ? "s" : ""}`;
+  const t = agencyText(locale);
+  if (months < 1) return t("format.sinceLessThanMonth");
+  if (months < 12) return t("format.sinceMonths", { count: months });
+  return t("format.sinceYears", { count: Math.floor(months / 12) });
 }
 
-const INTEGER = new Intl.NumberFormat("fr-FR");
-const RATE = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
+export const formatCount = (value: number, locale: string = DEFAULT_LOCALE): string => formatNumber(value, { locale });
 
-export const formatCount = (value: number): string => INTEGER.format(value);
-
-/** "97 %", "96,5 %". */
-export const formatRate = (value: number): string => `${RATE.format(value)} %`;
+/** "97 %", "96,5 %" ("96.5%" in English). */
+export const formatRate = (value: number, locale: string = DEFAULT_LOCALE): string =>
+  agencyText(locale)("format.rate", { value: formatNumber(value, { locale }, { maximumFractionDigits: 1 }) });
 
 /**
  * « Moussa K. »: the first name and the initial of the last, for a column

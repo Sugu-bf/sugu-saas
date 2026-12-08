@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Search, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { UserMenu } from "./user-menu";
 import { useSidebar } from "./sidebar-context";
@@ -13,14 +14,15 @@ interface TopbarProps {
 }
 
 export function Topbar({ role }: TopbarProps) {
+  const t = useTranslations("shell");
   const { collapsed, toggle } = useSidebar();
   const { data: user } = useSession();
 
   const businessName = user?.business_name ?? (
-    role === "vendor" ? "Ma Boutique" : role === "agency" ? "Mon Agence" : user?.name ?? "Livreur"
+    role === "vendor" ? t("legacy.myShop") : role === "agency" ? t("legacy.myAgency") : user?.name ?? t("legacy.courier")
   );
   const initials = businessName.charAt(0).toUpperCase();
-  const roleLabel = role === "vendor" ? "VENDEUR" : role === "agency" ? "AGENCE" : "LIVREUR";
+  const roleLabel = (role === "vendor" ? t("legacy.roles.vendor") : role === "agency" ? t("legacy.roles.agency") : t("legacy.courier")).toUpperCase();
 
   return (
     <header
@@ -51,7 +53,7 @@ export function Topbar({ role }: TopbarProps) {
         <button
           onClick={toggle}
           className="hidden h-9 w-9 items-center justify-center rounded-xl text-gray-500 transition-all duration-200 hover:bg-gray-100 hover:text-gray-700 active:scale-95 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-200 lg:flex"
-          aria-label={collapsed ? "Étendre le menu" : "Réduire le menu"}
+          aria-label={collapsed ? t("expandMenu") : t("collapseMenu")}
         >
           {collapsed ? (
             <PanelLeftOpen className="h-5 w-5" />
@@ -63,7 +65,7 @@ export function Topbar({ role }: TopbarProps) {
         {/* Search bar (desktop only) */}
         <div className="hidden items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-400 transition-colors hover:border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:hover:border-gray-600 lg:flex lg:w-80">
           <Search className="h-4 w-4 flex-shrink-0" />
-          <span>Rechercher des produits, commandes...</span>
+          <span>{t("legacy.search")}</span>
         </div>
       </div>
 

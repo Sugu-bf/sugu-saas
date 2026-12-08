@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { ShieldAlert, Eye, EyeOff, CreditCard, BriefcaseBusiness, MapPin } from "lucide-react";
 import { Field, PillInput, PillSelect } from "@/components/shared/settings-ui";
 import type { CommercialFormData, CommercialCategory, CommercialCountry } from "../types/commercial.types";
@@ -12,6 +13,7 @@ interface StepReviewProps {
 }
 
 export default function StepReview({ data, onChange, categories, countries, errors }: StepReviewProps) {
+  const t = useTranslations("commercial.review");
   const [showCode, setShowCode] = useState(false);
 
   const getCategoryNames = () => {
@@ -27,20 +29,20 @@ export default function StepReview({ data, onChange, categories, countries, erro
   };
 
   const paymentProviders = [
-    { value: "", label: "Aucun mode (configurer plus tard)" },
-    { value: "orange_money", label: "Orange Money (Burkina Faso)" },
-    { value: "mobicash", label: "Mobicash (Burkina Faso)" },
+    { value: "", label: t("providerNone") },
+    { value: "orange_money", label: t("providerOrange") },
+    { value: "mobicash", label: t("providerMobicash") },
     { value: "wave", label: "Wave" },
     { value: "moov_money", label: "Moov Money" },
     { value: "mtn_momo", label: "MTN Mobile Money" },
-    { value: "bank", label: "Compte Bancaire (RIB)" },
+    { value: "bank", label: t("providerBank") },
   ];
 
   return (
     <div className="space-y-6 animate-fade-in">
       <div className="text-center mb-6">
-        <h2 className="text-lg font-bold text-gray-900 dark:text-white">Récapitulatif & Validation</h2>
-        <p className="text-xs text-gray-500 dark:text-gray-400">Vérifiez toutes les informations saisies et entrez le code de sécurité pour valider.</p>
+        <h2 className="text-lg font-bold text-gray-900 dark:text-white">{t("title")}</h2>
+        <p className="text-xs text-gray-500 dark:text-gray-400">{t("subtitle")}</p>
       </div>
 
       {/* Review summary cards */}
@@ -48,18 +50,18 @@ export default function StepReview({ data, onChange, categories, countries, erro
         {/* Agent & Store Info */}
         <div className="bg-white/30 dark:bg-white/5 border border-white/40 dark:border-white/5 rounded-2xl p-4 space-y-2.5">
           <h3 className="font-bold text-gray-900 dark:text-white flex items-center gap-1.5 border-b border-gray-100 dark:border-gray-800/40 pb-1.5">
-            <BriefcaseBusiness className="size-4" aria-hidden="true" /> Agent & Boutique
+            <BriefcaseBusiness className="size-4" aria-hidden="true" /> {t("agentStore")}
           </h3>
           <div>
-            <span className="text-gray-400 dark:text-gray-500">Commercial:</span>{" "}
+            <span className="text-gray-400 dark:text-gray-500">{t("agentLabel")}</span>{" "}
             <span className="font-semibold text-gray-800 dark:text-gray-200">{data.agent_name} ({data.agent_phone})</span>
           </div>
           <div>
-            <span className="text-gray-400 dark:text-gray-500">Boutique:</span>{" "}
+            <span className="text-gray-400 dark:text-gray-500">{t("storeLabel")}</span>{" "}
             <span className="font-semibold text-gray-800 dark:text-gray-200">{data.store_name}</span>
           </div>
           <div>
-            <span className="text-gray-400 dark:text-gray-500">Catégories:</span>{" "}
+            <span className="text-gray-400 dark:text-gray-500">{t("categoriesLabel")}</span>{" "}
             <span className="font-semibold text-gray-800 dark:text-gray-200">{getCategoryNames() || "—"}</span>
           </div>
         </div>
@@ -67,18 +69,18 @@ export default function StepReview({ data, onChange, categories, countries, erro
         {/* Vendor & Location Info */}
         <div className="bg-white/30 dark:bg-white/5 border border-white/40 dark:border-white/5 rounded-2xl p-4 space-y-2.5">
           <h3 className="font-bold text-gray-900 dark:text-white flex items-center gap-1.5 border-b border-gray-100 dark:border-gray-800/40 pb-1.5">
-            <MapPin className="size-4" aria-hidden="true" /> Propriétaire & Localisation
+            <MapPin className="size-4" aria-hidden="true" /> {t("ownerLocation")}
           </h3>
           <div>
-            <span className="text-gray-400 dark:text-gray-500">Vendeur:</span>{" "}
+            <span className="text-gray-400 dark:text-gray-500">{t("ownerLabel")}</span>{" "}
             <span className="font-semibold text-gray-800 dark:text-gray-200">{data.owner_name} ({data.owner_phone})</span>
           </div>
           <div>
-            <span className="text-gray-400 dark:text-gray-500">Email:</span>{" "}
+            <span className="text-gray-400 dark:text-gray-500">{t("emailLabel")}</span>{" "}
             <span className="font-semibold text-gray-800 dark:text-gray-200">{data.owner_email}</span>
           </div>
           <div>
-            <span className="text-gray-400 dark:text-gray-500">Localisation:</span>{" "}
+            <span className="text-gray-400 dark:text-gray-500">{t("locationLabel")}</span>{" "}
             <span className="font-semibold text-gray-800 dark:text-gray-200">
               {getCountryName()}, {data.city}, {data.address} {data.neighborhood ? `(${data.neighborhood})` : ""}
             </span>
@@ -90,11 +92,11 @@ export default function StepReview({ data, onChange, categories, countries, erro
       <div className="bg-white/30 dark:bg-white/5 border border-white/40 dark:border-white/5 rounded-2xl p-5 space-y-4">
         <h3 className="text-xs font-bold text-gray-900 dark:text-white flex items-center gap-1.5">
           <CreditCard className="h-4 w-4 text-sugu-500" />
-          Règlement Financier (Optionnel)
+          {t("paymentTitle")}
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <Field label="Opérateur / Banque">
+          <Field label={t("providerLabel")}>
             <PillSelect
               value={data.payment_provider}
               onChange={(v) => onChange("payment_provider", v)}
@@ -104,11 +106,11 @@ export default function StepReview({ data, onChange, categories, countries, erro
 
           {data.payment_provider && (
             <>
-              <Field label="Téléphone de paiement" required={data.payment_provider !== "bank"}>
+              <Field label={t("paymentPhoneLabel")} required={data.payment_provider !== "bank"}>
                 <PillInput
                   value={data.payment_phone}
                   onChange={(v) => onChange("payment_phone", v)}
-                  placeholder="Ex: +22676001122"
+                  placeholder={t("paymentPhonePlaceholder")}
                   className={errors.payment_phone ? "border-red-300 focus:border-red-500" : ""}
                 />
                 {errors.payment_phone && (
@@ -116,11 +118,11 @@ export default function StepReview({ data, onChange, categories, countries, erro
                 )}
               </Field>
 
-              <Field label="Nom sur le compte">
+              <Field label={t("accountNameLabel")}>
                 <PillInput
                   value={data.payment_account_name}
                   onChange={(v) => onChange("payment_account_name", v)}
-                  placeholder="Ex: Sawadogo Alassane"
+                  placeholder={t("accountNamePlaceholder")}
                 />
               </Field>
             </>
@@ -133,20 +135,20 @@ export default function StepReview({ data, onChange, categories, countries, erro
         <div className="flex items-start gap-3">
           <ShieldAlert className="h-5 w-5 text-sugu-500 mt-0.5" />
           <div>
-            <h3 className="text-xs font-bold text-gray-900 dark:text-white">Code de Sécurité Requis</h3>
+            <h3 className="text-xs font-bold text-gray-900 dark:text-white">{t("securityTitle")}</h3>
             <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-1">
-              Entrez le code de sécurité commun partagé par votre administrateur pour autoriser et valider la création de cette boutique.
+              {t("securityDescription")}
             </p>
           </div>
         </div>
 
-        <Field label="Code de Sécurité" required>
+        <Field label={t("securityLabel")} required>
           <div className="relative">
             <PillInput
               value={data.security_code}
               onChange={(v) => onChange("security_code", v)}
               type={showCode ? "text" : "password"}
-              placeholder="Saisissez le code secret"
+              placeholder={t("securityPlaceholder")}
               className={`pr-10 ${errors.security_code ? "border-red-300 focus:border-red-500" : ""}`}
             />
             <button

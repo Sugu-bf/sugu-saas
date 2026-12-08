@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { Alert, Button, Dialog, DialogContent, FormField, Input } from "@/design-system";
 import { describeFailureWith } from "@/lib/http/failure";
-import { checkNewClient, type Client, type NewClient, type NewClientErrors } from "../contract";
+import { checkNewClient, type Client, type NewClient, type NewClientErrors, type NewClientProblem } from "../contract";
 import { useCreateClient } from "../hooks";
 
 const EMPTY: NewClient = { firstName: "", lastName: "", phone: "", email: "" };
@@ -27,6 +28,7 @@ export function CreateClientDialog({ open, onOpenChange, onCreated }: { open: bo
 }
 
 function CreateClientForm({ onClose, onCreated }: { onClose: () => void; onCreated: (client: Client) => void }) {
+  const t = useTranslations("vendor.clients.create");
   const [values, setValues] = useState<NewClient>(EMPTY);
   const [errors, setErrors] = useState<NewClientErrors>({});
   const [refusal, setRefusal] = useState<string | null>(null);
@@ -39,19 +41,22 @@ function CreateClientForm({ onClose, onCreated }: { onClose: () => void; onCreat
 
   const submit = (event?: React.FormEvent) => {
     event?.preventDefault();
-    const found = checkNewClient(values);
+    const found: NewClientErrors = {};
+    for (const [field, problem] of Object.entries(checkNewClient(values)) as [keyof NewClient, NewClientProblem][]) {
+      found[field] = t(`errors.${problem}`);
+    }
     setErrors(found);
     setRefusal(null);
     if (Object.keys(found).length > 0) return;
 
     create.mutate(values, {
       onSuccess: (client) => {
-        toast.success(`${client.name} a été ajouté à vos clients.`);
+        toast.success(t("added", { name: client.name }));
         onClose();
         onCreated(client);
       },
       onError: (failure) => {
-        const described = describeFailureWith(failure, { validation: "Certaines informations sont à corriger." });
+        const described = describeFailureWith(failure, { validation: t("validation") });
         const fields: NewClientErrors = {};
         for (const [key, message] of Object.entries(described.fields)) {
           if (FIELD_OF[key]) fields[FIELD_OF[key]] = message;
@@ -65,15 +70,15 @@ function CreateClientForm({ onClose, onCreated }: { onClose: () => void; onCreat
 
   return (
     <DialogContent
-      title="Ajouter un client"
-      description="Un client que vous enregistrez vous-même, par exemple après une vente en boutique."
+      title={t("title")}
+      description={t("description")}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={create.isPending}>
-            Annuler
+            {t("cancel")}
           </Button>
           <Button variant="primary" icon={UserPlus} loading={create.isPending} onClick={() => submit()}>
-            Ajouter le client
+            {t("submit")}
           </Button>
         </>
       }
@@ -81,17 +86,17 @@ function CreateClientForm({ onClose, onCreated }: { onClose: () => void; onCreat
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         {refusal && <Alert tone="danger" title={refusal} />}
         <div className="grid gap-4 md:grid-cols-2">
-          <FormField label="Prénom" required error={errors.firstName}>
+          <FormField label={t("firstName")} required error={errors.firstName}>
             <Input value={values.firstName} onChange={set("firstName")} autoComplete="off" maxLength={100} autoFocus />
           </FormField>
-          <FormField label="Nom" required error={errors.lastName}>
+          <FormField label={t("lastName")} required error={errors.lastName}>
             <Input value={values.lastName} onChange={set("lastName")} autoComplete="off" maxLength={100} />
           </FormField>
         </div>
-        <FormField label="Téléphone" error={errors.phone} hint="Un numéro sans indicatif est enregistré au Burkina Faso (+226).">
+        <FormField label={t("phone")} error={errors.phone} hint={t("phoneHint")}>
           <Input type="tel" inputMode="tel" value={values.phone} onChange={set("phone")} autoComplete="off" maxLength={20} placeholder="70 12 34 56" />
         </FormField>
-        <FormField label="E-mail" error={errors.email} hint="Facultatif si vous avez indiqué un téléphone. Un message de bienvenue lui est envoyé.">
+        <FormField label={t("email")} error={errors.email} hint={t("emailHint")}>
           <Input type="email" inputMode="email" value={values.email} onChange={set("email")} autoComplete="off" maxLength={150} />
         </FormField>
         {/* Enter in a field sends the form. */}

@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { SupportLoading, SupportScreen } from "@/features/vendor/support/components/screen";
 import { LANABAGA_DESK, SupportDeskProvider } from "@/features/vendor/support/desk";
 
-export const metadata: Metadata = {
-  title: "Mes demandes · Espace Lanabaga",
-  description: "Vos demandes à l'équipe LanayaFere de Feredia : candidature, pièces, convention, boutiques confiées.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("lanaya");
+  return { title: t("meta.support.title"), description: t("meta.support.description") };
+}
 
 /** The support screen of the sellers, talking to the programme's desk (DEC-35). */
 export default function LanabagaSupportPage() {

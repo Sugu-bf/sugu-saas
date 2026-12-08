@@ -1,1 +1,40 @@
-{}
+{
+  "generic": "Une erreur est survenue, veuillez réessayer.",
+  "sugu": {
+    "SUGU-COD-MIXTE-FEES-UNPAID": "Les frais de livraison et les frais produit doivent être réglés avant de marquer la commande comme livrée.",
+    "SUGU-DELIVERY-CODE-NOT-VERIFIED": "La livraison ne peut pas être finalisée : le client n'a pas encore confirmé la réception avec son code de livraison.",
+    "SUGU-AGENCY-NOT-ACCEPTED": "Acceptez d'abord cette livraison : elle ne peut être ni assignée ni modifiée avant.",
+    "SUGU-AGENCY-ALREADY-PROCESSED": "Cette livraison a déjà été acceptée ou refusée.",
+    "SUGU-ASSIGN-INVALID-STATUS": "Cette livraison est déjà collectée, en route ou terminée : son livreur ne peut plus être choisi.",
+    "SUGU-REASSIGN-TOO-LATE": "Le livreur ne peut plus être changé : la collecte est en cours ou terminée.",
+    "SUGU-STATUS-TRANSITION-INVALID": "Ce changement de statut n'est pas possible depuis l'état actuel de la livraison.",
+    "SUGU-PRICE-LOCKED": "Le prix ne peut plus être modifié : la livraison est déjà payée.",
+    "SUGU-PRICE-CEILING-EXCEEDED": "Ce montant dépasse de trop le prix annoncé au client.",
+    "SUGU-COD-MIXTE-DELIVERY-FEE-UNPAID": "Le client doit régler les frais de livraison avant le départ du livreur.",
+    "SUGU-COURIER-SUSPENDED": "Le compte de ce livreur est suspendu : aucune course ne peut lui être confiée.",
+    "SUGU-COURIER-NOT-VERIFIED": "Les pièces de ce livreur ne sont pas encore validées : aucune course ne peut lui être confiée.",
+    "SUGU-COURIER-PAUSED": "Ce livreur est en pause : aucune course ne peut lui être confiée."
+  },
+  "failure": {
+    "network": "Connexion impossible. Vérifiez votre réseau puis réessayez.",
+    "unauthorized": "Votre session a expiré. Reconnectez-vous.",
+    "forbidden": "Vous n'avez pas le droit d'effectuer cette action.",
+    "not_found": "Cet élément est introuvable.",
+    "conflict": "Les données ont changé. Actualisez la page avant de réessayer.",
+    "validation": "Certaines informations sont incorrectes.",
+    "refused": "Cette action n'est pas possible pour le moment.",
+    "throttled": "Trop de demandes en peu de temps. Patientez une minute, puis réessayez.",
+    "server": "Le serveur a rencontré un problème. Réessayez dans un instant."
+  },
+  "settings": {
+    "validation": "Certaines informations sont à corriger.",
+    "forbidden": "Votre compte ne peut pas modifier ce réglage.",
+    "not_found": "Ce réglage n'existe plus. La page a été actualisée.",
+    "conflict": "Ce réglage a changé entre-temps. Actualisez la page avant de réessayer.",
+    "server": "L'enregistrement n'a pas abouti. Vos modifications sont conservées : réessayez dans un instant.",
+    "network": "La connexion a été interrompue. Vos modifications sont conservées : réessayez.",
+    "loadNetwork": "La connexion a été interrompue. Vérifiez votre réseau, puis réessayez.",
+    "loadForbidden": "Votre compte n'a pas accès à ces paramètres.",
+    "loadFailed": "Vos paramètres n'ont pas pu être chargés. Réessayez dans un instant."
+  }
+}

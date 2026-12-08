@@ -1,9 +1,5 @@
 "use client";
 
-import { createPageError } from "@/components/feedback/create-page-error";
+import { vendorPageError } from "@/features/vendor/dashboard/components/page-error";
 
-export default createPageError({
-  title: "Erreur du tableau de bord",
-  description: "Impossible de charger le tableau de bord. Veuillez réessayer.",
-  logPrefix: "[Vendor Dashboard]",
-});
+export default vendorPageError("dashboard", "[Vendor Dashboard]");

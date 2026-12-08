@@ -3,6 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -38,12 +39,7 @@ import { queryKeys } from "@/lib/query";
 
 type Step = "CODE" | "PERSONAL" | "VERIFY_EMAIL" | "VEHICLE" | "DOCUMENTS" | "PENDING";
 
-const STEPS = [
-  { id: "code", label: "Code" },
-  { id: "identity", label: "Identité" },
-  { id: "vehicle", label: "Véhicule" },
-  { id: "documents", label: "Pièces" },
-];
+const STEP_IDS = ["code", "identity", "vehicle", "documents"] as const;
 
 const STEP_INDEX: Record<Exclude<Step, "PENDING">, number> = {
   CODE: 0,
@@ -63,11 +59,7 @@ const PHONE_PREFIXES = [
   { value: "+221", label: "SN +221" },
 ];
 
-const VEHICLE_TYPES = [
-  { value: "moto", label: "Moto" },
-  { value: "velo", label: "Vélo" },
-  { value: "voiture", label: "Voiture" },
-];
+const VEHICLE_TYPES = ["moto", "velo", "voiture"] as const;
 
 const FILE_INPUT = cn(
   "w-full min-w-0 rounded-control border border-border-control bg-surface text-body text-foreground-muted",
@@ -83,6 +75,7 @@ const FILE_INPUT = cn(
  * the agency approves it, and the API refuses courier operations until then.
  */
 export function DriverSignupWizard() {
+  const t = useTranslations("auth");
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
@@ -102,7 +95,7 @@ export function DriverSignupWizard() {
   const handleNextToPersonal = async (e: FormEvent) => {
     e.preventDefault();
     if (!hasCode) {
-      setCodeError("Saisissez le code fourni par votre agence.");
+      setCodeError(t("driver.errors.codeRequired"));
       return;
     }
     setIsVerifying(true);
@@ -115,7 +108,7 @@ export function DriverSignupWizard() {
       setStep("PERSONAL");
     } catch (error: Error | unknown) {
       setAgencyName("");
-      setCodeError((error as Error).message || "Code invalide");
+      setCodeError((error as Error).message || t("driver.errors.codeInvalid"));
     } finally {
       setIsVerifying(false);
     }
@@ -146,11 +139,11 @@ export function DriverSignupWizard() {
   const handleRegisterUser = async (e: FormEvent) => {
     e.preventDefault();
     if (password !== confirmPassword) {
-      setRegisterError("Les mots de passe ne correspondent pas");
+      setRegisterError(t("driver.errors.passwordMismatch"));
       return;
     }
     if (!firstName || !lastName || !phone || !email || !password) {
-      setRegisterError("Veuillez remplir tous les champs obligatoires");
+      setRegisterError(t("driver.errors.requiredFields"));
       return;
     }
     setRegisterError("");
@@ -189,7 +182,7 @@ export function DriverSignupWizard() {
       } else if (err.errors && err.errors.phone) {
         setRegisterError(err.errors.phone[0]);
       } else {
-        setRegisterError(err.message || "Erreur lors de l'inscription");
+        setRegisterError(err.message || t("driver.errors.registerFailed"));
       }
     } finally {
       setIsRegistering(false);
@@ -204,7 +197,7 @@ export function DriverSignupWizard() {
   const handleVerifyEmail = async (e: FormEvent) => {
     e.preventDefault();
     if (otpCode.length < OTP_LENGTH) {
-      setOtpError("Veuillez saisir le code à 6 chiffres.");
+      setOtpError(t("driver.errors.otpRequired"));
       return;
     }
     setOtpError("");
@@ -214,7 +207,7 @@ export function DriverSignupWizard() {
       await verifyEmailOtp({ identifier: email, code: otpCode, type: 1 });
       setStep("VEHICLE");
     } catch (error: unknown) {
-      setOtpError((error as Error).message || "Code invalide ou expiré.");
+      setOtpError((error as Error).message || t("driver.errors.otpInvalid"));
     } finally {
       setIsVerifyingOtp(false);
     }
@@ -229,7 +222,7 @@ export function DriverSignupWizard() {
   const handleSaveVehicle = async (e: FormEvent) => {
     e.preventDefault();
     if (!vehicleMake || !vehiclePlate || !quartier) {
-      setRegisterError("Veuillez remplir les informations de votre véhicule");
+      setRegisterError(t("driver.errors.vehicleRequired"));
       return;
     }
     setRegisterError("");
@@ -246,7 +239,7 @@ export function DriverSignupWizard() {
       await updateVehicleCourier(payload);
       setStep("DOCUMENTS");
     } catch (error: unknown) {
-      setRegisterError((error as Error).message || "Erreur lors de l'enregistrement du véhicule");
+      setRegisterError((error as Error).message || t("driver.errors.vehicleFailed"));
     } finally {
       setIsRegistering(false);
     }
@@ -289,7 +282,7 @@ export function DriverSignupWizard() {
       if (carteGriseFile) await upload(carteGriseFile, "vehicle_registration");
       setUploadError("");
     } catch {
-      setUploadError("Certains documents n'ont pas pu être envoyés. Signalez-le à votre agence.");
+      setUploadError(t("driver.errors.uploadFailed"));
     } finally {
       setIsUploading(false);
       setStep("PENDING");
@@ -311,13 +304,13 @@ export function DriverSignupWizard() {
         return;
       }
       if (user.role === "courier" && !courierCanWork(user)) {
-        setStatusNotice({ tone: "info", text: "Votre dossier est toujours en cours d'examen par votre agence." });
+        setStatusNotice({ tone: "info", text: t("driver.errors.stillReviewing") });
         return;
       }
       queryClient.setQueryData(queryKeys.auth.me(), user);
       router.push(homePathFor(user));
     } catch {
-      setStatusNotice({ tone: "danger", text: "Impossible de vérifier votre statut pour le moment. Réessayez." });
+      setStatusNotice({ tone: "danger", text: t("driver.errors.statusUnavailable") });
     } finally {
       setIsChecking(false);
     }
@@ -325,7 +318,11 @@ export function DriverSignupWizard() {
 
   const stepper =
     step === "PENDING" ? undefined : (
-      <Stepper steps={STEPS} currentStep={STEP_INDEX[step]} label="Inscription coursier" />
+      <Stepper
+        steps={STEP_IDS.map((id) => ({ id, label: t(`driver.steps.${id}`) }))}
+        currentStep={STEP_INDEX[step]}
+        label={t("driver.stepperLabel")}
+      />
     );
 
   if (step === "CODE") {
@@ -333,15 +330,15 @@ export function DriverSignupWizard() {
       <AuthCard
         wide
         header={stepper}
-        title="Rejoindre une agence"
-        description="Saisissez le code de recrutement remis par votre agence de livraison."
+        title={t("driver.code.title")}
+        description={t("driver.code.description")}
       >
         <form onSubmit={handleNextToPersonal} className="flex flex-col gap-4" noValidate>
           <FormField
-            label="Code de recrutement"
+            label={t("driver.code.label")}
             id="recruitment-code"
             error={codeError || null}
-            hint="Vous n'avez pas de code ? Contactez votre agence."
+            hint={t("driver.code.hint")}
             required
           >
             <Input
@@ -357,10 +354,10 @@ export function DriverSignupWizard() {
             />
           </FormField>
           <Button type="submit" variant="primary" trailingIcon={ArrowRight} loading={isVerifying} className="h-touch w-full">
-            Vérifier le code
+            {t("driver.code.submit")}
           </Button>
           <Button asChild variant="quiet" icon={ArrowLeft} className="w-full">
-            <Link href="/login">Retour à la connexion</Link>
+            <Link href="/login">{t("common.backToLogin")}</Link>
           </Button>
         </form>
       </AuthCard>
@@ -372,26 +369,26 @@ export function DriverSignupWizard() {
       <AuthCard
         wide
         header={stepper}
-        title="Créer votre compte"
-        description="Vos informations personnelles. Le véhicule et les pièces viennent ensuite."
+        title={t("driver.personal.title")}
+        description={t("driver.personal.description")}
       >
         <form onSubmit={handleRegisterUser} className="flex flex-col gap-4" noValidate>
           {agencyName && (
-            <Alert tone="success" title={`Agence : ${agencyName}`}>
-              Code vérifié. Votre compte sera rattaché à cette agence.
+            <Alert tone="success" title={t("driver.personal.agency", { name: agencyName })}>
+              {t("driver.personal.codeVerified")}
             </Alert>
           )}
 
           <div className="grid gap-4 md:grid-cols-2">
-            <FormField label="Nom" id="last-name" required>
+            <FormField label={t("common.lastName")} id="last-name" required>
               <Input value={lastName} onChange={(e) => setLastName(e.target.value)} autoComplete="family-name" />
             </FormField>
-            <FormField label="Prénom" id="first-name" required>
+            <FormField label={t("common.firstName")} id="first-name" required>
               <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} autoComplete="given-name" />
             </FormField>
           </div>
 
-          <FormField label="Téléphone" id="phone" hint="Ce numéro sera utilisé pour vous contacter." required>
+          <FormField label={t("common.phone")} id="phone" hint={t("driver.personal.phoneHint")} required>
             <PhoneRow prefix={phonePrefix} onPrefixChange={setPhonePrefix}>
               <Input
                 type="tel"
@@ -403,19 +400,19 @@ export function DriverSignupWizard() {
             </PhoneRow>
           </FormField>
 
-          <FormField label="Genre (facultatif)" id="gender">
+          <FormField label={t("driver.personal.gender")} id="gender">
             <Select
               value={gender}
               onChange={(e) => setGender(e.target.value)}
-              placeholder="Non précisé"
+              placeholder={t("driver.personal.genderUnset")}
               options={[
-                { value: "homme", label: "Homme" },
-                { value: "femme", label: "Femme" },
+                { value: "homme", label: t("driver.personal.male") },
+                { value: "femme", label: t("driver.personal.female") },
               ]}
             />
           </FormField>
 
-          <FormField label="Adresse e-mail" id="email" required>
+          <FormField label={t("common.emailLabel")} id="email" required>
             <Input
               type="email"
               inputMode="email"
@@ -425,16 +422,16 @@ export function DriverSignupWizard() {
             />
           </FormField>
 
-          <FormField label="Mot de passe" id="password" required>
+          <FormField label={t("common.passwordLabel")} id="password" required>
             <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
           </FormField>
-          <ul className="-mt-2 flex flex-col gap-1 text-meta text-foreground-muted" aria-label="Critères du mot de passe">
-            <Criterion met={hasMinChars}>Au moins 8 caractères</Criterion>
-            <Criterion met={hasUppercase}>Une lettre majuscule</Criterion>
-            <Criterion met={hasNumber}>Un chiffre</Criterion>
+          <ul className="-mt-2 flex flex-col gap-1 text-meta text-foreground-muted" aria-label={t("driver.personal.criteriaLabel")}>
+            <Criterion met={hasMinChars}>{t("driver.personal.minChars")}</Criterion>
+            <Criterion met={hasUppercase}>{t("driver.personal.uppercase")}</Criterion>
+            <Criterion met={hasNumber}>{t("driver.personal.digit")}</Criterion>
           </ul>
 
-          <FormField label="Confirmer le mot de passe" id="password-confirmation" required>
+          <FormField label={t("common.confirmPasswordLabel")} id="password-confirmation" required>
             <PasswordInput
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
@@ -445,10 +442,10 @@ export function DriverSignupWizard() {
           {registerError && <Alert tone="danger" title={registerError} />}
 
           <Button type="submit" variant="primary" icon={UserPlus} loading={isRegistering} className="h-touch w-full">
-            Créer mon compte
+            {t("common.createAccount")}
           </Button>
           <Button variant="quiet" icon={ArrowLeft} onClick={() => setStep("CODE")} disabled={isRegistering} className="w-full">
-            Changer de code
+            {t("driver.personal.changeCode")}
           </Button>
         </form>
       </AuthCard>
@@ -460,19 +457,18 @@ export function DriverSignupWizard() {
       <AuthCard
         wide
         header={stepper}
-        title="Vérifier votre e-mail"
-        description={
-          <>
-            Un code à 6 chiffres a été envoyé à <strong className="break-all">{email}</strong>.
-          </>
-        }
+        title={t("common.verifyEmailTitle")}
+        description={t.rich("common.codeSentTo", {
+          target: email,
+          strong: (chunks) => <strong className="break-all">{chunks}</strong>,
+        })}
       >
         <form onSubmit={handleVerifyEmail} className="flex flex-col gap-4" noValidate>
-          <FormField label="Code de confirmation" id="email-otp" error={otpError || null} required>
+          <FormField label={t("common.confirmationCode")} id="email-otp" error={otpError || null} required>
             <OtpInput value={otpCode} onChange={setOtpCode} autoFocus />
           </FormField>
           <Button type="submit" variant="primary" icon={MailCheck} loading={isVerifyingOtp} className="h-touch w-full">
-            Vérifier l&apos;e-mail
+            {t("common.verifyEmail")}
           </Button>
         </form>
       </AuthCard>
@@ -484,25 +480,25 @@ export function DriverSignupWizard() {
       <AuthCard
         wide
         header={stepper}
-        title="Votre véhicule"
-        description="Votre compte est créé. Indiquez votre zone et votre véhicule."
+        title={t("driver.vehicle.title")}
+        description={t("driver.vehicle.description")}
       >
         <form onSubmit={handleSaveVehicle} className="flex flex-col gap-4" noValidate>
-          <FormField label="Quartier principal" id="quartier" hint="La zone où vous livrez le plus souvent." required>
+          <FormField label={t("driver.vehicle.area")} id="quartier" hint={t("driver.vehicle.areaHint")} required>
             <Input value={quartier} onChange={(e) => setQuartier(e.target.value)} />
           </FormField>
 
-          <RadioGroup label="Type de véhicule" value={vehicleType} onValueChange={setVehicleType} required>
+          <RadioGroup label={t("driver.vehicle.type")} value={vehicleType} onValueChange={setVehicleType} required>
             {VEHICLE_TYPES.map((type) => (
-              <Radio key={type.value} value={type.value} label={type.label} />
+              <Radio key={type} value={type} label={t(`driver.vehicleTypes.${type}`)} />
             ))}
           </RadioGroup>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <FormField label="Marque et modèle" id="vehicle-make" required>
+            <FormField label={t("driver.vehicle.make")} id="vehicle-make" required>
               <Input value={vehicleMake} onChange={(e) => setVehicleMake(e.target.value)} />
             </FormField>
-            <FormField label="Plaque d'immatriculation" id="vehicle-plate" required>
+            <FormField label={t("driver.vehicle.plate")} id="vehicle-plate" required>
               <Input
                 value={vehiclePlate}
                 onChange={(e) => setVehiclePlate(e.target.value)}
@@ -515,7 +511,7 @@ export function DriverSignupWizard() {
           {registerError && <Alert tone="danger" title={registerError} />}
 
           <Button type="submit" variant="primary" trailingIcon={ArrowRight} loading={isRegistering} className="h-touch w-full">
-            Continuer
+            {t("driver.vehicle.continue")}
           </Button>
         </form>
       </AuthCard>
@@ -527,11 +523,11 @@ export function DriverSignupWizard() {
       <AuthCard
         wide
         header={stepper}
-        title="Pièces justificatives"
-        description="Votre agence en a besoin pour valider votre compte. Photo ou PDF."
+        title={t("driver.documents.title")}
+        description={t("driver.documents.description")}
       >
         <div className="flex flex-col gap-4">
-          <FormField label="Pièce d'identité (CNI ou passeport)" id="doc-id" required>
+          <FormField label={t("driver.documents.idCard")} id="doc-id" required>
             <input
               id="doc-id"
               type="file"
@@ -540,7 +536,7 @@ export function DriverSignupWizard() {
               className={FILE_INPUT}
             />
           </FormField>
-          <FormField label="Permis de conduire" id="doc-license" required>
+          <FormField label={t("driver.documents.license")} id="doc-license" required>
             <input
               id="doc-license"
               type="file"
@@ -549,7 +545,7 @@ export function DriverSignupWizard() {
               className={FILE_INPUT}
             />
           </FormField>
-          <FormField label="Carte grise (facultatif)" id="doc-registration">
+          <FormField label={t("driver.documents.registration")} id="doc-registration">
             <input
               id="doc-registration"
               type="file"
@@ -567,15 +563,15 @@ export function DriverSignupWizard() {
             disabled={!cniFile || !permisFile}
             className="h-touch w-full"
           >
-            Envoyer mes pièces
+            {t("driver.documents.submit")}
           </Button>
           {(!cniFile || !permisFile) && (
             <p className="-mt-2 text-center text-meta text-foreground-muted">
-              La pièce d&apos;identité et le permis sont nécessaires pour l&apos;envoi.
+              {t("driver.documents.required")}
             </p>
           )}
           <Button variant="quiet" onClick={() => setStep("PENDING")} disabled={isUploading} className="w-full">
-            Continuer sans envoyer maintenant
+            {t("driver.documents.skip")}
           </Button>
         </div>
       </AuthCard>
@@ -585,17 +581,18 @@ export function DriverSignupWizard() {
   return (
     <AuthCard
       wide
-      title="Compte en attente de validation"
-      description="Votre agence de livraison doit valider votre compte avant vos premières courses."
+      title={t("driver.pending.title")}
+      description={t("driver.pending.description")}
     >
       <div className="flex flex-col gap-4">
         <div className="flex items-start gap-3 rounded-panel border border-warning-border bg-warning-bg p-3 text-warning-fg">
           <Hourglass className="mt-0.5 size-4 shrink-0 text-warning-icon" aria-hidden="true" />
           <div className="min-w-0">
-            <p className="text-body font-semibold">En attente de votre agence</p>
+            <p className="text-body font-semibold">{t("driver.pending.waiting")}</p>
             <p className="mt-0.5 text-body">
-              {agencyName ? `${agencyName} examine votre dossier.` : "Votre agence examine votre dossier."} Vous
-              pourrez accepter des livraisons dès sa validation.
+              {agencyName
+                ? t("driver.pending.reviewingNamed", { agency: agencyName })
+                : t("driver.pending.reviewing")}
             </p>
           </div>
         </div>
@@ -604,18 +601,18 @@ export function DriverSignupWizard() {
         {statusNotice && <Alert tone={statusNotice.tone} title={statusNotice.text} />}
 
         <Button variant="primary" icon={RefreshCw} onClick={handleCheckStatus} loading={isChecking} className="h-touch w-full">
-          Vérifier mon statut
+          {t("driver.pending.checkStatus")}
         </Button>
         {/* A file sent in part used to end here, with nothing left to do but wait. */}
         <Button asChild icon={FileText} className="w-full">
-          <Link href={COURIER_FILE_PATH}>Voir ou compléter mon dossier</Link>
+          <Link href={COURIER_FILE_PATH}>{t("driver.pending.openFile")}</Link>
         </Button>
         <Button icon={LogOut} onClick={() => logout.mutate()} loading={logout.isPending} className="w-full">
-          Se déconnecter
+          {t("driver.pending.logout")}
         </Button>
         <p className="flex items-start gap-2 text-meta text-foreground-muted">
           <ShieldCheck className="mt-px size-3.5 shrink-0 text-foreground-subtle" aria-hidden="true" />
-          Une question sur votre dossier ? Adressez-vous directement à votre agence.
+          {t("driver.pending.question")}
         </p>
       </div>
     </AuthCard>
@@ -623,12 +620,13 @@ export function DriverSignupWizard() {
 }
 
 function Criterion({ met, children }: { met: boolean; children: ReactNode }) {
+  const t = useTranslations("auth.driver.personal");
   const Icon = met ? Check : Circle;
   return (
     <li className={cn("flex items-center gap-1.5", met && "text-success-fg")}>
       <Icon className={cn("size-3.5 shrink-0", met ? "text-success-icon" : "text-foreground-subtle")} aria-hidden="true" />
       <span>{children}</span>
-      <span className="sr-only">{met ? " (respecté)" : " (à respecter)"}</span>
+      <span className="sr-only">{met ? t("criterionMet") : t("criterionUnmet")}</span>
     </li>
   );
 }
@@ -642,11 +640,12 @@ function PhoneRow({
   onPrefixChange: (prefix: string) => void;
   children: ReactNode;
 }) {
+  const t = useTranslations("auth.driver.personal");
   return (
     <div className="flex gap-2">
       <div className="w-28 shrink-0">
         <Select
-          aria-label="Indicatif du pays"
+          aria-label={t("phonePrefix")}
           // Outside the field wiring: the label and the id belong to the number.
           id="phone-prefix"
           required={false}

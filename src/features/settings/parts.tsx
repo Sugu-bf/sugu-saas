@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ChevronRight, ImageUp, Loader2, Lock, RotateCcw, Save, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button, Input, Switch, Textarea, cn, type InputProps, type TextareaProps } from "@/design-system";
@@ -66,12 +67,13 @@ export interface SettingsFormProps {
  * header from 1024px; on a phone it rests at the bottom of the screen, above
  * the tab bar, so that the keyboard or a long form never hides it.
  */
-export function SettingsForm({ title, description, dirty, saving, onSubmit, onReset, submitLabel = "Enregistrer les modifications", readOnly = false, children, notice }: SettingsFormProps) {
+export function SettingsForm({ title, description, dirty, saving, onSubmit, onReset, submitLabel, readOnly = false, children, notice }: SettingsFormProps) {
+  const t = useTranslations("settings.form");
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (saving) return;
     if (!dirty) {
-      toast.info("Aucune modification à enregistrer.");
+      toast.info(t("nothingToSave"));
       return;
     }
     onSubmit();
@@ -80,11 +82,11 @@ export function SettingsForm({ title, description, dirty, saving, onSubmit, onRe
     <>
       {dirty && !saving && (
         <Button type="button" variant="quiet" size="compact" icon={RotateCcw} onClick={onReset}>
-          Annuler
+          {t("cancel")}
         </Button>
       )}
       <Button type="submit" variant="primary" icon={Save} loading={saving}>
-        {submitLabel}
+        {submitLabel ?? t("saveChanges")}
       </Button>
     </>
   );
@@ -104,15 +106,15 @@ export function SettingsForm({ title, description, dirty, saving, onSubmit, onRe
         <div className="sticky-bottom-shell sticky z-sticky -mx-page mt-4 border-t border-border bg-surface/95 px-page py-3 backdrop-blur-sm lg:hidden">
           <div className="flex items-center gap-3">
             <p className="min-w-0 flex-1 text-meta text-foreground-muted" aria-live="polite">
-              {saving ? "Enregistrement…" : dirty ? "Modifications non enregistrées" : "Tout est enregistré"}
+              {saving ? t("saving") : dirty ? t("unsaved") : t("allSaved")}
             </p>
             {dirty && !saving && (
               <Button type="button" variant="quiet" size="compact" onClick={onReset}>
-                Annuler
+                {t("cancel")}
               </Button>
             )}
             <Button type="submit" variant="primary" icon={Save} loading={saving}>
-              Enregistrer
+              {t("save")}
             </Button>
           </div>
         </div>
@@ -179,11 +181,12 @@ export function CountedTextarea({ maxLength, value, className, ...props }: Texta
 }
 
 /** A value shown, not edited here; a lock says it is not by choice. */
-export function ReadOnlyValue({ value, locked = false, placeholder = "Non renseigné" }: { value: string | null | undefined; locked?: boolean; placeholder?: string }) {
+export function ReadOnlyValue({ value, locked = false, placeholder }: { value: string | null | undefined; locked?: boolean; placeholder?: string }) {
+  const t = useTranslations("settings.fields");
   return (
     <div className="flex h-control min-w-0 items-center gap-2 rounded-control border border-border bg-surface-subtle px-3 text-body touch:h-touch">
-      <span className={cn("min-w-0 flex-1 truncate", value ? "text-foreground" : "text-foreground-subtle")}>{value || placeholder}</span>
-      {locked && <Lock className="size-3.5 shrink-0 text-foreground-subtle" aria-label="Verrouillé" />}
+      <span className={cn("min-w-0 flex-1 truncate", value ? "text-foreground" : "text-foreground-subtle")}>{value || (placeholder ?? t("notProvided"))}</span>
+      {locked && <Lock className="size-3.5 shrink-0 text-foreground-subtle" aria-label={t("locked")} />}
     </div>
   );
 }
@@ -221,23 +224,24 @@ export function ImageField({ label, url, placeholder, maxBytes, hint, buttonLabe
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const errorId = useId();
+  const t = useTranslations("settings.image");
 
   const choose = async (file: File | undefined) => {
     if (!file) return;
     setError(null);
     if (!IMAGE_TYPES.includes(file.type)) {
-      setError("Choisissez une image JPG, PNG ou WebP.");
+      setError(t("wrongType"));
       return;
     }
     if (file.size > maxBytes) {
-      setError(`L'image dépasse ${Math.round(maxBytes / (1024 * 1024))} Mo. Choisissez-en une plus légère.`);
+      setError(t("tooLarge", { size: Math.round(maxBytes / (1024 * 1024)) }));
       return;
     }
     setSending(true);
     try {
       await onUpload(file);
     } catch (failure) {
-      setError(failure instanceof Error && failure.message ? failure.message : "L'image n'a pas pu être envoyée. Réessayez.");
+      setError(failure instanceof Error && failure.message ? failure.message : t("uploadFailed"));
     } finally {
       setSending(false);
     }
@@ -284,7 +288,7 @@ export function ImageField({ label, url, placeholder, maxBytes, hint, buttonLabe
           onClick={() => input.current?.click()}
           aria-describedby={error ? errorId : undefined}
         >
-          {sending ? "Envoi…" : buttonLabel}
+          {sending ? t("sending") : buttonLabel}
         </Button>
         <p className="text-meta text-foreground-muted">{disabled && disabledReason ? disabledReason : hint}</p>
         <p id={errorId} role="alert" className={cn("text-meta text-danger-fg", !error && "hidden")}>

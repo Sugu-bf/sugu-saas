@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { useParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useSession } from "@/features/auth/hooks";
 import type { MessagingScope } from "@/features/messaging/api";
 import { MessagingWorkspace, type ThreadExtras } from "@/features/messaging/components/workspace";
@@ -14,7 +15,8 @@ import { MessagingWorkspace, type ThreadExtras } from "@/features/messaging/comp
 
 /** A Lanabaga calls nobody from here and opens no customer record: the store, and that is all. */
 function useLanabagaExtras(): ThreadExtras {
-  return { phone: null, links: { profile: null, orders: null, context: { label: "Mes vendeurs", href: "/lanabaga/sellers" }, product: () => null } };
+  const t = useTranslations("lanaya.messaging");
+  return { phone: null, links: { profile: null, orders: null, context: { label: t("sellersLink"), href: "/lanabaga/sellers" }, product: () => null } };
 }
 
 export function LanabagaMessaging() {

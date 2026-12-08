@@ -1,1 +1,143 @@
-{}
+{
+  "form": {
+    "nothingToSave": "No changes to save.",
+    "cancel": "Cancel",
+    "saveChanges": "Save changes",
+    "saving": "Saving…",
+    "unsaved": "Unsaved changes",
+    "allSaved": "Everything is saved",
+    "save": "Save"
+  },
+  "fields": {
+    "notProvided": "Not provided",
+    "locked": "Locked"
+  },
+  "image": {
+    "wrongType": "Choose a JPG, PNG or WebP image.",
+    "tooLarge": "The image is larger than {size} MB. Choose a lighter one.",
+    "uploadFailed": "The image could not be uploaded. Please try again.",
+    "sending": "Uploading…"
+  },
+  "frame": {
+    "backToSettings": "Back to settings",
+    "title": "Settings",
+    "sectionsLabel": "Settings sections",
+    "leaveTitle": "Leave without saving?",
+    "leaveDescription": "Your changes in this section have not been saved. If you leave now, they will be lost.",
+    "stay": "Stay",
+    "leave": "Leave without saving"
+  },
+  "preferences": {
+    "title": "Language, currency and time zone",
+    "description": "Choose the interface language, the display currency and the reference time.",
+    "groupTitle": "Regional preferences",
+    "independent": "Three separate choices, each saved as soon as it changes: switching to English changes neither the currency nor the time.",
+    "language": "Language",
+    "languageHint": "Interface, emails, text messages and PDF documents.",
+    "currency": "Currency",
+    "currencyHint": "Indicative equivalent shown next to FCFA; payments stay in FCFA.",
+    "timezone": "Time zone",
+    "timezoneHint": "Time used for dates and times.",
+    "saved": "Preference saved.",
+    "failed": "The preference could not be saved. Please try again."
+  },
+  "security": {
+    "back": "Security",
+    "twoFactor": "Two-factor authentication",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "cancel": "Cancel",
+    "passwordLabel": "Password",
+    "passwordRequired": "Enter your password.",
+    "password": {
+      "title": "Password",
+      "change": "Change password",
+      "changedOn": "Changed on {date}",
+      "changeHint": "Change it if you think someone else knows it.",
+      "current": "Current password",
+      "next": "New password",
+      "nextHint": "At least 8 characters.",
+      "confirmation": "Confirm password",
+      "changedToast": "Password changed.",
+      "changedNotice": "Your password has been changed. Your other sessions have been signed out.",
+      "errors": {
+        "currentRequired": "Enter your current password.",
+        "tooShort": "At least 8 characters.",
+        "sameAsCurrent": "Choose a password different from your current one.",
+        "mismatch": "The two entries do not match."
+      }
+    },
+    "verification": {
+      "title": "Two-step verification",
+      "description": "Each time you sign in, after your password, a one-time code is sent to you by email.",
+      "checkInput": "Check what you entered.",
+      "disabledToast": "Two-step verification disabled.",
+      "enabledToast": "Two-step verification enabled.",
+      "codeRequired": "Enter the numeric code you received by email.",
+      "unavailableTitle": "Status unavailable",
+      "unavailableDescription": "The verification status could not be read.",
+      "enabledOn": "Enabled on {date}. The code is sent to {destination}.",
+      "accountAddress": "your account's address",
+      "willSendTo": "The code will be sent to {destination}. Someone who knew your password could not sign in without it.",
+      "addEmail": "Add an email address to your account to enable it: the code is sent there.",
+      "disable": "Disable",
+      "enable": "Enable",
+      "enterCode": "Enter the code you received",
+      "disableTitle": "Disable verification",
+      "enableTitle": "Enable verification",
+      "codeSent": "A code has just been sent to {destination}. It is valid for a few minutes.",
+      "confirmWithPassword": "Confirm with your password.",
+      "codeLabel": "Code received by email",
+      "confirm": "Confirm",
+      "receiveCode": "Send me the code"
+    },
+    "sessions": {
+      "title": "Active sessions",
+      "description": "The devices signed in to your account.",
+      "count": "{count, plural, one {# session} other {# sessions}}",
+      "othersSignedOut": "Your other sessions have been signed out.",
+      "signedOut": "Session signed out.",
+      "alreadyClosed": "This session was already closed. The list has been refreshed.",
+      "signOutOthers": "Sign out the others",
+      "unavailableTitle": "Sessions unavailable",
+      "unavailableDescription": "The list of sessions could not be loaded.",
+      "emptyTitle": "No sessions",
+      "emptyDescription": "No device is registered for this account.",
+      "thisDevice": "This device",
+      "activeOn": "Active on {date}",
+      "signOut": "Sign out",
+      "confirmOthersTitle": "Sign out the other devices?",
+      "confirmOneTitle": "Sign out this device?",
+      "confirmOthersDescription": "All sessions except this one will be closed. You will need to sign in again on those devices.",
+      "confirmOneDescription": "The session \"{device}\" will be closed."
+    },
+    "history": {
+      "title": "Sign-in history",
+      "description": "The latest successful sign-ins to your account from the web.",
+      "unavailableTitle": "History unavailable",
+      "unavailableDescription": "The history could not be loaded.",
+      "emptyTitle": "No sign-ins recorded",
+      "emptyDescription": "Sign-ins have been recorded since October 2026; the next ones will appear here.",
+      "unknownAddress": "Unknown address",
+      "withCode": "with code"
+    }
+  },
+  "closing": {
+    "title": "Delete account",
+    "description": "A permanent decision: read what it involves before confirming.",
+    "definitive": "This action is permanent",
+    "checkFailedTitle": "Unable to check",
+    "checkFailedDescription": "We could not check whether your account can be closed. Please try again.",
+    "blockedTitle": "Your account cannot be closed yet",
+    "passwordLabel": "Password",
+    "passwordRequired": "Enter your password.",
+    "wordRequired": "Type {word} in capital letters.",
+    "wrongPassword": "Incorrect password.",
+    "wordLabel": "To confirm, type {word}",
+    "submit": "Delete my account",
+    "confirmTitle": "Permanently delete your account?",
+    "confirmDescription": "You will be signed out and will no longer be able to sign in with this account.",
+    "confirmLabel": "Delete permanently"
+  },
+  "loading": "Loading settings…"
+}

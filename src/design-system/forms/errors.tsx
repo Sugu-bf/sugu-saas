@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { ZodError } from "zod";
 import { Alert } from "../primitives/alert";
 
@@ -24,17 +25,18 @@ export interface FormErrorSummaryProps {
 
 /** Recap of what blocks submission, shown at the top of long or multi-step forms. */
 export function FormErrorSummary({ errors, fields, title }: FormErrorSummaryProps) {
+  const t = useTranslations("shell.ds.form");
   const entries = Object.entries(errors);
   if (entries.length === 0) return null;
   return (
     <Alert
       tone="danger"
-      title={title ?? (entries.length === 1 ? "1 champ à corriger" : `${entries.length} champs à corriger`)}
+      title={title ?? t("fieldsToFix", { count: entries.length })}
     >
       <ul className="list-disc pl-4">
         {entries.map(([key, message]) => {
           const field = fields[key];
-          const text = field ? `${field.label} : ${message}` : message;
+          const text = field ? t("fieldMessage", { label: field.label, message }) : message;
           return (
             <li key={key}>
               {field?.id ? (

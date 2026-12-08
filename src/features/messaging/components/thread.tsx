@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowDown, ArrowLeft, Ban, CircleX, Eye, Flag, MoreHorizontal, Package, PackagePlus, Phone, ShoppingBag, UserRound } from "lucide-react";
+import { intlLocale } from "@/i18n/locales";
 import { Avatar, Button, DropdownMenu, DropdownMenuItem, DropdownMenuSeparator, ErrorState, IconButton, Skeleton, buttonVariants, cn } from "@/design-system";
 import { routeOf, type MessagingScope } from "../api";
 import { MESSAGE_LIMITS, type Conversation, type Message, type Profile } from "../contract";
@@ -45,17 +47,20 @@ export interface ThreadProps {
 }
 
 /** Said before the message leaves: what the server will not pass on in this conversation. */
-function contactNotice(conversation: Conversation): string | null {
+function contactNotice(conversation: Conversation, t: ReturnType<typeof useTranslations<"messaging">>, locale: string): string | null {
   const masked = conversation.contactPolicy.masked;
   if (masked.length === 0) return null;
-  const words = [masked.includes("phone") && "numéros de téléphone", masked.includes("email") && "e-mails", masked.includes("link") && "liens externes"].filter(Boolean) as string[];
-  const list = words.length > 1 ? `${words.slice(0, -1).join(", ")} et ${words.at(-1)}` : words[0];
-  return `Pour votre sécurité, les ${list} ne sont pas transmis : l'échange reste sur Feredia.`;
+  const words = (["phone", "email", "link"] as const).filter((kind) => masked.includes(kind)).map((kind) => t(`thread.contact.${kind}`));
+  if (words.length === 0) return null;
+  const list = new Intl.ListFormat(intlLocale(locale), { type: "conjunction" }).format(words);
+  return t("thread.contact.notice", { list });
 }
 
 const NEAR_BOTTOM_PX = 80;
 
 export function ThreadView({ scope, conversation, viewerId, links, phone, subtitle }: ThreadProps) {
+  const t = useTranslations("messaging");
+  const locale = useLocale();
   const profile = scope.profile;
   const thread = useThread(scope, conversation.id, viewerId);
   const socket = useSocketState();
@@ -66,17 +71,17 @@ export function ThreadView({ scope, conversation, viewerId, links, phone, subtit
   const [reported, setReported] = useState<Message | null>(null);
   const [decision, setDecision] = useState<ConversationDecision>(null);
 
-  const notice = profile === "agency" ? null : closedNotice(conversation);
-  const state = presenceLabel(presence.data);
-  const title = threadTitleOf(conversation, profile);
+  const notice = profile === "agency" ? null : closedNotice(conversation, locale);
+  const state = presenceLabel(presence.data, locale);
+  const title = threadTitleOf(conversation, profile, locale);
 
   return (
-    <section aria-label={`Conversation : ${title}`} className="flex h-full min-h-0 flex-col bg-surface" data-thread={conversation.id}>
+    <section aria-label={t("thread.label", { title })} className="flex h-full min-h-0 flex-col bg-surface" data-thread={conversation.id}>
       {/* On a phone every pixel of the row goes to the title: for a courier it is the number of the mission. */}
       <header className="flex items-center gap-1 border-b border-border px-1 py-2 md:gap-2 md:px-4">
         <Link
           href={routeOf(profile)}
-          aria-label="Retour aux conversations"
+          aria-label={t("thread.back")}
           className={cn(buttonVariants({ variant: "quiet", iconOnly: true }), "md:hidden")}
         >
           <ArrowLeft className="size-5" aria-hidden="true" />
@@ -102,18 +107,18 @@ export function ThreadView({ scope, conversation, viewerId, links, phone, subtit
 
         {phone && (
           // `cn` settles the paddings of the variant: without it the icon is squeezed to nothing.
-          <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} aria-label={`Appeler ${conversation.peer.name}`} className={cn(buttonVariants({ variant: "quiet", iconOnly: true }))}>
+          <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} aria-label={t("thread.call", { name: conversation.peer.name })} className={cn(buttonVariants({ variant: "quiet", iconOnly: true }))}>
             <Phone className="size-4 shrink-0" aria-hidden="true" />
           </a>
         )}
 
         {profile !== "agency" && (
-          <DropdownMenu trigger={<IconButton icon={MoreHorizontal} label="Actions de la conversation" variant="secondary" />}>
+          <DropdownMenu trigger={<IconButton icon={MoreHorizontal} label={t("thread.actions")} variant="secondary" />}>
             {links.profile && (
               <DropdownMenuItem asChild>
                 <Link href={links.profile}>
                   <UserRound className="size-4 text-foreground-subtle" aria-hidden="true" />
-                  Voir le profil client
+                  {t("thread.viewProfile")}
                 </Link>
               </DropdownMenuItem>
             )}
@@ -121,29 +126,29 @@ export function ThreadView({ scope, conversation, viewerId, links, phone, subtit
               <DropdownMenuItem asChild>
                 <Link href={links.orders}>
                   <ShoppingBag className="size-4 text-foreground-subtle" aria-hidden="true" />
-                  Voir ses commandes
+                  {t("thread.viewOrders")}
                 </Link>
               </DropdownMenuItem>
             )}
             {conversation.can.shareProduct && (
               <DropdownMenuItem icon={PackagePlus} onSelect={() => setSharing(true)}>
-                Partager un produit
+                {t("thread.shareProduct")}
               </DropdownMenuItem>
             )}
             {conversation.can.report && (
               <DropdownMenuItem icon={Flag} onSelect={() => setReporting(true)}>
-                Signaler un message
+                {t("thread.reportMessage")}
               </DropdownMenuItem>
             )}
             {(conversation.can.block || conversation.can.close) && <DropdownMenuSeparator />}
             {conversation.can.block && (
               <DropdownMenuItem icon={Ban} onSelect={() => setDecision("block")}>
-                Bloquer ce client
+                {t("thread.block")}
               </DropdownMenuItem>
             )}
             {conversation.can.close && (
               <DropdownMenuItem icon={CircleX} tone="danger" onSelect={() => setDecision("close")}>
-                Fermer la conversation
+                {t("thread.close")}
               </DropdownMenuItem>
             )}
           </DropdownMenu>
@@ -169,8 +174,8 @@ export function ThreadView({ scope, conversation, viewerId, links, phone, subtit
           <div role="note" className="flex gap-3 rounded-panel border border-warning-border bg-warning-bg p-3" data-read-only>
             <Eye className="mt-0.5 size-4 shrink-0 text-warning-icon" aria-hidden="true" />
             <div>
-              <p className="text-label font-semibold text-warning-fg">Lecture seule</p>
-              <p className="text-body text-warning-fg">Vous consultez cette conversation à titre de supervision. Vous ne pouvez pas envoyer de message.</p>
+              <p className="text-label font-semibold text-warning-fg">{t("thread.readOnlyTitle")}</p>
+              <p className="text-body text-warning-fg">{t("thread.readOnlyBody")}</p>
             </div>
           </div>
         </div>
@@ -178,9 +183,9 @@ export function ThreadView({ scope, conversation, viewerId, links, phone, subtit
 
       {reporting && (
         <div className="flex items-center justify-between gap-3 border-b border-info-border bg-info-bg px-4 py-2 text-label text-info-fg" role="status">
-          <span>Choisissez le message à signaler.</span>
+          <span>{t("thread.pickMessage")}</span>
           <Button size="compact" onClick={() => setReporting(false)}>
-            Annuler
+            {t("thread.cancel")}
           </Button>
         </div>
       )}
@@ -207,8 +212,8 @@ export function ThreadView({ scope, conversation, viewerId, links, phone, subtit
             onSend={thread.send}
             onTyping={thread.notifyTyping}
             imageExtensions={MESSAGE_LIMITS.imageExtensions}
-            label={`Écrire à ${conversation.peer.name}`}
-            notice={contactNotice(conversation)}
+            label={t("thread.writeTo", { name: conversation.peer.name })}
+            notice={contactNotice(conversation, t, locale)}
           />
         ))}
 
@@ -231,6 +236,8 @@ interface MessagesProps {
 }
 
 function Messages({ thread, conversation, profile, productHref, reporting, onReport }: MessagesProps) {
+  const t = useTranslations("messaging");
+  const locale = useLocale();
   const scroller = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   /** The reader is at the bottom: what arrives is followed. */
@@ -345,7 +352,7 @@ function Messages({ thread, conversation, profile, productHref, reporting, onRep
     setHeard({
       ready: true,
       id: lastIncomingId,
-      text: message ? `Nouveau message de ${senderLabel(message)} : ${message.body ? message.body.slice(0, 140) : "pièce jointe"}` : heard.text,
+      text: message ? t("thread.heard", { sender: senderLabel(message, locale), text: message.body ? message.body.slice(0, 140) : t("thread.heardAttachment") }) : heard.text,
     });
   }
 
@@ -365,25 +372,25 @@ function Messages({ thread, conversation, profile, productHref, reporting, onRep
   if (thread.isError) {
     return (
       <div className="flex min-h-0 flex-1 items-center justify-center">
-        <ErrorState title="Impossible de charger les messages" onRetry={thread.refetch} retrying={thread.isRefetching} />
+        <ErrorState title={t("thread.loadError")} onRetry={thread.refetch} retrying={thread.isRefetching} />
       </div>
     );
   }
 
   return (
     <div className="relative min-h-0 flex-1">
-      <div ref={scroller} onScroll={onScroll} className="h-full overflow-y-auto overscroll-contain px-3 py-3 md:px-4" data-thread-scroller tabIndex={0} role="log" aria-label="Messages" aria-live="off">
+      <div ref={scroller} onScroll={onScroll} className="h-full overflow-y-auto overscroll-contain px-3 py-3 md:px-4" data-thread-scroller tabIndex={0} role="log" aria-label={t("thread.log")} aria-live="off">
         <div ref={content} className="flex flex-col gap-1.5">
           {thread.hasOlder && (
             <div className="flex justify-center pb-2">
               <Button size="compact" onClick={loadOlder} loading={thread.loadingOlder}>
-                Messages précédents
+                {t("thread.older")}
               </Button>
             </div>
           )}
 
           {messages.length === 0 && pending.length === 0 && (
-            <p className="py-10 text-center text-body text-foreground-muted">{profile === "agency" ? "Aucun message dans cette conversation." : "Aucun message pour l'instant. Écrivez le premier."}</p>
+            <p className="py-10 text-center text-body text-foreground-muted">{profile === "agency" ? t("thread.emptyAgency") : t("thread.empty")}</p>
           )}
 
           {rows.map(({ message, newDay, newSender }) => {
@@ -411,7 +418,7 @@ function Messages({ thread, conversation, profile, productHref, reporting, onRep
             <PendingBubble key={message.clientId} message={message} onRetry={() => thread.retry(message.clientId)} onDiscard={() => thread.discard(message.clientId)} />
           ))}
 
-          {thread.typingName && <p className="pt-1 pl-10 text-meta text-foreground-subtle">{thread.typingName} écrit…</p>}
+          {thread.typingName && <p className="pt-1 pl-10 text-meta text-foreground-subtle">{t("thread.typing", { name: thread.typingName })}</p>}
         </div>
       </div>
 
@@ -423,7 +430,7 @@ function Messages({ thread, conversation, profile, productHref, reporting, onRep
             className="pointer-events-auto shadow-overlay"
             onClick={() => toBottom(true)}
           >
-            {unseen > 0 ? (unseen === 1 ? "1 nouveau message" : `${unseen} nouveaux messages`) : "Derniers messages"}
+            {unseen > 0 ? t("thread.newMessages", { count: unseen }) : t("thread.latest")}
           </Button>
         </div>
       )}
@@ -436,10 +443,11 @@ function Messages({ thread, conversation, profile, productHref, reporting, onRep
 }
 
 function DayHeading({ iso }: { iso: string }) {
+  const locale = useLocale();
   return (
     <p className="flex items-center gap-3 py-2 text-meta text-foreground-subtle">
       <span className="h-px flex-1 bg-border" aria-hidden="true" />
-      <time dateTime={iso}>{formatDayHeading(iso)}</time>
+      <time dateTime={iso}>{formatDayHeading(iso, undefined, locale)}</time>
       <span className="h-px flex-1 bg-border" aria-hidden="true" />
     </p>
   );
@@ -456,9 +464,11 @@ interface BubbleProps {
 }
 
 function Bubble({ message, profile, peerAvatar, showSender, mark, productHref, report }: BubbleProps) {
+  const t = useTranslations("messaging");
+  const locale = useLocale();
   const own = message.own;
-  const sender = senderLabel(message);
-  const time = formatClock(message.at);
+  const sender = senderLabel(message, locale);
+  const time = formatClock(message.at, locale);
   const hasText = message.body.trim() !== "" && !(message.type === "product_card" && message.body === message.product?.name);
 
   const meta = (
@@ -468,8 +478,8 @@ function Bubble({ message, profile, peerAvatar, showSender, mark, productHref, r
       </time>
       {mark && <DeliveryTick mark={mark} />}
       {/* Its author learns that the server did not pass on a number, an e-mail or a link. */}
-      {own && message.masked.length > 0 && <span>· Coordonnées masquées</span>}
-      {!own && message.flagged && <span>· Signalé</span>}
+      {own && message.masked.length > 0 && <span>{t("thread.masked")}</span>}
+      {!own && message.flagged && <span>{t("thread.flagged")}</span>}
     </span>
   );
 
@@ -478,7 +488,7 @@ function Bubble({ message, profile, peerAvatar, showSender, mark, productHref, r
       {!own && <span className="w-8 shrink-0">{showSender && <Avatar name={sender} src={message.senderType === "customer" ? peerAvatar : null} size="md" />}</span>}
 
       <div className={cn("flex max-w-[88%] min-w-0 flex-col gap-1 md:max-w-[75%]", own ? "items-end" : "items-start")}>
-        <span className="sr-only">{own && profile !== "agency" ? "Vous" : sender}</span>
+        <span className="sr-only">{own && profile !== "agency" ? t("thread.you") : sender}</span>
         {/* The agency reads both sides: each bubble says who wrote it. */}
         {profile === "agency" && showSender && <span className="text-meta font-medium text-foreground-muted" aria-hidden="true">{sender}</span>}
 
@@ -504,7 +514,7 @@ function Bubble({ message, profile, peerAvatar, showSender, mark, productHref, r
 
         {report && (
           <Button size="compact" icon={Flag} onClick={report}>
-            Signaler ce message
+            {t("thread.reportThis")}
           </Button>
         )}
       </div>
@@ -514,13 +524,14 @@ function Bubble({ message, profile, peerAvatar, showSender, mark, productHref, r
 
 /** A message that left this screen and that the server has not confirmed. Never drawn as sent. */
 function PendingBubble({ message, onRetry, onDiscard }: { message: PendingMessage; onRetry: () => void; onDiscard: () => void }) {
+  const t = useTranslations("messaging");
   const failed = message.state === "failed";
-  const text = message.kind === "product" ? `Produit : ${message.productName ?? ""}` : message.body;
+  const text = message.kind === "product" ? t("thread.pendingProduct", { name: message.productName ?? "" }) : message.body;
 
   return (
     <div className="mt-2 flex justify-end" data-pending={message.clientId} data-state={message.state}>
       <div className="flex max-w-[85%] min-w-0 flex-col items-end gap-1 md:max-w-[70%]">
-        <span className="sr-only">Vous</span>
+        <span className="sr-only">{t("thread.you")}</span>
         {text && (
           <p className={cn("max-w-full rounded-panel px-3 py-2 text-body break-words whitespace-pre-wrap", failed ? "border border-danger-border bg-danger-bg text-danger-fg" : "bg-primary/70 text-primary-foreground")}>
             {text}
@@ -528,7 +539,7 @@ function PendingBubble({ message, onRetry, onDiscard }: { message: PendingMessag
         )}
         {message.files.length > 0 && (
           <p className={cn("rounded-panel border px-3 py-1.5 text-meta", failed ? "border-danger-border bg-danger-bg text-danger-fg" : "border-border bg-surface-subtle text-foreground-muted")}>
-            {message.files.length === 1 ? message.files[0].name : `${message.files.length} fichiers`}
+            {message.files.length === 1 ? message.files[0].name : t("thread.files", { count: message.files.length })}
           </p>
         )}
 
@@ -536,22 +547,22 @@ function PendingBubble({ message, onRetry, onDiscard }: { message: PendingMessag
           <div className="flex flex-col items-end gap-1" role="alert">
             <span className="flex items-center gap-1.5 text-meta text-danger-fg">
               <DeliveryTick mark="failed" />
-              {message.error ?? "Ce message n'a pas été envoyé."}
+              {message.error ?? t("thread.notSent")}
             </span>
             <span className="flex gap-2">
               {message.retryable && (
                 <Button size="compact" variant="outline" onClick={onRetry}>
-                  Réessayer
+                  {t("thread.retry")}
                 </Button>
               )}
               <Button size="compact" onClick={onDiscard}>
-                Supprimer
+                {t("thread.discard")}
               </Button>
             </span>
           </div>
         ) : (
           <span className="flex items-center gap-1.5 text-meta text-foreground-subtle">
-            En cours d&apos;envoi
+            {t("delivery.sending")}
             <DeliveryTick mark="sending" />
           </span>
         )}
@@ -561,8 +572,9 @@ function PendingBubble({ message, onRetry, onDiscard }: { message: PendingMessag
 }
 
 function ThreadSkeleton() {
+  const t = useTranslations("messaging");
   return (
-    <div className="min-h-0 flex-1 space-y-4 overflow-hidden px-4 py-4" aria-busy="true" aria-label="Chargement des messages">
+    <div className="min-h-0 flex-1 space-y-4 overflow-hidden px-4 py-4" aria-busy="true" aria-label={t("thread.loading")}>
       {[false, true, false, false, true].map((own, index) => (
         <div key={index} className={cn("flex", own ? "justify-end" : "justify-start")}>
           <Skeleton className={cn("h-10 rounded-panel", index % 2 === 0 ? "w-3/5" : "w-2/5")} />

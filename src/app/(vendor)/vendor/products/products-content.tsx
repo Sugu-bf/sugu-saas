@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Boxes, Eye, LayoutGrid, List, MoreHorizontal, PackagePlus, Pencil, Plus, Trash2, X } from "lucide-react";
 import {
@@ -26,6 +27,7 @@ import {
   ToolbarFilter,
   ToolbarSearch,
   productStatus,
+  useStatusTranslator,
   type DataTableColumn,
   type SortState,
 } from "@/design-system";
@@ -36,7 +38,9 @@ import { ProductThumb, StockCell, formatUnits } from "@/features/vendor/catalog/
 import { ProductGrid } from "@/features/vendor/catalog/components/product-grid";
 import { usePublicationActions } from "@/features/vendor/catalog/components/publication-actions";
 import { PRODUCT_STATUS_CODES, type ProductListItem, type StockLevel } from "@/features/vendor/catalog/contract";
-import { describeFailure } from "@/features/vendor/catalog/errors";
+import { useDescribeCatalogFailure } from "@/features/vendor/catalog/errors";
+import type { CatalogT } from "@/features/vendor/catalog/i18n";
+import { formatDate } from "@/i18n/format";
 import { useDeleteProduct, useProductCounts, useProducts } from "@/features/vendor/catalog/hooks";
 import { useProductsView } from "@/features/vendor/catalog/view-preference";
 import { DEFAULT_LIST_STATE, readListState, writeListState, type ListState } from "./list-state";
@@ -44,43 +48,44 @@ import { DEFAULT_LIST_STATE, readListState, writeListState, type ListState } fro
 /** Tabs always shown; the other statuses get a tab only when they hold products. */
 const MAIN_TABS = ["active", "draft", "submitted"] as const;
 
-const STOCK_OPTIONS: { value: StockLevel | ""; label: string }[] = [
-  { value: "", label: "Tout le stock" },
-  { value: "in_stock", label: "En stock" },
-  { value: "low_stock", label: "Stock faible" },
-  { value: "out_of_stock", label: "Rupture" },
+/** Stock filter; labels in `vendorCatalog.list.stockFilter`. */
+const STOCK_OPTIONS: { value: StockLevel | ""; label: "all" | "inStock" | "lowStock" | "outOfStock" }[] = [
+  { value: "", label: "all" },
+  { value: "in_stock", label: "inStock" },
+  { value: "low_stock", label: "lowStock" },
+  { value: "out_of_stock", label: "outOfStock" },
 ];
 
 /**
  * The orders a seller asks for, by name. The table headers set the same two
  * values; this list is the way to sort the grid, and either view on a phone.
  */
-const SORT_OPTIONS: { value: string; label: string; sort: ProductSortKey; direction: "asc" | "desc" }[] = [
-  { value: "created-desc", label: "Plus récents", sort: "created", direction: "desc" },
-  { value: "created-asc", label: "Plus anciens", sort: "created", direction: "asc" },
-  { value: "name-asc", label: "Nom, de A à Z", sort: "name", direction: "asc" },
-  { value: "name-desc", label: "Nom, de Z à A", sort: "name", direction: "desc" },
-  { value: "price-asc", label: "Prix croissant", sort: "price", direction: "asc" },
-  { value: "price-desc", label: "Prix décroissant", sort: "price", direction: "desc" },
-  { value: "stock-asc", label: "Stock croissant", sort: "stock", direction: "asc" },
-  { value: "stock-desc", label: "Stock décroissant", sort: "stock", direction: "desc" },
-];
+const SORT_OPTIONS = [
+  { value: "created-desc", sort: "created", direction: "desc" },
+  { value: "created-asc", sort: "created", direction: "asc" },
+  { value: "name-asc", sort: "name", direction: "asc" },
+  { value: "name-desc", sort: "name", direction: "desc" },
+  { value: "price-asc", sort: "price", direction: "asc" },
+  { value: "price-desc", sort: "price", direction: "desc" },
+  { value: "stock-asc", sort: "stock", direction: "asc" },
+  { value: "stock-desc", sort: "stock", direction: "desc" },
+] as const satisfies readonly { value: string; sort: ProductSortKey; direction: "asc" | "desc" }[];
 
 /** Table column to sort key of the API, and back. */
 const SORT_COLUMN: Record<ProductSortKey, string> = { created: "created", name: "product", price: "price", stock: "stock" };
 const SORT_KEY: Record<string, ProductSortKey> = { created: "created", product: "name", price: "price", stock: "stock" };
 
-const DAY = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", year: "numeric" });
+const DAY: Intl.DateTimeFormatOptions = { day: "2-digit", month: "short", year: "numeric" };
 
-function formatDay(iso: string | null): string {
-  const date = iso ? new Date(iso) : null;
-  return date && !Number.isNaN(date.getTime()) ? DAY.format(date) : "—";
+function formatDay(iso: string | null, locale: string): string {
+  return formatDate(iso, { locale }, DAY) || "—";
 }
 
-const COLUMNS: DataTableColumn<ProductListItem>[] = [
+function columns(t: CatalogT, locale: string): DataTableColumn<ProductListItem>[] {
+  return [
   {
     id: "product",
-    header: "Produit",
+    header: t("list.columns.product"),
     mobile: "title",
     sortable: true,
     cell: (product) => (
@@ -111,57 +116,60 @@ const COLUMNS: DataTableColumn<ProductListItem>[] = [
   // price and actions. Category and creation date join as room allows.
   {
     id: "category",
-    header: "Catégorie",
+    header: t("list.columns.category"),
     mobile: "detail",
     className: "hidden @4xl:table-cell",
-    cell: (product) => product.category ?? <span className="text-foreground-muted">Sans catégorie</span>,
+    cell: (product) => product.category ?? <span className="text-foreground-muted">{t("list.noCategory")}</span>,
   },
   {
     id: "status",
-    header: "Statut",
+    header: t("list.columns.status"),
     mobile: "badge",
     cell: (product) => <StatusBadge domain="product" code={product.status} />,
   },
   {
     id: "stock",
-    header: "Stock",
+    header: t("list.columns.stock"),
     numeric: true,
     sortable: true,
     cell: (product) => <StockCell stock={product.stock} level={product.stockLevel} />,
   },
   {
     id: "price",
-    header: "Prix",
+    header: t("list.columns.price"),
     numeric: true,
     sortable: true,
     cell: (product) => (
       <span className="inline-flex flex-col items-end">
         <Money francs={product.priceFrancs} className="font-medium" />
-        {product.hasVariants && <span className="text-meta text-foreground-muted">Avec variantes</span>}
+        {product.hasVariants && <span className="text-meta text-foreground-muted">{t("list.withVariants")}</span>}
       </span>
     ),
   },
   {
     id: "created",
-    header: "Créé le",
+    header: t("list.columns.created"),
     sortable: true,
     mobile: "detail",
     className: "hidden whitespace-nowrap @5xl:table-cell",
-    cell: (product) => <span className="tabular-nums">{formatDay(product.createdAt)}</span>,
+    cell: (product) => <span className="tabular-nums">{formatDay(product.createdAt, locale)}</span>,
   },
-];
+  ];
+}
 
 /** How many products the catalogue holds, next to the page title. */
 function CatalogueSize({ total }: { total: number | undefined }) {
+  const t = useTranslations("vendorCatalog.list");
   if (total === undefined) return null;
-  return (
-    <span className="text-section-title font-normal text-foreground-muted tabular-nums">
-      ({formatUnits(total)} produit{total > 1 ? "s" : ""})
-    </span>
-  );
+  return <span className="text-section-title font-normal text-foreground-muted tabular-nums">{t("size", { count: total })}</span>;
 }
 
 export function ProductsContent() {
+  const t = useTranslations("vendorCatalog");
+  const ts = useStatusTranslator();
+  const locale = useLocale();
+  const describeFailure = useDescribeCatalogFailure();
+  const tableColumns = useMemo(() => columns(t, locale), [t, locale]);
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -229,14 +237,14 @@ export function ProductsContent() {
   // the filter never offers one that would return nothing.
   const categories = counts.data?.byCategory;
   const categoryOptions = useMemo(() => {
-    const options = (categories ?? []).map((category) => ({ value: category.id, label: `${category.name} (${formatUnits(category.count)})` }));
+    const options = (categories ?? []).map((category) => ({ value: category.id, label: t("list.categoryOption", { name: category.name, count: formatUnits(category.count, locale) }) }));
     // The category in force stays in the list when it holds no product any
     // more (its last one was deleted, the link is old), or is not known yet.
     if (state.category && !options.some((option) => option.value === state.category)) {
-      options.push({ value: state.category, label: categories ? "Catégorie sans produit" : "Catégorie sélectionnée" });
+      options.push({ value: state.category, label: categories ? t("list.categoryEmpty") : t("list.categorySelected") });
     }
-    return [{ value: "", label: "Toutes les catégories" }, ...options];
-  }, [categories, state.category]);
+    return [{ value: "", label: t("list.allCategories") }, ...options];
+  }, [categories, state.category, t, locale]);
   // Shown while the counters load, so the row does not shift when they arrive.
   const filtersByCategory = counts.isPending || categoryOptions.length > 1;
 
@@ -251,7 +259,7 @@ export function ProductsContent() {
   async function deleteProduct(product: ProductListItem) {
     try {
       await remove.mutateAsync(product.id);
-      toast.success(`« ${product.name} » a été supprimé.`);
+      toast.success(t("delete.done", { name: product.name }));
     } catch (error) {
       toast.error(describeFailure(error).message);
       // Keeps the dialog open; the list is refetched by the mutation.
@@ -263,12 +271,12 @@ export function ProductsContent() {
 
   // One menu for both views; on a picture it needs a surface of its own.
   const productMenu = (product: ProductListItem, onPicture = false) => (
-    <DropdownMenu trigger={<IconButton icon={MoreHorizontal} label={`Actions pour ${product.name}`} variant={onPicture ? "secondary" : "quiet"} />}>
+    <DropdownMenu trigger={<IconButton icon={MoreHorizontal} label={t("list.menu.actions", { name: product.name })} variant={onPicture ? "secondary" : "quiet"} />}>
       <DropdownMenuItem icon={Eye} onSelect={() => router.push(`/vendor/products/${product.id}`)}>
-        Ouvrir la fiche
+        {t("list.menu.open")}
       </DropdownMenuItem>
       <DropdownMenuItem icon={Pencil} onSelect={() => router.push(`/vendor/products/${product.id}/edit`)}>
-        Modifier
+        {t("list.menu.edit")}
       </DropdownMenuItem>
       {product.publicationActions.length > 0 && <DropdownMenuSeparator />}
       {publication.entries(product).map((entry) => (
@@ -278,13 +286,13 @@ export function ProductsContent() {
       ))}
       <DropdownMenuSeparator />
       <DropdownMenuItem icon={Trash2} tone="danger" onSelect={() => setToDelete(product)}>
-        Supprimer
+        {t("list.menu.delete")}
       </DropdownMenuItem>
     </DropdownMenu>
   );
 
   const loadError = {
-    title: "Les produits n'ont pas pu être chargés",
+    title: t("list.loadError"),
     description: describeFailure(products.error).message,
     onRetry: () => products.refetch(),
     retrying: products.isFetching,
@@ -292,21 +300,21 @@ export function ProductsContent() {
 
   const emptyList = narrowed
     ? {
-        title: "Aucun produit ne correspond",
-        description: "Modifiez la recherche ou les filtres pour élargir les résultats.",
+        title: t("list.noMatch"),
+        description: t("list.noMatchHint"),
         action: (
           <Button icon={X} onClick={showAll}>
-            Tout afficher
+            {t("list.showAll")}
           </Button>
         ),
       }
     : {
         icon: PackagePlus,
-        title: "Votre catalogue est vide",
-        description: "Ajoutez votre premier produit pour le proposer aux acheteurs.",
+        title: t("list.empty"),
+        description: t("list.emptyHint"),
         action: (
           <Button asChild variant="primary" icon={Plus}>
-            <Link href="/vendor/products/new">Nouveau produit</Link>
+            <Link href="/vendor/products/new">{t("list.newProduct")}</Link>
           </Button>
         ),
       };
@@ -316,27 +324,27 @@ export function ProductsContent() {
     pageSize: page?.pageSize ?? PRODUCTS_PAGE_SIZE,
     total: page?.total ?? 0,
     onPageChange: (next: number) => setState({ page: next }),
-    itemLabel: "produits",
+    itemLabel: t("list.noun.other"),
   };
 
   return (
     <div className="sugu-ui mx-auto flex w-full max-w-7xl flex-col gap-4">
       <PageHeader
-        title="Produits"
+        title={t("list.title")}
         titleAddon={<CatalogueSize total={counts.data?.total} />}
-        description="Gérez votre catalogue : prix, stock et statut de publication."
+        description={t("list.description")}
         hideDescriptionOnPhone
-        primaryAction={{ label: "Nouveau produit", icon: Plus, href: "/vendor/products/new" }}
-        secondaryActions={[{ label: "Inventaire", icon: Boxes, href: "/vendor/inventory" }]}
+        primaryAction={{ label: t("list.newProduct"), icon: Plus, href: "/vendor/products/new" }}
+        secondaryActions={[{ label: t("list.inventory"), icon: Boxes, href: "/vendor/inventory" }]}
       />
 
       <Tabs value={state.status || "all"} onValueChange={(value) => setState({ status: value === "all" ? "" : value })}>
-        <TabsList label="Filtrer les produits par statut" variant="pills">
+        <TabsList label={t("list.tabsLabel")} variant="pills">
           <TabsTrigger value="all" count={counts.data?.total}>
-            Tous
+            {t("list.all")}
           </TabsTrigger>
           {tabs.map((code) => {
-            const status = productStatus.resolve(code);
+            const status = productStatus.resolve(code, ts);
             return (
               <TabsTrigger key={code} value={code} count={counts.data?.byStatus[code]} tone={status.tone}>
                 {status.label}
@@ -349,7 +357,7 @@ export function ProductsContent() {
           <Toolbar
             search={
               <ToolbarSearch
-                label="Nom ou référence"
+                label={t("list.search")}
                 value={searchInput}
                 onValueChange={setSearchInput}
                 onSubmit={(value) => setState({ search: value.trim() })}
@@ -361,7 +369,7 @@ export function ProductsContent() {
               <>
                 {filtersByCategory && (
                   <ToolbarFilter
-                    label="Catégorie"
+                    label={t("list.columns.category")}
                     hideLabelInline
                     value={state.category}
                     onValueChange={(value) => setState({ category: value })}
@@ -369,49 +377,50 @@ export function ProductsContent() {
                   />
                 )}
                 <ToolbarFilter
-                  label="Stock"
+                  label={t("list.columns.stock")}
                   hideLabelInline
                   value={state.stock}
                   onValueChange={(value) => setState({ stock: value as StockLevel | "" })}
                   options={STOCK_OPTIONS.map((option) => {
                     const count = option.value ? counts.data?.byStock[option.value] : undefined;
-                    return count === undefined ? option : { ...option, label: `${option.label} (${count})` };
+                    const label = t(`list.stockFilter.${option.label}`);
+                    return { value: option.value, label: count === undefined ? label : t("list.optionCount", { label, count }) };
                   })}
                 />
                 <ToolbarFilter
-                  label="Trier par"
+                  label={t("list.sortBy")}
                   value={`${state.sort}-${state.direction}`}
                   onValueChange={(value) => {
                     const option = SORT_OPTIONS.find((candidate) => candidate.value === value);
                     if (option) setState({ sort: option.sort, direction: option.direction });
                   }}
-                  options={SORT_OPTIONS}
+                  options={SORT_OPTIONS.map((option) => ({ value: option.value, label: t(`list.sort.${option.value}`) }))}
                 />
               </>
             }
             activeFilterCount={(state.stock ? 1 : 0) + (state.category ? 1 : 0)}
             onResetFilters={() => setState({ stock: "", category: "", sort: DEFAULT_LIST_STATE.sort, direction: DEFAULT_LIST_STATE.direction })}
             // The size of the catalogue is next to the title: this row counts what a filter leaves.
-            count={narrowed ? <ToolbarCount total={page?.total} noun={{ one: "produit", other: "produits" }} /> : undefined}
+            count={narrowed ? <ToolbarCount total={page?.total} noun={{ one: t("list.noun.one"), other: t("list.noun.other") }} /> : undefined}
             countAction={
               narrowed ? (
                 <Button variant="quiet" size="compact" icon={X} onClick={showAll}>
-                  Tout afficher
+                  {t("list.showAll")}
                 </Button>
               ) : undefined
             }
             view={
-              <ButtonGroup label="Affichage des produits">
+              <ButtonGroup label={t("list.view.label")}>
                 <IconButton
                   icon={LayoutGrid}
-                  label="Vue en grille"
+                  label={t("list.view.grid")}
                   variant={view === "grid" ? "primary" : "secondary"}
                   aria-pressed={view === "grid"}
                   onClick={() => setView("grid")}
                 />
                 <IconButton
                   icon={List}
-                  label="Vue en liste"
+                  label={t("list.view.list")}
                   variant={view === "list" ? "primary" : "secondary"}
                   aria-pressed={view === "list"}
                   onClick={() => setView("list")}
@@ -432,8 +441,8 @@ export function ProductsContent() {
             />
           ) : (
             <DataTable
-              caption="Produits"
-              columns={COLUMNS}
+              caption={t("list.title")}
+              columns={tableColumns}
               rows={page?.rows ?? []}
               getRowId={(product) => product.id}
               state={loadState}
@@ -452,11 +461,11 @@ export function ProductsContent() {
       <ConfirmDialog
         open={toDelete !== null}
         onOpenChange={(open) => !open && setToDelete(null)}
-        title={`Supprimer « ${toDelete?.name ?? ""} » ?`}
-        description="Le produit est retiré de votre catalogue et n'est plus proposé aux acheteurs. Les commandes déjà passées ne changent pas."
-        confirmLabel="Supprimer le produit"
+        title={t("delete.title", { name: toDelete?.name ?? "" })}
+        description={t("delete.description")}
+        confirmLabel={t("delete.confirm")}
         confirmIcon={Trash2}
-        cancelLabel="Garder le produit"
+        cancelLabel={t("delete.cancel")}
         tone="danger"
         onConfirm={() => (toDelete ? deleteProduct(toDelete) : undefined)}
       />

@@ -1,12 +1,7 @@
 import { ArrowRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Badge, cn, type Tone } from "@/design-system";
 import type { TrackingStepStatus, TrackingStepView, TrackingView } from "../tracking";
-
-const STATUS_LABEL: Record<TrackingStepStatus, string> = {
-  done: "Terminé",
-  current: "En cours",
-  upcoming: "À venir",
-};
 
 /** Tinted disc behind a step icon. */
 const MARKER: Record<Tone, string> = {
@@ -58,12 +53,13 @@ function StepDate({ step, className }: { step: TrackingStepView; className?: str
  * the order has gone, and the next step when there is one.
  */
 export function OrderTrackingBanner({ view, className }: { view: TrackingView; className?: string }) {
+  const t = useTranslations("vendorOrders.tracking");
   const { current, next, progress } = view;
   if (!current) return null;
   const Icon = current.icon;
 
   return (
-    <section aria-label="Étape en cours de la commande" className={cn("rounded-panel border", BANNER[view.tone], className)}>
+    <section aria-label={t("bannerLabel")} className={cn("rounded-panel border", BANNER[view.tone], className)}>
       <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4">
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-pill border", MARKER[view.tone], "bg-surface")}>
@@ -80,15 +76,15 @@ export function OrderTrackingBanner({ view, className }: { view: TrackingView; c
         {progress && progress.total > 0 && (
           <div className="flex shrink-0 flex-col gap-1.5 sm:w-48">
             <p className="text-meta text-foreground tabular-nums sm:text-right">
-              Étape {progress.done} sur {progress.total}
+              {t("stepOf", { done: progress.done, total: progress.total })}
             </p>
             <div
               role="progressbar"
-              aria-label="Progression de la commande"
+              aria-label={t("progressLabel")}
               aria-valuemin={0}
               aria-valuemax={progress.total}
               aria-valuenow={progress.done}
-              aria-valuetext={`Étape ${progress.done} sur ${progress.total}`}
+              aria-valuetext={t("stepOf", { done: progress.done, total: progress.total })}
               className="flex gap-1"
             >
               {Array.from({ length: progress.total }, (_, index) => (
@@ -106,7 +102,7 @@ export function OrderTrackingBanner({ view, className }: { view: TrackingView; c
         <p className="flex items-start gap-2 border-t border-inherit px-4 py-2.5 text-body text-foreground">
           <ArrowRight className="mt-0.5 size-4 shrink-0 text-foreground-muted" aria-hidden="true" />
           <span className="min-w-0">
-            <span className="font-medium">Prochaine étape : {next.title}.</span>
+            <span className="font-medium">{t("next", { title: next.title })}</span>
             {next.summary && <> {next.summary}</>}
           </span>
         </p>
@@ -120,8 +116,10 @@ export function OrderTrackingBanner({ view, className }: { view: TrackingView; c
  * it. A step that has not happened carries no date.
  */
 export function OrderTrackingSteps({ view }: { view: TrackingView }) {
+  const t = useTranslations("vendorOrders.tracking");
+  const statusLabel = (status: TrackingStepStatus) => t(`status.${status}`);
   return (
-    <ol className="flex flex-col" aria-label="Étapes de la commande">
+    <ol className="flex flex-col" aria-label={t("stepsLabel")}>
       {view.steps.map((step, index) => {
         const Icon = step.icon;
         const last = index === view.steps.length - 1;
@@ -146,9 +144,9 @@ export function OrderTrackingSteps({ view }: { view: TrackingView }) {
                 <p className={cn("flex min-w-0 flex-wrap items-center gap-2 text-body", upcoming ? "text-foreground-muted" : "font-medium text-foreground")}>
                   <span className="break-words">{step.title}</span>
                   {step.status === "current" ? (
-                    <Badge tone={step.tone}>{STATUS_LABEL.current}</Badge>
+                    <Badge tone={step.tone}>{statusLabel("current")}</Badge>
                   ) : (
-                    <span className="sr-only">({STATUS_LABEL[step.status]})</span>
+                    <span className="sr-only">({statusLabel(step.status)})</span>
                   )}
                 </p>
                 <StepDate step={step} className="text-meta text-foreground-muted" />

@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { asCents, centsToFrancs, type MoneyFrancs } from "@/design-system";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+import { agencyText } from "../i18n";
 import { rawDeliveryRowSchema, deliveryRowOf, type DeliveryRow } from "../deliveries/contract";
 
 // ============================================================
@@ -458,20 +460,21 @@ export function parseCourierDetail(raw: unknown): CourierDetail {
 // ── Wording shared by the courier screens ───────────────────
 
 /** `vehicle_type` is stored in French by the registration and in English by an edit. */
-const VEHICLE_LABEL: Record<string, string> = {
-  moto: "Moto",
-  motorcycle: "Moto",
-  velo: "Vélo",
-  bike: "Vélo",
-  voiture: "Voiture",
-  car: "Voiture",
-  tricycle: "Tricycle",
-  foot: "À pied",
+const VEHICLE_KEY: Record<string, "moto" | "velo" | "voiture" | "tricycle" | "foot"> = {
+  moto: "moto",
+  motorcycle: "moto",
+  velo: "velo",
+  bike: "velo",
+  voiture: "voiture",
+  car: "voiture",
+  tricycle: "tricycle",
+  foot: "foot",
 };
 
-export function vehicleLabel(type: string | null): string | null {
+export function vehicleLabel(type: string | null, locale: string = DEFAULT_LOCALE): string | null {
   if (!type) return null;
-  return VEHICLE_LABEL[type.toLowerCase()] ?? type;
+  const key = VEHICLE_KEY[type.toLowerCase()];
+  return key ? agencyText(locale)(`vehicles.${key}`) : type;
 }
 
 /** The value the registration and edit forms post for a stored vehicle type. */
@@ -485,14 +488,12 @@ export function vehicleFormValue(type: string | null): "moto" | "velo" | "voitur
 }
 
 /** `AddCourierKycDocumentRequest.document_type`. */
-export const DOCUMENT_TYPE_LABEL: Record<string, string> = {
-  id_card: "Pièce d'identité",
-  driver_license: "Permis de conduire",
-  vehicle_registration: "Carte grise",
-  insurance: "Assurance",
-  other: "Autre document",
-};
+export const DOCUMENT_TYPES = ["id_card", "driver_license", "vehicle_registration", "insurance", "other"] as const;
+export type DocumentType = (typeof DOCUMENT_TYPES)[number];
 
-export function documentLabel(type: string): string {
-  return DOCUMENT_TYPE_LABEL[type] ?? "Document";
+const isDocumentType = (type: string): type is DocumentType => (DOCUMENT_TYPES as readonly string[]).includes(type);
+
+export function documentLabel(type: string, locale: string = DEFAULT_LOCALE): string {
+  const t = agencyText(locale);
+  return isDocumentType(type) ? t(`documentTypes.${type}`) : t("documentTypes.fallback");
 }

@@ -1,1 +1,237 @@
-{}
+{
+  "mainNavigation": "Navigation principale",
+  "otherSections": "Autres rubriques",
+  "quickNavigation": "Navigation rapide",
+  "menu": "Menu",
+  "signOut": "Se déconnecter",
+  "openMenu": "Ouvrir le menu",
+  "expandMenu": "Étendre le menu",
+  "collapseMenu": "Réduire le menu",
+  "accountMenu": "Menu du compte, {name}",
+  "loadingSpace": "Chargement de votre espace",
+  "skipToContent": "Aller au contenu",
+  "pageError": {
+    "title": "Cette page a rencontré un problème",
+    "description": "Le reste de votre espace fonctionne. Réessayez, ou revenez-y dans un instant."
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "home": "Accueil",
+    "orders": "Commandes",
+    "products": "Produits",
+    "catalog": "Catalogue",
+    "clients": "Clients",
+    "inventory": "Inventaire",
+    "business": "Activité",
+    "statistics": "Statistiques",
+    "finances": "Finances",
+    "marketing": "Marketing",
+    "groupBuys": "Achats groupés",
+    "messages": "Messages",
+    "lanaya": "LanayaFere",
+    "box": "Feredia Box",
+    "overview": "Vue d'ensemble",
+    "myStock": "Mon stock",
+    "inbound": "Réceptions",
+    "outbound": "Expéditions",
+    "movements": "Mouvements",
+    "accountHelp": "Compte et aide",
+    "settings": "Paramètres",
+    "support": "Support",
+    "helpFaq": "Aide et FAQ",
+    "newDelivery": "Nouvelle course",
+    "deliveries": "Livraisons",
+    "drivers": "Livreurs",
+    "codRemittances": "Remises COD",
+    "account": "Compte",
+    "missions": "Missions",
+    "myFile": "Mon dossier",
+    "file": "Dossier",
+    "earnings": "Gains",
+    "history": "Historique",
+    "profile": "Profil",
+    "documents": "Documents",
+    "helpSupport": "Aide et support",
+    "mySellers": "Mes vendeurs",
+    "sellers": "Vendeurs",
+    "prospects": "Prospects",
+    "invitations": "Invitations",
+    "followedOrders": "Commandes suivies",
+    "application": "Candidature",
+    "compliance": "Conformité",
+    "help": "Aide",
+    "myRequests": "Mes demandes",
+    "spaces": {
+      "vendor": "Vendeur",
+      "agency": "Agence de livraison",
+      "courier": "Coursier",
+      "lanabaga": "Lanabaga"
+    },
+    "fallbackNames": {
+      "vendor": "Ma boutique",
+      "agency": "Mon agence",
+      "courier": "Mon espace",
+      "lanabaga": "Mon espace Lanabaga"
+    },
+    "switchTo": {
+      "vendor": "Passer à l'espace vendeur",
+      "agency": "Passer à l'espace agence",
+      "courier": "Passer à l'espace coursier",
+      "lanabaga": "Passer à l'espace Lanabaga"
+    }
+  },
+  "legacy": {
+    "wallet": "Portefeuille",
+    "tickets": "Tickets",
+    "dashboard": "Dashboard",
+    "myDeliveries": "Mes Livraisons",
+    "sections": {
+      "overview": "VUE D'ENSEMBLE",
+      "configuration": "CONFIGURATION",
+      "activity": "ACTIVITÉ",
+      "account": "COMPTE"
+    },
+    "myShop": "Ma Boutique",
+    "myAgency": "Mon Agence",
+    "courier": "Livreur",
+    "roles": {
+      "vendor": "Vendeur",
+      "agency": "Agence"
+    },
+    "mainMenu": "Menu principal",
+    "premium": "Passez au Premium",
+    "premiumBody": "Débloquez les statistiques avancées, le marketing et plus encore.",
+    "upgrade": "Mettre à niveau",
+    "mobileNavigation": "Navigation mobile",
+    "moreMenus": "Plus de menus",
+    "navigationMenu": "Menu de navigation",
+    "closeMenu": "Fermer le menu",
+    "secondaryNavigation": "Navigation secondaire",
+    "search": "Rechercher des produits, commandes...",
+    "userMenu": "Menu utilisateur",
+    "myProfile": "Mon profil",
+    "logout": "Déconnexion"
+  },
+  "retry": "Réessayer",
+  "loading": "Chargement",
+  "orderSteps": "Étapes de la commande",
+  "guard": {
+    "unsupportedTitle": "Ce compte n'a pas accès à l'espace professionnel",
+    "sessionErrorTitle": "Impossible de vérifier votre session",
+    "unsupportedBody": "Connectez-vous avec un compte vendeur, agence ou coursier.",
+    "sessionErrorBody": "Le service ne répond pas pour le moment. Vos données ne sont pas perdues."
+  },
+  "errorState": {
+    "title": "Une erreur est survenue",
+    "description": "Impossible de charger les données. Veuillez réessayer."
+  },
+  "emptyState": {
+    "title": "Aucune donnée",
+    "description": "Il n'y a rien à afficher pour le moment."
+  },
+  "install": {
+    "title": "Installer Feredia Partenaires",
+    "body": "Accédez à l'application depuis votre écran d'accueil.",
+    "install": "Installer",
+    "close": "Fermer"
+  },
+  "ds": {
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "dismiss": "Masquer ce message",
+    "moreActions": "Plus d'actions",
+    "breadcrumbs": "Fil d'Ariane",
+    "table": {
+      "loading": "Chargement…",
+      "selected": "{count, plural, one {# sélectionné} other {# sélectionnés}}",
+      "clearSelection": "Tout désélectionner",
+      "selectPage": "Sélectionner toutes les lignes de cette page",
+      "selectRow": "Sélectionner {label}",
+      "actions": "Actions",
+      "showLess": "Voir moins",
+      "showMore": "Voir plus"
+    },
+    "combobox": {
+      "noResultFor": "Aucun résultat pour « {query} ».",
+      "noChoice": "Aucun choix disponible.",
+      "moreHidden": "{count, plural, one {# autre} other {# autres}} : précisez la recherche.",
+      "noResult": "Aucun résultat",
+      "results": "{count, plural, one {# résultat} other {# résultats}}"
+    },
+    "form": {
+      "fieldsToFix": "{count, plural, one {# champ à corriger} other {# champs à corriger}}",
+      "fieldMessage": "{label} : {message}"
+    },
+    "stepper": {
+      "done": "(terminée)",
+      "error": "(à corriger)",
+      "position": "Étape {index} sur {total}",
+      "positionLabel": "Étape {index} sur {total} : {label}",
+      "previous": "Précédent",
+      "next": "Suivant"
+    },
+    "password": {
+      "hide": "Masquer le mot de passe",
+      "show": "Afficher le mot de passe"
+    },
+    "pagination": {
+      "label": "Pagination",
+      "empty": "0 résultat",
+      "emptyNoun": "0 {noun}",
+      "rangeLong": "Affichage de {from} à {to} sur {total}{noun}",
+      "rangeShort": "{from}–{to} sur {total}{noun}",
+      "previous": "Page précédente",
+      "next": "Page suivante",
+      "position": "Page {current} sur {count}",
+      "page": "Page {page}",
+      "rowsPerPage": "Nombre de lignes par page",
+      "perPage": "{size} par page"
+    },
+    "errorState": {
+      "title": "Impossible de charger les données",
+      "description": "Vérifiez votre connexion, puis réessayez.",
+      "retry": "Réessayer"
+    },
+    "trend": {
+      "up": "En hausse : ",
+      "down": "En baisse : ",
+      "flat": "Stable : "
+    },
+    "toolbar": {
+      "filters": "Filtres",
+      "active": "actifs",
+      "reset": "Réinitialiser",
+      "showResults": "Voir les résultats",
+      "clearSearch": "Effacer la recherche",
+      "selected": "{count, plural, one {{formatted} sélectionné} other {{formatted} sélectionnés}}"
+    }
+  },
+  "lib": {
+    "paymentStatus": {
+      "cod_pending": "Paiement à la livraison",
+      "paid": "Payé",
+      "partial": "Partiellement payé",
+      "pending": "En attente de paiement",
+      "refunded": "Remboursé",
+      "failed": "Paiement échoué",
+      "hold": "En attente de validation"
+    },
+    "todayAt": "Aujourd'hui à {hours}h{minutes}m",
+    "dateAt": "{date} à {hours}h{minutes}m"
+  },
+  "root": {
+    "error": {
+      "title": "Erreur inattendue",
+      "description": "Quelque chose s'est mal passé. Veuillez réessayer."
+    },
+    "notFound": {
+      "title": "Page introuvable",
+      "description": "La page que vous recherchez n'existe pas ou a été déplacée.",
+      "home": "Retour à l'accueil"
+    },
+    "loading": {
+      "label": "Chargement de la page d'accueil",
+      "progress": "Chargement en cours…"
+    }
+  }
+}

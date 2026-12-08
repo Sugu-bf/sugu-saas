@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { ApplicationContent } from "./application-content";
 
-export const metadata: Metadata = {
-  title: "Candidature · Espace Lanabaga",
-  description: "Votre candidature au programme LanayaFere : profil, pièces, références et engagements.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("lanaya");
+  return { title: t("meta.application.title"), description: t("meta.application.description") };
+}
 
 export default function LanabagaApplicationPage() {
   return <ApplicationContent />;

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = {
-  title: "Conversation · Espace coursier",
-  description: "Conversation avec le client ou la boutique d'une mission.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("driver");
+  return { title: t("meta.thread.title"), description: t("meta.thread.description") };
+}
 
 /** The screen is drawn by the layout of the segment, from the address. */
 export default function CourierConversationPage() {

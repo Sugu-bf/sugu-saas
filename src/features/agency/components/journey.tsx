@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { Check, X } from "lucide-react";
 import { cn, type Tone } from "@/design-system";
 import type { JourneyStepView, JourneyView } from "../deliveries/journey";
@@ -38,8 +39,6 @@ const TEXT: Record<Tone, string> = {
   neutral: "text-foreground",
 };
 
-const STATUS_WORD = { done: "terminée", current: "en cours", upcoming: "à venir" } as const;
-
 /** The mark of a step: a tick once done, a ringed dot where the delivery stands, a grey dot for what is to come. */
 function StepMark({ step, className }: { step: JourneyStepView; className?: string }) {
   if (step.status === "upcoming") {
@@ -69,9 +68,10 @@ export interface JourneyBannerProps {
 
 /** Where the delivery stands, at a glance: what is happening, and the milestones of its way in a row. */
 export function JourneyBanner({ view, aside, className }: JourneyBannerProps) {
+  const t = useTranslations("agency.journey");
   const Icon = view.icon;
   return (
-    <section aria-label="Avancement de la livraison" className={cn("flex flex-col gap-5 rounded-panel border p-4 md:p-5", SURFACE[view.tone], className)}>
+    <section aria-label={t("bannerLabel")} className={cn("flex flex-col gap-5 rounded-panel border p-4 md:p-5", SURFACE[view.tone], className)}>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <div className="flex min-w-0 flex-1 basis-64 items-center gap-3">
           <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-pill text-white", SOLID[view.tone])}>
@@ -86,7 +86,7 @@ export function JourneyBanner({ view, aside, className }: JourneyBannerProps) {
         {aside && <div className="flex max-w-full flex-wrap items-center gap-3">{aside}</div>}
       </div>
 
-      <ol aria-label="Étapes de la livraison" className="grid auto-cols-fr grid-flow-col">
+      <ol aria-label={t("stepsLabel")} className="grid auto-cols-fr grid-flow-col">
         {view.milestones.map((step, index) => (
           <li key={step.key} aria-current={step.status === "current" ? "step" : undefined} className="relative flex min-w-0 flex-col items-center px-1 text-center">
             {/* The line from the previous milestone: coloured once this one is reached. */}
@@ -99,7 +99,7 @@ export function JourneyBanner({ view, aside, className }: JourneyBannerProps) {
             <StepMark step={step} className="relative" />
             <span className={cn("mt-2 max-w-full text-meta md:text-label", step.status === "upcoming" ? "text-foreground-muted" : "font-medium text-foreground")}>
               {step.title}
-              <span className="sr-only"> : {STATUS_WORD[step.status]}</span>
+              <span className="sr-only">{t(`stepStatus.${step.status}`)}</span>
             </span>
             {step.dateLabel && (
               <span className="hidden max-w-full text-meta text-foreground-muted tabular-nums md:block">
@@ -121,6 +121,7 @@ export interface JourneyTimelineProps {
 
 /** The same way, top to bottom, each step with its date and one sentence. */
 export function JourneyTimeline({ view, currentNote }: JourneyTimelineProps) {
+  const t = useTranslations("agency.journey");
   return (
     <ol className="flex flex-col">
       {view.steps.map((step, index) => {
@@ -136,7 +137,7 @@ export function JourneyTimeline({ view, currentNote }: JourneyTimelineProps) {
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <p className={cn("text-body font-semibold", step.status === "upcoming" ? "text-foreground-muted" : step.status === "current" ? TEXT[step.tone] : "text-foreground")}>
                   {step.title}
-                  <span className="sr-only"> : {STATUS_WORD[step.status]}</span>
+                  <span className="sr-only">{t(`stepStatus.${step.status}`)}</span>
                 </p>
                 {step.dateLabel && (
                   <p className="text-meta text-foreground-muted tabular-nums">{step.dateTime ? <time dateTime={step.dateTime}>{step.dateLabel}</time> : step.dateLabel}</p>

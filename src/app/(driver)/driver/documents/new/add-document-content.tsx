@@ -2,13 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { CloudUpload, FileText, X } from "lucide-react";
 import { Alert, Button, Card, FormField, IconButton, Select, cn } from "@/design-system";
 import { useOneAtATime } from "@/features/agency/single-flight";
 import { ActionBar, DriverPage, ScreenHeader } from "@/features/driver/components/frame";
 import { describeDriverFailure } from "@/features/driver/errors";
-import { ACCEPTED_FILES, DOCUMENT_LABEL, DOCUMENT_TYPES, fileRefusal, formatFileSize, type DocumentType } from "@/features/driver/kyc/contract";
+import { ACCEPTED_FILES, DOCUMENT_TYPES, documentLabel, fileRefusal, formatFileSize, type DocumentType } from "@/features/driver/kyc/contract";
 import { useCourierFile, useUploadDocument } from "@/features/driver/kyc/hooks";
 
 // « Ajouter un document », after its mock-up: which document, its file, what
@@ -18,6 +19,8 @@ import { useCourierFile, useUploadDocument } from "@/features/driver/kyc/hooks";
 const isType = (value: string | null): value is DocumentType => (DOCUMENT_TYPES as readonly string[]).includes(value ?? "");
 
 export function AddDocumentContent() {
+  const t = useTranslations("driver");
+  const locale = useLocale();
   const router = useRouter();
   const params = useSearchParams();
   const asked = params.get("type");
@@ -41,7 +44,7 @@ export function AddDocumentContent() {
   const choose = (chosen: File | null | undefined) => {
     setRefusal(null);
     if (!chosen) return;
-    const refused = fileRefusal(chosen);
+    const refused = fileRefusal(chosen, t);
     setFileError(refused);
     setFile(refused ? null : chosen);
   };
@@ -54,15 +57,15 @@ export function AddDocumentContent() {
 
   const submit = useOneAtATime(async () => {
     setRefusal(null);
-    setTypeError(type ? null : "Choisissez le type de document.");
-    if (!file) setFileError((current) => current ?? "Joignez le fichier de la pièce.");
+    setTypeError(type ? null : t("addDocument.typeRequired"));
+    if (!file) setFileError((current) => current ?? t("addDocument.fileRequired"));
     if (!type || !file) return;
     try {
       await upload.mutateAsync({ type, file });
-      toast.success(`${DOCUMENT_LABEL[type].title} : document transmis. Votre agence va le vérifier.`);
+      toast.success(t("addDocument.sent", { title: documentLabel(type, t).title }));
       router.push("/driver/documents");
     } catch (error) {
-      const failure = describeDriverFailure(error);
+      const failure = describeDriverFailure(error, t);
       setRefusal(failure.fields.file ?? failure.fields.document_type ?? failure.message);
     }
   });
@@ -71,7 +74,7 @@ export function AddDocumentContent() {
 
   return (
     <DriverPage>
-      <ScreenHeader title={existing ? "Remplacer un document" : "Ajouter un document"} back={{ label: "Retour aux documents", href: "/driver/documents" }} />
+      <ScreenHeader title={existing ? t("addDocument.replaceTitle") : t("addDocument.title")} back={{ label: t("addDocument.back"), href: "/driver/documents" }} />
 
       <form
         noValidate
@@ -84,23 +87,23 @@ export function AddDocumentContent() {
         {refusal && <Alert tone="danger" title={refusal} />}
 
         <Card className="flex flex-col gap-4">
-          <FormField label="Type de document" required error={typeError} hint={type ? DOCUMENT_LABEL[type].hint : undefined}>
+          <FormField label={t("addDocument.type")} required error={typeError} hint={type ? documentLabel(type, t).hint : undefined}>
             <Select
               value={type}
               onChange={(event) => {
                 setType(event.target.value as DocumentType | "");
                 setTypeError(null);
               }}
-              placeholder="Choisir un type"
-              options={DOCUMENT_TYPES.map((value) => ({ value, label: DOCUMENT_LABEL[value].title }))}
+              placeholder={t("addDocument.chooseType")}
+              options={DOCUMENT_TYPES.map((value) => ({ value, label: documentLabel(value, t).title }))}
             />
           </FormField>
 
-          {existing && <Alert tone="info" title="Une pièce de ce type est déjà transmise : le nouveau fichier la remplace, et repasse en vérification." />}
+          {existing && <Alert tone="info" title={t("addDocument.replaces")} />}
 
           <div className="flex flex-col gap-1.5">
             <span id="fichier-libelle" className="text-label text-foreground">
-              Fichier <span aria-hidden="true">*</span>
+              {t("addDocument.file")} <span aria-hidden="true">*</span>
             </span>
             <label
               onDragOver={(event) => {
@@ -116,9 +119,9 @@ export function AddDocumentContent() {
               )}
             >
               <CloudUpload className="size-7 text-info-icon" aria-hidden="true" />
-              <span className="text-body font-medium text-foreground">Cliquez pour sélectionner un fichier</span>
-              <span className="text-label font-normal text-foreground-muted">ou glissez-déposez ici</span>
-              <span className="mt-1 text-meta text-foreground-muted">JPG, PNG ou PDF (5 Mo au plus)</span>
+              <span className="text-body font-medium text-foreground">{t("addDocument.pick")}</span>
+              <span className="text-label font-normal text-foreground-muted">{t("addDocument.drop")}</span>
+              <span className="mt-1 text-meta text-foreground-muted">{t("addDocument.formats")}</span>
               <input
                 ref={input}
                 type="file"
@@ -142,8 +145,8 @@ export function AddDocumentContent() {
           </div>
 
           {file && (
-            <section aria-label="Aperçu" className="flex flex-col gap-1.5">
-              <h2 className="text-label text-foreground">Aperçu</h2>
+            <section aria-label={t("addDocument.preview")} className="flex flex-col gap-1.5">
+              <h2 className="text-label text-foreground">{t("addDocument.preview")}</h2>
               <div className="flex items-center gap-3 rounded-panel border border-border bg-surface-subtle p-2.5">
                 <span className="flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-control border border-border bg-surface">
                   {preview ? (
@@ -155,11 +158,11 @@ export function AddDocumentContent() {
                 </span>
                 <p className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-body font-medium text-foreground">{file.name}</span>
-                  <span className="text-label font-normal text-foreground-muted tabular-nums">{formatFileSize(file.size)}</span>
+                  <span className="text-label font-normal text-foreground-muted tabular-nums">{formatFileSize(file.size, locale, t)}</span>
                 </p>
                 <IconButton
                   icon={X}
-                  label="Retirer ce fichier"
+                  label={t("addDocument.remove")}
                   onClick={() => {
                     setFile(null);
                     input.current?.focus();
@@ -172,7 +175,7 @@ export function AddDocumentContent() {
 
         <ActionBar>
           <Button type="submit" variant="primary" loading={upload.isPending} className="h-touch w-full md:w-auto">
-            Envoyer le document
+            {t("addDocument.submit")}
           </Button>
         </ActionBar>
       </form>

@@ -2,11 +2,13 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ArrowLeft, KeyRound, Lock, LogIn, Mail, Send } from "lucide-react";
 import { Alert, Button, FormField, Input, PasswordInput } from "@/design-system";
 import { OTP_LENGTH, OtpInput } from "./components/otp-input";
 
 export function ForgotPasswordForm() {
+  const t = useTranslations("auth");
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -27,12 +29,12 @@ export function ForgotPasswordForm() {
     const targetEmail = email.trim();
 
     if (!targetEmail) {
-      setEmailError("L'adresse email est requise.");
+      setEmailError(t("validation.emailRequired"));
       return;
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail)) {
-      setEmailError("L'adresse email n'est pas valide.");
+      setEmailError(t("validation.emailNotValid"));
       return;
     }
 
@@ -48,13 +50,13 @@ export function ForgotPasswordForm() {
       const json = await res.json();
 
       if (!res.ok) {
-        setServerError(json.message ?? "Erreur lors de l'envoi du code.");
+        setServerError(json.message ?? t("forgot.sendError"));
         return;
       }
 
       setStep(2);
     } catch {
-      setServerError("Erreur réseau. Veuillez réessayer.");
+      setServerError(t("common.networkError"));
     } finally {
       setLoading(false);
     }
@@ -67,12 +69,12 @@ export function ForgotPasswordForm() {
     setPasswordErrors({});
 
     const newErrors: Record<string, string> = {};
-    if (!code || code.length !== OTP_LENGTH) newErrors.code = "Le code doit contenir 6 chiffres.";
-    if (!password) newErrors.password = "Le mot de passe est requis.";
-    else if (password.length < 8) newErrors.password = "Minimum 8 caractères.";
-    if (!passwordConfirmation) newErrors.password_confirmation = "Confirmez le mot de passe.";
+    if (!code || code.length !== OTP_LENGTH) newErrors.code = t("validation.codeSixDigits");
+    if (!password) newErrors.password = t("validation.passwordRequired");
+    else if (password.length < 8) newErrors.password = t("validation.passwordMin8");
+    if (!passwordConfirmation) newErrors.password_confirmation = t("validation.confirmRequired");
     else if (password !== passwordConfirmation)
-      newErrors.password_confirmation = "Les mots de passe ne correspondent pas.";
+      newErrors.password_confirmation = t("validation.passwordMismatch");
 
     if (Object.keys(newErrors).length > 0) {
       setPasswordErrors(newErrors);
@@ -103,14 +105,14 @@ export function ForgotPasswordForm() {
           }
           setPasswordErrors(mapped);
         } else {
-          setServerError(json.message ?? "Erreur lors de la réinitialisation.");
+          setServerError(json.message ?? t("forgot.resetError"));
         }
         return;
       }
 
       setStep(3);
     } catch {
-      setServerError("Erreur réseau. Veuillez réessayer.");
+      setServerError(t("common.networkError"));
     } finally {
       setLoading(false);
     }
@@ -119,11 +121,11 @@ export function ForgotPasswordForm() {
   if (step === 3) {
     return (
       <div className="flex flex-col gap-4">
-        <Alert tone="success" title="Mot de passe modifié">
-          Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.
+        <Alert tone="success" title={t("forgot.successTitle")}>
+          {t("forgot.successText")}
         </Alert>
         <Button asChild variant="primary" icon={LogIn} className="h-touch w-full">
-          <Link href="/login">Se connecter</Link>
+          <Link href="/login">{t("common.signIn")}</Link>
         </Button>
       </div>
     );
@@ -132,19 +134,22 @@ export function ForgotPasswordForm() {
   if (step === 2) {
     return (
       <form onSubmit={handleResetPassword} className="flex flex-col gap-4" noValidate>
-        <Alert tone="info" title="Code envoyé">
-          Saisissez le code à 6 chiffres reçu à <strong className="break-all">{email}</strong>.
+        <Alert tone="info" title={t("forgot.codeSentTitle")}>
+          {t.rich("forgot.codeSentText", {
+            email,
+            strong: (chunks) => <strong className="break-all">{chunks}</strong>,
+          })}
         </Alert>
         {serverError && <Alert tone="danger" title={serverError} />}
 
-        <FormField label="Code de vérification" id="code" error={passwordErrors.code} required>
+        <FormField label={t("common.verificationCode")} id="code" error={passwordErrors.code} required>
           <OtpInput value={code} onChange={setCode} autoFocus />
         </FormField>
 
         <FormField
-          label="Nouveau mot de passe"
+          label={t("common.newPasswordLabel")}
           id="password"
-          hint="8 caractères minimum."
+          hint={t("common.passwordHint")}
           error={passwordErrors.password}
           required
         >
@@ -158,7 +163,7 @@ export function ForgotPasswordForm() {
         </FormField>
 
         <FormField
-          label="Confirmer le mot de passe"
+          label={t("common.confirmPasswordLabel")}
           id="password_confirmation"
           error={passwordErrors.password_confirmation}
           required
@@ -173,7 +178,7 @@ export function ForgotPasswordForm() {
         </FormField>
 
         <Button type="submit" variant="primary" icon={KeyRound} loading={loading} className="h-touch w-full">
-          Réinitialiser le mot de passe
+          {t("forgot.resetSubmit")}
         </Button>
         <Button
           variant="quiet"
@@ -184,7 +189,7 @@ export function ForgotPasswordForm() {
           }}
           className="w-full"
         >
-          Utiliser une autre adresse
+          {t("forgot.otherAddress")}
         </Button>
       </form>
     );
@@ -194,24 +199,24 @@ export function ForgotPasswordForm() {
     <form onSubmit={handleSendCode} className="flex flex-col gap-4" noValidate>
       {serverError && <Alert tone="danger" title={serverError} />}
 
-      <FormField label="Adresse e-mail" id="email" error={emailError} required>
+      <FormField label={t("common.emailLabel")} id="email" error={emailError} required>
         <Input
           name="email"
           type="email"
           autoComplete="email"
           inputMode="email"
           leadingIcon={Mail}
-          placeholder="vous@entreprise.com"
+          placeholder={t("common.emailPlaceholder")}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
       </FormField>
 
       <Button type="submit" variant="primary" icon={Send} loading={loading} className="h-touch w-full">
-        Envoyer le code
+        {t("forgot.sendCode")}
       </Button>
       <Button asChild variant="quiet" icon={ArrowLeft} className="w-full">
-        <Link href="/login">Retour à la connexion</Link>
+        <Link href="/login">{t("common.backToLogin")}</Link>
       </Button>
     </form>
   );

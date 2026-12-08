@@ -76,7 +76,8 @@ const FORWARDED_REQUEST_HEADERS = [
  */
 export function localeFromHeaders(incoming: Headers): Locale {
   const cookie = incoming.get("cookie") ?? "";
-  const match = new RegExp(`(?:^|;\s*)${LOCALE_COOKIE}=([^;]+)`).exec(cookie);
+  // `\\s` : in a template literal a single backslash would be dropped.
+  const match = new RegExp(`(?:^|;\\s*)${LOCALE_COOKIE}=([^;]+)`).exec(cookie);
   return normalizeLocale(match ? decodeURIComponent(match[1]) : null) ?? DEFAULT_LOCALE;
 }
 

@@ -21,11 +21,28 @@ const text = z
 export const DISCOUNT_TYPES = ["percent_off", "amount_off"] as const;
 export type DiscountType = (typeof DISCOUNT_TYPES)[number];
 
-export const TYPE_LABELS: Record<string, string> = {
-  percent_off: "Pourcentage",
-  amount_off: "Montant fixe",
-  free_shipping: "Livraison gratuite",
+/** Key of each type's label under `vendor.marketing.types`; translated at render. */
+export const TYPE_LABELS: Record<string, "percentOff" | "amountOff" | "freeShipping"> = {
+  percent_off: "percentOff",
+  amount_off: "amountOff",
+  free_shipping: "freeShipping",
 };
+
+/** What the forms can find wrong: keys under `vendor.marketing.validation`, translated at render. */
+export type ValidationKey =
+  | "codeTooShort"
+  | "codeCharacters"
+  | "wholePercent"
+  | "wholeFrancs"
+  | "percentMax"
+  | "wholeNumber"
+  | "atLeastOne"
+  | "chooseProduct"
+  | "reductionTooHigh"
+  | "startRequired"
+  | "endRequired"
+  | "endBeforeStart"
+  | "endPassed";
 
 const couponSchema = z.object({
   id: z.string(),
@@ -111,27 +128,29 @@ export interface CouponDraft {
   endsAt: string;
 }
 
+/** Messages shown under the fields (translated, or the server's own). */
 export type CouponErrors = Partial<Record<keyof CouponDraft, string>>;
+export type CouponProblems = Partial<Record<keyof CouponDraft, ValidationKey>>;
 
 /**
  * What the form can tell before asking the server, which remains the
  * authority (code already taken, limits of the offer).
  */
-export function checkCoupon(draft: CouponDraft, now: Date = new Date()): CouponErrors {
-  const errors: CouponErrors = {};
+export function checkCoupon(draft: CouponDraft, now: Date = new Date()): CouponProblems {
+  const errors: CouponProblems = {};
   const code = draft.code.trim();
-  if (code.length < 3) errors.code = "Le code compte au moins 3 caractères.";
-  else if (!/^[A-Za-z0-9_-]+$/.test(code)) errors.code = "Lettres, chiffres et tirets uniquement, sans espace.";
+  if (code.length < 3) errors.code = "codeTooShort";
+  else if (!/^[A-Za-z0-9_-]+$/.test(code)) errors.code = "codeCharacters";
 
   const value = wholeNumber(draft.value);
-  if (value === null || value <= 0) errors.value = draft.type === "percent_off" ? "Indiquez un pourcentage entier." : "Indiquez un montant en francs entiers.";
-  else if (draft.type === "percent_off" && value > 100) errors.value = "Le pourcentage ne dépasse pas 100.";
+  if (value === null || value <= 0) errors.value = draft.type === "percent_off" ? "wholePercent" : "wholeFrancs";
+  else if (draft.type === "percent_off" && value > 100) errors.value = "percentMax";
 
   for (const field of ["minSubtotal", "usageLimit", "perCustomerLimit"] as const) {
     if (draft[field].trim() === "") continue;
     const number = wholeNumber(draft[field]);
-    if (number === null) errors[field] = "Indiquez un nombre entier.";
-    else if (field !== "minSubtotal" && number < 1) errors[field] = "Au moins 1, ou laissez vide.";
+    if (number === null) errors[field] = "wholeNumber";
+    else if (field !== "minSubtotal" && number < 1) errors[field] = "atLeastOne";
   }
 
   Object.assign(errors, checkWindow(draft.startsAt, draft.endsAt, now));
@@ -164,15 +183,16 @@ export interface PromotionDraft {
 }
 
 export type PromotionErrors = Partial<Record<keyof PromotionDraft, string>>;
+export type PromotionProblems = Partial<Record<keyof PromotionDraft, ValidationKey>>;
 
 /** `price` in francs: the reduction must leave something to pay. */
-export function checkPromotion(draft: PromotionDraft, price: number | null, now: Date = new Date()): PromotionErrors {
-  const errors: PromotionErrors = {};
-  if (!draft.productId) errors.productId = "Choisissez le produit à mettre en promotion.";
+export function checkPromotion(draft: PromotionDraft, price: number | null, now: Date = new Date()): PromotionProblems {
+  const errors: PromotionProblems = {};
+  if (!draft.productId) errors.productId = "chooseProduct";
 
   const value = wholeNumber(draft.value);
-  if (value === null || value <= 0) errors.value = draft.type === "percent_off" ? "Indiquez un pourcentage entier." : "Indiquez un montant en francs entiers.";
-  else if (price !== null && promoPrice(price, draft.type, value) <= 0) errors.value = "La réduction doit rester inférieure au prix du produit.";
+  if (value === null || value <= 0) errors.value = draft.type === "percent_off" ? "wholePercent" : "wholeFrancs";
+  else if (price !== null && promoPrice(price, draft.type, value) <= 0) errors.value = "reductionTooHigh";
 
   Object.assign(errors, checkWindow(draft.startsAt, draft.endsAt, now));
   return errors;
@@ -187,12 +207,12 @@ export function promoPrice(price: number, type: string, value: number): number {
   return type === "percent_off" ? Math.round((price * (100 - value)) / 100) : price - value;
 }
 
-function checkWindow(startsAt: string, endsAt: string, now: Date): { startsAt?: string; endsAt?: string } {
-  const errors: { startsAt?: string; endsAt?: string } = {};
-  if (!DAY.test(startsAt)) errors.startsAt = "Indiquez la date de début.";
-  if (!DAY.test(endsAt)) errors.endsAt = "Indiquez la date de fin.";
-  else if (DAY.test(startsAt) && endsAt < startsAt) errors.endsAt = "La date de fin précède la date de début.";
-  else if (endsAt < today(now)) errors.endsAt = "La date de fin est déjà passée.";
+function checkWindow(startsAt: string, endsAt: string, now: Date): { startsAt?: ValidationKey; endsAt?: ValidationKey } {
+  const errors: { startsAt?: ValidationKey; endsAt?: ValidationKey } = {};
+  if (!DAY.test(startsAt)) errors.startsAt = "startRequired";
+  if (!DAY.test(endsAt)) errors.endsAt = "endRequired";
+  else if (DAY.test(startsAt) && endsAt < startsAt) errors.endsAt = "endBeforeStart";
+  else if (endsAt < today(now)) errors.endsAt = "endPassed";
   return errors;
 }
 

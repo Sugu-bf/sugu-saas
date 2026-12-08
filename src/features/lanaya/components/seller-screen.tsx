@@ -4,12 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { CircleCheck, HandHeart, Handshake, MapPin, MessageSquareQuote, MessagesSquare, ShieldCheck, Undo2, UserCheck, UserMinus, Users, Wallet, X, type LucideIcon } from "lucide-react";
 import { Alert, Avatar, Badge, Button, Card, Checkbox, ConfirmDialog, ErrorState, PageHeader, Radio, RadioGroup, Skeleton } from "@/design-system";
 import { LANABAGA_FILE_PATH } from "@/lib/auth/session-user";
 import { startSellerLanayaConversation } from "@/features/messaging/api";
 import { ApiError } from "@/lib/http/api-error";
-import { LanayaPage, Panel, formatDate, formatDateTime } from "./frame";
+import { LanayaPage, Panel, useLanayaDates } from "./frame";
 import type { InvitationPreview, LanabagaPublicCard, SellerLanaya } from "../contract";
 
 type SellerStore = SellerLanaya["stores"][number];
@@ -28,6 +29,7 @@ import { isInvitationToken, useAnswerInvitation, useAssignmentAnswer, useInvitat
 // ============================================================
 
 export function SellerLanayaScreen() {
+  const t = useTranslations("lanaya.seller");
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -43,35 +45,35 @@ export function SellerLanayaScreen() {
 
   return (
     <LanayaPage>
-      <PageHeader title="Programme LanayaFere" description="Un Lanabaga, partenaire indépendant admis par Feredia, peut vous présenter Feredia et vous accompagner dans votre activité." hideDescriptionOnPhone />
+      <PageHeader title={t("title")} description={t("description")} hideDescriptionOnPhone />
 
       <Card className="flex flex-col gap-3">
-        <p className="text-meta font-semibold tracking-wide text-primary uppercase">Accompagnement</p>
-        <h2 className="text-section-title text-foreground md:text-[1.375rem] md:leading-snug">Un accompagnement commercial par un Lanabaga admis par Feredia.</h2>
+        <p className="text-meta font-semibold tracking-wide text-primary uppercase">{t("hero.eyebrow")}</p>
+        <h2 className="text-section-title text-foreground md:text-[1.375rem] md:leading-snug">{t("hero.title")}</h2>
         <p className="max-w-3xl text-body text-foreground-muted">
-          Le programme LanayaFere vous met en relation avec un Lanabaga : une personne de votre région, examinée et admise par Feredia, qui connaît votre secteur et vous aide à vendre sur Feredia.
+          {t("hero.body")}
         </p>
         <ul className="mt-1 grid gap-3 sm:grid-cols-2 lg:max-w-2xl">
-          <Benefit icon={Users} title="Un accompagnement personnalisé" body="Par une personne de votre région" />
-          <Benefit icon={ShieldCheck} title="Un partenaire admis par Feredia" body="Son identité a été vérifiée" />
+          <Benefit icon={Users} title={t("hero.personalTitle")} body={t("hero.personalBody")} />
+          <Benefit icon={ShieldCheck} title={t("hero.admittedTitle")} body={t("hero.admittedBody")} />
         </ul>
       </Card>
 
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Panel
-          title="Votre Lanabaga"
-          description={token ? "Le Lanabaga qui vous invite à rejoindre le programme." : assigned.length > 0 ? "Le Lanabaga principal qui accompagne votre boutique." : "Le Lanabaga qui vous a présenté Feredia."}
+          title={t("yours.title")}
+          description={token ? t("yours.inviting") : assigned.length > 0 ? t("yours.main") : t("yours.introducer")}
         >
           {token ? (
             preview.data ? (
               <LanabagaCard card={preview.data.lanabaga} />
             ) : preview.isError ? (
-              <p className="text-body text-foreground-muted">L&apos;invitation n&apos;a pas pu être ouverte.</p>
+              <p className="text-body text-foreground-muted">{t("decision.openFailed")}.</p>
             ) : (
               <Skeleton className="h-32 rounded-control" />
             )
           ) : seller.isError ? (
-            <ErrorState title="Votre Lanabaga n'a pas pu être chargé" description={describeLanayaFailure(seller.error).message} onRetry={() => seller.refetch()} retrying={seller.isFetching} />
+            <ErrorState title={t("yours.loadError")} description={describeLanayaFailure(seller.error).message} onRetry={() => seller.refetch()} retrying={seller.isFetching} />
           ) : !seller.data ? (
             <Skeleton className="h-32 rounded-control" />
           ) : assigned.length > 0 ? (
@@ -82,7 +84,7 @@ export function SellerLanayaScreen() {
             </div>
           ) : introduced.length === 0 ? (
             <p className="text-body text-foreground-muted">
-              Aucun Lanabaga ne vous a présenté Feredia. Si un Lanabaga vous a envoyé une invitation, ouvrez le lien qu&apos;il vous a transmis : elle s&apos;affichera ici.
+              {t("yours.none")}
             </p>
           ) : (
             <div className="flex flex-col gap-3">
@@ -105,23 +107,23 @@ export function SellerLanayaScreen() {
             ))}
           </div>
         ) : assigned.length > 0 ? (
-          <Panel title="Votre accompagnement" description="Ce que votre Lanabaga principal fait, et ce qu'il ne fait pas.">
+          <Panel title={t("support.title")} description={t("support.description")}>
             <p className="text-body text-foreground">
-              Votre Lanabaga principal vous conseille pour vendre sur Feredia. Il n&apos;a aucun accès à votre compte, à vos commandes ni à vos paiements, et vous pouvez mettre fin à son accompagnement à tout moment.
+              {t("support.body")}
             </p>
           </Panel>
         ) : introduced.length > 0 ? (
-          <Panel title="Prochaine étape" description="Ce qui vient après la mise en relation.">
+          <Panel title={t("next.title")} description={t("next.description")}>
             <p className="text-body text-foreground">
-              Feredia peut vous proposer un Lanabaga principal pour votre boutique. La proposition s&apos;affichera ici, et rien ne sera actif sans votre accord. D&apos;ici là, rien ne change pour votre boutique ni pour vos paiements.
+              {t("next.body")}
             </p>
           </Panel>
         ) : (
-          <Panel title="Rejoindre le programme" description="Le programme est ouvert sur invitation pendant le pilote.">
+          <Panel title={t("join.title")} description={t("join.description")}>
             <ol className="flex flex-col gap-3 text-body text-foreground">
-              <Step index={1}>Un Lanabaga vous envoie l&apos;invitation officielle de Feredia, avec un lien.</Step>
-              <Step index={2}>Vous ouvrez le lien connecté à votre compte vendeur et choisissez votre boutique.</Step>
-              <Step index={3}>Vous acceptez ou refusez la mise en relation. Rien n&apos;est enregistré sans votre accord.</Step>
+              <Step index={1}>{t("join.step1")}</Step>
+              <Step index={2}>{t("join.step2")}</Step>
+              <Step index={3}>{t("join.step3")}</Step>
             </ol>
           </Panel>
         )}
@@ -136,27 +138,29 @@ export function SellerLanayaScreen() {
       )}
 
       <div className="grid items-start gap-4 lg:grid-cols-2">
-        <Panel title="Ce que cela change" description="Ce que le programme fait, et ce qu'il ne fait pas.">
+        <Panel title={t("changes.title")} description={t("changes.description")}>
           <ul className="grid gap-4 sm:grid-cols-2">
-            <Benefit icon={UserCheck} title="Un interlocuteur identifié" body="Il est connu de Feredia sous un code que vous pouvez vérifier." />
-            <Benefit icon={HandHeart} title="Des conseils pour démarrer" body="Vous restez seul à agir sur votre compte et votre boutique." />
-            <Benefit icon={Wallet} title="Vos paiements ne changent pas" body="Un Lanabaga n'encaisse rien et ne modifie jamais vos comptes de versement." />
-            <Benefit icon={CircleCheck} title="Aucun frais à ce stade" body="Aucun honoraire n'est prélevé sur vos ventes pendant cette phase du programme." />
+            <Benefit icon={UserCheck} title={t("changes.identifiedTitle")} body={t("changes.identifiedBody")} />
+            <Benefit icon={HandHeart} title={t("changes.adviceTitle")} body={t("changes.adviceBody")} />
+            <Benefit icon={Wallet} title={t("changes.paymentsTitle")} body={t("changes.paymentsBody")} />
+            <Benefit icon={CircleCheck} title={t("changes.feesTitle")} body={t("changes.feesBody")} />
           </ul>
-          <p className="mt-4 border-t border-border pt-3 text-meta text-foreground-muted">L&apos;accompagnement LanayaFere n&apos;est ni une garantie de ventes, ni une assurance.</p>
+          <p className="mt-4 border-t border-border pt-3 text-meta text-foreground-muted">{t("changes.disclaimer")}</p>
         </Panel>
 
-        <Panel title="Historique" description="Les étapes de votre relation avec le programme.">
+        <Panel title={t("history.title")} description={t("history.description")}>
           <History seller={seller.data} preview={token ? preview.data : undefined} />
         </Panel>
       </div>
 
       <p className="text-label font-normal text-foreground-muted">
-        Vous souhaitez accompagner vous-même des vendeurs ?{" "}
-        <Link href={LANABAGA_FILE_PATH} className="rounded-compact font-medium text-foreground underline underline-offset-2 hover:text-primary">
-          Candidatez au programme LanayaFere
-        </Link>
-        . Votre propre boutique se déclare alors dans les liens à déclarer.
+        {t.rich("apply", {
+          link: (chunks) => (
+            <Link href={LANABAGA_FILE_PATH} className="rounded-compact font-medium text-foreground underline underline-offset-2 hover:text-primary">
+              {chunks}
+            </Link>
+          ),
+        })}
       </p>
     </LanayaPage>
   );
@@ -164,12 +168,14 @@ export function SellerLanayaScreen() {
 
 /** The main Lanabaga of one shop, accepted by the seller, and the way out of it. */
 function MainLanabaga({ store, several }: { store: SellerStore; several: boolean }) {
+  const t = useTranslations("lanaya.seller");
+  const { date } = useLanayaDates();
   const { end } = useAssignmentAnswer();
   const router = useRouter();
   const [ending, setEnding] = useState(false);
   const [opening, setOpening] = useState(false);
   const assignment = store.assignment!;
-  const name = assignment.lanabaga?.name ?? "votre Lanabaga";
+  const name = assignment.lanabaga?.name ?? t("fallback.yours");
 
   // The conversation is found or opened by the server, then read in « Messages » like the others (DEC-33).
   async function write() {
@@ -186,7 +192,7 @@ function MainLanabaga({ store, several }: { store: SellerStore; several: boolean
   async function confirmEnd() {
     try {
       await end.mutateAsync({ id: assignment.id });
-      toast.success("L'accompagnement de votre boutique est terminé.");
+      toast.success(t("main.ended"));
     } catch (failure) {
       toast.error(describeLanayaFailure(failure).message);
       throw failure;
@@ -197,21 +203,21 @@ function MainLanabaga({ store, several }: { store: SellerStore; several: boolean
     <div className="flex flex-col gap-2">
       {several && <p className="text-label text-foreground-muted">{store.name}</p>}
       {assignment.lanabaga && <LanabagaCard card={assignment.lanabaga} />}
-      <p className="text-meta text-foreground-muted">Lanabaga principal de {store.name} depuis le {formatDate(assignment.accepted_at)}.</p>
+      <p className="text-meta text-foreground-muted">{t("main.since", { store: store.name, date: date(assignment.accepted_at) })}</p>
       <div className="flex flex-wrap gap-2">
         <Button size="compact" variant="primary" icon={MessagesSquare} loading={opening} onClick={write}>
-          Écrire à {name}
+          {t("main.write", { name })}
         </Button>
         <Button size="compact" variant="quiet" icon={UserMinus} onClick={() => setEnding(true)}>
-          Mettre fin à l&apos;accompagnement
+          {t("main.end")}
         </Button>
       </div>
       <ConfirmDialog
         open={ending}
         onOpenChange={setEnding}
-        title="Mettre fin à l'accompagnement ?"
-        description={`${assignment.lanabaga?.name ?? "Ce Lanabaga"} ne sera plus le Lanabaga principal de ${store.name}. Vous pourrez accepter plus tard une autre proposition de Feredia.`}
-        confirmLabel="Mettre fin"
+        title={t("main.endTitle")}
+        description={t("main.endDescription", { name: assignment.lanabaga?.name ?? t("fallback.this"), store: store.name })}
+        confirmLabel={t("main.endConfirm")}
         confirmIcon={UserMinus}
         tone="danger"
         onConfirm={confirmEnd}
@@ -222,23 +228,26 @@ function MainLanabaga({ store, several }: { store: SellerStore; several: boolean
 
 /** SUGU proposes a main Lanabaga for one shop (DEC-30): nothing is active before the seller ticks and accepts. */
 function ProposalCard({ store }: { store: SellerStore }) {
+  const t = useTranslations("lanaya.seller");
+  const tc = useTranslations("lanaya.common");
+  const { date } = useLanayaDates();
   const { accept, decline } = useAssignmentAnswer();
   const [consent, setConsent] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [declining, setDeclining] = useState(false);
   const proposal = store.proposal!;
-  const name = proposal.lanabaga?.name ?? "Ce Lanabaga";
+  const name = proposal.lanabaga?.name ?? t("fallback.this");
   const current = store.assignment?.lanabaga?.name ?? null;
 
   async function confirm() {
     setProblem(null);
     if (!consent) {
-      setProblem("Cochez la case pour confirmer votre accord.");
+      setProblem(t("consentRequired"));
       return;
     }
     try {
       await accept.mutateAsync(proposal.id);
-      toast.success("Votre Lanabaga principal est enregistré.");
+      toast.success(t("proposal.accepted"));
     } catch (failure) {
       setProblem(describeLanayaFailure(failure).message);
     }
@@ -247,7 +256,7 @@ function ProposalCard({ store }: { store: SellerStore }) {
   async function refuse() {
     try {
       await decline.mutateAsync(proposal.id);
-      toast.success("Proposition refusée.");
+      toast.success(t("proposal.declined"));
     } catch (failure) {
       toast.error(describeLanayaFailure(failure).message);
       throw failure;
@@ -255,15 +264,15 @@ function ProposalCard({ store }: { store: SellerStore }) {
   }
 
   return (
-    <Panel title="Proposition d'accompagnement" description={`Pour ${store.name}, reçue le ${formatDate(proposal.proposed_at)}.`} icon={Handshake} tone="brand">
+    <Panel title={t("proposal.title")} description={t("proposal.description", { store: store.name, date: date(proposal.proposed_at) })} icon={Handshake} tone="brand">
       <div className="flex flex-col gap-4">
         <p className="text-body text-foreground">
-          Feredia vous propose {name} comme Lanabaga principal de <span className="font-medium">{store.name}</span>.
-          {current ? ` ${name} remplacera ${current}.` : ""}
+          {t.rich("proposal.body", { name, store: store.name, strong: (chunks) => <span className="font-medium">{chunks}</span> })}
+          {current ? ` ${t("proposal.replaces", { name, current })}` : ""}
         </p>
         {proposal.lanabaga && <LanabagaCard card={proposal.lanabaga} />}
         <div className="rounded-control border border-border p-3">
-          <Checkbox checked={consent} onChange={(e) => setConsent(e.target.checked)} label={proposal.consent.text} description={`Version ${proposal.consent.version}`} />
+          <Checkbox checked={consent} onChange={(e) => setConsent(e.target.checked)} label={proposal.consent.text} description={tc("version", { version: proposal.consent.version })} />
         </div>
         {problem && (
           <p role="alert" className="text-label font-normal text-danger-fg">
@@ -272,20 +281,20 @@ function ProposalCard({ store }: { store: SellerStore }) {
         )}
         <div className="flex flex-col-reverse gap-2 sm:flex-row">
           {/* An invitation may be answered on the same page: each « Refuser » says what it refuses. */}
-          <Button className="sm:flex-1" icon={Undo2} onClick={() => setDeclining(true)} disabled={accept.isPending} aria-label={`Refuser la proposition pour ${store.name}`}>
-            Refuser
+          <Button className="sm:flex-1" icon={Undo2} onClick={() => setDeclining(true)} disabled={accept.isPending} aria-label={t("proposal.declineFor", { store: store.name })}>
+            {t("decline")}
           </Button>
           <Button className="sm:flex-[2]" variant="primary" icon={UserCheck} loading={accept.isPending} onClick={confirm}>
-            Accepter ce Lanabaga
+            {t("proposal.accept")}
           </Button>
         </div>
       </div>
       <ConfirmDialog
         open={declining}
         onOpenChange={setDeclining}
-        title="Refuser cette proposition ?"
-        description={`${name} ne deviendra pas le Lanabaga principal de ${store.name}. Feredia pourra vous en proposer un autre.`}
-        confirmLabel="Refuser la proposition"
+        title={t("proposal.declineTitle")}
+        description={t("proposal.declineDescription", { name, store: store.name })}
+        confirmLabel={t("proposal.declineConfirm")}
         confirmIcon={Undo2}
         onConfirm={refuse}
       />
@@ -318,6 +327,7 @@ function Step({ index, children }: { index: number; children: React.ReactNode })
 
 /** Public facts only: name, city, specialties, code. No badge before Lot 6, no "Vérifié". */
 export function LanabagaCard({ card }: { card: LanabagaPublicCard }) {
+  const t = useTranslations("lanaya.seller.card");
   const name = card.name ?? "Lanabaga";
   return (
     <div className="flex flex-col gap-3 rounded-control border border-border p-4">
@@ -330,12 +340,12 @@ export function LanabagaCard({ card }: { card: LanabagaPublicCard }) {
             {card.city}
           </p>
           <p className="mt-1 text-meta text-foreground-muted">
-            {card.account_active ? "Lanabaga admis par Feredia" : "Ce compte Lanabaga n'est plus actif"} · <span className="whitespace-nowrap">Code {card.public_code}</span>
+            {card.account_active ? t("admitted") : t("inactive")} · <span className="whitespace-nowrap">{t("code", { code: card.public_code })}</span>
           </p>
         </div>
       </div>
       {card.specialties.length > 0 && (
-        <ul className="flex flex-wrap gap-1.5" aria-label="Spécialités">
+        <ul className="flex flex-wrap gap-1.5" aria-label={t("specialties")}>
           {card.specialties.map((specialty) => (
             <li key={specialty}>
               <Badge tone="neutral">{specialty}</Badge>
@@ -348,6 +358,9 @@ export function LanabagaCard({ card }: { card: LanabagaPublicCard }) {
 }
 
 function DecisionCard({ token, preview, error, onDone }: { token: string; preview?: InvitationPreview; error: unknown; onDone: () => void }) {
+  const t = useTranslations("lanaya.seller");
+  const tc = useTranslations("lanaya.common");
+  const { date } = useLanayaDates();
   const { accept, decline } = useAnswerInvitation(token);
   const [storeId, setStoreId] = useState<string | undefined>(undefined);
   const [consent, setConsent] = useState(false);
@@ -356,7 +369,7 @@ function DecisionCard({ token, preview, error, onDone }: { token: string; previe
   const [declining, setDeclining] = useState(false);
   const selected = storeId ?? (preview?.stores.length === 1 ? preview.stores[0].id : undefined);
 
-  const header = { title: "Décision du vendeur", description: "Vous êtes invité à rejoindre le programme LanayaFere." };
+  const header = { title: t("decision.title"), description: t("decision.description") };
 
   if (error) {
     const gone = error instanceof ApiError && error.status === 404;
@@ -364,14 +377,14 @@ function DecisionCard({ token, preview, error, onDone }: { token: string; previe
       <Panel {...header}>
         <Alert
           tone={gone ? "info" : "danger"}
-          title={gone ? "Cette invitation n'est plus valable" : "L'invitation n'a pas pu être ouverte"}
+          title={gone ? t("decision.goneTitle") : t("decision.openFailed")}
           actions={
             <Button size="compact" icon={X} onClick={onDone}>
-              Fermer l&apos;invitation
+              {t("decision.close")}
             </Button>
           }
         >
-          {gone ? "Elle a expiré, a été retirée, ou a déjà reçu une réponse. Demandez au Lanabaga de vous en envoyer une nouvelle." : describeLanayaFailure(error).message}
+          {gone ? t("decision.goneBody") : describeLanayaFailure(error).message}
         </Alert>
       </Panel>
     );
@@ -388,8 +401,8 @@ function DecisionCard({ token, preview, error, onDone }: { token: string; previe
   if (preview.self) {
     return (
       <Panel {...header}>
-        <Alert tone="info" title="C'est votre propre invitation">
-          Un Lanabaga ne peut pas se présenter lui-même. Envoyez ce lien au vendeur concerné.
+        <Alert tone="info" title={t("decision.selfTitle")}>
+          {t("decision.selfBody")}
         </Alert>
       </Panel>
     );
@@ -398,29 +411,29 @@ function DecisionCard({ token, preview, error, onDone }: { token: string; previe
   if (preview.stores.length === 0) {
     return (
       <Panel {...header}>
-        <Alert tone="info" title="Aucune boutique à rattacher">
-          Cette invitation se rattache à une boutique. Créez d&apos;abord votre boutique, puis rouvrez le lien de l&apos;invitation.
+        <Alert tone="info" title={t("decision.noStoreTitle")}>
+          {t("decision.noStoreBody")}
         </Alert>
       </Panel>
     );
   }
 
-  const name = preview.lanabaga.name ?? "Ce Lanabaga";
+  const name = preview.lanabaga.name ?? t("fallback.this");
 
   async function confirm() {
     setProblem(null);
     setStoreError(null);
     if (!selected) {
-      setStoreError("Choisissez la boutique concernée.");
+      setStoreError(t("decision.chooseStore"));
       return;
     }
     if (!consent) {
-      setProblem("Cochez la case pour confirmer votre accord.");
+      setProblem(t("consentRequired"));
       return;
     }
     try {
       await accept.mutateAsync(selected);
-      toast.success("Mise en relation enregistrée.");
+      toast.success(t("decision.accepted"));
       onDone();
     } catch (failure) {
       setProblem(describeLanayaFailure(failure).message);
@@ -430,7 +443,7 @@ function DecisionCard({ token, preview, error, onDone }: { token: string; previe
   async function refuse() {
     try {
       await decline.mutateAsync();
-      toast.success("Invitation refusée.");
+      toast.success(t("decision.declined"));
       onDone();
     } catch (failure) {
       toast.error(describeLanayaFailure(failure).message);
@@ -442,7 +455,7 @@ function DecisionCard({ token, preview, error, onDone }: { token: string; previe
     <Panel {...header}>
       <div className="flex flex-col gap-4">
         <p className="text-body text-foreground">
-          {name} vous invite à rejoindre le programme pour <span className="font-medium">{preview.company_name}</span>. Invitation valable jusqu&apos;au {formatDate(preview.expires_at)}.
+          {t.rich("decision.body", { name, company: preview.company_name, date: date(preview.expires_at), strong: (chunks) => <span className="font-medium">{chunks}</span> })}
         </p>
         {preview.message && (
           <blockquote className="flex gap-2 rounded-control border border-border bg-surface-subtle p-3 text-label font-normal text-foreground">
@@ -452,19 +465,19 @@ function DecisionCard({ token, preview, error, onDone }: { token: string; previe
         )}
 
         {preview.stores.length > 1 ? (
-          <RadioGroup label="Boutique concernée" value={selected} onValueChange={setStoreId} error={storeError} required>
+          <RadioGroup label={t("decision.store")} value={selected} onValueChange={setStoreId} error={storeError} required>
             {preview.stores.map((store) => (
               <Radio key={store.id} value={store.id} label={store.name} description={store.city ?? undefined} />
             ))}
           </RadioGroup>
         ) : (
           <p className="text-label font-normal text-foreground-muted">
-            Boutique concernée : <span className="font-medium text-foreground">{preview.stores[0].name}</span>
+            {t.rich("decision.storeLine", { store: preview.stores[0].name, strong: (chunks) => <span className="font-medium text-foreground">{chunks}</span> })}
           </p>
         )}
 
         <div className="rounded-control border border-border p-3">
-          <Checkbox checked={consent} onChange={(e) => setConsent(e.target.checked)} label={preview.consent.text} description={`Version ${preview.consent.version}`} />
+          <Checkbox checked={consent} onChange={(e) => setConsent(e.target.checked)} label={preview.consent.text} description={tc("version", { version: preview.consent.version })} />
         </div>
 
         {problem && (
@@ -475,10 +488,10 @@ function DecisionCard({ token, preview, error, onDone }: { token: string; previe
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row">
           <Button className="sm:flex-1" icon={Undo2} onClick={() => setDeclining(true)} disabled={accept.isPending}>
-            Refuser
+            {t("decline")}
           </Button>
           <Button className="sm:flex-[2]" variant="primary" icon={UserCheck} loading={accept.isPending} onClick={confirm}>
-            Accepter la mise en relation
+            {t("decision.accept")}
           </Button>
         </div>
       </div>
@@ -486,9 +499,9 @@ function DecisionCard({ token, preview, error, onDone }: { token: string; previe
       <ConfirmDialog
         open={declining}
         onOpenChange={setDeclining}
-        title="Refuser cette invitation ?"
-        description={`Votre refus apparaîtra dans les invitations de ${name}. Vous pourrez accepter une autre invitation plus tard.`}
-        confirmLabel="Refuser l'invitation"
+        title={t("decision.declineTitle")}
+        description={t("decision.declineDescription", { name })}
+        confirmLabel={t("decision.declineConfirm")}
         confirmIcon={Undo2}
         onConfirm={refuse}
       />
@@ -497,31 +510,34 @@ function DecisionCard({ token, preview, error, onDone }: { token: string; previe
 }
 
 function History({ seller, preview }: { seller?: SellerLanaya; preview?: InvitationPreview }) {
+  const t = useTranslations("lanaya.seller.history");
+  const tf = useTranslations("lanaya.seller.fallback");
+  const { dateTime } = useLanayaDates();
   const entries: { key: string; title: string; body: string; at: string | null }[] = [];
   for (const store of seller?.stores ?? []) {
     if (store.introduced_by) {
       entries.push({
         key: store.id,
-        title: "Mise en relation acceptée",
-        body: `${store.name} a été présentée par ${store.introduced_by.name ?? "un Lanabaga"}.`,
+        title: t("introducedTitle"),
+        body: t("introducedBody", { store: store.name, name: store.introduced_by.name ?? tf("a") }),
         at: store.introduced_by.accepted_at,
       });
     }
   }
   for (const store of seller?.stores ?? []) {
     if (store.assignment) {
-      entries.push({ key: `assignment-${store.assignment.id}`, title: "Lanabaga principal accepté", body: `${store.assignment.lanabaga?.name ?? "Un Lanabaga"} accompagne ${store.name}.`, at: store.assignment.accepted_at });
+      entries.push({ key: `assignment-${store.assignment.id}`, title: t("assignedTitle"), body: t("assignedBody", { name: store.assignment.lanabaga?.name ?? tf("aCapital"), store: store.name }), at: store.assignment.accepted_at });
     }
     if (store.proposal) {
-      entries.push({ key: `proposal-${store.proposal.id}`, title: "Proposition de Feredia reçue", body: `${store.proposal.lanabaga?.name ?? "Un Lanabaga"} est proposé pour ${store.name}.`, at: store.proposal.proposed_at });
+      entries.push({ key: `proposal-${store.proposal.id}`, title: t("proposedTitle"), body: t("proposedBody", { name: store.proposal.lanabaga?.name ?? tf("aCapital"), store: store.name }), at: store.proposal.proposed_at });
     }
   }
   entries.sort((a, b) => (b.at ?? "").localeCompare(a.at ?? ""));
   if (preview) {
-    entries.unshift({ key: "preview", title: "Invitation reçue", body: `${preview.lanabaga.name ?? "Un Lanabaga"} vous invite à rejoindre le programme.`, at: null });
+    entries.unshift({ key: "preview", title: t("invitedTitle"), body: t("invitedBody", { name: preview.lanabaga.name ?? tf("aCapital") }), at: null });
   }
 
-  if (entries.length === 0) return <p className="text-body text-foreground-muted">Aucun événement pour l&apos;instant.</p>;
+  if (entries.length === 0) return <p className="text-body text-foreground-muted">{t("none")}</p>;
 
   return (
     <ol className="flex flex-col">
@@ -533,7 +549,7 @@ function History({ seller, preview }: { seller?: SellerLanaya; preview?: Invitat
             <p className="text-body font-medium text-foreground">{entry.title}</p>
             <p className="text-label font-normal text-foreground-muted">{entry.body}</p>
           </div>
-          {entry.at && <span className="shrink-0 text-meta text-foreground-muted">{formatDateTime(entry.at)}</span>}
+          {entry.at && <span className="shrink-0 text-meta text-foreground-muted">{dateTime(entry.at)}</span>}
         </li>
       ))}
     </ol>
@@ -541,10 +557,11 @@ function History({ seller, preview }: { seller?: SellerLanaya; preview?: Invitat
 }
 
 export function SellerLanayaLoading() {
+  const t = useTranslations("lanaya.seller");
   return (
     <LanayaPage aria-busy>
       <p role="status" className="sr-only">
-        Chargement du programme LanayaFere…
+        {t("loading")}
       </p>
       <Skeleton className="h-9 w-72" />
       <Skeleton className="h-44 rounded-panel" />

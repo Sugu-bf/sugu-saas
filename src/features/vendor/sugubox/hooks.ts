@@ -92,7 +92,7 @@ export function useListAddress(pageSizes: readonly number[]) {
     from,
     to,
     /** A range whose end is before its start is not asked of the server: it would refuse it. */
-    rangeError: from && to && to < from ? "La date de fin est avant la date de début." : null,
+    rangeError: Boolean(from && to && to < from),
     page: Math.max(1, Number(params.get("page")) || 1),
     pageSize: pageSizes.find((size) => size === Number(params.get("lignes"))) ?? pageSizes[0],
     update,

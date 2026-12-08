@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Copy, MessageCircle, type LucideIcon } from "lucide-react";
 import { Card, IconButton, Tooltip, buttonVariants, cn, iconTileClass, type Tone } from "@/design-system";
@@ -59,12 +60,13 @@ export function Panel({
 
 /** Copies a value (a number, a phone) and says so. */
 export function CopyButton({ value, label }: { value: string; label: string }) {
+  const t = useTranslations("agency.common");
   async function copy() {
     try {
       await navigator.clipboard.writeText(value);
-      toast.success("Copié dans le presse-papiers.");
+      toast.success(t("copied"));
     } catch {
-      toast.error("La copie n'a pas été possible. Sélectionnez le texte pour le copier.");
+      toast.error(t("copyFailed"));
     }
   }
   return <IconButton icon={Copy} label={label} size="compact" onClick={copy} className="-my-1.5" />;
@@ -72,7 +74,8 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
 
 /** Opens a WhatsApp conversation with someone, next to his phone number. */
 export function WhatsAppLink({ phone, name }: { phone: string; name: string }) {
-  const label = `Écrire à ${name} sur WhatsApp`;
+  const t = useTranslations("agency.common");
+  const label = t("whatsapp", { name });
   return (
     <Tooltip content={label}>
       <a

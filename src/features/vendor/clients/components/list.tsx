@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { Contact, Crown, Download, Eye, Heart, MoreHorizontal, Phone, ShoppingBag, Sparkles, UserPlus, UserSearch, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Button, Card, DataTable, DropdownMenu, DropdownMenuItem, ErrorState, IconButton, PageHeader, StatusBadge, Toolbar, ToolbarFilter, ToolbarSearch, cn, customerSegment, type DataTableColumn, type SortState } from "@/design-system";
@@ -10,7 +11,7 @@ import { useListAddress } from "@/features/vendor/sugubox/hooks";
 import { CLIENT_PAGE_SIZES, exportClientsCsv, type ClientFilters } from "../api";
 import { CLIENT_SORTS, SEGMENTS, type Client, type ClientSort, type ClientSummary } from "../contract";
 import { useClientSummary, useClients } from "../hooks";
-import { ClientCell, ClientsPage, Figure, KpiGrid, clientPath, describeFailure, formatDay, formatFrancs, formatUnits, plural } from "./bits";
+import { ClientCell, ClientsPage, Figure, KpiGrid, clientPath, describeFailure, formatDay, formatFrancs, formatUnits, type ClientsT } from "./bits";
 import { CreateClientDialog } from "./create-dialog";
 
 const SORT_OF: Record<string, ClientSort> = { client: "name", orders: "orders", spent: "spent", lastOrder: "last_order" };
@@ -37,11 +38,13 @@ function StatusPill({ label, count, pressed, onSelect }: { label: string; count:
 }
 
 /** The rules of the segments, as the server applies them. */
-function rulesText(rules: ClientSummary["rules"]): string {
-  return `VIP : ${formatFrancs(rules.vipSpent)} dépensés ou ${rules.vipOrders} commandes. Fidèle : ${rules.loyalOrders} commandes ou plus. Nouveau : client depuis ${rules.newDays} jours au plus. Inactif : aucune commande depuis ${rules.inactiveDays} jours.`;
+function rulesText(rules: ClientSummary["rules"], t: ClientsT): string {
+  return t("list.rules", { vipSpent: formatFrancs(rules.vipSpent), vipOrders: rules.vipOrders, loyalOrders: rules.loyalOrders, newDays: rules.newDays, inactiveDays: rules.inactiveDays });
 }
 
 export function ClientList() {
+  const t = useTranslations("vendor.clients");
+  const locale = useLocale();
   const router = useRouter();
   const address = useListAddress(CLIENT_PAGE_SIZES);
   const here = useSearchParams().toString();
@@ -67,9 +70,9 @@ export function ClientList() {
     setExporting(true);
     try {
       await exportClientsCsv(filters);
-      toast.success(narrowed ? "Les clients affichés ont été exportés." : "Vos clients ont été exportés.");
+      toast.success(narrowed ? t("list.exportedFiltered") : t("list.exported"));
     } catch (failure) {
-      toast.error(describeFailure(failure).replace("chargés", "exportés"));
+      toast.error(describeFailure(failure, t, "export"));
     } finally {
       setExporting(false);
     }
@@ -78,98 +81,98 @@ export function ClientList() {
   const columns: DataTableColumn<Client>[] = [
     {
       id: "client",
-      header: "Client",
+      header: t("list.columns.client"),
       mobile: "title",
       sortable: true,
       cell: (row) => <ClientCell client={row} />,
       // On a phone the customer is the way into the sheet: no "Voir" button takes the room of the name.
       mobileCell: (row) => (
-        <Link href={clientPath(row.id, here)} className="block rounded-control outline-offset-2" aria-label={`Voir la fiche de ${row.name}`}>
+        <Link href={clientPath(row.id, here)} className="block rounded-control outline-offset-2" aria-label={t("list.viewSheetOf", { name: row.name })}>
           <ClientCell client={row} />
         </Link>
       ),
     },
-    { id: "segment", header: "Statut", mobile: "badge", cell: (row) => <StatusBadge domain="customerSegment" code={row.segment} /> },
+    { id: "segment", header: t("list.columns.segment"), mobile: "badge", cell: (row) => <StatusBadge domain="customerSegment" code={row.segment} /> },
     {
       id: "orders",
-      header: "Commandes",
+      header: t("list.columns.orders"),
       numeric: true,
       sortable: true,
       mobile: "subtitle",
-      cell: (row) => formatUnits(row.orders),
-      mobileCell: (row) => `${plural(row.orders, "commande", "commandes")} · ${formatFrancs(row.spent)}`,
+      cell: (row) => formatUnits(row.orders, locale),
+      mobileCell: (row) => t("list.ordersSpent", { orders: row.orders, spent: formatFrancs(row.spent) }),
     },
-    { id: "spent", header: "Total dépensé", numeric: true, sortable: true, mobile: "hidden", cell: (row) => <span className="font-semibold text-foreground">{formatFrancs(row.spent)}</span> },
+    { id: "spent", header: t("list.columns.spent"), numeric: true, sortable: true, mobile: "hidden", cell: (row) => <span className="font-semibold text-foreground">{formatFrancs(row.spent)}</span> },
     {
       id: "lastOrder",
-      header: "Dernière commande",
+      header: t("list.columns.lastOrder"),
       sortable: true,
       mobile: "field",
-      cell: (row) => <span className="whitespace-nowrap">{formatDay(row.lastOrderAt)}</span>,
-      mobileCell: (row) => (row.lastOrderAt ? [formatDay(row.lastOrderAt), row.city].filter(Boolean).join(" · ") : null),
+      cell: (row) => <span className="whitespace-nowrap">{formatDay(row.lastOrderAt, locale)}</span>,
+      mobileCell: (row) => (row.lastOrderAt ? [formatDay(row.lastOrderAt, locale), row.city].filter(Boolean).join(" · ") : null),
     },
-    { id: "city", header: "Ville", mobile: "hidden", cell: (row) => row.city ?? "—" },
+    { id: "city", header: t("list.columns.city"), mobile: "hidden", cell: (row) => row.city ?? "—" },
   ];
 
   return (
     <ClientsPage aria-busy={isPending}>
       <PageHeader
-        title="Mes clients"
-        description="Gérez et suivez vos clients"
-        titleAddon={summary.data ? <span className="text-body text-foreground-muted tabular-nums md:hidden">{plural(summary.data.total, "client", "clients")}</span> : undefined}
-        primaryAction={{ label: "Ajouter un client", icon: UserPlus, onSelect: () => setCreating(true) }}
-        secondaryActions={[{ label: "Exporter", icon: Download, onSelect: exportList, loading: exporting, disabled: exporting || summary.data?.total === 0 }]}
+        title={t("list.title")}
+        description={t("list.description")}
+        titleAddon={summary.data ? <span className="text-body text-foreground-muted tabular-nums md:hidden">{t("list.count", { count: summary.data.total })}</span> : undefined}
+        primaryAction={{ label: t("list.add"), icon: UserPlus, onSelect: () => setCreating(true) }}
+        secondaryActions={[{ label: t("list.export"), icon: Download, onSelect: exportList, loading: exporting, disabled: exporting || summary.data?.total === 0 }]}
       />
 
       {isError && !data ? (
         <Card>
-          <ErrorState title="Clients indisponibles" description={describeFailure(error)} onRetry={() => refetch()} retrying={isFetching} />
+          <ErrorState title={t("list.unavailable")} description={describeFailure(error, t)} onRetry={() => refetch()} retrying={isFetching} />
         </Card>
       ) : (
         <>
           <Card>
             <Toolbar
-              search={<ToolbarSearch value={address.typed} onValueChange={address.setTyped} onSubmit={address.submitSearch} label="Rechercher un client (nom, téléphone, e-mail)" />}
+              search={<ToolbarSearch value={address.typed} onValueChange={address.setTyped} onSubmit={address.submitSearch} label={t("list.search")} />}
               activeFilterCount={[segment, city].filter(Boolean).length}
               onResetFilters={() => address.reset(["statut", "ville"])}
               filters={
                 <>
                   <ToolbarFilter
-                    label="Statut"
+                    label={t("list.status")}
                     hideLabelInline
                     value={segment}
                     onValueChange={(value) => address.update({ statut: value || null })}
-                    options={[{ value: "", label: "Tous les statuts" }, ...customerSegment.options()]}
+                    options={[{ value: "", label: t("list.allStatuses") }, ...customerSegment.options()]}
                   />
                   <ToolbarFilter
-                    label="Ville"
+                    label={t("list.city")}
                     hideLabelInline
                     value={city}
                     onValueChange={(value) => address.update({ ville: value || null })}
-                    options={[{ value: "", label: "Toutes les villes" }, ...(summary.data?.cities ?? []).map((name) => ({ value: name, label: name }))]}
+                    options={[{ value: "", label: t("list.allCities") }, ...(summary.data?.cities ?? []).map((name) => ({ value: name, label: name }))]}
                   />
                 </>
               }
             />
           </Card>
 
-          <KpiGrid label="Vos clients en chiffres">
-            <Figure icon={Users} label="Total clients" value={summary.data ? formatUnits(summary.data.total) : undefined} loading={summary.isPending} onSelect={() => address.update({ statut: null })} pressed={!segment} />
-            <Figure icon={Sparkles} label={`Nouveaux (${summary.data?.rules.newDays ?? 30} jours)`} value={counts ? formatUnits(counts.new ?? 0) : undefined} loading={summary.isPending} onSelect={() => address.update({ statut: "new" })} pressed={segment === "new"} />
-            <Figure icon={Heart} label="Clients fidèles" value={counts ? formatUnits(counts.loyal ?? 0) : undefined} loading={summary.isPending} onSelect={() => address.update({ statut: "loyal" })} pressed={segment === "loyal"} />
-            <Figure icon={Crown} label="Clients VIP" value={counts ? formatUnits(counts.vip ?? 0) : undefined} loading={summary.isPending} onSelect={() => address.update({ statut: "vip" })} pressed={segment === "vip"} />
+          <KpiGrid label={t("list.figures")}>
+            <Figure icon={Users} label={t("list.total")} value={summary.data ? formatUnits(summary.data.total, locale) : undefined} loading={summary.isPending} onSelect={() => address.update({ statut: null })} pressed={!segment} />
+            <Figure icon={Sparkles} label={t("list.newOnes", { days: summary.data?.rules.newDays ?? 30 })} value={counts ? formatUnits(counts.new ?? 0, locale) : undefined} loading={summary.isPending} onSelect={() => address.update({ statut: "new" })} pressed={segment === "new"} />
+            <Figure icon={Heart} label={t("list.loyal")} value={counts ? formatUnits(counts.loyal ?? 0, locale) : undefined} loading={summary.isPending} onSelect={() => address.update({ statut: "loyal" })} pressed={segment === "loyal"} />
+            <Figure icon={Crown} label={t("list.vip")} value={counts ? formatUnits(counts.vip ?? 0, locale) : undefined} loading={summary.isPending} onSelect={() => address.update({ statut: "vip" })} pressed={segment === "vip"} />
           </KpiGrid>
 
           {/* On a phone the statuses are a row of pills, each with the count of the whole store. */}
-          <div role="group" aria-label="Filtrer les clients par statut" className="scrollbar-none -mx-1 flex gap-2 overflow-x-auto px-1 py-0.5 md:hidden">
-            <StatusPill label="Tous" count={summary.data?.total} pressed={!segment} onSelect={() => address.update({ statut: null })} />
+          <div role="group" aria-label={t("list.filterByStatus")} className="scrollbar-none -mx-1 flex gap-2 overflow-x-auto px-1 py-0.5 md:hidden">
+            <StatusPill label={t("list.all")} count={summary.data?.total} pressed={!segment} onSelect={() => address.update({ statut: null })} />
             {SEGMENTS.filter((code) => (counts?.[code] ?? 0) > 0 || code === segment).map((code) => (
               <StatusPill key={code} label={customerSegment.resolve(code).label} count={counts?.[code]} pressed={segment === code} onSelect={() => address.update({ statut: code })} />
             ))}
           </div>
 
           <DataTable
-            caption="Clients de la boutique"
+            caption={t("list.caption")}
             columns={columns}
             rows={data?.rows ?? []}
             getRowId={(row) => row.id}
@@ -177,24 +180,24 @@ export function ClientList() {
             refreshing={isFetching}
             sort={sortState}
             onSortChange={(next) => address.update({ tri: SORT_OF[next.columnId] ?? null, sens: next.direction })}
-            rowActionsLabel="Actions"
+            rowActionsLabel={t("list.actions")}
             rowActions={(row) => (
               <>
-                <Button size="compact" icon={Eye} onClick={() => open(row)} aria-label={`Voir la fiche de ${row.name}`} className="max-md:hidden">
-                  Voir
+                <Button size="compact" icon={Eye} onClick={() => open(row)} aria-label={t("list.viewSheetOf", { name: row.name })} className="max-md:hidden">
+                  {t("list.view")}
                 </Button>
-                <DropdownMenu trigger={<IconButton icon={MoreHorizontal} label={`Autres actions pour ${row.name}`} />}>
+                <DropdownMenu trigger={<IconButton icon={MoreHorizontal} label={t("list.moreActions", { name: row.name })} />}>
                   <DropdownMenuItem icon={Contact} onSelect={() => open(row)}>
-                    Ouvrir la fiche
+                    {t("list.openSheet")}
                   </DropdownMenuItem>
                   <DropdownMenuItem icon={ShoppingBag} disabled={row.orders === 0} onSelect={() => router.push(ordersOf(row))}>
-                    Voir ses commandes
+                    {t("list.seeOrders")}
                   </DropdownMenuItem>
                   {row.phone && (
                     <DropdownMenuItem asChild>
                       <a href={`tel:${row.phone}`}>
                         <Phone className="size-4 shrink-0" aria-hidden="true" />
-                        <span className="truncate">Appeler</span>
+                        <span className="truncate">{t("list.call")}</span>
                       </a>
                     </DropdownMenuItem>
                   )}
@@ -203,26 +206,26 @@ export function ClientList() {
             )}
             empty={
               narrowed
-                ? { icon: UserSearch, title: "Aucun client ne correspond", description: "Modifiez la recherche ou les filtres.", action: <Button onClick={() => address.reset(["statut", "ville"])}>Tout afficher</Button> }
+                ? { icon: UserSearch, title: t("list.noMatch.title"), description: t("list.noMatch.description"), action: <Button onClick={() => address.reset(["statut", "ville"])}>{t("list.noMatch.action")}</Button> }
                 : {
                     icon: Users,
-                    title: "Aucun client pour le moment",
-                    description: "Vos acheteurs apparaissent ici dès leur première commande. Vous pouvez aussi enregistrer un client vous-même.",
+                    title: t("list.empty.title"),
+                    description: t("list.empty.description"),
                     action: (
                       <Button variant="primary" icon={UserPlus} onClick={() => setCreating(true)}>
-                        Ajouter un client
+                        {t("list.add")}
                       </Button>
                     ),
                   }
             }
             pagination={
               data && data.total > 0
-                ? { page: data.page, pageSize: data.pageSize, total: data.total, onPageChange: address.setPage, variant: "numbered", pageSizeOptions: [...CLIENT_PAGE_SIZES], onPageSizeChange: address.setPageSize, itemLabel: "clients" }
+                ? { page: data.page, pageSize: data.pageSize, total: data.total, onPageChange: address.setPage, variant: "numbered", pageSizeOptions: [...CLIENT_PAGE_SIZES], onPageSizeChange: address.setPageSize, itemLabel: t("list.itemLabel") }
                 : undefined
             }
           />
 
-          {summary.data && <p className="text-meta text-foreground-muted">{rulesText(summary.data.rules)} Le total dépensé compte les commandes livrées.</p>}
+          {summary.data && <p className="text-meta text-foreground-muted">{rulesText(summary.data.rules, t)} {t("list.spentNote")}</p>}
         </>
       )}
 

@@ -1,10 +1,10 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = {
-  title: "Commandes · Espace vendeur",
-  description:
-    "Gérez vos commandes clients : suivi, filtrage par statut, détails et export.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("vendorOrders.list.meta");
+  return { title: t("title"), description: t("description") };
+}
 
 export default function VendorOrdersLayout({
   children,

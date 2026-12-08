@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { api, apiRequest } from "@/lib/http/client";
-import type { AccountSession, PasswordValues } from "@/features/settings";
+import type { PasswordValues } from "@/features/settings";
 
 // ============================================================
 // A courier's settings (GET courier/settings) and the calls that
@@ -49,19 +49,25 @@ const rawSchema = z.object({
 });
 
 export type VehicleType = "moto" | "velo" | "voiture" | "tricycle";
-export const VEHICLE_TYPES: { value: VehicleType; label: string }[] = [
-  { value: "moto", label: "Moto" },
-  { value: "velo", label: "Vélo" },
-  { value: "voiture", label: "Voiture" },
-  { value: "tricycle", label: "Tricycle" },
-];
+/** Named by the screen (`driver.vehicle.<type>`). */
+export const VEHICLE_TYPES: VehicleType[] = ["moto", "velo", "voiture", "tricycle"];
+
+/** A session as the server describes it; the screen words it in its language. */
+export interface DriverSession {
+  id: string;
+  device: string | null;
+  place: string | null;
+  /** The activity in the server's own words ("il y a 3 minutes"), not a date. */
+  activity: string | null;
+  current: boolean;
+}
 
 export interface DriverSettingsModel {
   profile: { firstName: string; lastName: string; email: string; phone: string; city: string; quarter: string; address: string; avatarUrl: string | null };
   vehicle: { type: string; brand: string; model: string; plate: string };
   kyc: { canDeliver: boolean; submitted: number; required: number };
   missionEmail: boolean;
-  sessions: AccountSession[];
+  sessions: DriverSession[];
   passwordChangedAt: string | null;
   locks: { identity: boolean; vehicle: boolean };
 }
@@ -90,10 +96,9 @@ export function parseDriverSettings(raw: unknown): DriverSettingsModel {
     missionEmail: data.notifications?.mission_email ?? true,
     sessions: (data.security?.sessions ?? []).map((session) => ({
       id: session.id,
-      device: session.device || "Appareil inconnu",
-      // The server says the activity in words ("il y a 3 minutes"), not as a date.
-      location: [session.location, session.last_activity ? `active ${session.last_activity}` : null].filter(Boolean).join(" · ") || null,
-      lastActive: null,
+      device: session.device || null,
+      place: session.location || null,
+      activity: session.last_activity || null,
       current: Boolean(session.current),
     })),
     passwordChangedAt: data.security?.password_changed_at ?? null,

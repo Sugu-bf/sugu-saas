@@ -2,12 +2,12 @@
 
 import { useState, type ReactNode } from "react";
 import { ArrowDownRight, ArrowUpRight, CalendarRange, Minus } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { Button, ButtonGroup, Card, FormField, Input, cn } from "@/design-system";
-import { PERIODS, PERIOD_LABELS, type Compared, type PeriodKey } from "./contract";
+import { formatNumber } from "@/i18n/format";
+import { PERIODS, PERIOD_DAYS, type Compared, type PeriodKey } from "./contract";
 
 // Pieces the two statistics screens share (seller, agency).
-
-const UNITS = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
 
 /**
  * A change against the period before, as the server computed it: its sign,
@@ -16,7 +16,9 @@ const UNITS = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
  * period before was empty the server gives no rate, and none is shown.
  */
 export function Trend({ figure, before, lowerIsBetter = false }: { figure: Compared; before: string; lowerIsBetter?: boolean }) {
-  if (figure.change === null) return <>Avant : {before}</>;
+  const t = useTranslations("insights.trend");
+  const locale = useLocale();
+  if (figure.change === null) return <>{t("beforeOnly", { before })}</>;
   const up = figure.change > 0;
   const flat = figure.change === 0;
   const good = flat ? null : up !== lowerIsBetter;
@@ -25,11 +27,11 @@ export function Trend({ figure, before, lowerIsBetter = false }: { figure: Compa
     <>
       <span className={cn("inline-flex items-center gap-0.5 font-semibold tabular-nums", good === null ? "text-foreground-muted" : good ? "text-success-fg" : "text-danger-fg")}>
         <Icon className="size-3.5" aria-hidden="true" />
-        <span className="sr-only">{flat ? "Stable" : up ? "En hausse" : "En baisse"} : </span>
+        <span className="sr-only">{t(flat ? "flat" : up ? "up" : "down")}</span>
         {up ? "+" : flat ? "" : "−"}
-        {UNITS.format(Math.abs(figure.change))} %
+        {formatNumber(Math.abs(figure.change), { locale }, { maximumFractionDigits: 1 })} %
       </span>{" "}
-      <span>avant&nbsp;: {before}</span>
+      <span>{t("before", { before })}</span>
     </>
   );
 }
@@ -61,26 +63,27 @@ export function PeriodControl({
   onRange?: (range: { from: string; to: string }) => void;
   busy?: boolean;
 }) {
+  const t = useTranslations("insights.period");
   const [open, setOpen] = useState(Boolean(range));
   const [from, setFrom] = useState(range?.from ?? "");
   const [to, setTo] = useState(range?.to ?? "");
   const today = todayLocal();
-  const error = from && to && to < from ? "La date de fin précède la date de début." : to > today ? "La date de fin est dans le futur." : null;
+  const error = from && to && to < from ? t("endBeforeStart") : to > today ? t("endInFuture") : null;
   const ready = DAY.test(from) && DAY.test(to) && !error;
 
   return (
     <div className="flex flex-col gap-2 md:items-end" aria-busy={busy}>
       <div className="flex flex-wrap items-center gap-2">
-        <ButtonGroup label="Période" className="max-md:flex-1 max-md:[&>*]:flex-1">
+        <ButtonGroup label={t("label")} className="max-md:flex-1 max-md:[&>*]:flex-1">
           {PERIODS.map((period) => (
             <Button key={period} variant={value === period ? "primary" : "secondary"} aria-pressed={value === period} onClick={() => onPreset(period)}>
-              {PERIOD_LABELS[period]}
+              {t("days", { count: PERIOD_DAYS[period] })}
             </Button>
           ))}
         </ButtonGroup>
         {onRange && (
           <Button variant={range ? "outline" : "secondary"} icon={CalendarRange} aria-expanded={open} aria-pressed={Boolean(range)} onClick={() => setOpen((shown) => !shown)}>
-            Dates
+            {t("dates")}
           </Button>
         )}
       </div>
@@ -92,14 +95,14 @@ export function PeriodControl({
             if (ready) onRange({ from, to });
           }}
         >
-          <FormField label="Du" error={null}>
+          <FormField label={t("from")} error={null}>
             <Input type="date" value={from} max={to || today} onChange={(event) => setFrom(event.target.value)} />
           </FormField>
-          <FormField label="Au" error={error}>
+          <FormField label={t("to")} error={error}>
             <Input type="date" value={to} min={from || undefined} max={today} onChange={(event) => setTo(event.target.value)} />
           </FormField>
           <Button type="submit" variant="primary" disabled={!ready}>
-            Appliquer
+            {t("apply")}
           </Button>
         </form>
       )}

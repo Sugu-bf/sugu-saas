@@ -1,32 +1,34 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { cn } from "@/design-system";
 import { BrandMark } from "@/components/app-shell/brand";
 import { LanguageSwitcher } from "@/features/i18n/language-switcher";
 
 /** Page frame of every authentication screen: brand, one card, quiet footer. */
 export function AuthFrame({ children }: { children: ReactNode }) {
+  const t = useTranslations("auth.frame");
   return (
     <div className="sugu-ui flex min-h-dvh flex-col items-center bg-background px-4 pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:pt-16">
       <Link
         href="/"
         className="flex items-center gap-2 rounded-control"
-        aria-label="Feredia Partenaires, retour au site"
+        aria-label={t("homeAria")}
       >
         <BrandMark />
         <span className="text-section-title text-foreground">
-          Feredia <span className="font-normal text-foreground-muted">Partenaires</span>
+          Feredia <span className="font-normal text-foreground-muted">{t("brandSuffix")}</span>
         </span>
       </Link>
       <LanguageSwitcher className="mt-3 text-foreground-muted" variant="full" />
       <main className="mt-6 flex w-full flex-1 flex-col items-center md:mt-8">{children}</main>
       <footer className="mt-8 flex flex-wrap justify-center gap-x-4 gap-y-1 text-meta text-foreground-muted">
-        <span>Espace professionnel Feredia</span>
+        <span>{t("footer")}</span>
         <Link
           href="/faq"
           className="rounded-compact underline underline-offset-2 hover:text-foreground"
         >
-          Aide et FAQ
+          {t("help")}
         </Link>
       </footer>
     </div>

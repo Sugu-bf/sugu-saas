@@ -1,9 +1,5 @@
 "use client";
 
-import { createPageError } from "@/components/feedback/create-page-error";
+import { vendorPageError } from "@/features/vendor/dashboard/components/page-error";
 
-export default createPageError({
-  title: "Erreur de chargement",
-  description: "Impossible de charger les clients.",
-  logPrefix: "[Vendor Clients]",
-});
+export default vendorPageError("clients", "[Vendor Clients]");

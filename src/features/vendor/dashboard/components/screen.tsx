@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import {
   AlertTriangle,
   BarChart3,
@@ -28,14 +29,13 @@ import { DayChart } from "@/features/insights/charts";
 import { PERIODS, type Compared, type PeriodKey } from "@/features/insights/contract";
 import type { ReportRange } from "@/features/vendor/statistics/api";
 import { ApiError } from "@/lib/http/api-error";
+import { formatNumber } from "@/i18n/format";
 import { env } from "@/lib/env";
 import type { DashboardBoard } from "../contract";
 import { useDashboardBoard } from "../hooks";
 import {
-  PUBLISH_STEP_LABEL,
   ROUTES,
   STEP_DEFINITIONS,
-  SUBTITLES,
   boardState,
   chartDay,
   chartDayCompact,
@@ -51,6 +51,7 @@ import {
   timeAgo,
   type BoardState,
   type ChartMetric,
+  type DashboardT,
   type Priority,
   type PriorityKind,
 } from "../model";
@@ -65,13 +66,13 @@ import { PeriodPicker } from "./period-picker";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-export function describeDashboardFailure(error: unknown): string {
+export function describeDashboardFailure(error: unknown, t: DashboardT): string {
   if (error instanceof ApiError) {
-    if (error.status === 0) return "La connexion a été interrompue. Vérifiez votre réseau, puis réessayez.";
-    if (error.status === 422) return "Cette période n'est pas valide. Choisissez-en une autre.";
-    if (error.status === 429) return "Trop de demandes en peu de temps. Patientez une minute, puis réessayez.";
+    if (error.status === 0) return t("failure.offline");
+    if (error.status === 422) return t("failure.invalidPeriod");
+    if (error.status === 429) return t("failure.tooMany");
   }
-  return "Votre tableau de bord n'a pas pu être chargé. Réessayez dans un instant.";
+  return t("failure.generic");
 }
 
 function DashboardPage({ children, ...props }: { children: ReactNode; "aria-busy"?: boolean }) {
@@ -102,6 +103,7 @@ function usePeriod() {
 }
 
 export function DashboardScreen() {
+  const t = useTranslations("vendor.dashboard");
   const period = usePeriod();
   const { data, isPending, isError, error, refetch, isFetching, isPlaceholderData } = useDashboardBoard(period.range);
 
@@ -112,10 +114,10 @@ export function DashboardScreen() {
     return (
       <DashboardPage>
         <header>
-          <h1 className="text-page-title text-foreground">Tableau de bord</h1>
+          <h1 className="text-page-title text-foreground">{t("title")}</h1>
         </header>
         <Card>
-          <ErrorState title="Tableau de bord indisponible" description={describeDashboardFailure(error)} onRetry={() => refetch()} retrying={isFetching} />
+          <ErrorState title={t("unavailable")} description={describeDashboardFailure(error, t)} onRetry={() => refetch()} retrying={isFetching} />
         </Card>
       </DashboardPage>
     );
@@ -123,7 +125,7 @@ export function DashboardScreen() {
 
   const state = boardState(data);
   const shop = storefrontUrl(env.NEXT_PUBLIC_MARKETPLACE_URL, data.store);
-  const tasks = priorities(data.tasks);
+  const tasks = priorities(data.tasks, t);
   const picker = (
     <PeriodPicker value={period.custom ? null : period.preset} range={period.custom} onPreset={period.choosePreset} onRange={period.chooseRange} busy={isFetching} />
   );
@@ -134,14 +136,15 @@ export function DashboardScreen() {
         <div className="min-w-0">
           <h1 className="text-page-title text-foreground">
             {state === "new" ? (
-              "Bienvenue sur Feredia Partenaires !"
+              t("welcome")
             ) : (
               <>
-                Bonjour{data.store ? `, ${data.store.name}` : ""} <span aria-hidden="true">👋</span>
+                {data.store ? t("hello", { name: data.store.name }) : t("helloAnonymous")}{" "}
+                <span aria-hidden="true">👋</span>
               </>
             )}
           </h1>
-          <p className="mt-1 text-body text-foreground-muted">{SUBTITLES[state]}</p>
+          <p className="mt-1 text-body text-foreground-muted">{t(`subtitles.${state}`)}</p>
         </div>
         <div className="flex items-center gap-2 max-md:w-full">
           {state !== "new" && <div className="max-md:flex-1">{picker}</div>}
@@ -173,17 +176,19 @@ export function DashboardScreen() {
 }
 
 function StorefrontButton({ href, className }: { href: string | null; className?: string }) {
+  const t = useTranslations("vendor.dashboard.storefront");
   if (!href) {
     return (
-      <Button variant="outline" trailingIcon={ExternalLink} disabled title="Votre boutique sera visible sur la marketplace dès sa validation." className={className}>
-        Voir ma boutique
+      <Button variant="outline" trailingIcon={ExternalLink} disabled title={t("pending")} className={className}>
+        {t("view")}
       </Button>
     );
   }
   return (
     <Button asChild variant="outline" trailingIcon={ExternalLink} className={className}>
       <a href={href} target="_blank" rel="noreferrer">
-        Voir ma boutique<span className="sr-only"> (nouvel onglet)</span>
+        {t("view")}
+        <span className="sr-only">{t("newTab")}</span>
       </a>
     </Button>
   );
@@ -202,15 +207,16 @@ function priorityIconClass(item: Priority): string {
 }
 
 function Priorities({ items }: { items: Priority[] }) {
+  const t = useTranslations("vendor.dashboard.priorities");
   return (
     <section aria-labelledby="dashboard-todo">
       <h2 id="dashboard-todo" className="sr-only">
-        À faire maintenant
+        {t("heading")}
       </h2>
       {items.length === 0 ? (
         <p className="flex items-center gap-2 rounded-panel border border-border bg-surface px-4 py-3 text-body text-foreground-muted">
           <CheckCircle2 className="size-5 text-success-icon" aria-hidden="true" />
-          Aucune action urgente pour le moment.
+          {t("none")}
         </p>
       ) : (
         <ul className="grid gap-2 md:grid-cols-2 md:gap-3 xl:grid-cols-4">
@@ -244,11 +250,13 @@ function Priorities({ items }: { items: Priority[] }) {
 // ── Key figures ─────────────────────────────────────────────
 
 function TrendChip({ figure }: { figure: Compared }) {
+  const t = useTranslations("vendor.dashboard.trend");
+  const locale = useLocale();
   // No rate when the period before was empty: +100 % of nothing says nothing.
   if (figure.change === null) return null;
   const up = figure.change > 0;
   const flat = figure.change === 0;
-  const rate = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(Math.abs(figure.change));
+  const rate = formatNumber(Math.abs(figure.change), { locale }, { maximumFractionDigits: 1 });
   return (
     <span
       className={cn(
@@ -257,13 +265,14 @@ function TrendChip({ figure }: { figure: Compared }) {
       )}
     >
       {/* No arrow: phones draw the arrow characters as emoji. The sign and the colour say the direction. */}
-      <span className="sr-only">{flat ? "Stable" : up ? "En hausse de" : "En baisse de"} </span>
-      {flat ? "0" : `${up ? "+" : "−"}${rate}`} %<span className="sr-only"> par rapport à la période précédente</span>
+      <span className="sr-only">{flat ? t("stable") : up ? t("up") : t("down")} </span>
+      {flat ? "0" : `${up ? "+" : "−"}${rate}`} %<span className="sr-only">{t("vsPrevious")}</span>
     </span>
   );
 }
 
 function Kpi({ href, value, label, trend, badge }: { href: string; value: string; label: string; trend?: ReactNode; badge?: number }) {
+  const locale = useLocale();
   return (
     <Link href={href} className="group relative flex min-w-0 flex-col gap-1 rounded-panel border border-border bg-surface p-3 transition-colors hover:border-border-strong md:p-4">
       <span className="text-kpi text-foreground tabular-nums">{value}</span>
@@ -271,7 +280,7 @@ function Kpi({ href, value, label, trend, badge }: { href: string; value: string
       {trend && <span>{trend}</span>}
       {badge !== undefined && badge > 0 && (
         <span className="absolute top-3 right-3 inline-flex size-6 items-center justify-center rounded-control bg-brand text-meta font-semibold text-white tabular-nums" aria-hidden="true">
-          {formatUnits(badge)}
+          {formatUnits(badge, locale)}
         </span>
       )}
     </Link>
@@ -285,12 +294,14 @@ function statisticsHref(period: ReturnType<typeof usePeriod>): string {
 
 function Kpis({ board, period }: { board: DashboardBoard; period: ReturnType<typeof usePeriod> }) {
   const { kpis } = board;
+  const t = useTranslations("vendor.dashboard.kpis");
+  const locale = useLocale();
   return (
-    <section aria-label="Chiffres de la période" className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
-      <Kpi href={statisticsHref(period)} value={formatFrancs(kpis.revenue.value)} label="Ventes de la période" trend={<TrendChip figure={kpis.revenue} />} />
-      <Kpi href={ROUTES.orders} value={formatUnits(kpis.orders.value)} label="Commandes" trend={<TrendChip figure={kpis.orders} />} />
-      <Kpi href={statisticsHref(period)} value={formatUnits(kpis.unitsSold.value)} label="Produits vendus" trend={<TrendChip figure={kpis.unitsSold} />} />
-      <Kpi href={ROUTES.ordersToPrepare} value={formatUnits(kpis.toPrepare)} label="À préparer" badge={kpis.toPrepare} />
+    <section aria-label={t("label")} className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
+      <Kpi href={statisticsHref(period)} value={formatFrancs(kpis.revenue.value, locale)} label={t("revenue")} trend={<TrendChip figure={kpis.revenue} />} />
+      <Kpi href={ROUTES.orders} value={formatUnits(kpis.orders.value, locale)} label={t("orders")} trend={<TrendChip figure={kpis.orders} />} />
+      <Kpi href={statisticsHref(period)} value={formatUnits(kpis.unitsSold.value, locale)} label={t("units")} trend={<TrendChip figure={kpis.unitsSold} />} />
+      <Kpi href={ROUTES.ordersToPrepare} value={formatUnits(kpis.toPrepare, locale)} label={t("toPrepare")} badge={kpis.toPrepare} />
     </section>
   );
 }
@@ -311,23 +322,27 @@ function Panel({ title, action, children, className, id }: { title: string; acti
   );
 }
 
-const SHORT_PERIODS: Record<PeriodKey, string> = { "7j": "7j", "30j": "30j", "90j": "90j" };
+const periodDays = (key: PeriodKey) => Number.parseInt(key, 10);
 
 function SalesChart({ board, period }: { board: DashboardBoard; period: ReturnType<typeof usePeriod> }) {
+  const t = useTranslations("vendor.dashboard.chart");
+  const locale = useLocale();
   const [metric, setMetric] = useState<ChartMetric>("revenue");
   const days = board.period.days;
   const figure = board.kpis[metric];
   const falling = figure.change !== null && figure.change < 0;
-  const name = metric === "revenue" ? "Chiffre d'affaires" : "Commandes";
-  const total = metric === "revenue" ? formatFrancs(board.kpis.revenue.value) : formatUnits(board.kpis.orders.value);
+  const name = metric === "revenue" ? t("revenue") : t("orders");
+  const total = metric === "revenue" ? formatFrancs(board.kpis.revenue.value, locale) : formatUnits(board.kpis.orders.value, locale);
+  const francs = (value: number) => formatFrancs(value, locale);
+  const units = (value: number) => formatUnits(value, locale);
 
   return (
     <Panel
-      title="Évolution des ventes"
+      title={t("title")}
       action={
         <div className="flex flex-wrap items-center gap-2">
           <label className="sr-only" htmlFor="dashboard-metric">
-            Mesure du graphique
+            {t("metricLabel")}
           </label>
           <select
             id="dashboard-metric"
@@ -335,10 +350,10 @@ function SalesChart({ board, period }: { board: DashboardBoard; period: ReturnTy
             onChange={(event) => setMetric(event.target.value as ChartMetric)}
             className="h-control-sm rounded-pill border border-border-strong bg-surface pr-8 pl-3 text-label text-foreground"
           >
-            <option value="revenue">Chiffre d&apos;affaires</option>
-            <option value="orders">Commandes</option>
+            <option value="revenue">{t("revenue")}</option>
+            <option value="orders">{t("orders")}</option>
           </select>
-          <div role="group" aria-label="Période du graphique" className="flex gap-1">
+          <div role="group" aria-label={t("periodGroup")} className="flex gap-1">
             {PERIODS.map((key) => {
               const pressed = !period.custom && period.preset === key;
               return (
@@ -346,14 +361,14 @@ function SalesChart({ board, period }: { board: DashboardBoard; period: ReturnTy
                   key={key}
                   type="button"
                   aria-pressed={pressed}
-                  aria-label={`${key.replace("j", "")} jours`}
+                  aria-label={t("days", { count: periodDays(key) })}
                   onClick={() => period.choosePreset(key)}
                   className={cn(
                     "inline-flex h-control-sm min-w-10 items-center justify-center rounded-pill border px-2.5 text-label font-medium transition-colors",
                     pressed ? "border-transparent bg-primary text-primary-foreground" : "border-border-strong bg-surface text-foreground hover:bg-surface-subtle",
                   )}
                 >
-                  {SHORT_PERIODS[key]}
+                  {t("short", { count: periodDays(key) })}
                 </button>
               );
             })}
@@ -364,38 +379,39 @@ function SalesChart({ board, period }: { board: DashboardBoard; period: ReturnTy
       <DayChart
         form="line"
         tone={falling ? "danger" : "brand"}
-        label={`${name} par jour`}
-        summary={`${name} du ${board.period.from} au ${board.period.to} : ${total}.`}
-        formatTick={(value) => formatUnits(value)}
-        formatDay={(day) => chartDay(day, days)}
-        formatDayCompact={(day) => chartDayCompact(day, days)}
+        label={t("perDay", { name })}
+        summary={t("summary", { name, from: board.period.from, to: board.period.to, total })}
+        formatTick={units}
+        formatDay={(day) => chartDay(day, days, locale)}
+        formatDayCompact={(day) => chartDayCompact(day, days, locale)}
         points={board.series.map((day) => ({
           date: day.date,
           value: metric === "revenue" ? day.revenue : day.orders,
           readout:
             metric === "revenue"
               ? [
-                  { label: "Chiffre d'affaires", value: formatFrancs(day.revenue) },
-                  { label: "Commandes", value: formatUnits(day.orders) },
+                  { label: t("revenue"), value: francs(day.revenue) },
+                  { label: t("orders"), value: units(day.orders) },
                 ]
               : [
-                  { label: "Commandes", value: formatUnits(day.orders) },
-                  { label: "Chiffre d'affaires", value: formatFrancs(day.revenue) },
+                  { label: t("orders"), value: units(day.orders) },
+                  { label: t("revenue"), value: francs(day.revenue) },
                 ],
         }))}
       />
-      <p className="text-meta text-foreground-muted">Chiffre d&apos;affaires : commandes livrées, vos articles uniquement. Commandes : passées sur la période, hors annulées.</p>
+      <p className="text-meta text-foreground-muted">{t("note")}</p>
     </Panel>
   );
 }
 
 function NoSalesYet() {
+  const t = useTranslations("vendor.dashboard.noSales");
   return (
     <Card className="flex flex-col items-center gap-4 py-8 text-center sm:flex-row sm:justify-center sm:gap-8 sm:text-left">
       <EmptyChartIllustration className="h-24 w-36 shrink-0" />
       <div className="max-w-sm">
-        <h2 className="text-section-title text-foreground">Aucune vente pour le moment</h2>
-        <p className="mt-1 text-body text-foreground-muted">Vos ventes apparaîtront ici dès que vous recevrez vos premières commandes.</p>
+        <h2 className="text-section-title text-foreground">{t("title")}</h2>
+        <p className="mt-1 text-body text-foreground-muted">{t("description")}</p>
       </div>
     </Card>
   );
@@ -412,14 +428,16 @@ function SeeAll({ href, children }: { href: string; children: ReactNode }) {
 }
 
 function RecentOrders({ orders }: { orders: DashboardBoard["recentOrders"] }) {
+  const t = useTranslations("vendor.dashboard");
+  const locale = useLocale();
   return (
-    <Panel title="Commandes récentes" action={<SeeAll href={ROUTES.orders}>Voir toutes</SeeAll>}>
+    <Panel title={t("recent.title")} action={<SeeAll href={ROUTES.orders}>{t("recent.seeAll")}</SeeAll>}>
       {orders.length === 0 ? (
-        <p className="text-body text-foreground-muted">Aucune commande pour le moment.</p>
+        <p className="text-body text-foreground-muted">{t("recent.empty")}</p>
       ) : (
         <ul className="flex flex-col divide-y divide-border">
           {orders.map((order) => {
-            const pill = orderPill(order.status);
+            const pill = orderPill(order.status, t);
             return (
               <li key={order.id}>
                 <Link href={ROUTES.order(order.id)} className="group flex items-center gap-3 py-2.5">
@@ -428,12 +446,12 @@ function RecentOrders({ orders }: { orders: DashboardBoard["recentOrders"] }) {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-label font-semibold text-foreground group-hover:underline">#{order.number}</span>
-                    <span className="block truncate text-meta text-foreground-muted">{order.customer ?? "Client"}</span>
+                    <span className="block truncate text-meta text-foreground-muted">{order.customer ?? t("recent.customer")}</span>
                   </span>
                   <span className="flex shrink-0 flex-col items-end gap-1">
-                    <span className="text-label font-semibold text-foreground tabular-nums md:hidden">{formatFrancs(order.amount)}</span>
+                    <span className="text-label font-semibold text-foreground tabular-nums md:hidden">{formatFrancs(order.amount, locale)}</span>
                     <Badge tone={pill.tone}>{pill.label}</Badge>
-                    <span className="text-meta text-foreground-muted max-md:hidden">{timeAgo(order.createdAt)}</span>
+                    <span className="text-meta text-foreground-muted max-md:hidden">{timeAgo(order.createdAt, t, locale)}</span>
                   </span>
                 </Link>
               </li>
@@ -446,10 +464,12 @@ function RecentOrders({ orders }: { orders: DashboardBoard["recentOrders"] }) {
 }
 
 function TopProducts({ products }: { products: DashboardBoard["topProducts"] }) {
+  const t = useTranslations("vendor.dashboard.top");
+  const locale = useLocale();
   return (
-    <Panel title="Produits les plus vendus" action={<SeeAll href={ROUTES.statistics}>Voir tout</SeeAll>}>
+    <Panel title={t("title")} action={<SeeAll href={ROUTES.statistics}>{t("seeAll")}</SeeAll>}>
       {products.length === 0 ? (
-        <p className="text-body text-foreground-muted">Aucun produit livré sur cette période.</p>
+        <p className="text-body text-foreground-muted">{t("empty")}</p>
       ) : (
         <ul className="flex flex-col divide-y divide-border">
           {products.map((product, index) => {
@@ -459,10 +479,10 @@ function TopProducts({ products }: { products: DashboardBoard["topProducts"] }) 
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-label font-semibold text-foreground group-hover:underline">{product.name}</span>
                   <span className="block text-meta text-foreground-muted tabular-nums">
-                    {formatUnits(product.quantity)} vente{product.quantity > 1 ? "s" : ""}
+                    {t("sales", { count: product.quantity })}
                   </span>
                 </span>
-                <span className="text-label font-semibold whitespace-nowrap text-foreground tabular-nums">{formatFrancs(product.revenue)}</span>
+                <span className="text-label font-semibold whitespace-nowrap text-foreground tabular-nums">{formatFrancs(product.revenue, locale)}</span>
               </>
             );
             return (
@@ -484,11 +504,12 @@ function TopProducts({ products }: { products: DashboardBoard["topProducts"] }) 
 }
 
 function StockAlerts({ items }: { items: DashboardBoard["stockWatch"] }) {
+  const t = useTranslations("vendor.dashboard");
   return (
-    <Panel title="Produits en alerte" action={<SeeAll href={ROUTES.outOfStock}>Voir le stock</SeeAll>}>
+    <Panel title={t("stockAlerts.title")} action={<SeeAll href={ROUTES.outOfStock}>{t("stockAlerts.seeStock")}</SeeAll>}>
       <ul className="flex flex-col divide-y divide-border">
         {items.map((item) => {
-          const pill = stockPill(item);
+          const pill = stockPill(item, t);
           return (
             <li key={item.productId}>
               <Link href={ROUTES.product(item.productId)} className="group flex items-center gap-3 py-2.5">
@@ -499,7 +520,7 @@ function StockAlerts({ items }: { items: DashboardBoard["stockWatch"] }) {
                     {pill.label}
                   </Badge>
                 </span>
-                <span className={cn("text-meta whitespace-nowrap tabular-nums md:sr-only", item.stock <= 0 ? "font-semibold text-danger-fg" : "text-foreground-muted")}>{stockLeft(item.stock)}</span>
+                <span className={cn("text-meta whitespace-nowrap tabular-nums md:sr-only", item.stock <= 0 ? "font-semibold text-danger-fg" : "text-foreground-muted")}>{stockLeft(item.stock, t)}</span>
               </Link>
             </li>
           );
@@ -512,6 +533,7 @@ function StockAlerts({ items }: { items: DashboardBoard["stockWatch"] }) {
 // ── Actions ─────────────────────────────────────────────────
 
 function ActionRow({ href, icon: Icon, label, external = false }: { href: string | null; icon: LucideIcon; label: string; external?: boolean }) {
+  const t = useTranslations("vendor.dashboard.storefront");
   const content = (
     <>
       <Icon className="size-4 shrink-0 text-info-icon" aria-hidden="true" />
@@ -522,7 +544,7 @@ function ActionRow({ href, icon: Icon, label, external = false }: { href: string
   const shape = "flex min-h-10 items-center gap-3 rounded-control border border-border px-3 text-label font-medium text-foreground";
   if (!href) {
     return (
-      <span className={cn(shape, "cursor-not-allowed text-foreground-muted")} title="Votre boutique sera visible sur la marketplace dès sa validation.">
+      <span className={cn(shape, "cursor-not-allowed text-foreground-muted")} title={t("pending")}>
         {content}
       </span>
     );
@@ -531,7 +553,7 @@ function ActionRow({ href, icon: Icon, label, external = false }: { href: string
     return (
       <a href={href} target="_blank" rel="noreferrer" className={cn(shape, "transition-colors hover:border-border-strong hover:bg-surface-subtle")}>
         {content}
-        <span className="sr-only"> (nouvel onglet)</span>
+        <span className="sr-only">{t("newTab")}</span>
       </a>
     );
   }
@@ -543,28 +565,30 @@ function ActionRow({ href, icon: Icon, label, external = false }: { href: string
 }
 
 function QuickActions({ shop }: { shop: string | null }) {
+  const t = useTranslations("vendor.dashboard.quick");
   return (
-    <Panel title="Actions rapides">
+    <Panel title={t("title")}>
       <ul className="flex flex-col gap-2">
-        <li><ActionRow href={ROUTES.newProduct} icon={PackagePlus} label="Ajouter un produit" /></li>
-        <li><ActionRow href={ROUTES.orders} icon={ClipboardList} label="Voir toutes les commandes" /></li>
-        <li><ActionRow href={ROUTES.products} icon={LayoutGrid} label="Gérer mon catalogue" /></li>
-        <li><ActionRow href={ROUTES.messages} icon={MessageSquare} label="Voir les messages" /></li>
-        <li><ActionRow href={ROUTES.statistics} icon={BarChart3} label="Consulter les statistiques" /></li>
-        <li><ActionRow href={shop} icon={Store} label="Voir ma boutique publique" external /></li>
+        <li><ActionRow href={ROUTES.newProduct} icon={PackagePlus} label={t("addProduct")} /></li>
+        <li><ActionRow href={ROUTES.orders} icon={ClipboardList} label={t("allOrders")} /></li>
+        <li><ActionRow href={ROUTES.products} icon={LayoutGrid} label={t("catalog")} /></li>
+        <li><ActionRow href={ROUTES.messages} icon={MessageSquare} label={t("messages")} /></li>
+        <li><ActionRow href={ROUTES.statistics} icon={BarChart3} label={t("statistics")} /></li>
+        <li><ActionRow href={shop} icon={Store} label={t("publicStore")} external /></li>
       </ul>
     </Panel>
   );
 }
 
 function RecommendedActions({ shop }: { shop: string | null }) {
+  const t = useTranslations("vendor.dashboard.recommended");
   return (
-    <Panel title="Actions recommandées">
+    <Panel title={t("title")}>
       <ul className="grid gap-2 sm:grid-cols-2">
-        <li><ActionRow href={ROUTES.newProduct} icon={PackagePlus} label="Ajouter un produit" /></li>
-        <li><ActionRow href="/vendor/settings?section=delivery" icon={Truck} label="Configurer la livraison" /></li>
-        <li><ActionRow href={shop} icon={Store} label="Voir ma boutique" external /></li>
-        <li><ActionRow href={ROUTES.marketing} icon={Megaphone} label="Découvrir le marketing" /></li>
+        <li><ActionRow href={ROUTES.newProduct} icon={PackagePlus} label={t("addProduct")} /></li>
+        <li><ActionRow href="/vendor/settings?section=delivery" icon={Truck} label={t("delivery")} /></li>
+        <li><ActionRow href={shop} icon={Store} label={t("store")} external /></li>
+        <li><ActionRow href={ROUTES.marketing} icon={Megaphone} label={t("marketing")} /></li>
       </ul>
     </Panel>
   );
@@ -573,6 +597,7 @@ function RecommendedActions({ shop }: { shop: string | null }) {
 // ── First steps ─────────────────────────────────────────────
 
 function Onboarding({ board, shop }: { board: DashboardBoard; shop: string | null }) {
+  const t = useTranslations("vendor.dashboard");
   const { steps, completed, total } = board.onboarding;
   const now = currentStep(steps);
   const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
@@ -580,18 +605,16 @@ function Onboarding({ board, shop }: { board: DashboardBoard; shop: string | nul
   return (
     <Card className="flex gap-6 md:p-5">
       <div className="min-w-0 flex-1">
-        <h2 className="text-section-title text-foreground">Démarrez votre boutique</h2>
-        <p className="mt-0.5 text-meta text-foreground-muted">
-          {completed} sur {total} étapes complétées
-        </p>
-        <div className="mt-3 h-1.5 overflow-hidden rounded-pill bg-surface-subtle" role="progressbar" aria-label="Étapes complétées" aria-valuemin={0} aria-valuemax={total} aria-valuenow={completed}>
+        <h2 className="text-section-title text-foreground">{t("onboarding.title")}</h2>
+        <p className="mt-0.5 text-meta text-foreground-muted">{t("onboarding.progress", { completed, total })}</p>
+        <div className="mt-3 h-1.5 overflow-hidden rounded-pill bg-surface-subtle" role="progressbar" aria-label={t("onboarding.progressLabel")} aria-valuemin={0} aria-valuemax={total} aria-valuenow={completed}>
           <span className="block h-full rounded-pill bg-brand" style={{ width: `${percent}%` }} />
         </div>
         <ol className="mt-4 flex flex-col gap-2">
           {steps.map((step, index) => {
             const current = step.key === now;
             const definition = step.key === "publish" ? null : STEP_DEFINITIONS[step.key];
-            const label = definition?.label ?? PUBLISH_STEP_LABEL;
+            const label = t(`onboarding.steps.${step.key}.label`);
             return (
               <li key={step.key} data-step={step.key} data-done={step.done || undefined} className="flex min-h-11 items-center gap-3">
                 <span
@@ -605,23 +628,24 @@ function Onboarding({ board, shop }: { board: DashboardBoard; shop: string | nul
                 </span>
                 <span className={cn("min-w-0 flex-1 text-label", step.done ? "text-foreground-muted" : "text-foreground")}>
                   {label}
-                  {step.done && <span className="sr-only"> (fait)</span>}
+                  {step.done && <span className="sr-only">{t("onboarding.done")}</span>}
                 </span>
                 {step.key === "publish" ? (
                   shop ? (
                     <Button asChild size="compact" variant={current ? "primary" : "outline"}>
                       <a href={shop} target="_blank" rel="noreferrer">
-                        Voir ma boutique<span className="sr-only"> (nouvel onglet)</span>
+                        {t("storefront.view")}
+                        <span className="sr-only">{t("storefront.newTab")}</span>
                       </a>
                     </Button>
                   ) : (
-                    <Badge tone="neutral">En cours de validation</Badge>
+                    <Badge tone="neutral">{t("onboarding.validating")}</Badge>
                   )
                 ) : (
                   !step.done &&
                   definition && (
                     <Button asChild size="compact" variant={current ? "primary" : "outline"}>
-                      <Link href={definition.href}>{definition.action}</Link>
+                      <Link href={definition.href}>{t(`onboarding.steps.${step.key as "profile"}.action`)}</Link>
                     </Button>
                   )
                 )}
@@ -638,10 +662,11 @@ function Onboarding({ board, shop }: { board: DashboardBoard; shop: string | nul
 // ── Loading ─────────────────────────────────────────────────
 
 export function DashboardLoading() {
+  const t = useTranslations("vendor.dashboard");
   return (
     <DashboardPage aria-busy>
       <span className="sr-only" role="status">
-        Chargement du tableau de bord…
+        {t("loading")}
       </span>
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-2">

@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ArrowLeftRight, BarChart3, Boxes, Download, MoreHorizontal, PackageSearch } from "lucide-react";
 import { Button, Card, DataTable, DropdownMenu, DropdownMenuItem, IconButton, PageHeader, StatusBadge, Toolbar, ToolbarFilter, ToolbarSearch, type DataTableColumn } from "@/design-system";
 import { exportStock } from "../api";
 import type { StockItem } from "../contract";
 import { useBoardFilters, useListAddress, useStock } from "../hooks";
-import { BOX, BOX_CRUMB, BinChip, BoxPage, PageFailure, ProductCell, describeFailure, formatDayTime, formatUnits } from "./bits";
+import { BOX, BOX_CRUMB, BinChip, BoxPage, PageFailure, ProductCell, useBoxFormat, useDescribeBoxFailure } from "./bits";
 
 // "Mon stock", after its mock-up: what the Sugu warehouse holds of each
 // article, what open expeditions still have to take, what is left. Search,
@@ -19,28 +20,32 @@ const PAGE_SIZES = [25, 50, 100] as const;
 /** The states in the address, in French: `?etat=rupture`. */
 const STATE_PARAM: Record<string, string> = { "en-stock": "in_stock", "stock-faible": "low_stock", rupture: "out_of_stock", alertes: "alerts" };
 const STATE_OPTIONS = [
-  { value: "", label: "Tous" },
-  { value: "en-stock", label: "En stock" },
-  { value: "stock-faible", label: "Stock faible" },
-  { value: "rupture", label: "Rupture" },
-  { value: "alertes", label: "Toutes les alertes" },
-];
+  { value: "", key: "all" },
+  { value: "en-stock", key: "inStock" },
+  { value: "stock-faible", key: "low" },
+  { value: "rupture", key: "out" },
+  { value: "alertes", key: "alerts" },
+] as const;
 
 const SORT_PARAM: Record<string, string> = { "nom-desc": "-name", disponible: "available", "disponible-desc": "-available", recent: "-last_movement" };
 const SORT_OPTIONS = [
-  { value: "", label: "Produit A → Z" },
-  { value: "nom-desc", label: "Produit Z → A" },
-  { value: "disponible", label: "Disponible croissant" },
-  { value: "disponible-desc", label: "Disponible décroissant" },
-  { value: "recent", label: "Dernier mouvement" },
-];
+  { value: "", key: "nameAsc" },
+  { value: "nom-desc", key: "nameDesc" },
+  { value: "disponible", key: "availableAsc" },
+  { value: "disponible-desc", key: "availableDesc" },
+  { value: "recent", key: "recent" },
+] as const;
 
 /** The last movement of an article, in the words of its column. */
-const LAST_MOVEMENT: Record<string, string> = { inbound: "Entrée de stock", outbound: "Sortie de stock", transfer: "Transfert", adjustment: "Ajustement" };
+const LAST_MOVEMENT = ["inbound", "outbound", "transfer", "adjustment"] as const;
+const isLastMovement = (type: string | null | undefined): type is (typeof LAST_MOVEMENT)[number] => LAST_MOVEMENT.includes(type as (typeof LAST_MOVEMENT)[number]);
 
 const movementsOf = (item: StockItem) => `${BOX.movements}?q=${encodeURIComponent(item.sku ?? item.name)}`;
 
 export function SuguBoxStock() {
+  const t = useTranslations("vendorSugubox");
+  const f = useBoxFormat();
+  const describeFailure = useDescribeBoxFailure();
   const router = useRouter();
   const address = useListAddress(PAGE_SIZES);
   const state = address.get("etat") in STATE_PARAM ? address.get("etat") : "";
@@ -57,7 +62,7 @@ export function SuguBoxStock() {
     setExporting(true);
     try {
       await exportStock(filters);
-      toast.success("Le fichier du stock a été téléchargé.");
+      toast.success(t("stock.exported"));
     } catch (failure) {
       toast.error(describeFailure(failure));
     } finally {
@@ -66,41 +71,41 @@ export function SuguBoxStock() {
   };
 
   const columns: DataTableColumn<StockItem>[] = [
-    { id: "product", header: "Produit", mobile: "title", cell: (row) => <ProductCell name={row.name} variant={row.variant} imageUrl={row.imageUrl} /> },
-    { id: "sku", header: "SKU", mobile: "subtitle", cell: (row) => (row.sku ? <BinChip code={row.sku} /> : "—"), mobileCell: (row) => row.sku, className: "hidden @4xl:table-cell" },
+    { id: "product", header: t("columns.product"), mobile: "title", cell: (row) => <ProductCell name={row.name} variant={row.variant} imageUrl={row.imageUrl} /> },
+    { id: "sku", header: t("columns.sku"), mobile: "subtitle", cell: (row) => (row.sku ? <BinChip code={row.sku} /> : "—"), mobileCell: (row) => row.sku, className: "hidden @4xl:table-cell" },
     {
       id: "bins",
-      header: "Casier",
+      header: t("columns.bin"),
       cell: (row) =>
         row.bins.length === 0 ? (
           <span className="text-foreground-muted">—</span>
         ) : (
           <span className="flex flex-wrap gap-1">
             {row.bins.map((bin) => (
-              <span key={`${bin.warehouse}-${bin.code}`} title={`${bin.warehouse} : ${formatUnits(bin.qty)} en casier ${bin.code}`}>
+              <span key={`${bin.warehouse}-${bin.code}`} title={t("stock.binTitle", { warehouse: bin.warehouse, quantity: f.units(bin.qty), code: bin.code })}>
                 <BinChip code={bin.code} />
               </span>
             ))}
           </span>
         ),
     },
-    { id: "available", header: "Disponible", numeric: true, cell: (row) => <span className="font-semibold text-foreground">{formatUnits(row.available)}</span> },
-    { id: "reserved", header: "Réservé", numeric: true, cell: (row) => formatUnits(row.reserved) },
-    { id: "total", header: "Total", numeric: true, cell: (row) => formatUnits(row.total) },
-    { id: "state", header: "Statut", mobile: "badge", cell: (row) => <StatusBadge domain="stock" code={row.state} /> },
+    { id: "available", header: t("columns.available"), numeric: true, cell: (row) => <span className="font-semibold text-foreground">{f.units(row.available)}</span> },
+    { id: "reserved", header: t("columns.reserved"), numeric: true, cell: (row) => f.units(row.reserved) },
+    { id: "total", header: t("columns.total"), numeric: true, cell: (row) => f.units(row.total) },
+    { id: "state", header: t("columns.status"), mobile: "badge", cell: (row) => <StatusBadge domain="stock" code={row.state} /> },
     {
       id: "last",
-      header: "Dernier mouvement",
+      header: t("columns.lastMovement"),
       mobile: "detail",
       className: "hidden @5xl:table-cell",
       cell: (row) =>
         row.lastMovement ? (
           <span className="block min-w-0">
-            <span className="block text-foreground">{LAST_MOVEMENT[row.lastMovement.type ?? ""] ?? row.lastMovement.label ?? "Mouvement"}</span>
-            <span className="block text-meta whitespace-nowrap text-foreground-muted">{formatDayTime(row.lastMovement.at)}</span>
+            <span className="block text-foreground">{isLastMovement(row.lastMovement.type) ? t(`stock.lastMovement.${row.lastMovement.type}`) : (row.lastMovement.label ?? t("stock.lastMovement.fallback"))}</span>
+            <span className="block text-meta whitespace-nowrap text-foreground-muted">{f.dayTime(row.lastMovement.at)}</span>
           </span>
         ) : (
-          <span className="text-foreground-muted">Jamais reçu</span>
+          <span className="text-foreground-muted">{t("stock.neverReceived")}</span>
         ),
     },
   ];
@@ -108,10 +113,10 @@ export function SuguBoxStock() {
   return (
     <BoxPage aria-busy={isFetching || undefined}>
       <PageHeader
-        title="Mon stock"
-        description="Consultez le stock de vos produits dans les entrepôts Feredia Box."
-        breadcrumbs={[BOX_CRUMB, { label: "Mon stock" }]}
-        secondaryActions={[{ label: "Exporter CSV", icon: Download, onSelect: download, loading: exporting, disabled: !data || data.total === 0 }]}
+        title={t("stock.title")}
+        description={t("stock.description")}
+        breadcrumbs={[BOX_CRUMB, { label: t("stock.title") }]}
+        secondaryActions={[{ label: t("stock.export"), icon: Download, onSelect: download, loading: exporting, disabled: !data || data.total === 0 }]}
       />
 
       {isError && !data ? (
@@ -121,54 +126,64 @@ export function SuguBoxStock() {
           <Card>
             <Toolbar
               collapseFilters="narrow"
-              search={<ToolbarSearch value={address.typed} onValueChange={address.setTyped} onSubmit={address.submitSearch} label="Rechercher un produit, un SKU…" />}
+              search={<ToolbarSearch value={address.typed} onValueChange={address.setTyped} onSubmit={address.submitSearch} label={t("stock.search")} />}
               activeFilterCount={[state, warehouse, sort].filter(Boolean).length}
               onResetFilters={() => address.reset(["etat", "entrepot", "tri"])}
               filters={
                 <>
-                  <ToolbarFilter label="Statut du stock" value={state} onValueChange={(value) => address.update({ etat: value || null })} options={STATE_OPTIONS} />
                   <ToolbarFilter
-                    label="Entrepôt"
+                    label={t("stock.stateFilter")}
+                    value={state}
+                    onValueChange={(value) => address.update({ etat: value || null })}
+                    options={STATE_OPTIONS.map((option) => ({ value: option.value, label: t(`stock.states.${option.key}`) }))}
+                  />
+                  <ToolbarFilter
+                    label={t("list.warehouse")}
                     hideLabelInline
                     value={warehouse}
                     onValueChange={(value) => address.update({ entrepot: value || null })}
-                    options={[{ value: "", label: "Tous les entrepôts" }, ...(options?.warehouses ?? []).map((entry) => ({ value: entry.id, label: entry.name }))]}
+                    options={[{ value: "", label: t("list.allWarehouses") }, ...(options?.warehouses ?? []).map((entry) => ({ value: entry.id, label: entry.name }))]}
                   />
-                  <ToolbarFilter label="Trier par" value={sort} onValueChange={(value) => address.update({ tri: value || null })} options={SORT_OPTIONS} />
+                  <ToolbarFilter
+                    label={t("stock.sortFilter")}
+                    value={sort}
+                    onValueChange={(value) => address.update({ tri: value || null })}
+                    options={SORT_OPTIONS.map((option) => ({ value: option.value, label: t(`stock.sorts.${option.key}`) }))}
+                  />
                 </>
               }
             />
           </Card>
 
           <DataTable
-            caption="Stock en entrepôt Feredia Box"
+            caption={t("stock.caption")}
             columns={columns}
             rows={data?.rows ?? []}
             getRowId={(row) => row.id}
             state={isPending ? "loading" : "ready"}
             refreshing={isFetching}
-            rowActionsLabel="Actions"
+            rowActionsLabel={t("list.actions")}
             rowActions={(row) => (
               <>
-                <IconButton icon={BarChart3} label={`Voir les mouvements de ${row.name}`} onClick={() => router.push(movementsOf(row))} />
-                <DropdownMenu trigger={<IconButton icon={MoreHorizontal} label={`Autres actions pour ${row.name}`} />}>
+                <IconButton icon={BarChart3} label={t("stock.viewMovementsOf", { name: row.name })} onClick={() => router.push(movementsOf(row))} />
+                <DropdownMenu trigger={<IconButton icon={MoreHorizontal} label={t("stock.moreActions", { name: row.name })} />}>
                   <DropdownMenuItem icon={ArrowLeftRight} onSelect={() => router.push(movementsOf(row))}>
-                    Voir les mouvements
+                    {t("stock.viewMovements")}
                   </DropdownMenuItem>
                   <DropdownMenuItem icon={PackageSearch} onSelect={() => router.push(`/vendor/products/${row.productId}`)}>
-                    Ouvrir la fiche produit
+                    {t("stock.openProduct")}
                   </DropdownMenuItem>
                 </DropdownMenu>
               </>
             )}
             empty={
               narrowed
-                ? { icon: PackageSearch, title: "Aucun article ne correspond", description: "Modifiez la recherche ou les filtres.", action: <Button onClick={() => address.reset(["etat", "entrepot", "tri"])}>Tout afficher</Button> }
-                : { icon: Boxes, title: "Aucun stock en entrepôt", description: "Dès que l'entrepôt Feredia reçoit vos produits, ils apparaissent ici avec leur casier." }
+                ? { icon: PackageSearch, title: t("stock.emptyFilteredTitle"), description: t("stock.emptyFilteredDescription"), action: <Button onClick={() => address.reset(["etat", "entrepot", "tri"])}>{t("list.showAll")}</Button> }
+                : { icon: Boxes, title: t("stock.emptyTitle"), description: t("stock.emptyDescription") }
             }
             pagination={
               data && data.total > 0
-                ? { page: data.page, pageSize: data.pageSize, total: data.total, onPageChange: address.setPage, variant: "numbered", pageSizeOptions: [...PAGE_SIZES], onPageSizeChange: address.setPageSize, itemLabel: "articles" }
+                ? { page: data.page, pageSize: data.pageSize, total: data.total, onPageChange: address.setPage, variant: "numbered", pageSizeOptions: [...PAGE_SIZES], onPageSizeChange: address.setPageSize, itemLabel: t("stock.itemLabel") }
                 : undefined
             }
           />

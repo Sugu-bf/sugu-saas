@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, KeyRound, Loader2, Lock, RefreshCw, Send } from "lucide-react";
 import { Alert, Button, FormField, PasswordInput } from "@/design-system";
@@ -25,6 +26,7 @@ const LINK = "rounded-compact font-medium text-primary underline underline-offse
 
 /** First access: the link received by e-mail lets the owner choose a password. Needs no session. */
 export function SetPasswordForm({ token, email }: Props) {
+  const t = useTranslations("auth");
   const router = useRouter();
   const qc = useQueryClient();
   const incomplete = !token || !email;
@@ -73,11 +75,11 @@ export function SetPasswordForm({ token, email }: Props) {
 
     // Client validation
     const newErrors: Record<string, string> = {};
-    if (!password) newErrors.password = "Le mot de passe est requis.";
-    else if (password.length < 8) newErrors.password = "Minimum 8 caractères.";
-    if (!passwordConfirmation) newErrors.password_confirmation = "Confirmez le mot de passe.";
+    if (!password) newErrors.password = t("validation.passwordRequired");
+    else if (password.length < 8) newErrors.password = t("validation.passwordMin8");
+    if (!passwordConfirmation) newErrors.password_confirmation = t("validation.confirmRequired");
     else if (password !== passwordConfirmation)
-      newErrors.password_confirmation = "Les mots de passe ne correspondent pas.";
+      newErrors.password_confirmation = t("validation.passwordMismatch");
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -108,7 +110,7 @@ export function SetPasswordForm({ token, email }: Props) {
           }
           setErrors(mapped);
         } else {
-          setServerError(json.message ?? "Erreur lors de la définition du mot de passe.");
+          setServerError(json.message ?? t("setPassword.saveError"));
         }
         setLoading(false);
         return;
@@ -126,7 +128,7 @@ export function SetPasswordForm({ token, email }: Props) {
         router.replace("/login");
       }
     } catch {
-      setServerError("Erreur réseau. Veuillez réessayer.");
+      setServerError(t("common.networkError"));
       setLoading(false);
     }
   }
@@ -134,9 +136,8 @@ export function SetPasswordForm({ token, email }: Props) {
   if (incomplete) {
     return (
       <div className="flex flex-col gap-4">
-        <Alert tone="danger" title="Lien incomplet">
-          Ce lien ne contient pas toutes les informations nécessaires. Ouvrez-le directement depuis l&apos;e-mail
-          reçu, ou demandez-en un nouveau.
+        <Alert tone="danger" title={t("setPassword.incompleteTitle")}>
+          {t("setPassword.incompleteText")}
         </Alert>
         <RecoveryLinks />
       </div>
@@ -147,7 +148,7 @@ export function SetPasswordForm({ token, email }: Props) {
     return (
       <div className="flex flex-col items-center gap-3 py-6" role="status">
         <Loader2 className="size-6 animate-ds-spin text-foreground-subtle" aria-hidden="true" />
-        <p className="text-body text-foreground-muted">Vérification de votre lien…</p>
+        <p className="text-body text-foreground-muted">{t("setPassword.checking")}</p>
       </div>
     );
   }
@@ -155,8 +156,8 @@ export function SetPasswordForm({ token, email }: Props) {
   if (tokenStatus === "unavailable") {
     return (
       <div className="flex flex-col gap-4">
-        <Alert tone="warning" title="Vérification impossible pour le moment">
-          Le service ne répond pas. Votre lien n&apos;est pas remis en cause : réessayez dans un instant.
+        <Alert tone="warning" title={t("setPassword.unavailableTitle")}>
+          {t("setPassword.unavailableText")}
         </Alert>
         <Button
           variant="primary"
@@ -167,7 +168,7 @@ export function SetPasswordForm({ token, email }: Props) {
           }}
           className="h-touch w-full"
         >
-          Réessayer
+          {t("setPassword.retry")}
         </Button>
       </div>
     );
@@ -176,8 +177,8 @@ export function SetPasswordForm({ token, email }: Props) {
   if (tokenStatus === "invalid") {
     return (
       <div className="flex flex-col gap-4">
-        <Alert tone="danger" title="Lien expiré ou invalide">
-          Ce lien a expiré ou a déjà été utilisé. Demandez un nouveau code pour définir votre mot de passe.
+        <Alert tone="danger" title={t("setPassword.invalidTitle")}>
+          {t("setPassword.invalidText")}
         </Alert>
         <RecoveryLinks />
       </div>
@@ -188,8 +189,8 @@ export function SetPasswordForm({ token, email }: Props) {
     return (
       <div className="flex flex-col items-center gap-3 py-6" role="status">
         <Loader2 className="size-6 animate-ds-spin text-foreground-subtle" aria-hidden="true" />
-        <p className="text-body font-medium text-foreground">Mot de passe défini</p>
-        <p className="text-body text-foreground-muted">Ouverture de votre espace…</p>
+        <p className="text-body font-medium text-foreground">{t("setPassword.doneTitle")}</p>
+        <p className="text-body text-foreground-muted">{t("setPassword.opening")}</p>
       </div>
     );
   }
@@ -197,18 +198,24 @@ export function SetPasswordForm({ token, email }: Props) {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
       <div className="rounded-control border border-border bg-surface-subtle px-3 py-2">
-        <p className="text-meta text-foreground-muted">Compte</p>
+        <p className="text-meta text-foreground-muted">{t("setPassword.account")}</p>
         <p className="text-body font-medium break-all text-foreground">{email}</p>
       </div>
 
       {serverError && <Alert tone="danger" title={serverError} />}
 
-      <FormField label="Nouveau mot de passe" id="password" hint="8 caractères minimum." error={errors.password} required>
+      <FormField
+        label={t("common.newPasswordLabel")}
+        id="password"
+        hint={t("common.passwordHint")}
+        error={errors.password}
+        required
+      >
         <PasswordInput name="password" autoComplete="new-password" leadingIcon={Lock} />
       </FormField>
 
       <FormField
-        label="Confirmer le mot de passe"
+        label={t("common.confirmPasswordLabel")}
         id="password_confirmation"
         error={errors.password_confirmation}
         required
@@ -217,27 +224,31 @@ export function SetPasswordForm({ token, email }: Props) {
       </FormField>
 
       <Button type="submit" variant="primary" icon={KeyRound} loading={loading} className="h-touch w-full">
-        Définir mon mot de passe
+        {t("setPassword.submit")}
       </Button>
 
       <p className="text-center text-body text-foreground-muted">
-        Vous avez déjà un mot de passe ?{" "}
-        <Link href="/login" className={LINK}>
-          Se connecter
-        </Link>
+        {t.rich("setPassword.haveAccount", {
+          link: (chunks) => (
+            <Link href="/login" className={LINK}>
+              {chunks}
+            </Link>
+          ),
+        })}
       </p>
     </form>
   );
 }
 
 function RecoveryLinks() {
+  const t = useTranslations("auth");
   return (
     <>
       <Button asChild variant="primary" icon={Send} className="h-touch w-full">
-        <Link href="/forgot-password">Demander un nouveau code</Link>
+        <Link href="/forgot-password">{t("setPassword.requestCode")}</Link>
       </Button>
       <Button asChild variant="quiet" icon={ArrowLeft} className="w-full">
-        <Link href="/login">Retour à la connexion</Link>
+        <Link href="/login">{t("common.backToLogin")}</Link>
       </Button>
     </>
   );

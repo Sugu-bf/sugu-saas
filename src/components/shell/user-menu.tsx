@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useSession, useLogout } from "@/features/auth";
 import { LogOut, Settings, User } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
@@ -9,6 +10,7 @@ import { cn } from "@/lib/utils";
  * User dropdown menu in the topbar.
  */
 export function UserMenu() {
+  const t = useTranslations("shell");
   const { data: user } = useSession();
   const logoutMutation = useLogout();
   const [open, setOpen] = useState(false);
@@ -39,7 +41,7 @@ export function UserMenu() {
         className="flex items-center gap-2 rounded-lg p-1.5 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800"
         aria-haspopup="true"
         aria-expanded={open}
-        aria-label="Menu utilisateur"
+        aria-label={t("legacy.userMenu")}
       >
         <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-sugu-400 to-sugu-600 text-xs font-bold text-white">
           {initials}
@@ -69,14 +71,14 @@ export function UserMenu() {
             role="menuitem"
           >
             <User className="h-4 w-4" />
-            Mon profil
+            {t("legacy.myProfile")}
           </button>
           <button
             className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
             role="menuitem"
           >
             <Settings className="h-4 w-4" />
-            Paramètres
+            {t("nav.settings")}
           </button>
         </div>
         <div className="border-t border-gray-100 pt-1 dark:border-gray-800">
@@ -86,7 +88,7 @@ export function UserMenu() {
             role="menuitem"
           >
             <LogOut className="h-4 w-4" />
-            Déconnexion
+            {t("legacy.logout")}
           </button>
         </div>
       </div>

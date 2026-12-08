@@ -4,6 +4,7 @@ import { useRef, useState, type ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
 import { X, type LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "../cn";
 import { Button, IconButton } from "./button";
 
@@ -34,6 +35,7 @@ export interface DialogContentProps {
 
 /** Modal panel: focus trapped, Escape and the close button dismiss it. */
 export function DialogContent({ title, description, children, footer, size = "md", className }: DialogContentProps) {
+  const t = useTranslations("shell.ds");
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className={OVERLAY} />
@@ -51,7 +53,7 @@ export function DialogContent({ title, description, children, footer, size = "md
             )}
           </div>
           <DialogPrimitive.Close asChild>
-            <IconButton icon={X} label="Fermer" size="compact" tooltip={false} className="-mr-1" />
+            <IconButton icon={X} label={t("close")} size="compact" tooltip={false} className="-mr-1" />
           </DialogPrimitive.Close>
         </div>
         {children && <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">{children}</div>}
@@ -96,10 +98,11 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   confirmIcon,
-  cancelLabel = "Annuler",
+  cancelLabel,
   tone = "default",
   onConfirm,
 }: ConfirmDialogProps) {
+  const t = useTranslations("shell.ds");
   const [pending, setPending] = useState(false);
   // `pending` disables the button on the next render: a second click that
   // lands before it must not confirm again.
@@ -136,7 +139,7 @@ export function ConfirmDialog({
           <DialogFooter>
             <AlertDialogPrimitive.Cancel asChild>
               <Button variant="secondary" disabled={pending}>
-                {cancelLabel}
+                {cancelLabel ?? t("cancel")}
               </Button>
             </AlertDialogPrimitive.Cancel>
             <Button

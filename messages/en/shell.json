@@ -1,1 +1,237 @@
-{}
+{
+  "mainNavigation": "Main navigation",
+  "otherSections": "Other sections",
+  "quickNavigation": "Quick navigation",
+  "menu": "Menu",
+  "signOut": "Sign out",
+  "openMenu": "Open the menu",
+  "expandMenu": "Expand the menu",
+  "collapseMenu": "Collapse the menu",
+  "accountMenu": "Account menu, {name}",
+  "loadingSpace": "Loading your space",
+  "skipToContent": "Skip to content",
+  "pageError": {
+    "title": "This page ran into a problem",
+    "description": "The rest of your space works. Try again, or come back in a moment."
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "home": "Home",
+    "orders": "Orders",
+    "products": "Products",
+    "catalog": "Catalogue",
+    "clients": "Customers",
+    "inventory": "Inventory",
+    "business": "Business",
+    "statistics": "Statistics",
+    "finances": "Finances",
+    "marketing": "Marketing",
+    "groupBuys": "Group buys",
+    "messages": "Messages",
+    "lanaya": "LanayaFere",
+    "box": "Feredia Box",
+    "overview": "Overview",
+    "myStock": "My stock",
+    "inbound": "Inbound",
+    "outbound": "Shipments",
+    "movements": "Movements",
+    "accountHelp": "Account and help",
+    "settings": "Settings",
+    "support": "Support",
+    "helpFaq": "Help and FAQ",
+    "newDelivery": "New delivery",
+    "deliveries": "Deliveries",
+    "drivers": "Couriers",
+    "codRemittances": "COD remittances",
+    "account": "Account",
+    "missions": "Missions",
+    "myFile": "My file",
+    "file": "File",
+    "earnings": "Earnings",
+    "history": "History",
+    "profile": "Profile",
+    "documents": "Documents",
+    "helpSupport": "Help and support",
+    "mySellers": "My sellers",
+    "sellers": "Sellers",
+    "prospects": "Prospects",
+    "invitations": "Invitations",
+    "followedOrders": "Tracked orders",
+    "application": "Application",
+    "compliance": "Compliance",
+    "help": "Help",
+    "myRequests": "My requests",
+    "spaces": {
+      "vendor": "Seller",
+      "agency": "Delivery agency",
+      "courier": "Courier",
+      "lanabaga": "Lanabaga"
+    },
+    "fallbackNames": {
+      "vendor": "My shop",
+      "agency": "My agency",
+      "courier": "My space",
+      "lanabaga": "My Lanabaga space"
+    },
+    "switchTo": {
+      "vendor": "Switch to the seller space",
+      "agency": "Switch to the agency space",
+      "courier": "Switch to the courier space",
+      "lanabaga": "Switch to the Lanabaga space"
+    }
+  },
+  "legacy": {
+    "wallet": "Wallet",
+    "tickets": "Tickets",
+    "dashboard": "Dashboard",
+    "myDeliveries": "My deliveries",
+    "sections": {
+      "overview": "OVERVIEW",
+      "configuration": "SETTINGS",
+      "activity": "ACTIVITY",
+      "account": "ACCOUNT"
+    },
+    "myShop": "My shop",
+    "myAgency": "My agency",
+    "courier": "Courier",
+    "roles": {
+      "vendor": "Seller",
+      "agency": "Agency"
+    },
+    "mainMenu": "Main menu",
+    "premium": "Go Premium",
+    "premiumBody": "Unlock advanced statistics, marketing and more.",
+    "upgrade": "Upgrade",
+    "mobileNavigation": "Mobile navigation",
+    "moreMenus": "More menus",
+    "navigationMenu": "Navigation menu",
+    "closeMenu": "Close the menu",
+    "secondaryNavigation": "Secondary navigation",
+    "search": "Search products, orders...",
+    "userMenu": "User menu",
+    "myProfile": "My profile",
+    "logout": "Log out"
+  },
+  "retry": "Try again",
+  "loading": "Loading",
+  "orderSteps": "Order steps",
+  "guard": {
+    "unsupportedTitle": "This account does not have access to the professional space",
+    "sessionErrorTitle": "Unable to verify your session",
+    "unsupportedBody": "Sign in with a seller, agency or courier account.",
+    "sessionErrorBody": "The service is not responding at the moment. Your data is not lost."
+  },
+  "errorState": {
+    "title": "An error occurred",
+    "description": "Unable to load the data. Please try again."
+  },
+  "emptyState": {
+    "title": "No data",
+    "description": "There is nothing to show for now."
+  },
+  "install": {
+    "title": "Install Feredia Partners",
+    "body": "Open the app from your home screen.",
+    "install": "Install",
+    "close": "Close"
+  },
+  "ds": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "dismiss": "Dismiss this message",
+    "moreActions": "More actions",
+    "breadcrumbs": "Breadcrumb",
+    "table": {
+      "loading": "Loading…",
+      "selected": "{count, plural, one {# selected} other {# selected}}",
+      "clearSelection": "Clear selection",
+      "selectPage": "Select all rows on this page",
+      "selectRow": "Select {label}",
+      "actions": "Actions",
+      "showLess": "Show less",
+      "showMore": "Show more"
+    },
+    "combobox": {
+      "noResultFor": "No results for “{query}”.",
+      "noChoice": "No options available.",
+      "moreHidden": "{count, plural, one {# more} other {# more}}: refine your search.",
+      "noResult": "No results",
+      "results": "{count, plural, one {# result} other {# results}}"
+    },
+    "form": {
+      "fieldsToFix": "{count, plural, one {# field to fix} other {# fields to fix}}",
+      "fieldMessage": "{label}: {message}"
+    },
+    "stepper": {
+      "done": "(done)",
+      "error": "(needs fixing)",
+      "position": "Step {index} of {total}",
+      "positionLabel": "Step {index} of {total}: {label}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "password": {
+      "hide": "Hide password",
+      "show": "Show password"
+    },
+    "pagination": {
+      "label": "Pagination",
+      "empty": "0 results",
+      "emptyNoun": "0 {noun}",
+      "rangeLong": "Showing {from} to {to} of {total}{noun}",
+      "rangeShort": "{from}–{to} of {total}{noun}",
+      "previous": "Previous page",
+      "next": "Next page",
+      "position": "Page {current} of {count}",
+      "page": "Page {page}",
+      "rowsPerPage": "Rows per page",
+      "perPage": "{size} per page"
+    },
+    "errorState": {
+      "title": "Unable to load the data",
+      "description": "Check your connection, then try again.",
+      "retry": "Try again"
+    },
+    "trend": {
+      "up": "Up: ",
+      "down": "Down: ",
+      "flat": "Stable: "
+    },
+    "toolbar": {
+      "filters": "Filters",
+      "active": "active",
+      "reset": "Reset",
+      "showResults": "Show results",
+      "clearSearch": "Clear search",
+      "selected": "{count, plural, one {{formatted} selected} other {{formatted} selected}}"
+    }
+  },
+  "lib": {
+    "paymentStatus": {
+      "cod_pending": "Cash on delivery",
+      "paid": "Paid",
+      "partial": "Partly paid",
+      "pending": "Awaiting payment",
+      "refunded": "Refunded",
+      "failed": "Payment failed",
+      "hold": "Awaiting approval"
+    },
+    "todayAt": "Today at {hours}:{minutes}",
+    "dateAt": "{date} at {hours}:{minutes}"
+  },
+  "root": {
+    "error": {
+      "title": "Unexpected error",
+      "description": "Something went wrong. Please try again."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "description": "The page you are looking for does not exist or has been moved.",
+      "home": "Back to home"
+    },
+    "loading": {
+      "label": "Loading the home page",
+      "progress": "Loading…"
+    }
+  }
+}

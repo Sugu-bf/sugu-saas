@@ -1,12 +1,14 @@
+import { useTranslations } from "next-intl";
 import { Skeleton } from "@/design-system";
 
 /** Frame shown while the session is being checked: same geometry as the shell. */
 export function ShellSkeleton() {
+  const t = useTranslations("shell");
   return (
     <div
       className="sugu-ui flex h-dvh overflow-hidden bg-background"
       role="status"
-      aria-label="Chargement de votre espace"
+      aria-label={t("loadingSpace")}
     >
       <div className="hidden w-60 shrink-0 flex-col gap-2 border-r border-border bg-surface p-4 lg:flex">
         <Skeleton className="mb-4 h-8 w-36" />

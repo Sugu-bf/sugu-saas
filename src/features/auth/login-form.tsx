@@ -2,10 +2,11 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ArrowLeft, Lock, LogIn, Mail, ShieldCheck } from "lucide-react";
 import { Alert, Button, FormField, Input, PasswordInput } from "@/design-system";
 import { useLogin, useVerifyOtp } from "@/features/auth";
-import { loginSchema, type LoginPayload } from "@/features/auth/schema";
+import { loginSchema, type AuthValidationKey, type LoginPayload } from "@/features/auth/schema";
 import { OTP_LENGTH, OtpInput } from "./components/otp-input";
 
 const LINK = "rounded-compact font-medium text-primary underline underline-offset-2 hover:text-primary-hover";
@@ -15,6 +16,7 @@ const LINK = "rounded-compact font-medium text-primary underline underline-offse
  * Zero business logic — delegates to useLogin() / useVerifyOtp().
  */
 export function LoginForm({ initialReason }: { initialReason?: string }) {
+  const t = useTranslations("auth");
   const loginMutation = useLogin();
   const verifyOtpMutation = useVerifyOtp();
   const [errors, setErrors] = useState<Partial<Record<keyof LoginPayload, string>>>({});
@@ -45,7 +47,7 @@ export function LoginForm({ initialReason }: { initialReason?: string }) {
       const fieldErrors: typeof errors = {};
       result.error.issues.forEach((issue) => {
         const field = issue.path[0] as keyof LoginPayload;
-        fieldErrors[field] ??= issue.message;
+        fieldErrors[field] ??= t(issue.message as AuthValidationKey);
       });
       setErrors(fieldErrors);
       return;
@@ -68,13 +70,13 @@ export function LoginForm({ initialReason }: { initialReason?: string }) {
           Object.fromEntries(Object.entries(error.errors).map(([k, v]) => [k, v[0]])) as typeof errors,
         );
       } else if (status === 401) {
-        setServerError("Email ou mot de passe incorrect.");
+        setServerError(t("login.invalidCredentials"));
       } else if (status === 429) {
-        setServerError("Trop de tentatives. Veuillez réessayer dans un moment.");
+        setServerError(t("login.tooManyAttempts"));
       } else {
         // Only an HTTP refusal carries a message written for the user; a
         // network failure or an unexpected payload gets a plain sentence.
-        setServerError((status && error.message) || "Une erreur inattendue est survenue.");
+        setServerError((status && error.message) || t("login.unexpected"));
       }
     }
   }
@@ -84,7 +86,7 @@ export function LoginForm({ initialReason }: { initialReason?: string }) {
     setServerError(null);
 
     if (otpCode.length !== OTP_LENGTH) {
-      setServerError("Le code doit contenir 6 chiffres.");
+      setServerError(t("validation.codeSixDigits"));
       return;
     }
 
@@ -97,7 +99,7 @@ export function LoginForm({ initialReason }: { initialReason?: string }) {
     } catch (err: unknown) {
       const error = err as Error & { status?: number };
       setServerError(
-        error.status ? error.message || "Code incorrect." : "Vérification impossible pour le moment. Réessayez.",
+        error.status ? error.message || t("login.codeIncorrect") : t("login.verifyUnavailable"),
       );
     }
   }
@@ -105,16 +107,19 @@ export function LoginForm({ initialReason }: { initialReason?: string }) {
   if (is2FA) {
     return (
       <form onSubmit={handleVerifyOtp} className="flex flex-col gap-4" noValidate>
-        <Alert tone="info" title="Vérification en deux étapes">
-          Un code à 6 chiffres a été envoyé à <strong className="break-all">{identifier}</strong>.
+        <Alert tone="info" title={t("login.twoFactorTitle")}>
+          {t.rich("common.codeSentTo", {
+            target: identifier,
+            strong: (chunks) => <strong className="break-all">{chunks}</strong>,
+          })}
         </Alert>
         {accountClosed && !serverError && (
-        <Alert tone="info" title="Votre compte a été fermé">
-          Vous avez été déconnecté. Votre historique reste conservé par Feredia.
+        <Alert tone="info" title={t("login.accountClosedTitle")}>
+          {t("login.accountClosedText")}
         </Alert>
       )}
       {serverError && <Alert tone="danger" title={serverError} />}
-        <FormField label="Code de vérification" id="otp" required>
+        <FormField label={t("common.verificationCode")} id="otp" required>
           <OtpInput value={otpCode} onChange={setOtpCode} name="otp" autoFocus />
         </FormField>
         <Button
@@ -124,7 +129,7 @@ export function LoginForm({ initialReason }: { initialReason?: string }) {
           loading={verifyOtpMutation.isPending}
           className="h-touch w-full"
         >
-          Vérifier et se connecter
+          {t("login.verifyAndSignIn")}
         </Button>
         <Button
           variant="quiet"
@@ -135,7 +140,7 @@ export function LoginForm({ initialReason }: { initialReason?: string }) {
           }}
           className="w-full"
         >
-          Retour à la connexion
+          {t("common.backToLogin")}
         </Button>
       </form>
     );
@@ -144,42 +149,45 @@ export function LoginForm({ initialReason }: { initialReason?: string }) {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
       {sessionExpired && !serverError && (
-        <Alert tone="warning" title="Votre session a expiré">
-          Reconnectez-vous pour continuer.
+        <Alert tone="warning" title={t("login.sessionExpiredTitle")}>
+          {t("login.sessionExpiredText")}
         </Alert>
       )}
       {serverError && <Alert tone="danger" title={serverError} />}
 
-      <FormField label="Adresse e-mail" id="email" error={errors.email} required>
+      <FormField label={t("common.emailLabel")} id="email" error={errors.email} required>
         <Input
           name="email"
           type="email"
           autoComplete="email"
           inputMode="email"
           leadingIcon={Mail}
-          placeholder="vous@entreprise.com"
+          placeholder={t("common.emailPlaceholder")}
         />
       </FormField>
 
-      <FormField label="Mot de passe" id="password" error={errors.password} required>
+      <FormField label={t("common.passwordLabel")} id="password" error={errors.password} required>
         <PasswordInput name="password" autoComplete="current-password" leadingIcon={Lock} />
       </FormField>
 
       <p className="-mt-1 text-right text-label">
         <Link href="/forgot-password" className={LINK}>
-          Mot de passe oublié ?
+          {t("login.forgotPassword")}
         </Link>
       </p>
 
       <Button type="submit" variant="primary" icon={LogIn} loading={loginMutation.isPending} className="h-touch w-full">
-        Se connecter
+        {t("common.signIn")}
       </Button>
 
       <p className="border-t border-border pt-4 text-center text-body text-foreground-muted">
-        Vous êtes coursier ?{" "}
-        <Link href="/signup/driver" className={LINK}>
-          Rejoindre avec un code d&apos;agence
-        </Link>
+        {t.rich("login.courierPrompt", {
+          link: (chunks) => (
+            <Link href="/signup/driver" className={LINK}>
+              {chunks}
+            </Link>
+          ),
+        })}
       </p>
     </form>
   );

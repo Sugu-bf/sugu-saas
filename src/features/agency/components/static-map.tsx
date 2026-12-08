@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/design-system";
 import { MAP_TILE_ZOOM, mapTileUrl } from "@/lib/map-tiles";
 
@@ -60,6 +61,7 @@ interface Tiles {
 }
 
 export function StaticMap({ lat, lng, label, marker, others = [], children, className, zoom = ZOOM }: StaticMapProps) {
+  const t = useTranslations("agency.staticMap");
   const point = tilePosition(lat, lng, zoom);
   const [tileX, tileY] = [Math.floor(point.x), Math.floor(point.y)];
   const limit = 2 ** zoom;
@@ -77,7 +79,8 @@ export function StaticMap({ lat, lng, label, marker, others = [], children, clas
   return (
     <div className={cn("relative h-52 overflow-hidden rounded-control border border-border bg-surface-subtle", className)}>
       {unavailable ? (
-        <p className="absolute inset-0 flex items-center justify-center px-6 text-center text-meta text-foreground-muted">Le fond de carte n&apos;a pas pu être chargé.</p>
+        <p className="absolute inset-0 flex items-center justify-center px-6 text-center text-meta text-foreground-muted">{t("failed")}</p>
+
       ) : (
         <div role="img" aria-label={label} className="absolute inset-0">
           <div

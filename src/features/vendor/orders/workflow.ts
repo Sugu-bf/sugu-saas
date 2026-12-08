@@ -1,6 +1,7 @@
 import { CheckCircle2, PackageCheck, Truck, Undo2, XCircle, type LucideIcon } from "lucide-react";
 import { codStepLabel } from "./components/order-bits";
 import type { OrderActionKey, OrderDetail } from "./contract";
+import type { OrdersT } from "./i18n";
 
 // ============================================================
 // How each transition is presented. The label, the confirmation
@@ -19,59 +20,33 @@ export interface TransitionCopy {
   tone: "default" | "danger";
 }
 
-export const TRANSITIONS: Record<OrderActionKey, TransitionCopy> = {
-  confirm: {
-    label: "Confirmer la commande",
-    icon: CheckCircle2,
-    question: "Confirmer cette commande ?",
-    consequence:
-      "Vous confirmez que les articles sont disponibles. La commande passe à « Confirmée » et le client en est informé.",
-    done: "Commande confirmée.",
-    tone: "default",
-  },
-  requestDelivery: {
-    label: "Demander la livraison",
-    icon: Truck,
-    question: "Demander la livraison ?",
-    consequence:
-      "Une demande de livraison est ouverte pour cette commande, qui passe à « En préparation ». Préparez le colis pour le coursier.",
-    done: "Demande de livraison envoyée.",
-    tone: "default",
-  },
-  markShipped: {
-    label: "Marquer comme expédiée",
-    icon: Truck,
-    question: "Marquer la commande comme expédiée ?",
-    consequence: "À faire lorsque le colis a quitté votre boutique. La commande passe à « Expédiée » et le client en est informé.",
-    done: "Commande marquée comme expédiée.",
-    tone: "default",
-  },
-  markDelivered: {
-    label: "Marquer comme livrée",
-    icon: PackageCheck,
-    question: "Marquer la commande comme livrée ?",
-    consequence: "À faire lorsque le client a reçu ses articles. La commande passe à « Livrée ».",
-    done: "Commande marquée comme livrée.",
-    tone: "default",
-  },
-  confirmReturn: {
-    label: "Confirmer la réception du retour",
-    icon: Undo2,
-    question: "Confirmer la réception du colis retourné ?",
-    consequence:
-      "À faire lorsque le colis refusé par le client est de retour dans votre boutique. La commande passe à « Retournée » et la livraison est close.",
-    done: "Réception du retour confirmée.",
-    tone: "default",
-  },
-  cancel: {
-    label: "Annuler la commande",
-    icon: XCircle,
-    question: "Annuler cette commande ?",
-    consequence: "La commande passe à « Annulée » et le client en est informé. Cette action est définitive.",
-    done: "Commande annulée.",
-    tone: "danger",
-  },
+const PRESENTATION: Record<OrderActionKey, Pick<TransitionCopy, "icon" | "tone">> = {
+  confirm: { icon: CheckCircle2, tone: "default" },
+  requestDelivery: { icon: Truck, tone: "default" },
+  markShipped: { icon: Truck, tone: "default" },
+  markDelivered: { icon: PackageCheck, tone: "default" },
+  confirmReturn: { icon: Undo2, tone: "default" },
+  cancel: { icon: XCircle, tone: "danger" },
 };
+
+/** The wording of every transition, in the language of `t`. */
+export function transitions(t: OrdersT): Record<OrderActionKey, TransitionCopy> {
+  const copy = (key: OrderActionKey): TransitionCopy => ({
+    ...PRESENTATION[key],
+    label: t(`transitions.${key}.label`),
+    question: t(`transitions.${key}.question`),
+    consequence: t(`transitions.${key}.consequence`),
+    done: t(`transitions.${key}.done`),
+  });
+  return {
+    confirm: copy("confirm"),
+    requestDelivery: copy("requestDelivery"),
+    markShipped: copy("markShipped"),
+    markDelivered: copy("markDelivered"),
+    confirmReturn: copy("confirmReturn"),
+    cancel: copy("cancel"),
+  };
+}
 
 /** Forward transitions, in the order they are tried for the main button. A parcel back from the customer comes first. */
 const FORWARD: OrderActionKey[] = ["confirmReturn", "confirm", "requestDelivery", "markShipped", "markDelivered"];
@@ -106,7 +81,7 @@ export interface Guidance {
  * status, the payment facts and the allowed actions; null when there is
  * nothing useful to add to the badges.
  */
-export function orderGuidance(order: OrderDetail): Guidance | null {
+export function orderGuidance(order: OrderDetail, t: OrdersT): Guidance | null {
   const { status, actions, codMixte } = order;
 
   // Closed orders: the badges say it all.
@@ -115,16 +90,16 @@ export function orderGuidance(order: OrderDetail): Guidance | null {
   if (actions.confirmReturn) {
     return {
       tone: "warning",
-      title: "Colis refusé, en retour vers votre boutique",
-      body: "Le client a refusé le colis. Confirmez sa réception dès qu'il est de retour dans votre boutique.",
+      title: t("guidance.returning.title"),
+      body: t("guidance.returning.body"),
     };
   }
 
   if (actions.confirm) {
     return {
       tone: "info",
-      title: "Cette commande attend votre confirmation",
-      body: "Vérifiez que les articles sont disponibles, puis confirmez la commande.",
+      title: t("guidance.confirm.title"),
+      body: t("guidance.confirm.body"),
     };
   }
 
@@ -132,28 +107,30 @@ export function orderGuidance(order: OrderDetail): Guidance | null {
 
   if (status === "shipped" && !actions.markDelivered) {
     if (feesUnpaid) {
-      const waiting = [
-        codMixte.deliveryFeePaid ? null : "les frais de livraison",
-        codMixte.productFeePaid ? null : "le produit",
-      ].filter(Boolean);
+      const waiting =
+        !codMixte.deliveryFeePaid && !codMixte.productFeePaid
+          ? "both"
+          : !codMixte.deliveryFeePaid
+            ? "deliveryFee"
+            : "product";
       return {
         tone: "warning",
-        title: "Expédiée, paiement du client en attente",
-        body: `Le client doit encore régler ${waiting.join(" et ")}. La commande ne peut pas être déclarée livrée avant.`,
+        title: t("guidance.unpaid.title"),
+        body: t("guidance.unpaid.body", { waiting }),
       };
     }
     if (!order.isDirect) {
       return {
         tone: "info",
-        title: "Livraison en cours",
-        body: "La commande passera à « Livrée » lorsque le client aura validé son code de livraison auprès du coursier. Vous n'avez rien à faire.",
+        title: t("guidance.inDelivery.title"),
+        body: t("guidance.inDelivery.body"),
       };
     }
   }
 
   if (codMixte !== null) {
-    const step = codStepLabel(codMixte.step);
-    if (step) return { tone: "info", title: "Paiement en deux temps", body: `${step}.` };
+    const step = codStepLabel(codMixte.step, t);
+    if (step) return { tone: "info", title: t("bits.twoStepPayment"), body: `${step}.` };
   }
 
   return null;

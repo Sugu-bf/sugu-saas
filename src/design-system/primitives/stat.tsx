@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ArrowDownRight, ArrowUpRight, Minus, type LucideIcon } from "lucide-react";
 import { cn } from "../cn";
 import { Skeleton } from "./skeleton";
+import { useTranslations } from "next-intl";
 
 export interface StatTrend {
   direction: "up" | "down" | "flat";
@@ -38,7 +39,6 @@ export interface StatProps {
 }
 
 const TREND_ICON = { up: ArrowUpRight, down: ArrowDownRight, flat: Minus } as const;
-const TREND_WORD = { up: "En hausse", down: "En baisse", flat: "Stable" } as const;
 const SENTIMENT_CLASS = {
   positive: "text-success-fg",
   negative: "text-danger-fg",
@@ -47,11 +47,12 @@ const SENTIMENT_CLASS = {
 
 /** KPI. One neutral look for every figure: colour is kept for what moves, never for decoration. */
 export function Stat({ label, value, icon: Icon, layout = "label", trend, hint, onSelect, pressed = false, loading = false, className }: StatProps) {
+  const t = useTranslations("shell.ds.trend");
   const TrendIcon = trend ? TREND_ICON[trend.direction] : null;
   const trendContent = trend && TrendIcon && (
     <>
       <TrendIcon className="size-3.5" aria-hidden="true" />
-      <span className="sr-only">{TREND_WORD[trend.direction]} : </span>
+      <span className="sr-only">{t(trend.direction)}</span>
       {trend.label}
     </>
   );

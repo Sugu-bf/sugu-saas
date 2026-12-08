@@ -1,18 +1,21 @@
+import type { useTranslations } from "next-intl";
 import type { Tone } from "@/design-system";
+import { formatDate, formatNumber } from "@/i18n/format";
+import { runtimeLocale } from "@/lib/i18n/runtime";
 import type { BoardStockItem, BoardTasks, DashboardBoard, OnboardingStepKey } from "./contract";
+
+/** Translator of `vendor.dashboard` (from `useTranslations` or `getTranslations`). */
+export type DashboardT = ReturnType<typeof useTranslations<"vendor.dashboard">>;
 
 // What the dashboard says, read from the board the server answered. Pure:
 // every sentence, link and tone below is tested without a screen.
 
-const UNITS = new Intl.NumberFormat("fr-FR");
 /** "245 000": a plain no-break space between thousands, as on the mock-up (the narrow one barely shows in the font). */
 const NO_BREAK = String.fromCharCode(0xa0);
 const NARROW_NO_BREAK = new RegExp(String.fromCharCode(0x202f), "g");
-export const formatUnits = (value: number) => UNITS.format(value).replace(NARROW_NO_BREAK, NO_BREAK);
+export const formatUnits = (value: number, locale: string = runtimeLocale()) => formatNumber(value, { locale }).replace(NARROW_NO_BREAK, NO_BREAK);
 /** "245 000 F", as on the mock-up. */
-export const formatFrancs = (value: number) => `${formatUnits(value)}${NO_BREAK}F`;
-
-const counted = (count: number, one: string, other: string) => `${formatUnits(count)} ${count > 1 ? other : one}`;
+export const formatFrancs = (value: number, locale: string = runtimeLocale()) => `${formatUnits(value, locale)}${NO_BREAK}F`;
 
 // ── Routes ──────────────────────────────────────────────────
 
@@ -46,7 +49,7 @@ export type PriorityKind = "orders" | "stock" | "messages" | "tickets";
 
 export interface Priority {
   kind: PriorityKind;
-  /** "5 commandes à préparer". */
+  /** "5 commandes à préparer", in the language of `t`. */
   title: string;
   /** "Voir les commandes". */
   action: string;
@@ -62,38 +65,46 @@ export const LATE_CONFIRMATION_HOURS = 24;
  * The cards of "À faire maintenant", only those with something to do, in
  * the order of the mock-up. Each count is the one of the page it opens.
  */
-export function priorities(tasks: BoardTasks, now: Date = new Date()): Priority[] {
+export function priorities(tasks: BoardTasks, t: DashboardT, now: Date = new Date()): Priority[] {
   const list: Priority[] = [];
 
   if (tasks.toConfirm > 0) {
     const oldest = tasks.oldestPendingAt ? new Date(tasks.oldestPendingAt).getTime() : NaN;
     const late = Number.isFinite(oldest) && now.getTime() - oldest >= LATE_CONFIRMATION_HOURS * 3_600_000;
-    list.push({ kind: "orders", title: `${counted(tasks.toConfirm, "commande", "commandes")} à traiter`, action: "Voir les commandes", href: ROUTES.ordersToConfirm, tone: late ? "danger" : "attention" });
+    list.push({ kind: "orders", title: t("priorities.toConfirm", { count: tasks.toConfirm }), action: t("priorities.actions.orders"), href: ROUTES.ordersToConfirm, tone: late ? "danger" : "attention" });
   } else if (tasks.toPrepare > 0) {
-    list.push({ kind: "orders", title: `${counted(tasks.toPrepare, "commande", "commandes")} à préparer`, action: "Voir les commandes", href: ROUTES.ordersToPrepare, tone: "attention" });
+    list.push({ kind: "orders", title: t("priorities.toPrepare", { count: tasks.toPrepare }), action: t("priorities.actions.orders"), href: ROUTES.ordersToPrepare, tone: "attention" });
   }
 
   if (tasks.outOfStock > 0) {
-    list.push({ kind: "stock", title: `${counted(tasks.outOfStock, "produit", "produits")} en rupture`, action: "Voir le stock", href: ROUTES.outOfStock, tone: "danger" });
+    list.push({ kind: "stock", title: t("priorities.outOfStock", { count: tasks.outOfStock }), action: t("priorities.actions.stock"), href: ROUTES.outOfStock, tone: "danger" });
   } else if (tasks.lowStock > 0) {
-    list.push({ kind: "stock", title: `${counted(tasks.lowStock, "produit", "produits")} en stock faible`, action: "Voir le catalogue", href: ROUTES.lowStock, tone: "attention" });
+    list.push({ kind: "stock", title: t("priorities.lowStock", { count: tasks.lowStock }), action: t("priorities.actions.catalog"), href: ROUTES.lowStock, tone: "attention" });
   }
 
   if (tasks.unreadMessages > 0) {
-    list.push({ kind: "messages", title: `${counted(tasks.unreadMessages, "message non lu", "messages non lus")}`, action: "Voir les messages", href: ROUTES.messages, tone: "attention" });
+    list.push({ kind: "messages", title: t("priorities.unreadMessages", { count: tasks.unreadMessages }), action: t("priorities.actions.messages"), href: ROUTES.messages, tone: "attention" });
   }
 
   if (tasks.ticketsAwaiting > 0) {
     list.push({
       kind: "tickets",
-      title: tasks.ticketsAwaiting > 1 ? `${formatUnits(tasks.ticketsAwaiting)} tickets en attente` : "1 ticket à traiter",
-      action: "Voir le support",
+      title: t("priorities.tickets", { count: tasks.ticketsAwaiting }),
+      action: t("priorities.actions.support"),
       href: tasks.ticketId ? ROUTES.ticket(tasks.ticketId) : ROUTES.tickets,
       tone: "attention",
     });
   }
 
   return list;
+}
+
+/** Something cannot wait: an order unconfirmed for a day, or a product out of stock (the `danger` cards of `priorities`). */
+function urgent(tasks: BoardTasks, now: Date): boolean {
+  if (tasks.outOfStock > 0) return true;
+  if (tasks.toConfirm <= 0) return false;
+  const oldest = tasks.oldestPendingAt ? new Date(tasks.oldestPendingAt).getTime() : NaN;
+  return Number.isFinite(oldest) && now.getTime() - oldest >= LATE_CONFIRMATION_HOURS * 3_600_000;
 }
 
 // ── The state of the page ───────────────────────────────────
@@ -107,14 +118,8 @@ export type BoardState = "new" | "alerts" | "active";
  */
 export function boardState(board: Pick<DashboardBoard, "hasOrders" | "tasks">, now: Date = new Date()): BoardState {
   if (!board.hasOrders) return "new";
-  return priorities(board.tasks, now).some((item) => item.tone === "danger") ? "alerts" : "active";
+  return urgent(board.tasks, now) ? "alerts" : "active";
 }
-
-export const SUBTITLES: Record<BoardState, string> = {
-  new: "Vous êtes prêt à commencer à vendre. Voici les prochaines étapes.",
-  alerts: "Plusieurs éléments nécessitent votre attention.",
-  active: "Voici l'essentiel de votre activité commerciale.",
-};
 
 /** The middle column: the products to restock when one is out, else what sold best. */
 export function productsColumn(board: Pick<DashboardBoard, "topProducts" | "stockWatch" | "tasks">): "alerts" | "top" {
@@ -125,84 +130,85 @@ export function productsColumn(board: Pick<DashboardBoard, "topProducts" | "stoc
 
 // ── Orders ──────────────────────────────────────────────────
 
-/** The status of a recent order, in the words of the mock-up. */
-export const ORDER_PILLS: Record<string, { label: string; tone: Tone }> = {
-  pending: { label: "À confirmer", tone: "warning" },
-  awaiting_payment: { label: "Paiement attendu", tone: "warning" },
-  confirmed: { label: "À préparer", tone: "warning" },
-  processing: { label: "En préparation", tone: "info" },
-  packed: { label: "Emballée", tone: "info" },
-  shipped: { label: "En livraison", tone: "info" },
-  delivered: { label: "Livrée", tone: "success" },
-  canceled: { label: "Annulée", tone: "neutral" },
-  cancelled: { label: "Annulée", tone: "neutral" },
-  returned: { label: "Retournée", tone: "neutral" },
-  failed: { label: "Échouée", tone: "danger" },
+const ORDER_TONES: Record<string, Tone> = {
+  pending: "warning",
+  awaiting_payment: "warning",
+  confirmed: "warning",
+  processing: "info",
+  packed: "info",
+  shipped: "info",
+  delivered: "success",
+  canceled: "neutral",
+  cancelled: "neutral",
+  returned: "neutral",
+  failed: "danger",
 };
 
-export const orderPill = (status: string) => ORDER_PILLS[status] ?? { label: "Statut inconnu", tone: "neutral" as Tone };
+/** The status of a recent order, in the words of the mock-up. */
+export function orderPill(status: string, t: DashboardT): { label: string; tone: Tone } {
+  const tone = ORDER_TONES[status];
+  if (!tone) return { label: t("orderPills.unknown"), tone: "neutral" };
+  return { label: t(`orderPills.${status as "pending"}`), tone };
+}
 
 /** "À l'instant", "Il y a 5 min", "Il y a 2 h", "Il y a 3 j", then the date. */
-export function timeAgo(iso: string, now: Date = new Date()): string {
+export function timeAgo(iso: string, t: DashboardT, locale: string, now: Date = new Date()): string {
   const then = new Date(iso).getTime();
   if (!Number.isFinite(then)) return "";
   const minutes = Math.max(0, Math.floor((now.getTime() - then) / 60_000));
-  if (minutes < 1) return "À l'instant";
-  if (minutes < 60) return `Il y a ${minutes} min`;
+  if (minutes < 1) return t("timeAgo.now");
+  if (minutes < 60) return t("timeAgo.minutes", { count: minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `Il y a ${hours} h`;
+  if (hours < 24) return t("timeAgo.hours", { count: hours });
   const days = Math.floor(hours / 24);
-  if (days < 30) return `Il y a ${days} j`;
-  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" }).format(new Date(then));
+  if (days < 30) return t("timeAgo.days", { count: days });
+  return formatDate(then, { locale }, { day: "numeric", month: "short", year: "numeric" });
 }
 
 // ── Stock ───────────────────────────────────────────────────
 
-export const stockPill = (item: Pick<BoardStockItem, "level">) =>
-  item.level === "out_of_stock" ? { label: "Rupture de stock", tone: "danger" as Tone } : { label: "Stock faible", tone: "warning" as Tone };
+export const stockPill = (item: Pick<BoardStockItem, "level">, t: DashboardT) =>
+  item.level === "out_of_stock" ? { label: t("stock.out"), tone: "danger" as Tone } : { label: t("stock.low"), tone: "warning" as Tone };
 
-export const stockLeft = (stock: number) => (stock <= 0 ? "0 restant" : counted(stock, "restant", "restants"));
+export const stockLeft = (stock: number, t: DashboardT) => t("stock.left", { count: Math.max(0, stock) });
 
 // ── Sales chart ─────────────────────────────────────────────
 
 export type ChartMetric = "revenue" | "orders";
 
-const WEEKDAY = new Intl.DateTimeFormat("fr-FR", { weekday: "short", timeZone: "UTC" });
-const MONTH_DAY = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", timeZone: "UTC" });
+const weekday = (date: Date, locale: string) => {
+  const name = formatDate(date, { locale, timeZone: "UTC" }, { weekday: "short" }).replace(".", "");
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+};
 
 /** "Lun 12" for a week, "12 oct." beyond. */
-export function chartDay(day: string, days: number): string {
+export function chartDay(day: string, days: number, locale: string = runtimeLocale()): string {
   const date = new Date(`${day}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return day;
-  if (days > 7) return MONTH_DAY.format(date);
-  const weekday = WEEKDAY.format(date).replace(".", "");
-  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${date.getUTCDate()}`;
+  if (days > 7) return formatDate(date, { locale, timeZone: "UTC" }, { day: "numeric", month: "short" });
+  return `${weekday(date, locale)} ${date.getUTCDate()}`;
 }
 
 /** "Lun" for a week on a phone, "12/10" beyond. */
-export function chartDayCompact(day: string, days: number): string {
+export function chartDayCompact(day: string, days: number, locale: string = runtimeLocale()): string {
   const date = new Date(`${day}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return day;
-  if (days > 7) return `${date.getUTCDate()}/${date.getUTCMonth() + 1}`;
-  const weekday = WEEKDAY.format(date).replace(".", "");
-  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}`;
+  if (days > 7) return formatDate(date, { locale, timeZone: "UTC" }, { day: "numeric", month: "numeric" });
+  return weekday(date, locale);
 }
 
 // ── First steps ─────────────────────────────────────────────
 
 export interface StepDefinition {
-  label: string;
-  action: string;
   href: string;
 }
 
+/** Where each first step is done; its words are `onboarding.steps.<key>`. */
 export const STEP_DEFINITIONS: Record<Exclude<OnboardingStepKey, "publish">, StepDefinition> = {
-  profile: { label: "Compléter votre profil de boutique", action: "Compléter", href: ROUTES.profile },
-  product: { label: "Ajouter votre premier produit", action: "Ajouter un produit", href: ROUTES.newProduct },
-  delivery: { label: "Définir vos informations de livraison", action: "Configurer", href: ROUTES.profile },
+  profile: { href: ROUTES.profile },
+  product: { href: ROUTES.newProduct },
+  delivery: { href: ROUTES.profile },
 };
-
-export const PUBLISH_STEP_LABEL = "Consulter votre boutique publique";
 
 /** The step to do now: the first one not done. */
 export const currentStep = (steps: DashboardBoard["onboarding"]["steps"]) => steps.find((step) => !step.done)?.key ?? null;

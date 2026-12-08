@@ -1,0 +1,17 @@
+{
+  "indicative": "Indicative amount, paid in FCFA",
+  "switcher": {
+    "label": "Display currency",
+    "current": "Currency shown: {currency}",
+    "loading": "Loading currencies…",
+    "unavailable": "Currencies are unavailable right now.",
+    "note": "Amounts are still paid in FCFA.",
+    "failed": "The currency could not be saved. Please try again."
+  },
+  "groups": {
+    "africa": "Africa",
+    "international": "International"
+  },
+  "option": "{name} ({code})",
+  "baseName": "CFA franc"
+}

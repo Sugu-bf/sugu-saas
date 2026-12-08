@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Button, Tooltip, buttonVariants, cn } from "@/design-system";
 import { WorkspaceBrand } from "./brand";
 import { NavList } from "./nav-list";
@@ -21,6 +22,7 @@ export interface SidebarProps {
 
 /** Desktop navigation (from 1024px). Scrolls on its own, independently of the page. */
 export function Sidebar({ groups, activeId, collapsed, home, name, spaceLabel, action }: SidebarProps) {
+  const t = useTranslations("shell");
   return (
     <aside
       id={SIDEBAR_ID}
@@ -39,7 +41,7 @@ export function Sidebar({ groups, activeId, collapsed, home, name, spaceLabel, a
         <WorkspaceBrand href={home} name={name} caption={spaceLabel} compact={collapsed} />
       </div>
       <nav
-        aria-label="Navigation principale"
+        aria-label={t("mainNavigation")}
         className={cn("min-h-0 flex-1 overflow-y-auto py-3", collapsed ? "px-2" : "px-3")}
       >
         <NavList groups={groups} activeId={activeId} collapsed={collapsed} />

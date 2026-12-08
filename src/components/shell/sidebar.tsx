@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
@@ -47,74 +48,74 @@ interface SideNavSection {
 
 const vendorSections: SideNavSection[] = [
   {
-    title: "VUE D'ENSEMBLE",
+    title: "legacy.sections.overview",
     items: [
-      { label: "Tableau de bord", href: "/vendor/dashboard", icon: <LayoutDashboard className="h-5 w-5" /> },
-      { label: "Commandes", href: "/vendor/orders", icon: <ShoppingCart className="h-5 w-5" /> },
-      { label: "Produits", href: "/vendor/products", icon: <Package className="h-5 w-5" /> },
-      { label: "Clients", href: "/vendor/clients", icon: <Users className="h-5 w-5" /> },
-      { label: "Inventaire", href: "/vendor/inventory", icon: <Warehouse className="h-5 w-5" /> },
-      { label: "Statistiques", href: "/vendor/statistics", icon: <BarChart3 className="h-5 w-5" /> },
-      { label: "Portefeuille", href: "/vendor/wallet", icon: <Wallet className="h-5 w-5" /> },
-      { label: "Marketing", href: "/vendor/marketing", icon: <Megaphone className="h-5 w-5" /> },
-      { label: "Messages", href: "/vendor/messages", icon: <MessageSquare className="h-5 w-5" /> },
+      { label: "nav.dashboard", href: "/vendor/dashboard", icon: <LayoutDashboard className="h-5 w-5" /> },
+      { label: "nav.orders", href: "/vendor/orders", icon: <ShoppingCart className="h-5 w-5" /> },
+      { label: "nav.products", href: "/vendor/products", icon: <Package className="h-5 w-5" /> },
+      { label: "nav.clients", href: "/vendor/clients", icon: <Users className="h-5 w-5" /> },
+      { label: "nav.inventory", href: "/vendor/inventory", icon: <Warehouse className="h-5 w-5" /> },
+      { label: "nav.statistics", href: "/vendor/statistics", icon: <BarChart3 className="h-5 w-5" /> },
+      { label: "legacy.wallet", href: "/vendor/wallet", icon: <Wallet className="h-5 w-5" /> },
+      { label: "nav.marketing", href: "/vendor/marketing", icon: <Megaphone className="h-5 w-5" /> },
+      { label: "nav.messages", href: "/vendor/messages", icon: <MessageSquare className="h-5 w-5" /> },
     ],
   },
   {
-    title: "Feredia Box",
+    title: "nav.box",
     items: [
-      { label: "Vue d'ensemble", href: "/vendor/sugubox", icon: <Boxes className="h-5 w-5" /> },
-      { label: "Mon stock", href: "/vendor/sugubox/stock", icon: <Package className="h-5 w-5" /> },
-      { label: "Réceptions", href: "/vendor/sugubox/inbound", icon: <PackagePlus className="h-5 w-5" /> },
-      { label: "Expéditions", href: "/vendor/sugubox/outbound", icon: <PackageMinus className="h-5 w-5" /> },
-      { label: "Mouvements", href: "/vendor/sugubox/movements", icon: <ScrollText className="h-5 w-5" /> },
+      { label: "nav.overview", href: "/vendor/sugubox", icon: <Boxes className="h-5 w-5" /> },
+      { label: "nav.myStock", href: "/vendor/sugubox/stock", icon: <Package className="h-5 w-5" /> },
+      { label: "nav.inbound", href: "/vendor/sugubox/inbound", icon: <PackagePlus className="h-5 w-5" /> },
+      { label: "nav.outbound", href: "/vendor/sugubox/outbound", icon: <PackageMinus className="h-5 w-5" /> },
+      { label: "nav.movements", href: "/vendor/sugubox/movements", icon: <ScrollText className="h-5 w-5" /> },
     ],
   },
   {
-    title: "CONFIGURATION",
+    title: "legacy.sections.configuration",
     items: [
-      { label: "Paramètres", href: "/vendor/settings", icon: <Settings className="h-5 w-5" /> },
-      { label: "Tickets", href: "/vendor/tickets", icon: <HelpCircle className="h-5 w-5" /> },
-      { label: "Aide", href: "/faq", icon: <HelpCircle className="h-5 w-5" /> },
+      { label: "nav.settings", href: "/vendor/settings", icon: <Settings className="h-5 w-5" /> },
+      { label: "legacy.tickets", href: "/vendor/tickets", icon: <HelpCircle className="h-5 w-5" /> },
+      { label: "nav.help", href: "/faq", icon: <HelpCircle className="h-5 w-5" /> },
     ],
   },
 ];
 
 const agencySections: SideNavSection[] = [
   {
-    title: "VUE D'ENSEMBLE",
+    title: "legacy.sections.overview",
     items: [
-      { label: "Dashboard", href: "/agency/dashboard", icon: <LayoutDashboard className="h-5 w-5" /> },
-      { label: "Livraisons", href: "/agency/deliveries", icon: <Truck className="h-5 w-5" /> },
-      { label: "Livreurs", href: "/agency/drivers", icon: <Users className="h-5 w-5" /> },
-      { label: "Messages", href: "/agency/messages", icon: <MessageSquare className="h-5 w-5" /> },
-      { label: "Gains", href: "/agency/earnings", icon: <Banknote className="h-5 w-5" /> },
-      { label: "Statistiques", href: "/agency/statistics", icon: <BarChart3 className="h-5 w-5" /> },
+      { label: "legacy.dashboard", href: "/agency/dashboard", icon: <LayoutDashboard className="h-5 w-5" /> },
+      { label: "nav.deliveries", href: "/agency/deliveries", icon: <Truck className="h-5 w-5" /> },
+      { label: "nav.drivers", href: "/agency/drivers", icon: <Users className="h-5 w-5" /> },
+      { label: "nav.messages", href: "/agency/messages", icon: <MessageSquare className="h-5 w-5" /> },
+      { label: "nav.earnings", href: "/agency/earnings", icon: <Banknote className="h-5 w-5" /> },
+      { label: "nav.statistics", href: "/agency/statistics", icon: <BarChart3 className="h-5 w-5" /> },
     ],
   },
   {
-    title: "CONFIGURATION",
+    title: "legacy.sections.configuration",
     items: [
-      { label: "Paramètres", href: "/agency/settings", icon: <Settings className="h-5 w-5" /> },
+      { label: "nav.settings", href: "/agency/settings", icon: <Settings className="h-5 w-5" /> },
     ],
   },
 ];
 
 const courierSections: SideNavSection[] = [
   {
-    title: "ACTIVITÉ",
+    title: "legacy.sections.activity",
     items: [
-      { label: "Dashboard", href: "/driver/dashboard", icon: <LayoutDashboard className="h-5 w-5" /> },
-      { label: "Mes Livraisons", href: "/driver/deliveries", icon: <Package className="h-5 w-5" />, badge: 3 },
-      { label: "Historique", href: "/driver/history", icon: <History className="h-5 w-5" /> },
-      { label: "Messages", href: "/driver/messages", icon: <MessageSquare className="h-5 w-5" /> },
-      { label: "Gains", href: "/driver/earnings", icon: <Banknote className="h-5 w-5" /> },
+      { label: "legacy.dashboard", href: "/driver/dashboard", icon: <LayoutDashboard className="h-5 w-5" /> },
+      { label: "legacy.myDeliveries", href: "/driver/deliveries", icon: <Package className="h-5 w-5" />, badge: 3 },
+      { label: "nav.history", href: "/driver/history", icon: <History className="h-5 w-5" /> },
+      { label: "nav.messages", href: "/driver/messages", icon: <MessageSquare className="h-5 w-5" /> },
+      { label: "nav.earnings", href: "/driver/earnings", icon: <Banknote className="h-5 w-5" /> },
     ],
   },
   {
-    title: "COMPTE",
+    title: "legacy.sections.account",
     items: [
-      { label: "Paramètres", href: "/driver/settings", icon: <Settings className="h-5 w-5" /> },
+      { label: "nav.settings", href: "/driver/settings", icon: <Settings className="h-5 w-5" /> },
     ],
   },
 ];
@@ -124,6 +125,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ role }: SidebarProps) {
+  const t = useTranslations("shell");
   const { collapsed, toggle } = useSidebar();
   const { data: user } = useSession();
   const pathname = usePathname();
@@ -134,9 +136,9 @@ export function Sidebar({ role }: SidebarProps) {
       : courierSections;
 
   const businessName = user?.business_name ?? (
-    role === "vendor" ? "Ma Boutique" : role === "agency" ? "Mon Agence" : user?.name ?? "Livreur"
+    role === "vendor" ? t("legacy.myShop") : role === "agency" ? t("legacy.myAgency") : user?.name ?? t("legacy.courier")
   );  // courier fallback
-  const roleLabel = role === "vendor" ? "Vendeur" : role === "agency" ? "Agence" : "Livreur";  // courier fallback
+  const roleLabel = role === "vendor" ? t("legacy.roles.vendor") : role === "agency" ? t("legacy.roles.agency") : t("legacy.courier");  // courier fallback
   const initials = businessName.charAt(0).toUpperCase();
 
   return (
@@ -170,12 +172,12 @@ export function Sidebar({ role }: SidebarProps) {
       </div>
 
       {/* Nav sections */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Menu principal">
+      <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label={t("legacy.mainMenu")}>
         {sections.map((section, sIdx) => (
           <div key={sIdx} className={cn(sIdx > 0 && "mt-6")}>
             {section.title && !collapsed && (
               <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-                {section.title}
+                {t(section.title as never)}
               </p>
             )}
             <ul className="space-y-0.5">
@@ -204,7 +206,7 @@ export function Sidebar({ role }: SidebarProps) {
                         {item.icon}
                       </span>
                       {!collapsed && (
-                        <span className="flex-1">{item.label}</span>
+                        <span className="flex-1">{t(item.label as never)}</span>
                       )}
                       {!collapsed && item.badge !== undefined && (
                         <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-gradient-to-r from-sugu-400 to-sugu-500 px-1.5 text-[10px] font-bold text-white shadow-sm shadow-sugu-500/20">
@@ -226,13 +228,13 @@ export function Sidebar({ role }: SidebarProps) {
           <div className="rounded-2xl bg-gradient-to-r from-sugu-500 to-sugu-600 p-4 text-white shadow-lg shadow-sugu-500/25">
             <div className="flex items-center gap-2 text-sm font-semibold">
               <Sparkles className="h-4 w-4" />
-              Passez au Premium
+              {t("legacy.premium")}
               <span className="rounded-md bg-white/20 px-1.5 py-0.5 text-[10px] font-bold uppercase">
                 PRO
               </span>
             </div>
             <button className="mt-3 w-full rounded-xl bg-white/20 px-3 py-2 text-xs font-semibold transition-all hover:bg-white/30 active:scale-[0.98]">
-              Mettre à niveau
+              {t("legacy.upgrade")}
             </button>
           </div>
         </div>
@@ -263,7 +265,7 @@ export function Sidebar({ role }: SidebarProps) {
         <button
           onClick={toggle}
           className="flex w-full items-center justify-center rounded-xl p-2 text-gray-400 transition-colors hover:bg-gray-100/80 hover:text-gray-600 dark:hover:bg-gray-800/50 dark:hover:text-gray-300"
-          aria-label={collapsed ? "Étendre le menu" : "Réduire le menu"}
+          aria-label={collapsed ? t("expandMenu") : t("collapseMenu")}
         >
           {collapsed ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
         </button>

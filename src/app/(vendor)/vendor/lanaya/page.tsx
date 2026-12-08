@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { SellerLanayaLoading, SellerLanayaScreen } from "@/features/lanaya/components/seller-screen";
 
-export const metadata: Metadata = {
-  title: "Programme LanayaFere · Espace vendeur",
-  description: "Le Lanabaga qui vous a présenté Feredia, et votre réponse à une invitation du programme LanayaFere.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("lanaya");
+  return { title: t("meta.seller.title"), description: t("meta.seller.description") };
+}
 
 export default function Page() {
   // The invitation being answered comes from the address (?invitation=…).

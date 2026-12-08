@@ -17,6 +17,10 @@ import { DESCRIPTION_IMAGE_MAX_BYTES, DescriptionImageError, altFromFilename, pr
 import { RichText, renderRichText } from "../form/rich-text";
 import { linkAddress, withoutForeignPictures } from "../form/rich-text-editor";
 import { productDetail, productRow } from "./fixtures";
+import type { CatalogT } from "../i18n";
+import { testTranslator } from "@/tests/intl";
+
+const T = testTranslator("vendorCatalog") as unknown as CatalogT;
 
 const file = (name: string) => new File(["x"], name, { type: "image/jpeg" });
 
@@ -33,22 +37,22 @@ const entries = (body: FormData, name: string) => body.getAll(name).map((value) 
 
 describe("validation", () => {
   it("stores a draft with a name only", () => {
-    expect(validateForm({ ...EMPTY_FORM, name: "Pagne" }, "draft")).toEqual({});
-    expect(validateForm(EMPTY_FORM, "draft")).toEqual({ name: "Donnez un nom au produit." });
+    expect(validateForm({ ...EMPTY_FORM, name: "Pagne" }, "draft", T)).toEqual({});
+    expect(validateForm(EMPTY_FORM, "draft", T)).toEqual({ name: "Donnez un nom au produit." });
   });
 
   it("asks at submission for what moderation needs", () => {
-    expect(validateForm(ready(), "submit")).toEqual({});
-    expect(Object.keys(validateForm({ ...EMPTY_FORM, name: "Pa" }, "submit")).sort()).toEqual(["categoryIds", "descriptionHtml", "name", "photos", "price"]);
+    expect(validateForm(ready(), "submit", T)).toEqual({});
+    expect(Object.keys(validateForm({ ...EMPTY_FORM, name: "Pa" }, "submit", T)).sort()).toEqual(["categoryIds", "descriptionHtml", "name", "photos", "price"]);
   });
 
   it("does not count empty markup as a description, nor a removed picture as a picture", () => {
-    expect(validateForm(ready({ descriptionHtml: "<p>&nbsp;</p><p></p>" }), "submit")).toHaveProperty("descriptionHtml");
-    expect(validateForm(ready({ photos: [photo({ mediaId: "11", file: null, removed: true })] }), "submit")).toHaveProperty("photos");
+    expect(validateForm(ready({ descriptionHtml: "<p>&nbsp;</p><p></p>" }), "submit", T)).toHaveProperty("descriptionHtml");
+    expect(validateForm(ready({ photos: [photo({ mediaId: "11", file: null, removed: true })] }), "submit", T)).toHaveProperty("photos");
   });
 
   it("waits for a detouring in progress", () => {
-    expect(validateForm(ready({ photos: [photo({ detour: "processing" })] }), "draft").photos).toMatch(/détourage est en cours/);
+    expect(validateForm(ready({ photos: [photo({ detour: "processing" })] }), "draft", T).photos).toMatch(/détourage est en cours/);
   });
 
   it.each([
@@ -56,23 +60,23 @@ describe("validation", () => {
     ["7 500", "price"],
     ["-5", "price"],
   ])("refuses the price %j", (price, field) => {
-    expect(validateForm(ready({ price }), "draft")).toHaveProperty(field);
+    expect(validateForm(ready({ price }), "draft", T)).toHaveProperty(field);
   });
 
   it("accepts a decimal comma and refuses a crossed-out price below the price", () => {
-    expect(validateForm(ready({ price: "7500,50" }), "submit")).toEqual({});
-    expect(validateForm(ready({ compareAtPrice: "7000" }), "submit")).toHaveProperty("compareAtPrice");
-    expect(validateForm(ready({ compareAtPrice: "9000" }), "submit")).toEqual({});
+    expect(validateForm(ready({ price: "7500,50" }), "submit", T)).toEqual({});
+    expect(validateForm(ready({ compareAtPrice: "7000" }), "submit", T)).toHaveProperty("compareAtPrice");
+    expect(validateForm(ready({ compareAtPrice: "9000" }), "submit", T)).toEqual({});
   });
 
   it("checks the price tiers: quantities unique, price going down", () => {
     const tiers = (list: [string, string][]) => list.map(([minQuantity, price], index) => ({ id: `t${index}`, minQuantity, price }));
-    expect(validateForm(ready({ hasTiers: true, tiers: [] }), "draft").tiers).toMatch(/au moins un palier/);
-    expect(validateForm(ready({ hasTiers: true, tiers: tiers([["10", "7000"], ["10", "6500"]]) }), "draft").tiers).toMatch(/même quantité/);
-    expect(validateForm(ready({ hasTiers: true, tiers: tiers([["10", "7000"], ["20", "7200"]]) }), "draft").tiers).toMatch(/baisser/);
-    expect(validateForm(ready({ hasTiers: true, tiers: tiers([["20", "6500"], ["10", "7000"]]) }), "draft")).toEqual({});
+    expect(validateForm(ready({ hasTiers: true, tiers: [] }), "draft", T).tiers).toMatch(/au moins un palier/);
+    expect(validateForm(ready({ hasTiers: true, tiers: tiers([["10", "7000"], ["10", "6500"]]) }), "draft", T).tiers).toMatch(/même quantité/);
+    expect(validateForm(ready({ hasTiers: true, tiers: tiers([["10", "7000"], ["20", "7200"]]) }), "draft", T).tiers).toMatch(/baisser/);
+    expect(validateForm(ready({ hasTiers: true, tiers: tiers([["20", "6500"], ["10", "7000"]]) }), "draft", T)).toEqual({});
     // Switched off: what was typed is not checked.
-    expect(validateForm(ready({ hasTiers: false, tiers: tiers([["0", "x"]]) }), "draft")).toEqual({});
+    expect(validateForm(ready({ hasTiers: false, tiers: tiers([["0", "x"]]) }), "draft", T)).toEqual({});
   });
 
   it("keys the errors of a variant by its id, and spots a reference used twice", () => {
@@ -85,7 +89,7 @@ describe("validation", () => {
         { ...second, sku: "ref-1", minOrderQuantity: "0" },
       ],
     };
-    const errors = validateForm(broken, "draft");
+    const errors = validateForm(broken, "draft", T);
 
     expect(variantErrors(errors, first.id)).toEqual({ price: "Prix supérieur à zéro.", stock: "Entier positif ou nul." });
     expect(variantErrors(errors, second.id)).toMatchObject({ minOrderQuantity: "Entre 1 et 500." });
@@ -93,8 +97,8 @@ describe("validation", () => {
   });
 
   it("asks for an option and its values before any variant, and caps their number", () => {
-    expect(validateForm(ready({ hasVariants: true }), "draft").axes).toMatch(/Ajoutez une option/);
-    expect(validateForm(ready({ hasVariants: true, axes: [{ id: "a", name: "Taille", values: [] }] }), "draft").axes).toMatch(/au moins une valeur/);
+    expect(validateForm(ready({ hasVariants: true }), "draft", T).axes).toMatch(/Ajoutez une option/);
+    expect(validateForm(ready({ hasVariants: true, axes: [{ id: "a", name: "Taille", values: [] }] }), "draft", T).axes).toMatch(/au moins une valeur/);
 
     const many = (count: number) => Array.from({ length: count }, (_, index) => `v${index}`);
     const big = withAxes(ready({ hasVariants: true }), [
@@ -102,7 +106,7 @@ describe("validation", () => {
       { id: "b", name: "B", values: many(10) },
     ]);
     expect(big.variants).toHaveLength(110);
-    expect(validateForm(big, "draft").axes).toMatch(/100 variantes \(110 ici\)/);
+    expect(validateForm(big, "draft", T).axes).toMatch(/100 variantes \(110 ici\)/);
   });
 });
 
@@ -408,15 +412,15 @@ describe("pictures of a description", () => {
   });
 
   it("inlines a light picture as it is, for Laravel to store on save", async () => {
-    const prepared = await prepareDescriptionImage(picture("detail-du-tissage.png", "image/png"));
+    const prepared = await prepareDescriptionImage(picture("detail-du-tissage.png", "image/png"), T);
     expect(prepared.src).toMatch(/^data:image\/png;base64,/);
     expect(prepared.alt).toBe("detail du tissage");
   });
 
   it("refuses what Laravel would not store, in a sentence that names the file", async () => {
-    await expect(prepareDescriptionImage(picture("schema.svg", "image/svg+xml"))).rejects.toThrow(DescriptionImageError);
-    await expect(prepareDescriptionImage(picture("notice.pdf", "application/pdf"))).rejects.toThrow("« notice.pdf » n'est pas une image JPG, PNG, WEBP ou GIF.");
+    await expect(prepareDescriptionImage(picture("schema.svg", "image/svg+xml"), T)).rejects.toThrow(DescriptionImageError);
+    await expect(prepareDescriptionImage(picture("notice.pdf", "application/pdf"), T)).rejects.toThrow("« notice.pdf » n'est pas une image JPG, PNG, WEBP ou GIF.");
     // An animation is never redrawn: over the limit, it is refused.
-    await expect(prepareDescriptionImage(picture("defile.gif", "image/gif", DESCRIPTION_IMAGE_MAX_BYTES + 1))).rejects.toThrow("« defile.gif » dépasse 5 Mo.");
+    await expect(prepareDescriptionImage(picture("defile.gif", "image/gif", DESCRIPTION_IMAGE_MAX_BYTES + 1), T)).rejects.toThrow("« defile.gif » dépasse 5 Mo.");
   });
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { FileText, ImageIcon, Paperclip, SendHorizontal, ShieldCheck, X } from "lucide-react";
 import { IconButton, cn } from "@/design-system";
 import { MESSAGE_LIMITS, fileRefusal, type FileLimits } from "../contract";
@@ -45,8 +46,8 @@ const enterSends = () => typeof window === "undefined" || typeof window.matchMed
 export function Composer({
   onSend,
   onTyping,
-  placeholder = "Écrire un message…",
-  label = "Votre message",
+  placeholder,
+  label,
   maxLength = MESSAGE_LIMITS.bodyLength,
   limits = MESSAGE_LIMITS,
   imageExtensions,
@@ -56,6 +57,8 @@ export function Composer({
   autoFocus = false,
   notice = null,
 }: ComposerProps) {
+  const t = useTranslations("messaging");
+  const locale = useLocale();
   const [body, setBody] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [refusal, setRefusal] = useState<string | null>(null);
@@ -114,7 +117,7 @@ export function Composer({
     const next = [...files];
     let firstRefusal: string | null = null;
     for (const file of chosen) {
-      const why = fileRefusal(file, next.length, limits);
+      const why = fileRefusal(file, next.length, limits, locale);
       if (why) firstRefusal ??= why;
       else next.push(file);
     }
@@ -138,15 +141,15 @@ export function Composer({
         </p>
       )}
       {files.length > 0 && (
-        <ul className="mb-2 flex flex-wrap gap-2" aria-label="Fichiers à envoyer">
+        <ul className="mb-2 flex flex-wrap gap-2" aria-label={t("composer.files")}>
           {files.map((file, index) => (
             <li key={`${file.name}-${file.size}-${index}`} className="flex max-w-full items-center gap-2 rounded-control border border-border bg-surface-subtle py-1 pr-1 pl-2">
               <FileText className="size-4 shrink-0 text-foreground-subtle" aria-hidden="true" />
               <span className="min-w-0">
                 <span className="block max-w-40 truncate text-meta font-medium text-foreground">{file.name}</span>
-                <span className="block text-meta text-foreground-subtle">{formatFileSize(file.size)}</span>
+                <span className="block text-meta text-foreground-subtle">{formatFileSize(file.size, locale)}</span>
               </span>
-              <IconButton icon={X} label={`Retirer ${file.name}`} size="compact" onClick={() => remove(index)} />
+              <IconButton icon={X} label={t("composer.remove", { name: file.name })} size="compact" onClick={() => remove(index)} />
             </li>
           ))}
         </ul>
@@ -160,11 +163,11 @@ export function Composer({
 
       <div className="flex items-end gap-1.5">
         <input ref={filePicker} type="file" multiple hidden accept={acceptOf(limits.extensions)} onChange={addFiles} tabIndex={-1} aria-hidden="true" />
-        <IconButton icon={Paperclip} label="Joindre un fichier" onClick={() => filePicker.current?.click()} disabled={files.length >= limits.files} />
+        <IconButton icon={Paperclip} label={t("composer.attachFile")} onClick={() => filePicker.current?.click()} disabled={files.length >= limits.files} />
         {imageExtensions && (
           <>
             <input ref={imagePicker} type="file" multiple hidden accept={acceptOf(imageExtensions)} onChange={addFiles} tabIndex={-1} aria-hidden="true" />
-            <IconButton icon={ImageIcon} label="Joindre une photo" onClick={() => imagePicker.current?.click()} disabled={files.length >= limits.files} />
+            <IconButton icon={ImageIcon} label={t("composer.attachPhoto")} onClick={() => imagePicker.current?.click()} disabled={files.length >= limits.files} />
           </>
         )}
         {extra}
@@ -179,8 +182,8 @@ export function Composer({
               if (event.target.value.trim() !== "") onTyping?.();
             }}
             onKeyDown={onKeyDown}
-            placeholder={placeholder}
-            aria-label={label}
+            placeholder={placeholder ?? t("composer.placeholder")}
+            aria-label={label ?? t("composer.label")}
             aria-invalid={tooLong || undefined}
             aria-describedby={refusal ? refusalId : undefined}
             className={cn(
@@ -191,7 +194,7 @@ export function Composer({
           />
         </div>
 
-        <IconButton icon={SendHorizontal} label="Envoyer" variant="primary" onClick={submit} disabled={!canSend} loading={busy} tooltip={false} data-send />
+        <IconButton icon={SendHorizontal} label={t("composer.send")} variant="primary" onClick={submit} disabled={!canSend} loading={busy} tooltip={false} data-send />
       </div>
 
       {nearLimit && (

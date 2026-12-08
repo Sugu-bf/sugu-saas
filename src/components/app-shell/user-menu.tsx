@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ArrowLeftRight, ChevronDown, LogOut } from "lucide-react";
 import { Avatar, Button, DropdownMenu, DropdownMenuItem, DropdownMenuSeparator } from "@/design-system";
 import type { User } from "@/types";
@@ -18,12 +19,13 @@ export interface UserMenuProps {
 
 /** Account menu of the topbar. Every entry leads somewhere real. */
 export function UserMenu({ user, items, switches = [], onLogout, loggingOut }: UserMenuProps) {
+  const t = useTranslations("shell");
   const displayName = user.name || user.email;
   return (
     <DropdownMenu
       className="w-60"
       trigger={
-        <Button variant="quiet" aria-label={`Menu du compte, ${displayName}`} className="gap-2 px-1.5 touch:px-1.5">
+        <Button variant="quiet" aria-label={t("accountMenu", { name: displayName })} className="gap-2 px-1.5 touch:px-1.5">
           <Avatar name={displayName} src={user.avatar_url} />
           <span className="hidden max-w-40 truncate text-foreground md:inline">{displayName}</span>
           <ChevronDown className="hidden size-4 text-foreground-subtle md:inline" aria-hidden="true" />
@@ -56,7 +58,7 @@ export function UserMenu({ user, items, switches = [], onLogout, loggingOut }: U
       ))}
       {items.length > 0 && <DropdownMenuSeparator />}
       <DropdownMenuItem icon={LogOut} tone="danger" disabled={loggingOut} onSelect={onLogout}>
-        Se déconnecter
+        {t("signOut")}
       </DropdownMenuItem>
     </DropdownMenu>
   );

@@ -1,5 +1,7 @@
 import { ApiError } from "@/lib/http/api-error";
 import { describeFailureWith, type Failure } from "@/lib/http/failure";
+import { runtimeLocale } from "@/lib/i18n/runtime";
+import { lanayaText } from "./i18n";
 
 export type { Failure } from "@/lib/http/failure";
 
@@ -7,17 +9,16 @@ export type { Failure } from "@/lib/http/failure";
 // fails. The backend writes its refusals for the user ("SUGU-LANAYA-…: …");
 // the code prefix is removed by the mapper and never shown.
 
-const WORDING = {
-  not_found: "Cet élément est introuvable, ou ne vous appartient pas.",
-  conflict: "La situation a changé entre-temps. Actualisez la page avant de réessayer.",
-  refused: "Cette action n'est pas possible dans l'état actuel de votre dossier.",
-  forbidden: "Cette action ne vous est pas ouverte pour le moment.",
-} as const;
-
-export function describeLanayaFailure(error: unknown): Failure {
+export function describeLanayaFailure(error: unknown, locale: string = runtimeLocale()): Failure {
+  const t = lanayaText(locale);
   // The private disk of the documents is down: say that, not "the server".
   if (error instanceof ApiError && error.code === "SUGU-LANAYA-STORAGE-UNAVAILABLE") {
-    return { kind: "server", message: "Le dépôt de pièces est momentanément indisponible. Réessayez plus tard.", fields: {} };
+    return { kind: "server", message: t("errors.storageUnavailable"), fields: {} };
   }
-  return describeFailureWith(error, WORDING);
+  return describeFailureWith(error, {
+    not_found: t("errors.notFound"),
+    conflict: t("errors.conflict"),
+    refused: t("errors.refused"),
+    forbidden: t("errors.forbidden"),
+  });
 }

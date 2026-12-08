@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Menu, type LucideIcon } from "lucide-react";
 import { cn } from "@/design-system";
 import type { NavItem } from "./navigation";
@@ -33,10 +34,11 @@ function TabContent({ icon: Icon, label, active }: { icon: LucideIcon; label: st
  * published as `--shell-bottom-inset` by the shell.
  */
 export function MobileNavigation({ tabs, activeId, menuActive, menuOpen, onOpenMenu }: MobileNavigationProps) {
+  const t = useTranslations("shell");
   const menuHighlighted = menuActive || menuOpen;
   return (
     <nav
-      aria-label="Navigation rapide"
+      aria-label={t("quickNavigation")}
       className="sugu-ui fixed inset-x-0 bottom-0 z-nav border-t border-border bg-surface pb-[env(safe-area-inset-bottom,0px)] md:hidden"
     >
       <ul className="flex">
@@ -62,7 +64,7 @@ export function MobileNavigation({ tabs, activeId, menuActive, menuOpen, onOpenM
             onClick={(event) => onOpenMenu(event.currentTarget)}
             className={cn(SLOT, menuHighlighted ? "font-medium text-foreground" : "text-foreground-muted")}
           >
-            <TabContent icon={Menu} label="Menu" active={menuHighlighted} />
+            <TabContent icon={Menu} label={t("menu")} active={menuHighlighted} />
           </button>
         </li>
       </ul>

@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { AlertCircle, ArrowLeft, ArrowRight, Check, type LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "../cn";
 import { Button } from "../primitives/button";
 
@@ -47,6 +48,7 @@ const MARKER: Record<"done" | "current" | "upcoming" | "error", string> = {
  * phones; with `onStepSelect`, the steps are buttons at every width.
  */
 export function Stepper({ steps, currentStep, errorSteps = [], completedSteps, label, onStepSelect, className }: StepperProps) {
+  const t = useTranslations("shell.ds.stepper");
   const total = steps.length;
   const safeIndex = Math.min(Math.max(0, currentStep), Math.max(0, total - 1));
   const current = steps[safeIndex];
@@ -108,8 +110,8 @@ export function Stepper({ steps, currentStep, errorSteps = [], completedSteps, l
                   >
                     {step.label}
                     <span className="sr-only">
-                      {state === "done" && " (terminée)"}
-                      {state === "error" && " (à corriger)"}
+                      {state === "done" && ` ${t("done")}`}
+                      {state === "error" && ` ${t("error")}`}
                     </span>
                   </span>
                 </button>
@@ -126,7 +128,7 @@ export function Stepper({ steps, currentStep, errorSteps = [], completedSteps, l
       <div className="md:hidden">
         <p className="text-label text-foreground">
           <span className="text-foreground-muted">
-            Étape {safeIndex + 1} sur {total}
+            {t("position", { index: safeIndex + 1, total })}
           </span>
           {current && <> · {current.label}</>}
         </p>
@@ -136,7 +138,7 @@ export function Stepper({ steps, currentStep, errorSteps = [], completedSteps, l
           aria-valuemin={1}
           aria-valuemax={total}
           aria-valuenow={safeIndex + 1}
-          aria-valuetext={current ? `Étape ${safeIndex + 1} sur ${total} : ${current.label}` : undefined}
+          aria-valuetext={current ? t("positionLabel", { index: safeIndex + 1, total, label: current.label }) : undefined}
           className="mt-2 h-1 overflow-hidden rounded-pill bg-surface-hover"
         >
           <div className="h-full bg-brand" style={{ width: `${((safeIndex + 1) / Math.max(1, total)) * 100}%` }} />
@@ -174,8 +176,8 @@ export function Stepper({ steps, currentStep, errorSteps = [], completedSteps, l
               >
                 {step.label}
                 <span className="sr-only">
-                  {state === "done" && " (terminée)"}
-                  {state === "error" && " (à corriger)"}
+                  {state === "done" && ` ${t("done")}`}
+                  {state === "error" && ` ${t("error")}`}
                 </span>
               </span>
               {index < total - 1 && <span className="h-px min-w-4 flex-1 bg-border-strong" aria-hidden="true" />}
@@ -244,11 +246,12 @@ export function StepActions({
   submitting = false,
   sticky,
 }: StepActionsProps) {
+  const t = useTranslations("shell.ds.stepper");
   return (
     <FormActions sticky={sticky}>
       {!isFirstStep && (
         <Button variant="secondary" icon={ArrowLeft} onClick={onPrevious} disabled={submitting}>
-          Précédent
+          {t("previous")}
         </Button>
       )}
       {isLastStep ? (
@@ -257,7 +260,7 @@ export function StepActions({
         </Button>
       ) : (
         <Button variant="primary" trailingIcon={ArrowRight} onClick={onNext}>
-          Suivant
+          {t("next")}
         </Button>
       )}
     </FormActions>

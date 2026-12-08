@@ -73,7 +73,8 @@ export { FormErrorSummary, fieldErrorsFromZod } from "./forms/errors";
 // Business statuses
 export { StatusBadge } from "./status/status-badge";
 export { UNKNOWN_STATUS_LABEL, defineStatusRegistry } from "./status/registry";
-export type { ResolvedStatus, StatusDefinition, StatusRegistry } from "./status/registry";
+export type { ResolvedStatus, StatusDefinition, StatusRegistry, StatusTranslator } from "./status/registry";
+export { useStatusTranslator } from "./status/use-status";
 export {
   agencyDeliveryStatus,
   codRemittanceStatus,

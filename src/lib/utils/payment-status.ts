@@ -1,6 +1,6 @@
 /**
  * Maps the backend `paymentStatusCode` (a STATUS signal, not an error) to a
- * user-facing French label + a tone the UI can turn into a badge color.
+ * user-facing label (in the page language) + a tone the UI can turn into a badge color.
  *
  * The backend (`SellerOrderService::resolvePaymentStatusCode`, B1 acheteur
  * parity) emits a closed set: `paid`, `partial`, `cod_pending`, `refunded`,
@@ -11,6 +11,9 @@
  * Distinct from `mapSuguErrorMessage` (which maps HTTP error messages).
  */
 
+import { runtimeLocale } from "@/lib/i18n/runtime";
+import { shellLibText } from "@/lib/i18n/shell-text";
+
 export type PaymentStatusTone = "neutral" | "warning" | "success" | "danger";
 
 export interface PaymentStatusDisplay {
@@ -18,14 +21,14 @@ export interface PaymentStatusDisplay {
   tone: PaymentStatusTone;
 }
 
-const PAYMENT_STATUS_MAP: Record<string, PaymentStatusDisplay> = {
-  cod_pending: { label: "Paiement à la livraison", tone: "warning" },
-  paid: { label: "Payé", tone: "success" },
-  partial: { label: "Partiellement payé", tone: "warning" },
-  pending: { label: "En attente de paiement", tone: "warning" },
-  refunded: { label: "Remboursé", tone: "neutral" },
-  failed: { label: "Paiement échoué", tone: "danger" },
-  hold: { label: "En attente de validation", tone: "neutral" },
+const PAYMENT_STATUS_TONE: Record<string, PaymentStatusTone> = {
+  cod_pending: "warning",
+  paid: "success",
+  partial: "warning",
+  pending: "warning",
+  refunded: "neutral",
+  failed: "danger",
+  hold: "neutral",
 };
 
 /**
@@ -35,12 +38,11 @@ const PAYMENT_STATUS_MAP: Record<string, PaymentStatusDisplay> = {
  */
 export function mapPaymentStatusCode(
   code: string | null | undefined,
+  locale: string = runtimeLocale(),
 ): PaymentStatusDisplay {
   if (!code) return { label: "", tone: "neutral" };
-  return (
-    PAYMENT_STATUS_MAP[code] ?? {
-      label: "En attente de paiement",
-      tone: "neutral",
-    }
-  );
+  const t = shellLibText(locale);
+  const tone = Object.hasOwn(PAYMENT_STATUS_TONE, code) ? PAYMENT_STATUS_TONE[code] : undefined;
+  if (!tone) return { label: t("paymentStatus.pending"), tone: "neutral" };
+  return { label: t(`paymentStatus.${code}` as "paymentStatus.pending"), tone };
 }

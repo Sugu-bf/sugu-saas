@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ArrowLeft, MoreHorizontal, type LucideIcon } from "lucide-react";
 import { cn } from "../cn";
 import { Breadcrumbs, type BreadcrumbItem } from "./breadcrumbs";
@@ -136,6 +137,7 @@ export function PageHeader({
   meta,
   className,
 }: PageHeaderProps) {
+  const t = useTranslations("shell.ds");
   const hasActions = Boolean(primaryAction) || secondaryActions.length > 0 || moreActions.length > 0 || Boolean(meta);
   return (
     <header className={cn("flex flex-col gap-2", className)}>
@@ -179,7 +181,7 @@ export function PageHeader({
             {/* From 768px the menu holds the less frequent actions only. */}
             {moreActions.length > 0 && (
               <div className="hidden md:block">
-                <DropdownMenu trigger={<IconButton icon={MoreHorizontal} label="Plus d'actions" variant="secondary" tooltip={false} />}>
+                <DropdownMenu trigger={<IconButton icon={MoreHorizontal} label={t("moreActions")} variant="secondary" tooltip={false} />}>
                   {moreActions.map((action) => (
                     <MenuAction key={action.label} action={action} />
                   ))}
@@ -189,7 +191,7 @@ export function PageHeader({
             {/* On a phone, everything but the main action is in it. */}
             {secondaryActions.length + moreActions.length > 0 && (
               <div className="md:hidden">
-                <DropdownMenu trigger={<IconButton icon={MoreHorizontal} label="Plus d'actions" variant="secondary" tooltip={false} />}>
+                <DropdownMenu trigger={<IconButton icon={MoreHorizontal} label={t("moreActions")} variant="secondary" tooltip={false} />}>
                   {[...secondaryActions, ...moreActions].map((action) => (
                     <MenuAction key={action.label} action={action} />
                   ))}

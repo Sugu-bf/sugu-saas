@@ -32,10 +32,11 @@ export async function fetchTickets(base: string, query: TicketQuery) {
 
 export const fetchTicket = async (base: string, id: string) => parseTicket(await api.get<unknown>(`${base}/${segment(id)}`, { retries: 0 }));
 
-export async function fetchReplies(base: string, id: string, beforeId: string | null) {
+/** `locale` names the fallbacks of a reply (unknown sender, unnamed file) in the language of the screen. */
+export async function fetchReplies(base: string, id: string, beforeId: string | null, locale?: string) {
   const params: Record<string, string | number> = { limit: REPLY_PAGE_SIZE };
   if (beforeId) params.before_id = beforeId;
-  return parseReplyPage(await api.get<unknown>(`${base}/${segment(id)}/messages`, { params }));
+  return parseReplyPage(await api.get<unknown>(`${base}/${segment(id)}/messages`, { params }), locale);
 }
 
 /** The server answers the ticket it already holds when the same request comes twice. */
@@ -52,12 +53,12 @@ export interface OutgoingReply {
   files: File[];
 }
 
-export async function sendReply(base: string, id: string, reply: OutgoingReply) {
+export async function sendReply(base: string, id: string, reply: OutgoingReply, locale?: string) {
   const form = new FormData();
   form.append("client_message_id", reply.clientId);
   form.append("body", reply.body);
   for (const file of reply.files) form.append("attachments[]", file, file.name);
-  return parseReply(await api.post<unknown>(`${base}/${segment(id)}/messages`, form, { timeout: reply.files.length > 0 ? 90_000 : 20_000 }));
+  return parseReply(await api.post<unknown>(`${base}/${segment(id)}/messages`, form, { timeout: reply.files.length > 0 ? 90_000 : 20_000 }), locale);
 }
 
 export const closeTicket = (base: string, id: string) => api.post<unknown>(`${base}/${segment(id)}/close`);

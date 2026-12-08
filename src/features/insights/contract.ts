@@ -9,7 +9,8 @@ export const int = z.coerce.number().int();
 export const PERIODS = ["7j", "30j", "90j"] as const;
 export type PeriodKey = (typeof PERIODS)[number];
 
-export const PERIOD_LABELS: Record<PeriodKey, string> = { "7j": "7 jours", "30j": "30 jours", "90j": "90 jours" };
+/** Days in each preset period; its label is `insights.period.days` with this count. */
+export const PERIOD_DAYS: Record<PeriodKey, number> = { "7j": 7, "30j": 30, "90j": 90 };
 
 export const periodSchema = z.object({
   key: z.string(),

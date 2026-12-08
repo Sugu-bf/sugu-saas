@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { CircleCheckBig, CircleX, Clock, Hourglass, Truck } from "lucide-react";
 import { Avatar, Card, EmptyState, ErrorState, PageHeader, Skeleton } from "@/design-system";
 import { useAgencyStats } from "@/features/agency/hooks";
@@ -10,33 +11,32 @@ import { Figure } from "@/features/vendor/clients/components/bits";
 import { Panel, PeriodControl, RankedBar, Trend } from "@/features/insights/bits";
 import { DayChart, ShareRing, periodLabel } from "@/features/insights/charts";
 import type { PeriodKey } from "@/features/insights/contract";
+import { formatNumber } from "@/i18n/format";
 import { ApiError } from "@/lib/http/api-error";
 
-const UNITS = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
-const units = (value: number) => UNITS.format(value);
-const deliveries = (count: number) => `${units(count)} livraison${count > 1 ? "s" : ""}`;
+type Translate = ReturnType<typeof useTranslations<"agency.statistics">>;
 
 /** The state of a delivery, in the words and colours of its status: colour never says it alone. */
-const STATE: Record<string, { label: string; stroke: string; dot: string }> = {
-  delivered: { label: "Effectuées", stroke: "stroke-success-icon", dot: "bg-success-icon" },
-  in_progress: { label: "En cours", stroke: "stroke-info-icon", dot: "bg-info-icon" },
-  pending: { label: "En attente", stroke: "stroke-warning-icon", dot: "bg-warning-icon" },
-  failed: { label: "Échouées", stroke: "stroke-danger-icon", dot: "bg-danger-icon" },
+const STATE: Record<string, { label: "delivered" | "inProgress" | "pending" | "failed"; stroke: string; dot: string }> = {
+  delivered: { label: "delivered", stroke: "stroke-success-icon", dot: "bg-success-icon" },
+  in_progress: { label: "inProgress", stroke: "stroke-info-icon", dot: "bg-info-icon" },
+  pending: { label: "pending", stroke: "stroke-warning-icon", dot: "bg-warning-icon" },
+  failed: { label: "failed", stroke: "stroke-danger-icon", dot: "bg-danger-icon" },
 };
 
 /** "2 h 35", "45 min". */
-function duration(minutes: number): string {
+function duration(minutes: number, t: Translate): string {
   const hours = Math.floor(minutes / 60);
-  return hours > 0 ? `${hours} h ${String(minutes % 60).padStart(2, "0")}` : `${minutes} min`;
+  return hours > 0 ? t("durationHours", { hours, minutes: String(minutes % 60).padStart(2, "0") }) : t("durationMinutes", { minutes });
 }
 
-function describeFailure(error: unknown): string {
+function describeFailure(error: unknown, t: Translate): string {
   if (error instanceof ApiError) {
-    if (error.status === 0) return "La connexion a été interrompue. Vérifiez votre réseau, puis réessayez.";
-    if (error.status === 403) return "Votre compte n'a pas accès aux statistiques de cette agence.";
-    if (error.status === 429) return "Trop de demandes en peu de temps. Patientez une minute, puis réessayez.";
+    if (error.status === 0) return t("failures.network");
+    if (error.status === 403) return t("failures.forbidden");
+    if (error.status === 429) return t("failures.throttled");
   }
-  return "Les statistiques n'ont pas pu être chargées. Réessayez dans un instant.";
+  return t("failures.other");
 }
 
 /**
@@ -45,13 +45,18 @@ function describeFailure(error: unknown): string {
  * figures of the previous one stay on screen, dimmed, meanwhile.
  */
 export function AgencyStatisticsScreen() {
+  const t = useTranslations("agency.statistics");
+  const locale = useLocale();
+  const units = (value: number) => formatNumber(value, { locale }, { maximumFractionDigits: 1 });
+  const deliveries = (count: number) => t("deliveries", { count, formatted: units(count) });
+  const stateLabel = (key: string) => (STATE[key] ? t(`states.${STATE[key].label}`) : key);
   const [period, setPeriod] = useState<PeriodKey>("30j");
   const { data, isPending, isError, error, refetch, isFetching, isPlaceholderData } = useAgencyStats(period);
 
   const control = <PeriodControl value={period} onPreset={setPeriod} busy={isFetching} />;
   const header = (
     <>
-      <PageHeader title="Statistiques" description="Performance de votre activité de livraison" meta={control} />
+      <PageHeader title={t("title")} description={t("description")} meta={control} />
       <div className="md:hidden">{control}</div>
     </>
   );
@@ -61,13 +66,13 @@ export function AgencyStatisticsScreen() {
       <AgencyPage aria-busy>
         {header}
         <Figures>
-          {["Livraisons créées", "Livraisons effectuées", "En cours", "Échouées"].map((label) => (
+          {[t("kpis.created"), t("kpis.delivered"), t("kpis.inProgress"), t("kpis.failed")].map((label) => (
             <Figure key={label} icon={Truck} label={label} value={undefined} loading />
           ))}
         </Figures>
         <Skeleton className="h-72 w-full rounded-panel" />
         <span className="sr-only" role="status">
-          Chargement des statistiques…
+          {t("loading")}
         </span>
       </AgencyPage>
     );
@@ -78,7 +83,7 @@ export function AgencyStatisticsScreen() {
       <AgencyPage>
         {header}
         <Card>
-          <ErrorState title="Statistiques indisponibles" description={describeFailure(error)} onRetry={() => refetch()} retrying={isFetching} />
+          <ErrorState title={t("unavailable")} description={describeFailure(error, t)} onRetry={() => refetch()} retrying={isFetching} />
         </Card>
       </AgencyPage>
     );
@@ -95,58 +100,54 @@ export function AgencyStatisticsScreen() {
       {header}
 
       <p className="text-label text-foreground-muted" data-period={data.period.key}>
-        <span className="font-medium text-foreground">{span}</span> ({data.period.days} jours), comparé à la période précédente ({before}).
+        {t.rich("period", { days: data.period.days, span, before, range: (chunks) => <span className="font-medium text-foreground">{chunks}</span> })}
       </p>
 
       <div className={isPlaceholderData ? "flex flex-col gap-4 opacity-60 transition-opacity" : "flex flex-col gap-4"}>
         <Figures>
-          <Figure icon={Truck} label="Livraisons créées" value={units(created)} trend={<Trend figure={kpis.created} before={units(kpis.created.previous)} />} />
-          <Figure icon={CircleCheckBig} label="Livraisons effectuées" value={units(kpis.delivered.value)} trend={<Trend figure={kpis.delivered} before={units(kpis.delivered.previous)} />} />
-          <Figure icon={Clock} label="En cours" value={units(kpis.inProgress)} trend={kpis.pending > 0 ? `et ${units(kpis.pending)} en attente` : "aucune en attente"} />
-          <Figure icon={CircleX} label="Échouées" value={units(kpis.failed.value)} trend={<Trend figure={kpis.failed} before={units(kpis.failed.previous)} lowerIsBetter />} />
+          <Figure icon={Truck} label={t("kpis.created")} value={units(created)} trend={<Trend figure={kpis.created} before={units(kpis.created.previous)} />} />
+          <Figure icon={CircleCheckBig} label={t("kpis.delivered")} value={units(kpis.delivered.value)} trend={<Trend figure={kpis.delivered} before={units(kpis.delivered.previous)} />} />
+          <Figure icon={Clock} label={t("kpis.inProgress")} value={units(kpis.inProgress)} trend={kpis.pending > 0 ? t("kpis.pending", { count: units(kpis.pending) }) : t("kpis.nonePending")} />
+          <Figure icon={CircleX} label={t("kpis.failed")} value={units(kpis.failed.value)} trend={<Trend figure={kpis.failed} before={units(kpis.failed.previous)} lowerIsBetter />} />
         </Figures>
 
         <p className="text-meta text-foreground-muted">
-          Livraisons confiées à votre agence et créées sur la période, selon leur état actuel.{" "}
-          {kpis.successRate !== null ? <>Taux de réussite : {units(kpis.successRate)} % des livraisons terminées. </> : <>Aucune livraison terminée sur la période : pas de taux de réussite. </>}
-          {kpis.averageMinutes !== null && (
-            <>
-              Délai moyen entre la collecte et la remise : {duration(kpis.averageMinutes)}, mesuré sur {deliveries(kpis.timedDeliveries)}.
-            </>
-          )}
+          {t("note.scope")}{" "}
+          {kpis.successRate !== null ? <>{t("note.successRate", { rate: units(kpis.successRate) })} </> : <>{t("note.noSuccessRate")} </>}
+          {kpis.averageMinutes !== null && <>{t("note.averageTime", { duration: duration(kpis.averageMinutes, t), deliveries: deliveries(kpis.timedDeliveries) })}</>}
         </p>
 
         {created === 0 ? (
           <Card>
-            <EmptyState icon={Truck} title="Aucune livraison sur cette période" description="Les livraisons confiées à votre agence apparaissent ici. Essayez une période plus longue." />
+            <EmptyState icon={Truck} title={t("emptyTitle")} description={t("emptyDescription")} />
           </Card>
         ) : (
           <div className="grid gap-4 xl:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,4fr)]">
-            <Panel title="Livraisons par jour" hint={`Livraisons créées chaque jour · ${span}`}>
+            <Panel title={t("perDay.title")} hint={t("perDay.hint", { span })}>
               <DayChart
                 form="bars"
                 formatTick={units}
-                label={`Livraisons par jour, ${span}`}
-                summary={`Livraisons du ${span} : ${deliveries(created)} créées, ${units(kpis.delivered.value)} effectuées, ${units(kpis.failed.value)} échouées.`}
+                label={t("perDay.label", { span })}
+                summary={t("perDay.summary", { span, created: deliveries(created), delivered: units(kpis.delivered.value), failed: units(kpis.failed.value) })}
                 points={series.map((day) => ({
                   date: day.date,
                   value: day.created,
                   readout: [
-                    { label: "Créées", value: units(day.created) },
-                    { label: "Effectuées", value: units(day.delivered) },
-                    { label: "Échouées", value: units(day.failed) },
+                    { label: t("perDay.created"), value: units(day.created) },
+                    { label: t("perDay.delivered"), value: units(day.delivered) },
+                    { label: t("perDay.failed"), value: units(day.failed) },
                   ],
                 }))}
               />
             </Panel>
 
-            <Panel title="Répartition par statut" hint="État actuel des livraisons de la période">
+            <Panel title={t("byStatus.title")} hint={t("byStatus.hint")}>
               <ShareRing
-                caption={`Livraisons par statut : ${statuses.map((status) => `${STATE[status.key]?.label ?? status.key} ${units(status.percent)} %`).join(", ")}.`}
-                center={{ value: units(created), label: created > 1 ? "livraisons" : "livraison" }}
+                caption={t("byStatus.caption", { list: statuses.map((status) => t("byStatus.share", { label: stateLabel(status.key), percent: units(status.percent) })).join(", ") })}
+                center={{ value: units(created), label: new Intl.PluralRules(locale).select(created) === "one" ? t("byStatus.centerOne") : t("byStatus.centerMany") }}
                 shares={statuses.map((status) => ({
                   key: status.key,
-                  label: STATE[status.key]?.label ?? status.key,
+                  label: stateLabel(status.key),
                   value: status.count,
                   percent: status.percent,
                   detail: units(status.count),
@@ -157,16 +158,16 @@ export function AgencyStatisticsScreen() {
             </Panel>
 
             <Panel
-              title="Performance des coursiers"
-              hint="Livraisons effectuées sur la période"
+              title={t("couriers.title")}
+              hint={t("couriers.hint")}
               action={
                 <Link href="/agency/drivers" className="inline-flex min-h-6 items-center text-label font-medium whitespace-nowrap text-primary underline-offset-4 hover:underline">
-                  Voir tout
+                  {t("couriers.seeAll")}
                 </Link>
               }
             >
               {couriers.length === 0 ? (
-                <p className="text-body text-foreground-muted">Aucun coursier n&apos;a terminé de livraison sur cette période.</p>
+                <p className="text-body text-foreground-muted">{t("couriers.empty")}</p>
               ) : (
                 <ol className="flex flex-col divide-y divide-border">
                   {couriers.map((courier) => (
@@ -176,12 +177,12 @@ export function AgencyStatisticsScreen() {
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-medium text-foreground group-hover:underline">{courier.name}</span>
                           <span className="block truncate text-meta text-foreground-muted tabular-nums">
-                            {courier.successRate !== null ? `${units(courier.successRate)} % de réussite` : "Aucune livraison terminée"}
-                            {courier.failed > 0 && ` · ${units(courier.failed)} échec${courier.failed > 1 ? "s" : ""}`}
+                            {courier.successRate !== null ? t("couriers.successRate", { rate: units(courier.successRate) }) : t("couriers.noneFinished")}
+                            {courier.failed > 0 && ` · ${t("couriers.failures", { count: courier.failed, formatted: units(courier.failed) })}`}
                           </span>
                         </span>
                         <span className="text-label whitespace-nowrap text-foreground-muted tabular-nums">
-                          <span className="font-semibold text-foreground">{units(courier.deliveries)}</span> livraison{courier.deliveries > 1 ? "s" : ""}
+                          {t.rich("couriers.deliveries", { count: courier.deliveries, formatted: units(courier.deliveries), strong: (chunks) => <span className="font-semibold text-foreground">{chunks}</span> })}
                         </span>
                       </Link>
                     </li>
@@ -193,16 +194,16 @@ export function AgencyStatisticsScreen() {
         )}
 
         {kpis.failed.value > 0 && (
-          <Panel title="Motifs d'échec" hint="Motifs notés par les coursiers sur les livraisons échouées de la période">
+          <Panel title={t("reasons.title")} hint={t("reasons.hint")}>
             {failureReasons.length === 0 ? (
               <p className="flex items-center gap-2 text-body text-foreground-muted">
                 <Hourglass className="size-4 shrink-0" aria-hidden="true" />
-                Aucun motif n&apos;a été noté pour {kpis.failed.value > 1 ? `ces ${units(kpis.failed.value)} échecs` : "cet échec"}.
+                {t("reasons.none", { count: kpis.failed.value, formatted: units(kpis.failed.value) })}
               </p>
             ) : (
               <ul className="grid gap-x-8 gap-y-3 md:grid-cols-2">
                 {failureReasons.map((reason) => (
-                  <RankedBar key={reason.code} label={reason.label} value={`${deliveries(reason.count)} · ${units(reason.percent)} %`} share={reason.percent} />
+                  <RankedBar key={reason.code} label={reason.label} value={t("reasons.value", { deliveries: deliveries(reason.count), percent: units(reason.percent) })} share={reason.percent} />
                 ))}
               </ul>
             )}
@@ -216,8 +217,9 @@ export function AgencyStatisticsScreen() {
 
 /** Four figures: two a row on a phone, never a row to scroll sideways. */
 function Figures({ children }: { children: React.ReactNode }) {
+  const t = useTranslations("agency.statistics");
   return (
-    <section aria-label="Chiffres de la période" className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
+    <section aria-label={t("figuresLabel")} className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3">
       {children}
     </section>
   );

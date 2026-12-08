@@ -1,1 +1,26 @@
-{}
+{
+  "trend": {
+    "beforeOnly": "Before: {before}",
+    "before": "before: {before}",
+    "up": "Up: ",
+    "down": "Down: ",
+    "flat": "Stable: "
+  },
+  "period": {
+    "label": "Period",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "dates": "Dates",
+    "from": "From",
+    "to": "To",
+    "apply": "Apply",
+    "endBeforeStart": "The end date is before the start date.",
+    "endInFuture": "The end date is in the future."
+  },
+  "chart": {
+    "day": "Day"
+  },
+  "change": {
+    "previousPeriod": "Previous period: {previous}",
+    "hint": "{rate}% · before: {previous}"
+  }
+}

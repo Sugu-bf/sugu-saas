@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { PackageSearch, RefreshCw } from "lucide-react";
 import { Button, Card, EmptyState, ErrorState, IconButton, Pagination, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger, ToolbarSearch, cn } from "@/design-system";
 import { DriverPage, ScreenHeader } from "@/features/driver/components/frame";
@@ -11,7 +12,7 @@ import { describeDriverFailure } from "@/features/driver/errors";
 import { MISSION_PAGE_SIZE } from "@/features/driver/missions/api";
 import { can, type Mission, type MissionPhase, type MissionScope } from "@/features/driver/missions/contract";
 import { useMissions } from "@/features/driver/missions/hooks";
-import { ACTION_LABEL, SCOPE_LABEL } from "@/features/driver/missions/wording";
+import { actionLabel, scopeLabel } from "@/features/driver/missions/wording";
 
 // The missions of the courier, in the three lists of the mock-up: what is
 // offered to them, what they have in hand, what is over. The list, its
@@ -20,27 +21,18 @@ import { ACTION_LABEL, SCOPE_LABEL } from "@/features/driver/missions/wording";
 
 const SCOPES: MissionScope[] = ["offered", "in_progress", "done"];
 const SCOPE_PARAM: Record<MissionScope, string> = { offered: "disponibles", in_progress: "en-cours", done: "terminees" };
-const PHASES: { value: MissionPhase | "all"; label: string }[] = [
-  { value: "all", label: "Toutes" },
-  { value: "pickup", label: "Collecte" },
-  { value: "dropoff", label: "Livraison" },
-];
+const PHASES: (MissionPhase | "all")[] = ["all", "pickup", "dropoff"];
 
 const scopeOf = (param: string | null): MissionScope => SCOPES.find((scope) => SCOPE_PARAM[scope] === param) ?? "in_progress";
 
-const EMPTY: Record<MissionScope, { title: string; description: string }> = {
-  offered: { title: "Aucune mission disponible", description: "Les missions que votre agence vous propose apparaîtront ici." },
-  in_progress: { title: "Aucune mission en cours", description: "Acceptez une mission disponible pour la retrouver ici." },
-  done: { title: "Aucune mission terminée", description: "Vos missions livrées ou en échec apparaîtront ici." },
-};
-
 export function MissionsContent() {
+  const t = useTranslations("driver");
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
 
   const scope = scopeOf(params.get("liste"));
-  const phase = (PHASES.find((option) => option.value === params.get("etape"))?.value ?? "all") as MissionPhase | "all";
+  const phase = PHASES.find((option) => option === params.get("etape")) ?? "all";
   const search = params.get("q") ?? "";
   const page = Math.max(1, Number(params.get("page")) || 1);
 
@@ -66,64 +58,64 @@ export function MissionsContent() {
 
   const { data, isLoading, isError, error, refetch, isFetching, isPlaceholderData } = useMissions({ scope, phase: phase === "all" ? undefined : phase, search, page });
 
-  const empty = EMPTY[scope];
+  const empty = { title: t(`missions.empty.${scope}.title`), description: t(`missions.empty.${scope}.description`) };
   const filtered = search !== "" || (scope === "in_progress" && phase !== "all");
 
   return (
     <DriverPage>
       <ScreenHeader
-        title="Missions"
-        back={{ label: "Retour à l'accueil", href: "/driver/dashboard" }}
-        actions={<IconButton icon={RefreshCw} label="Actualiser les missions" loading={isFetching && !isLoading} onClick={() => refetch()} />}
+        title={t("missions.title")}
+        back={{ label: t("common.backHome"), href: "/driver/dashboard" }}
+        actions={<IconButton icon={RefreshCw} label={t("missions.refresh")} loading={isFetching && !isLoading} onClick={() => refetch()} />}
       />
 
       <Tabs value={scope} onValueChange={(value) => update({ liste: SCOPE_PARAM[value as MissionScope], etape: null, page: null })}>
-        <TabsList label="Listes de missions" className="grid w-full min-w-0 grid-cols-3 gap-0">
+        <TabsList label={t("missions.lists")} className="grid w-full min-w-0 grid-cols-3 gap-0">
           {SCOPES.map((value) => (
             <TabsTrigger key={value} value={value} count={value === "done" ? undefined : data?.counts[value]} className="min-w-0 justify-center px-1">
-              {SCOPE_LABEL[value]}
+              {scopeLabel(value, t)}
             </TabsTrigger>
           ))}
         </TabsList>
 
         <TabsContent value={scope} className="mt-4 flex flex-col gap-4">
-      <ToolbarSearch value={typed} onValueChange={setTyped} onSubmit={(value) => update({ q: value.trim() || null, page: null })} label="Rechercher une mission" className="max-w-none" />
+      <ToolbarSearch value={typed} onValueChange={setTyped} onSubmit={(value) => update({ q: value.trim() || null, page: null })} label={t("missions.search")} className="max-w-none" />
 
       {scope === "in_progress" && (
-        <div role="group" aria-label="Étape de la mission" className="flex flex-wrap gap-2">
+        <div role="group" aria-label={t("missions.phaseLabel")} className="flex flex-wrap gap-2">
           {PHASES.map((option) => {
-            const pressed = phase === option.value;
+            const pressed = phase === option;
             return (
               <button
-                key={option.value}
+                key={option}
                 type="button"
                 aria-pressed={pressed}
-                onClick={() => update({ etape: option.value === "all" ? null : option.value, page: null })}
+                onClick={() => update({ etape: option === "all" ? null : option, page: null })}
                 className={cn(
                   "h-control rounded-button border px-4 text-label transition-colors duration-100 touch:h-touch",
                   pressed ? "border-primary bg-primary text-surface" : "border-border-strong bg-surface text-foreground hover:bg-surface-subtle",
                 )}
               >
-                {option.label}
+                {t(`missions.phase.${option}`)}
               </button>
             );
           })}
         </div>
       )}
 
-      <section aria-label={`Missions ${SCOPE_LABEL[scope].toLowerCase()}`} aria-busy={isFetching} className="flex flex-col gap-3">
+      <section aria-label={t(`missions.section.${scope}`)} aria-busy={isFetching} className="flex flex-col gap-3">
         {isLoading ? (
           Array.from({ length: 3 }, (_, index) => <Skeleton key={index} className="h-56 rounded-panel" />)
         ) : isError && !data ? (
           <Card flush>
-            <ErrorState title="Impossible de charger vos missions" description={describeDriverFailure(error).message} onRetry={() => refetch()} retrying={isFetching} />
+            <ErrorState title={t("missions.loadError")} description={describeDriverFailure(error, t).message} onRetry={() => refetch()} retrying={isFetching} />
           </Card>
         ) : data && data.rows.length === 0 ? (
           <Card flush>
             <EmptyState
               icon={PackageSearch}
-              title={filtered ? "Aucune mission ne correspond" : empty.title}
-              description={filtered ? "Modifiez la recherche ou le filtre." : empty.description}
+              title={filtered ? t("missions.noMatch") : empty.title}
+              description={filtered ? t("missions.noMatchBody") : empty.description}
               action={
                 filtered ? (
                   <Button
@@ -132,7 +124,7 @@ export function MissionsContent() {
                       update({ q: null, etape: null, page: null });
                     }}
                   >
-                    Tout afficher
+                    {t("common.showAll")}
                   </Button>
                 ) : undefined
               }
@@ -148,7 +140,7 @@ export function MissionsContent() {
       </section>
 
       {data && data.total > MISSION_PAGE_SIZE && (
-        <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onPageChange={(next) => update({ page: next > 1 ? String(next) : null })} disabled={isFetching} itemLabel="missions" />
+        <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onPageChange={(next) => update({ page: next > 1 ? String(next) : null })} disabled={isFetching} itemLabel={t("common.missionsItem")} />
       )}
         </TabsContent>
       </Tabs>
@@ -158,6 +150,7 @@ export function MissionsContent() {
 
 /** A card and its one action: accept what is offered, open what is in hand. */
 function MissionRow({ mission }: { mission: Mission }) {
+  const t = useTranslations("driver");
   const router = useRouter();
   const actions = useMissionActions(mission, {
     // Once accepted, the mission is in hand: its page says what comes next.
@@ -166,10 +159,10 @@ function MissionRow({ mission }: { mission: Mission }) {
 
   const action = can(mission, "accept") ? (
     <Button variant="primary" loading={actions.busy === "accept"} onClick={() => actions.perform("accept")} className="h-touch w-full">
-      {ACTION_LABEL.accept}
+      {actionLabel("accept", t)}
     </Button>
   ) : (
-    <OpenMission mission={mission}>{mission.stage === "arrived" ? "Confirmer la livraison" : "Voir la mission"}</OpenMission>
+    <OpenMission mission={mission}>{mission.stage === "arrived" ? t("missions.confirmDelivery") : t("missions.view")}</OpenMission>
   );
 
   return (

@@ -2,6 +2,8 @@ import { z } from "zod";
 import { api, apiFetch, apiRequest } from "@/lib/http/client";
 import { ApiError } from "@/lib/http/api-error";
 import type { AccountSession, PasswordValues } from "@/features/settings";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+import { agencyText } from "../i18n";
 
 // ============================================================
 // An agency's settings (GET agencies/{id}/settings), its zones
@@ -79,25 +81,26 @@ export interface AgencyIdentityPayload {
 
 export const saveAgencySettings = (agencyId: string, payload: AgencyIdentityPayload) => api.put(`agencies/${agencyId}/settings`, payload);
 
-export async function uploadAgencyLogo(agencyId: string, file: File): Promise<string> {
+export async function uploadAgencyLogo(agencyId: string, file: File, locale: string = DEFAULT_LOCALE): Promise<string> {
+  const t = agencyText(locale);
   const form = new FormData();
   form.append("logo", file);
   let response: Response;
   try {
     response = await apiFetch(`agencies/${agencyId}/settings/logo`, { method: "POST", body: form });
   } catch {
-    throw new ApiError({ message: "La connexion a été interrompue. Réessayez.", status: 0, code: "NETWORK" });
+    throw new ApiError({ message: t("settings.logo.network"), status: 0, code: "NETWORK" });
   }
   const body = (await response.json().catch(() => ({}))) as { url?: string; errors?: Record<string, string[]> };
   if (!response.ok || !body.url) {
     const message =
       response.status === 403
-        ? "Seul le propriétaire de l'agence peut changer son logo."
+        ? t("settings.logo.forbidden")
         : response.status === 422
-          ? body.errors?.logo?.[0] ?? "Cette image n'est pas acceptée (JPG, PNG ou WebP, 2 Mo au plus)."
+          ? body.errors?.logo?.[0] ?? t("settings.logo.refused")
           : response.status === 429
-            ? "Trop d'envois en peu de temps. Patientez une minute."
-            : "Le logo n'a pas pu être enregistré. Réessayez.";
+            ? t("settings.logo.throttled")
+            : t("settings.logo.failed");
     throw new ApiError({ message, status: response.status || 0, errors: body.errors });
   }
   return body.url;
@@ -184,11 +187,11 @@ const securitySchema = z.object({
   passwordLastChanged: z.string().nullish(),
 });
 
-export async function fetchAgencySecurity(): Promise<{ sessions: AccountSession[]; passwordChangedAt: string | null }> {
+export async function fetchAgencySecurity(locale: string = DEFAULT_LOCALE): Promise<{ sessions: AccountSession[]; passwordChangedAt: string | null }> {
   const response = await api.get<{ data: unknown }>("partners/settings/security");
   const data = securitySchema.parse(response.data);
   return {
-    sessions: data.activeSessions.map((session) => ({ id: session.id, device: session.device || "Appareil inconnu", location: session.location ?? null, lastActive: session.lastActive ?? null, current: Boolean(session.isCurrent) })),
+    sessions: data.activeSessions.map((session) => ({ id: session.id, device: session.device || agencyText(locale)("settings.unknownDevice"), location: session.location ?? null, lastActive: session.lastActive ?? null, current: Boolean(session.isCurrent) })),
     passwordChangedAt: data.passwordLastChanged ?? null,
   };
 }

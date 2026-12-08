@@ -1,9 +1,5 @@
 "use client";
 
-import { createPageError } from "@/components/feedback/create-page-error";
+import { agencyPageError } from "@/features/agency/components/page-error";
 
-export default createPageError({
-  title: "Erreur de chargement",
-  description: "Impossible de charger les statistiques.",
-  logPrefix: "[Agency Statistiques]",
-});
+export default agencyPageError("statistics", "[Agency Statistics]");

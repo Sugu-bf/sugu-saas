@@ -3,6 +3,7 @@ import { AlertTriangle, CheckCircle2, Info, X, XCircle, type LucideIcon } from "
 import { cn } from "../cn";
 import { toneIconClass, type Tone } from "./badge";
 import { IconButton } from "./button";
+import { useTranslations } from "next-intl";
 
 type AlertTone = Exclude<Tone, "neutral">;
 
@@ -60,7 +61,12 @@ export function Alert({ tone = "info", title, children, actions, actionsPlacemen
         </div>
         {actions && <div className={cn("mt-3 flex flex-wrap gap-2", actionsPlacement === "end" && "md:mt-0 md:shrink-0")}>{actions}</div>}
       </div>
-      {onDismiss && <IconButton icon={X} label="Masquer ce message" size="compact" tooltip={false} onClick={onDismiss} className="-my-1 -mr-1 text-current" />}
+      {onDismiss && <DismissButton onDismiss={onDismiss} />}
     </div>
   );
+}
+
+function DismissButton({ onDismiss }: { onDismiss: () => void }) {
+  const t = useTranslations("shell.ds");
+  return <IconButton icon={X} label={t("dismiss")} size="compact" tooltip={false} onClick={onDismiss} className="-my-1 -mr-1 text-current" />;
 }

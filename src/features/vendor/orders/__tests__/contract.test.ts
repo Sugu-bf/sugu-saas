@@ -66,7 +66,7 @@ describe("list row", () => {
         ],
       }),
     );
-    expect(row.itemsSummary).toBe("2 × Pagne tissé + 2 autres");
+    expect(row.itemsPreview).toEqual({ quantity: 2, name: "Pagne tissé", others: 2 });
   });
 
   it("rejects a row without id or amount instead of inventing one", () => {

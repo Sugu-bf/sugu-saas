@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ArrowRight, ChartColumn, CircleAlert, CircleCheck, Download, HandCoins, MapPin, Package, Plus, Radio, Truck, UserPlus } from "lucide-react";
 import {
@@ -39,33 +40,37 @@ const LIST = "/agency/deliveries";
 /** The list of what the dashboard counts as pressing: late, to accept, to assign or failed. */
 const PRESSING = `${LIST}?scope=needs_action`;
 
-const COLUMNS: DataTableColumn<DeliveryRow>[] = [
-  { id: "reference", header: "N°", mobile: "title", className: "whitespace-nowrap", cell: (delivery) => <DeliveryLink delivery={delivery} /> },
-  { id: "status", header: "Statut", mobile: "badge", cell: (delivery) => <DeliveryStatus delivery={delivery} />, mobileCell: (delivery) => <DeliveryStatus delivery={delivery} stacked /> },
+type Translate = ReturnType<typeof useTranslations<"agency.dashboard">>;
+
+const columnsOf = (t: Translate): DataTableColumn<DeliveryRow>[] => [
+  { id: "reference", header: t("columns.reference"), mobile: "title", className: "whitespace-nowrap", cell: (delivery) => <DeliveryLink delivery={delivery} /> },
+  { id: "status", header: t("columns.status"), mobile: "badge", cell: (delivery) => <DeliveryStatus delivery={delivery} />, mobileCell: (delivery) => <DeliveryStatus delivery={delivery} stacked /> },
   {
     id: "recipient",
-    header: "Destinataire",
+    header: t("columns.recipient"),
     mobile: "subtitle",
     className: "@2xl:max-w-40",
     cell: (delivery) => <Recipient delivery={delivery} />,
-    mobileCell: (delivery) => delivery.recipient.name ?? "Destinataire non renseigné",
+    mobileCell: (delivery) => delivery.recipient.name ?? t("columns.recipientMissing"),
   },
   {
     id: "place",
-    header: "Zone / Adresse",
+    header: t("columns.place"),
     className: "@2xl:max-w-48",
     cell: (delivery) => <Destination delivery={delivery} icon={false} />,
     mobileCell: (delivery) => <Destination delivery={delivery} icon={false} wrap />,
   },
-  { id: "courier", header: "Livreur", className: "@2xl:max-w-44", cell: (delivery) => <CourierIdentity courier={delivery.courier} /> },
-  { id: "amount", header: "Montant", numeric: true, cell: (delivery) => <Money francs={delivery.feeFrancs} className="font-medium" /> },
+  { id: "courier", header: t("columns.courier"), className: "@2xl:max-w-44", cell: (delivery) => <CourierIdentity courier={delivery.courier} /> },
+  { id: "amount", header: t("columns.amount"), numeric: true, cell: (delivery) => <Money francs={delivery.feeFrancs} className="font-medium" /> },
 ];
 
 /** A dot that says whether a courier is on the road, free, or neither. */
 const DOT: Record<string, string> = { on_delivery: "bg-success-icon", available: "bg-neutral-icon" };
 
 function LiveCourierRow({ courier }: { courier: LiveCourier }) {
-  const moved = relativeTime(courier.lastActivityAt);
+  const t = useTranslations("agency.dashboard");
+  const locale = useLocale();
+  const moved = relativeTime(courier.lastActivityAt, undefined, locale);
   return (
     <li className="flex items-center gap-3 py-2.5">
       <span className={cn("size-2 shrink-0 rounded-pill", DOT[courier.activity] ?? "bg-neutral-border")} aria-hidden="true" />
@@ -82,7 +87,7 @@ function LiveCourierRow({ courier }: { courier: LiveCourier }) {
             </Link>
           </p>
         ) : (
-          <p className="text-meta text-foreground-muted">En attente d&apos;une course</p>
+          <p className="text-meta text-foreground-muted">{t("live.waiting")}</p>
         )}
       </div>
       <div className="flex shrink-0 flex-col items-end gap-0.5">
@@ -94,6 +99,8 @@ function LiveCourierRow({ courier }: { courier: LiveCourier }) {
 }
 
 export function DashboardContent() {
+  const t = useTranslations("agency.dashboard");
+  const locale = useLocale();
   const router = useRouter();
   const agencyId = useAgencyId();
   const agencyName = useAgencyName();
@@ -105,11 +112,11 @@ export function DashboardContent() {
 
   const header = (
     <PageHeader
-      title={agencyName ? `Bonjour, ${agencyName} !` : "Bonjour !"}
-      description="Voici un aperçu de vos opérations de livraison aujourd'hui."
+      title={agencyName ? t("greetingNamed", { name: agencyName }) : t("greeting")}
+      description={t("description")}
       hideDescriptionOnPhone
       meta={<TodayLabel />}
-      primaryAction={{ label: "Nouvelle course", icon: Plus, href: `${LIST}/new` }}
+      primaryAction={{ label: t("newDelivery"), icon: Plus, href: `${LIST}/new` }}
     />
   );
 
@@ -119,8 +126,8 @@ export function DashboardContent() {
         {header}
         <div className="rounded-panel border border-border bg-surface">
           <ErrorState
-            title="Le tableau de bord n'a pas pu être chargé"
-            description={describeAgencyFailure(overview.error).message}
+            title={t("loadFailed")}
+            description={describeAgencyFailure(overview.error, locale).message}
             onRetry={() => overview.refetch()}
             retrying={overview.isFetching}
           />
@@ -135,9 +142,9 @@ export function DashboardContent() {
     setExporting(true);
     try {
       await exportDeliveriesCsv(agencyId, { scope: "needs_action" });
-      toast.success("Export des livraisons prioritaires téléchargé.");
+      toast.success(t("exportDone"));
     } catch (error) {
-      toast.error(`Export impossible. ${describeAgencyFailure(error).message}`);
+      toast.error(t("exportFailed", { reason: describeAgencyFailure(error, locale).message }));
     } finally {
       setExporting(false);
     }
@@ -147,39 +154,39 @@ export function DashboardContent() {
   const loading = !overview.isSuccess;
   const today = data?.today;
   const groups = data?.overview;
-  const count = (value: number | undefined) => (value === undefined ? "—" : formatCount(value));
+  const count = (value: number | undefined) => (value === undefined ? "—" : formatCount(value, locale));
   const open = (scope: string) => () => router.push(`${LIST}?scope=${scope}`);
 
   return (
     <AgencyPage aria-busy={loading || undefined}>
       {header}
 
-      <KpiRow label="Chiffres du jour">
-        <Stat layout="figure" label="À assigner" icon={Package} value={count(groups?.toAssign)} hint="En attente d'un livreur" loading={loading} onSelect={open("to_assign")} />
-        <Stat layout="figure" label="En cours" icon={Truck} value={count(groups?.onTheWay)} hint="Chez un livreur ou en route" loading={loading} onSelect={open("on_the_way")} />
+      <KpiRow label={t("kpis.label")}>
+        <Stat layout="figure" label={t("kpis.toAssign")} icon={Package} value={count(groups?.toAssign)} hint={t("kpis.toAssignHint")} loading={loading} onSelect={open("to_assign")} />
+        <Stat layout="figure" label={t("kpis.onTheWay")} icon={Truck} value={count(groups?.onTheWay)} hint={t("kpis.onTheWayHint")} loading={loading} onSelect={open("on_the_way")} />
         <Stat
           layout="figure"
-          label="Livrées aujourd'hui"
+          label={t("kpis.deliveredToday")}
           icon={CircleCheck}
           value={count(today?.delivered)}
-          hint={today ? `Sur ${formatCount(today.created)} créée${today.created > 1 ? "s" : ""} aujourd'hui` : undefined}
+          hint={today ? t("kpis.deliveredTodayHint", { count: today.created, formatted: formatCount(today.created, locale) }) : undefined}
           loading={loading}
           onSelect={open("delivered_today")}
         />
         <Stat
           layout="figure"
-          label="Échecs"
+          label={t("kpis.failed")}
           icon={CircleAlert}
           value={count(today?.failed)}
-          hint="Tentatives échouées aujourd'hui"
+          hint={t("kpis.failedHint")}
           loading={loading}
         />
         <Stat
           layout="figure"
-          label="Revenus du jour"
+          label={t("kpis.revenue")}
           icon={HandCoins}
           value={today ? <KpiMoney francs={today.revenueFrancs} /> : "—"}
-          hint={today ? `Sur ${formatCount(today.delivered)} livraison${today.delivered > 1 ? "s" : ""}` : undefined}
+          hint={today ? t("kpis.revenueHint", { count: today.delivered, formatted: formatCount(today.delivered, locale) }) : undefined}
           loading={loading}
         />
       </KpiRow>
@@ -188,15 +195,15 @@ export function DashboardContent() {
         <Alert
           tone="warning"
           actionsPlacement="end"
-          title={`${formatCount(groups.late)} livraison${groups.late > 1 ? "s" : ""} en retard`}
+          title={t("late.title", { count: groups.late, formatted: formatCount(groups.late, locale) })}
           onDismiss={() => setHidden((current) => ({ ...current, late: true }))}
           actions={
             <Button asChild size="compact" trailingIcon={ArrowRight}>
-              <Link href={`${LIST}?scope=late`}>Voir les livraisons</Link>
+              <Link href={`${LIST}?scope=late`}>{t("late.action")}</Link>
             </Button>
           }
         >
-          L&apos;heure annoncée au client est dépassée. Vérifiez-les et réassignez-les si nécessaire.
+          {t("late.body")}
         </Alert>
       )}
 
@@ -204,76 +211,76 @@ export function DashboardContent() {
         <Alert
           tone="info"
           actionsPlacement="end"
-          title={`${formatCount(groups.awaitingDecision)} demande${groups.awaitingDecision > 1 ? "s attendent" : " attend"} votre décision`}
+          title={t("decisions.title", { count: groups.awaitingDecision, formatted: formatCount(groups.awaitingDecision, locale) })}
           onDismiss={() => setHidden((current) => ({ ...current, decisions: true }))}
           actions={
             <Button asChild size="compact" trailingIcon={ArrowRight}>
-              <Link href={`${LIST}?scope=awaiting_decision`}>Voir les demandes</Link>
+              <Link href={`${LIST}?scope=awaiting_decision`}>{t("decisions.action")}</Link>
             </Button>
           }
         >
-          Acceptez-les pour leur assigner un livreur, ou refusez-les.
+          {t("decisions.body")}
         </Alert>
       )}
 
       <DataTable
-        caption="Livraisons prioritaires"
+        caption={t("priority.title")}
         header={{
           title: (
             <span className="inline-flex items-center gap-2">
-              Livraisons prioritaires
-              {data && <Badge tone={data.priority.total > 0 ? "warning" : "neutral"}>{formatCount(data.priority.total)}</Badge>}
+              {t("priority.title")}
+              {data && <Badge tone={data.priority.total > 0 ? "warning" : "neutral"}>{formatCount(data.priority.total, locale)}</Badge>}
             </span>
           ),
           description:
             data && data.priority.total > data.priority.rows.length
-              ? `Les ${data.priority.rows.length} plus pressantes, sur ${formatCount(data.priority.total)} : en retard, à accepter, à assigner ou en échec.`
-              : "En retard, à accepter, à assigner ou en échec : celles qui demandent une action.",
+              ? t("priority.descriptionTop", { shown: data.priority.rows.length, total: formatCount(data.priority.total, locale) })
+              : t("priority.description"),
           actions: (
             <>
               <Button icon={Download} loading={exporting} disabled={!data || data.priority.total === 0} onClick={exportPressing}>
-                Exporter
+                {t("priority.export")}
               </Button>
               <Button asChild variant="outline" trailingIcon={ArrowRight}>
-                <Link href={PRESSING}>Voir toutes</Link>
+                <Link href={PRESSING}>{t("priority.seeAll")}</Link>
               </Button>
             </>
           ),
         }}
-        columns={COLUMNS}
+        columns={columnsOf(t)}
         rows={data?.priority.rows ?? []}
         getRowId={(delivery) => delivery.id}
         state={loading ? "loading" : "ready"}
         loadingRowCount={5}
         empty={{
           icon: CircleCheck,
-          title: "Aucune livraison ne demande d'action",
-          description: "Rien n'est en retard, à accepter, à assigner ni en échec.",
+          title: t("priority.emptyTitle"),
+          description: t("priority.emptyDescription"),
         }}
-        rowActionsLabel="Action"
+        rowActionsLabel={t("priority.actionColumn")}
         density="compact"
         mobileRowActions="footer"
-        rowActions={(delivery) => <DeliveryRowActions delivery={delivery} onIntent={setIntent} followLabel="Voir le suivi" className="min-w-28" />}
+        rowActions={(delivery) => <DeliveryRowActions delivery={delivery} onIntent={setIntent} followLabel={t("priority.follow")} className="min-w-28" />}
       />
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <Panel title="Activité du jour" icon={ChartColumn} description="Livraisons terminées et tentatives échouées, heure par heure.">
+        <Panel title={t("activity.title")} icon={ChartColumn} description={t("activity.description")}>
           {loading ? (
             <Skeleton className="h-56 w-full" />
           ) : data && data.activityByHour.some((entry) => entry.delivered + entry.failed > 0) ? (
             <HourChart hours={data.activityByHour} />
           ) : (
-            <EmptyState title="Rien de terminé pour le moment" description="Les livraisons remises et les tentatives échouées d'aujourd'hui apparaîtront ici." className="py-8" />
+            <EmptyState title={t("activity.emptyTitle")} description={t("activity.emptyDescription")} className="py-8" />
           )}
         </Panel>
 
         <Panel
-          title="Suivi en direct"
+          title={t("live.title")}
           icon={Radio}
-          description="Vos livreurs en course, puis ceux qui sont disponibles."
+          description={t("live.description")}
           actions={
             <Button asChild size="compact" trailingIcon={ArrowRight}>
-              <Link href="/agency/drivers">Voir les livreurs</Link>
+              <Link href="/agency/drivers">{t("live.seeCouriers")}</Link>
             </Button>
           }
         >
@@ -291,15 +298,15 @@ export function DashboardContent() {
             </ul>
           ) : (
             <EmptyState
-              title="Aucun livreur en activité"
+              title={t("live.emptyTitle")}
               description={
                 data && data.couriers.overview.total === 0
-                  ? "Ajoutez vos livreurs pour leur confier des courses."
-                  : "Aucun de vos livreurs n'est en course ni disponible en ce moment."
+                  ? t("live.emptyNoCouriers")
+                  : t("live.emptyNoneActive")
               }
               action={
                 <Button asChild icon={UserPlus}>
-                  <Link href="/agency/drivers/new">Nouveau livreur</Link>
+                  <Link href="/agency/drivers/new">{t("live.newCourier")}</Link>
                 </Button>
               }
               className="py-8"

@@ -4,12 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { ExternalLink, MessagesSquare, Store, UserPlus } from "lucide-react";
 import { Alert, Avatar, Badge, Button, DataTable, PageHeader, StatusBadge, type DataTableColumn } from "@/design-system";
-import { LanayaPage, formatDate, formatPhone } from "@/features/lanaya/components/frame";
+import { LanayaPage, formatPhone, useLanayaDates } from "@/features/lanaya/components/frame";
 import { NetworkTabs } from "@/features/lanaya/components/network";
 import type { LanayaAssignment, LanayaInvitation } from "@/features/lanaya/contract";
 import { describeLanayaFailure } from "@/features/lanaya/errors";
+import type { LanayaT } from "@/features/lanaya/i18n";
 import { useLanayaAssignments, useLanayaSellers } from "@/features/lanaya/hooks";
 import { startLanabagaConversation } from "@/features/messaging/api";
 import { env } from "@/lib/env";
@@ -18,10 +20,13 @@ import { loadStateOf } from "@/lib/query/load-state";
 /** The public page of the shop, on the marketplace (the same address as the seller's own "Voir ma boutique"). */
 const storeHref = (slug: string) => `${env.NEXT_PUBLIC_MARKETPLACE_URL.replace(/\/+$/, "")}/store/${encodeURIComponent(slug)}`;
 
-const COLUMNS: DataTableColumn<LanayaInvitation>[] = [
+type DateOf = (iso: string | null | undefined) => string;
+
+function introducedColumns(t: LanayaT, date: DateOf): DataTableColumn<LanayaInvitation>[] {
+  return [
   {
     id: "store",
-    header: "Boutique",
+    header: t("sellers.columns.store"),
     mobile: "title",
     cell: (seller) => (
       <span className="flex min-w-0 items-center gap-3">
@@ -33,25 +38,27 @@ const COLUMNS: DataTableColumn<LanayaInvitation>[] = [
       </span>
     ),
   },
-  { id: "phone", header: "Téléphone", className: "whitespace-nowrap tabular-nums", cell: (seller) => formatPhone(seller.phone) },
+  { id: "phone", header: t("sellers.columns.phone"), className: "whitespace-nowrap tabular-nums", cell: (seller) => formatPhone(seller.phone) },
   {
     id: "status",
-    header: "Statut",
+    header: t("sellers.columns.status"),
     mobile: "badge",
-    cell: (seller) => (seller.store_active ? <Badge tone="success">Active</Badge> : <Badge tone="neutral">Inactive</Badge>),
+    cell: (seller) => (seller.store_active ? <Badge tone="success">{t("sellers.active")}</Badge> : <Badge tone="neutral">{t("sellers.inactive")}</Badge>),
   },
   {
     id: "city",
-    header: "Ville",
+    header: t("sellers.columns.city"),
     cell: (seller) => seller.store?.city ?? <span className="text-foreground-muted">—</span>,
     mobileCell: (seller) => seller.store?.city ?? null,
   },
-  { id: "accepted", header: "Présentée le", className: "whitespace-nowrap", cell: (seller) => formatDate(seller.accepted_at) },
-];
+  { id: "accepted", header: t("sellers.columns.introducedOn"), className: "whitespace-nowrap", cell: (seller) => date(seller.accepted_at) },
+  ];
+}
 
 /** Stores SUGU entrusted to the Lanabaga: active once their seller agreed (DEC-30). */
 /** Opens (or finds again) the conversation with the seller of an entrusted store, then goes to it. */
 function WriteToSeller({ assignment }: { assignment: LanayaAssignment }) {
+  const t = useTranslations("lanaya.sellers");
   const router = useRouter();
   const [opening, setOpening] = useState(false);
   const storeId = assignment.store?.id;
@@ -69,40 +76,44 @@ function WriteToSeller({ assignment }: { assignment: LanayaAssignment }) {
   }
 
   return (
-    <Button size="compact" icon={MessagesSquare} loading={opening} onClick={write} aria-label={`Écrire au vendeur de ${assignment.store?.name ?? "la boutique"}`}>
-      Écrire
+    <Button size="compact" icon={MessagesSquare} loading={opening} onClick={write} aria-label={assignment.store?.name ? t("writeTo", { store: assignment.store.name }) : t("writeToFallback")}>
+      {t("write")}
     </Button>
   );
 }
 
-const ASSIGNED_COLUMNS: DataTableColumn<LanayaAssignment>[] = [
+function assignedColumns(t: LanayaT, date: DateOf): DataTableColumn<LanayaAssignment>[] {
+  return [
   {
     id: "store",
-    header: "Boutique",
+    header: t("sellers.columns.store"),
     mobile: "title",
     cell: (assignment) => (
       <span className="flex min-w-0 items-center gap-3">
-        <Avatar name={assignment.store?.name ?? "Boutique"} />
+        <Avatar name={assignment.store?.name ?? t("dashboard.sellers.storeFallback")} />
         <span className="block truncate font-medium text-foreground">{assignment.store?.name ?? "—"}</span>
       </span>
     ),
   },
-  { id: "status", header: "Statut", mobile: "badge", cell: (assignment) => <StatusBadge domain="lanayaAssignment" code={assignment.status.value} /> },
+  { id: "status", header: t("sellers.columns.status"), mobile: "badge", cell: (assignment) => <StatusBadge domain="lanayaAssignment" code={assignment.status.value} /> },
   {
     id: "city",
-    header: "Ville",
+    header: t("sellers.columns.city"),
     cell: (assignment) => assignment.store?.city ?? <span className="text-foreground-muted">—</span>,
     mobileCell: (assignment) => assignment.store?.city ?? null,
   },
   {
     id: "since",
-    header: "Depuis",
+    header: t("sellers.columns.since"),
     className: "whitespace-nowrap",
-    cell: (assignment) => (assignment.status.value === "active" ? formatDate(assignment.accepted_at) : `Proposée le ${formatDate(assignment.proposed_at)}`),
+    cell: (assignment) => (assignment.status.value === "active" ? date(assignment.accepted_at) : t("sellers.proposedOn", { date: date(assignment.proposed_at) })),
   },
-];
+  ];
+}
 
 export function SellersContent() {
+  const t = useTranslations("lanaya");
+  const { date } = useLanayaDates();
   const sellers = useLanayaSellers();
   const assignments = useLanayaAssignments();
   const total = sellers.data?.meta.total;
@@ -111,62 +122,62 @@ export function SellersContent() {
   return (
     <LanayaPage>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-        <PageHeader className="min-w-0 flex-1" title="Mes vendeurs" description="Les boutiques dont le propriétaire a accepté votre mise en relation avec Feredia." hideDescriptionOnPhone />
+        <PageHeader className="min-w-0 flex-1" title={t("sellers.title")} description={t("sellers.description")} hideDescriptionOnPhone />
         <NetworkTabs current="sellers" />
       </div>
 
       <DataTable
-        caption="Boutiques confiées"
-        header={{ title: "Boutiques confiées", description: "Les boutiques dont Feredia vous a fait le Lanabaga principal, avec l'accord de leur vendeur." }}
-        columns={ASSIGNED_COLUMNS}
+        caption={t("sellers.assigned.title")}
+        header={{ title: t("sellers.assigned.title"), description: t("sellers.assigned.description") }}
+        columns={assignedColumns(t, date)}
         rows={assignments.data?.items ?? []}
         rowActions={(assignment) => <WriteToSeller assignment={assignment} />}
         getRowId={(assignment) => assignment.id}
         state={loadStateOf(assignments)}
         error={{
-          title: "Vos boutiques confiées n'ont pas pu être chargées",
+          title: t("sellers.assigned.loadError"),
           description: describeLanayaFailure(assignments.error).message,
           onRetry: () => assignments.refetch(),
           retrying: assignments.isFetching,
         }}
         empty={{
           icon: Store,
-          title: "Aucune boutique ne vous est confiée pour l'instant",
-          description: "Feredia vous confie une boutique quand son vendeur accepte de vous avoir comme Lanabaga principal.",
+          title: t("sellers.assigned.emptyTitle"),
+          description: t("sellers.assigned.emptyDescription"),
         }}
         mobileRowActions="footer"
       />
 
       {past.length > 0 && (
         <p className="text-label font-normal text-foreground-muted">
-          Accompagnements terminés ou non aboutis : {past.map((assignment) => `${assignment.store?.name ?? "Boutique"} (${assignment.status.label.toLowerCase()})`).join(", ")}.
+          {t("sellers.past", { list: past.map((assignment) => `${assignment.store?.name ?? t("dashboard.sellers.storeFallback")} (${assignment.status.label.toLowerCase()})`).join(", ") })}
         </p>
       )}
 
-      <Alert tone="info" title="Une boutique présentée n'est pas forcément confiée">
-        Présenter une boutique enregistre seulement que vous l&apos;avez fait connaître à Feredia. Aucune commission n&apos;est calculée pour l&apos;instant.
+      <Alert tone="info" title={t("sellers.noticeTitle")}>
+        {t("sellers.noticeBody")}
       </Alert>
 
       <DataTable
-        caption="Vendeurs présentés"
-        header={{ title: "Vendeurs présentés", description: total !== undefined ? `${total} boutique${total > 1 ? "s" : ""}` : undefined }}
-        columns={COLUMNS}
+        caption={t("sellers.introduced.title")}
+        header={{ title: t("sellers.introduced.title"), description: total !== undefined ? t("sellers.introduced.count", { count: total }) : undefined }}
+        columns={introducedColumns(t, date)}
         rows={sellers.data?.items ?? []}
         getRowId={(seller) => seller.id}
         state={loadStateOf(sellers)}
         error={{
-          title: "Vos vendeurs n'ont pas pu être chargés",
+          title: t("sellers.introduced.loadError"),
           description: describeLanayaFailure(sellers.error).message,
           onRetry: () => sellers.refetch(),
           retrying: sellers.isFetching,
         }}
         empty={{
           icon: Store,
-          title: "Aucun vendeur présenté pour l'instant",
-          description: "Une boutique apparaît ici quand son propriétaire accepte votre invitation.",
+          title: t("sellers.introduced.emptyTitle"),
+          description: t("sellers.introduced.emptyDescription"),
           action: (
             <Button asChild variant="outline" icon={UserPlus}>
-              <Link href="/lanabaga/prospects">Inviter un vendeur</Link>
+              <Link href="/lanabaga/prospects">{t("dashboard.invite")}</Link>
             </Button>
           ),
         }}
@@ -174,7 +185,7 @@ export function SellersContent() {
           seller.store?.slug && seller.store_active ? (
             <Button asChild size="compact" variant="quiet" icon={ExternalLink}>
               <a href={storeHref(seller.store.slug)} target="_blank" rel="noopener noreferrer">
-                Voir la boutique
+                {t("sellers.seeStore")}
               </a>
             </Button>
           ) : null

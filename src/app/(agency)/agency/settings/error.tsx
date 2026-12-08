@@ -1,9 +1,5 @@
 "use client";
 
-import { createPageError } from "@/components/feedback/create-page-error";
+import { agencyPageError } from "@/features/agency/components/page-error";
 
-export default createPageError({
-  title: "Impossible de charger les paramètres",
-  description: "Une erreur est survenue lors du chargement des paramètres.",
-  logPrefix: "[Agency Paramètres]",
-});
+export default agencyPageError("settings", "[Agency Settings]");

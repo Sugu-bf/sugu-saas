@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { CalendarDays, ChevronDown } from "lucide-react";
 import { Button, FormField, Input, cn } from "@/design-system";
 import { PERIODS, type PeriodKey } from "@/features/insights/contract";
 import { periodLabel } from "@/features/insights/charts";
-
-export const PERIOD_NAMES: Record<PeriodKey, string> = { "7j": "7 derniers jours", "30j": "30 derniers jours", "90j": "90 derniers jours" };
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -32,6 +31,8 @@ export function PeriodPicker({
   onRange: (range: { from: string; to: string }) => void;
   busy?: boolean;
 }) {
+  const t = useTranslations("vendor.dashboard.period");
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [custom, setCustom] = useState(Boolean(range));
   const [from, setFrom] = useState(range?.from ?? "");
@@ -41,7 +42,7 @@ export function PeriodPicker({
   const panelId = useId();
 
   const today = todayLocal();
-  const error = from && to && to < from ? "La date de fin précède la date de début." : to > today ? "La date de fin est dans le futur." : null;
+  const error = from && to && to < from ? t("endBeforeStart") : to > today ? t("endInFuture") : null;
   const ready = DAY.test(from) && DAY.test(to) && !error;
 
   useEffect(() => {
@@ -63,16 +64,16 @@ export function PeriodPicker({
     };
   }, [open]);
 
-  const label = range ? periodLabel(range.from, range.to) : PERIOD_NAMES[value ?? "7j"];
+  const label = range ? periodLabel(range.from, range.to, locale) : t(`names.${value ?? "7j"}`);
 
   return (
     <div ref={root} className="relative" aria-busy={busy}>
-      <Button ref={trigger} trailingIcon={ChevronDown} aria-expanded={open} aria-controls={panelId} aria-label={`Période : ${label}`} onClick={() => setOpen((shown) => !shown)} className="max-md:w-full max-md:justify-between">
+      <Button ref={trigger} trailingIcon={ChevronDown} aria-expanded={open} aria-controls={panelId} aria-label={t("button", { label })} onClick={() => setOpen((shown) => !shown)} className="max-md:w-full max-md:justify-between">
         {label}
       </Button>
       {open && (
-        <div id={panelId} role="group" aria-label="Choisir la période" className="absolute right-0 z-30 mt-2 w-[min(36rem,calc(100vw-2rem))] rounded-panel border border-border bg-surface p-4 shadow-overlay max-md:left-0 max-md:right-auto">
-          <p className="mb-3 text-label font-semibold text-foreground">Période</p>
+        <div id={panelId} role="group" aria-label={t("choose")} className="absolute right-0 z-30 mt-2 w-[min(36rem,calc(100vw-2rem))] rounded-panel border border-border bg-surface p-4 shadow-overlay max-md:left-0 max-md:right-auto">
+          <p className="mb-3 text-label font-semibold text-foreground">{t("heading")}</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {PERIODS.map((period) => {
               const pressed = !range && value === period && !custom;
@@ -88,12 +89,12 @@ export function PeriodPicker({
                     onPreset(period);
                   }}
                 >
-                  {PERIOD_NAMES[period]}
+                  {t(`names.${period}`)}
                 </Button>
               );
             })}
             <Button size="compact" icon={CalendarDays} variant={custom || range ? "primary" : "secondary"} aria-pressed={Boolean(custom || range)} aria-expanded={custom} onClick={() => setCustom((shown) => !shown)}>
-              Période personnalisée
+              {t("custom")}
             </Button>
           </div>
           {custom && (
@@ -106,14 +107,14 @@ export function PeriodPicker({
                 onRange({ from, to });
               }}
             >
-              <FormField label="Du" error={null}>
+              <FormField label={t("from")} error={null}>
                 <Input type="date" value={from} max={to || today} onChange={(event) => setFrom(event.target.value)} />
               </FormField>
-              <FormField label="Au" error={error}>
+              <FormField label={t("to")} error={error}>
                 <Input type="date" value={to} min={from || undefined} max={today} onChange={(event) => setTo(event.target.value)} />
               </FormField>
               <Button type="submit" variant="primary" disabled={!ready} className="max-sm:col-span-2">
-                Appliquer
+                {t("apply")}
               </Button>
             </form>
           )}

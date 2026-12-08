@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
@@ -38,50 +39,50 @@ interface TabItem {
 // Vendor tabs & drawer items
 // ────────────────────────────────────────────────────────────
 const vendorTabs: TabItem[] = [
-  { label: "Accueil", href: "/vendor/dashboard", icon: <LayoutDashboard className="h-6 w-6" /> },
-  { label: "Commandes", href: "/vendor/orders", icon: <ShoppingCart className="h-6 w-6" /> },
-  { label: "Produits", href: "/vendor/products", icon: <Package className="h-6 w-6" /> },
-  { label: "Messages", href: "/vendor/messages", icon: <MessageSquare className="h-6 w-6" /> },
+  { label: "nav.home", href: "/vendor/dashboard", icon: <LayoutDashboard className="h-6 w-6" /> },
+  { label: "nav.orders", href: "/vendor/orders", icon: <ShoppingCart className="h-6 w-6" /> },
+  { label: "nav.products", href: "/vendor/products", icon: <Package className="h-6 w-6" /> },
+  { label: "nav.messages", href: "/vendor/messages", icon: <MessageSquare className="h-6 w-6" /> },
 ];
 
 const vendorDrawerItems: TabItem[] = [
-  { label: "Clients", href: "/vendor/clients", icon: <Users className="h-5 w-5" /> },
-  { label: "Inventaire", href: "/vendor/inventory", icon: <Warehouse className="h-5 w-5" /> },
-  { label: "Statistiques", href: "/vendor/statistics", icon: <BarChart3 className="h-5 w-5" /> },
-  { label: "Marketing", href: "/vendor/marketing", icon: <Megaphone className="h-5 w-5" /> },
-  { label: "Paramètres", href: "/vendor/settings", icon: <Settings className="h-5 w-5" /> },
-  { label: "Support", href: "/vendor/tickets", icon: <MessageSquare className="h-5 w-5" /> },
-  { label: "Aide", href: "/faq", icon: <HelpCircle className="h-5 w-5" /> },
+  { label: "nav.clients", href: "/vendor/clients", icon: <Users className="h-5 w-5" /> },
+  { label: "nav.inventory", href: "/vendor/inventory", icon: <Warehouse className="h-5 w-5" /> },
+  { label: "nav.statistics", href: "/vendor/statistics", icon: <BarChart3 className="h-5 w-5" /> },
+  { label: "nav.marketing", href: "/vendor/marketing", icon: <Megaphone className="h-5 w-5" /> },
+  { label: "nav.settings", href: "/vendor/settings", icon: <Settings className="h-5 w-5" /> },
+  { label: "nav.support", href: "/vendor/tickets", icon: <MessageSquare className="h-5 w-5" /> },
+  { label: "nav.help", href: "/faq", icon: <HelpCircle className="h-5 w-5" /> },
 ];
 
 // ────────────────────────────────────────────────────────────
 // Agency tabs & drawer items
 // ────────────────────────────────────────────────────────────
 const agencyTabs: TabItem[] = [
-  { label: "Accueil", href: "/agency/dashboard", icon: <LayoutDashboard className="h-6 w-6" /> },
-  { label: "Livraisons", href: "/agency/deliveries", icon: <Truck className="h-6 w-6" /> },
-  { label: "Livreurs", href: "/agency/drivers", icon: <Users className="h-6 w-6" /> },
-  { label: "Messages", href: "/agency/messages", icon: <MessageSquare className="h-6 w-6" /> },
+  { label: "nav.home", href: "/agency/dashboard", icon: <LayoutDashboard className="h-6 w-6" /> },
+  { label: "nav.deliveries", href: "/agency/deliveries", icon: <Truck className="h-6 w-6" /> },
+  { label: "nav.drivers", href: "/agency/drivers", icon: <Users className="h-6 w-6" /> },
+  { label: "nav.messages", href: "/agency/messages", icon: <MessageSquare className="h-6 w-6" /> },
 ];
 
 const agencyDrawerItems: TabItem[] = [
-  { label: "Statistiques", href: "/agency/statistics", icon: <BarChart3 className="h-5 w-5" /> },
-  { label: "Paramètres", href: "/agency/settings", icon: <Settings className="h-5 w-5" /> },
+  { label: "nav.statistics", href: "/agency/statistics", icon: <BarChart3 className="h-5 w-5" /> },
+  { label: "nav.settings", href: "/agency/settings", icon: <Settings className="h-5 w-5" /> },
 ];
 
 // ────────────────────────────────────────────────────────────
 // Driver tabs & drawer items
 // ────────────────────────────────────────────────────────────
 const driverTabs: TabItem[] = [
-  { label: "Accueil", href: "/driver/dashboard", icon: <LayoutDashboard className="h-6 w-6" /> },
-  { label: "Livraisons", href: "/driver/deliveries", icon: <Package className="h-6 w-6" />, badge: 3 },
-  { label: "Historique", href: "/driver/history", icon: <History className="h-6 w-6" /> },
-  { label: "Messages", href: "/driver/messages", icon: <MessageSquare className="h-6 w-6" /> },
-  { label: "Gains", href: "/driver/earnings", icon: <Banknote className="h-6 w-6" /> },
+  { label: "nav.home", href: "/driver/dashboard", icon: <LayoutDashboard className="h-6 w-6" /> },
+  { label: "nav.deliveries", href: "/driver/deliveries", icon: <Package className="h-6 w-6" />, badge: 3 },
+  { label: "nav.history", href: "/driver/history", icon: <History className="h-6 w-6" /> },
+  { label: "nav.messages", href: "/driver/messages", icon: <MessageSquare className="h-6 w-6" /> },
+  { label: "nav.earnings", href: "/driver/earnings", icon: <Banknote className="h-6 w-6" /> },
 ];
 
 const driverDrawerItems: TabItem[] = [
-  { label: "Paramètres", href: "/driver/settings", icon: <Settings className="h-5 w-5" /> },
+  { label: "nav.settings", href: "/driver/settings", icon: <Settings className="h-5 w-5" /> },
 ];
 
 // ────────────────────────────────────────────────────────────
@@ -99,6 +100,7 @@ const HIDE_BOTTOM_BAR_PATTERNS = [
 ];
 
 export function BottomTabBar({ role }: BottomTabBarProps) {
+  const t = useTranslations("shell");
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -144,7 +146,7 @@ export function BottomTabBar({ role }: BottomTabBarProps) {
         id="bottom-tab-bar"
         className="fixed inset-x-0 bottom-0 z-50 border-t border-gray-200/60 bg-white/90 backdrop-blur-xl dark:border-gray-800/60 dark:bg-gray-950/90 lg:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
-        aria-label="Navigation mobile"
+        aria-label={t("legacy.mobileNavigation")}
       >
         <div className="flex h-16 items-stretch justify-around">
           {tabs.map((tab) => {
@@ -178,7 +180,7 @@ export function BottomTabBar({ role }: BottomTabBarProps) {
                 </span>
 
                 <span className="text-[10px] font-medium leading-tight">
-                  {tab.label}
+                  {t(tab.label as never)}
                 </span>
               </Link>
             );
@@ -193,7 +195,7 @@ export function BottomTabBar({ role }: BottomTabBarProps) {
                 ? "text-sugu-500"
                 : "text-gray-400 active:text-gray-600 dark:text-gray-500 dark:active:text-gray-300",
             )}
-            aria-label="Plus de menus"
+            aria-label={t("legacy.moreMenus")}
             aria-expanded={drawerOpen}
           >
             {(drawerOpen || isDrawerItemActive) && (
@@ -202,7 +204,7 @@ export function BottomTabBar({ role }: BottomTabBarProps) {
             <span className="mt-1">
               <Menu className="h-6 w-6" />
             </span>
-            <span className="text-[10px] font-medium leading-tight">Menu</span>
+            <span className="text-[10px] font-medium leading-tight">{t("menu")}</span>
           </button>
         </div>
       </nav>
@@ -229,7 +231,7 @@ export function BottomTabBar({ role }: BottomTabBarProps) {
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
         role="dialog"
         aria-modal="true"
-        aria-label="Menu de navigation"
+        aria-label={t("legacy.navigationMenu")}
       >
         {/* Handle bar */}
         <div className="flex justify-center pt-3 pb-1">
@@ -239,19 +241,19 @@ export function BottomTabBar({ role }: BottomTabBarProps) {
         {/* Header */}
         <div className="flex items-center justify-between px-5 pb-3">
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-            Menu
+            {t("menu")}
           </h2>
           <button
             onClick={closeDrawer}
             className="flex h-9 w-9 items-center justify-center rounded-xl bg-gray-100 text-gray-500 transition-colors active:bg-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:active:bg-gray-700"
-            aria-label="Fermer le menu"
+            aria-label={t("legacy.closeMenu")}
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Navigation items */}
-        <nav className="overflow-y-auto px-4 pb-4" aria-label="Navigation secondaire">
+        <nav className="overflow-y-auto px-4 pb-4" aria-label={t("legacy.secondaryNavigation")}>
           <ul className="space-y-1">
             {drawerItems.map((item) => {
               const isActive =
@@ -280,7 +282,7 @@ export function BottomTabBar({ role }: BottomTabBarProps) {
                     >
                       {item.icon}
                     </span>
-                    <span className="flex-1">{item.label}</span>
+                    <span className="flex-1">{t(item.label as never)}</span>
                     {item.badge !== undefined && item.badge > 0 && (
                       <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-gradient-to-r from-sugu-400 to-sugu-500 px-1.5 text-[10px] font-bold text-white shadow-sm">
                         {item.badge}
@@ -299,16 +301,16 @@ export function BottomTabBar({ role }: BottomTabBarProps) {
             <div className="rounded-2xl bg-gradient-to-r from-sugu-500 to-sugu-600 p-4 text-white shadow-lg shadow-sugu-500/25">
               <div className="flex items-center gap-2 text-sm font-semibold">
                 <Sparkles className="h-4 w-4" />
-                Passez au Premium
+                {t("legacy.premium")}
                 <span className="rounded-md bg-white/20 px-1.5 py-0.5 text-[10px] font-bold uppercase">
                   PRO
                 </span>
               </div>
               <p className="mt-1 text-xs text-white/70">
-                Débloquez les statistiques avancées, le marketing et plus encore.
+                {t("legacy.premiumBody")}
               </p>
               <button className="mt-3 w-full rounded-xl bg-white/20 px-3 py-2.5 text-xs font-semibold transition-all active:scale-[0.98] active:bg-white/30">
-                Mettre à niveau
+                {t("legacy.upgrade")}
               </button>
             </div>
           </div>

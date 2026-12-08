@@ -15,7 +15,11 @@ vi.mock("@/lib/env", () => ({
   },
 }));
 
-import { ACCEPTED_FILES, DOCUMENT_LABEL, DOCUMENT_TYPES, MAX_FILE_BYTES, VERIFICATION_STATES, documentFileHref, fileRefusal, formatFileSize, parseCourierFile, verificationMessage, type Verification } from "../kyc/contract";
+import { testTranslator } from "@/tests/intl";
+import type { DriverT } from "../i18n";
+import { ACCEPTED_FILES, DOCUMENT_TYPES, MAX_FILE_BYTES, VERIFICATION_STATES, documentFileHref, documentLabel, fileRefusal, formatFileSize, parseCourierFile, verificationMessage, type Verification } from "../kyc/contract";
+
+const t = testTranslator("driver") as unknown as DriverT;
 
 // The `kyc` block of `GET courier/settings` (CourierSettingsController,
 // ../sugu), and what the courier is told about where their file stands.
@@ -97,28 +101,28 @@ describe("the file of a courier, as the server answers it", () => {
 describe("what the courier is told", () => {
   it("has a sentence for every state the server can answer", () => {
     for (const state of VERIFICATION_STATES) {
-      const message = verificationMessage(verification({ state }));
+      const message = verificationMessage(verification({ state }), t);
       expect(message.title, state).toBeTruthy();
       expect(message.body, state).toBeTruthy();
     }
   });
 
   it("says who is waited for, and never that the courier can deliver while they cannot", () => {
-    expect(verificationMessage(verification({ state: "approved", canDeliver: true }))).toMatchObject({ tone: "success", title: "Votre dossier est validé" });
+    expect(verificationMessage(verification({ state: "approved", canDeliver: true }), t)).toMatchObject({ tone: "success", title: "Votre dossier est validé" });
     for (const state of ["incomplete", "pending", "rejected", "paused", "suspended"]) {
-      expect(verificationMessage(verification({ state })).body, state).not.toMatch(/Vous pouvez (recevoir|commencer)/);
+      expect(verificationMessage(verification({ state }), t).body, state).not.toMatch(/Vous pouvez (recevoir|commencer)/);
     }
-    expect(verificationMessage(verification({ state: "pending" })).body).toContain("Faso Express");
-    expect(verificationMessage(verification({ state: "pending", agencyName: null })).body).toContain("votre agence");
+    expect(verificationMessage(verification({ state: "pending" }), t).body).toContain("Faso Express");
+    expect(verificationMessage(verification({ state: "pending", agencyName: null }), t).body).toContain("votre agence");
   });
 
   it("gives the reason of a refusal when the agency wrote one, and says what to do when it did not", () => {
-    expect(verificationMessage(verification({ state: "rejected", rejection: { reason: "La photo du permis est floue.", at: null } })).body).toBe("Motif donné par Faso Express : La photo du permis est floue.");
-    expect(verificationMessage(verification({ state: "rejected", rejection: { reason: null, at: null } })).body).toContain("Transmettez de nouveau vos pièces");
+    expect(verificationMessage(verification({ state: "rejected", rejection: { reason: "La photo du permis est floue.", at: null } }), t).body).toBe("Motif donné par Faso Express : La photo du permis est floue.");
+    expect(verificationMessage(verification({ state: "rejected", rejection: { reason: null, at: null } }), t).body).toContain("Transmettez de nouveau vos pièces");
   });
 
   it("does not present a state it does not know as an approval", () => {
-    expect(verificationMessage(verification({ state: "under_review_by_robot" }))).toMatchObject({ tone: "neutral", title: "État du dossier inconnu" });
+    expect(verificationMessage(verification({ state: "under_review_by_robot" }), t)).toMatchObject({ tone: "neutral", title: "État du dossier inconnu" });
   });
 });
 
@@ -127,29 +131,29 @@ describe("a file, before it is sent", () => {
 
   it("accepts a picture or a PDF of 5 Mo at most", () => {
     expect(ACCEPTED_FILES).toBe(".jpg,.jpeg,.png,.pdf");
-    expect(fileRefusal(file("cni.jpg", "image/jpeg", 1024))).toBeNull();
-    expect(fileRefusal(file("permis.PDF", "application/pdf", MAX_FILE_BYTES))).toBeNull();
+    expect(fileRefusal(file("cni.jpg", "image/jpeg", 1024), t)).toBeNull();
+    expect(fileRefusal(file("permis.PDF", "application/pdf", MAX_FILE_BYTES), t)).toBeNull();
     // A phone does not always say the type of what it picked.
-    expect(fileRefusal(file("photo.png", "", 2048))).toBeNull();
+    expect(fileRefusal(file("photo.png", "", 2048), t)).toBeNull();
   });
 
   it("refuses anything else, with the sentence of the server", () => {
-    expect(fileRefusal(file("piece.exe", "application/x-msdownload", 10))).toBe("Le fichier doit être une image (JPG, PNG) ou un PDF.");
+    expect(fileRefusal(file("piece.exe", "application/x-msdownload", 10), t)).toBe("Le fichier doit être une image (JPG, PNG) ou un PDF.");
     // The name says PDF, the content does not.
-    expect(fileRefusal(file("piece.pdf", "text/html", 10))).toBe("Le fichier doit être une image (JPG, PNG) ou un PDF.");
-    expect(fileRefusal(file("piece.heic", "image/heic", 10))).toBe("Le fichier doit être une image (JPG, PNG) ou un PDF.");
-    expect(fileRefusal(file("lourd.pdf", "application/pdf", MAX_FILE_BYTES + 1))).toBe("Le fichier ne doit pas dépasser 5 Mo.");
-    expect(fileRefusal(file("vide.pdf", "application/pdf", 0))).toBe("Ce fichier est vide.");
+    expect(fileRefusal(file("piece.pdf", "text/html", 10), t)).toBe("Le fichier doit être une image (JPG, PNG) ou un PDF.");
+    expect(fileRefusal(file("piece.heic", "image/heic", 10), t)).toBe("Le fichier doit être une image (JPG, PNG) ou un PDF.");
+    expect(fileRefusal(file("lourd.pdf", "application/pdf", MAX_FILE_BYTES + 1), t)).toBe("Le fichier ne doit pas dépasser 5 Mo.");
+    expect(fileRefusal(file("vide.pdf", "application/pdf", 0), t)).toBe("Ce fichier est vide.");
   });
 
   it("writes a weight a person reads", () => {
-    expect(formatFileSize(640 * 1024)).toBe("640 Ko");
-    expect(formatFileSize(2.1 * 1024 * 1024)).toMatch(/^2,1\sMo$/);
-    expect(formatFileSize(12)).toBe("1 Ko");
+    expect(formatFileSize(640 * 1024, "fr", t)).toBe("640 Ko");
+    expect(formatFileSize(2.1 * 1024 * 1024, "fr", t)).toMatch(/^2,1\sMo$/);
+    expect(formatFileSize(12, "fr", t)).toBe("1 Ko");
   });
 
   it("names the four documents a courier can send", () => {
     expect(DOCUMENT_TYPES).toEqual(["id_card", "driver_license", "vehicle_registration", "insurance"]);
-    for (const type of DOCUMENT_TYPES) expect(DOCUMENT_LABEL[type].title).toBeTruthy();
+    for (const type of DOCUMENT_TYPES) expect(documentLabel(type, t).title).toBeTruthy();
   });
 });

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { BarChart3, Eye, Mail, MessageCircle, Phone, Send, UserPlus, Users, X } from "lucide-react";
 import {
   Avatar,
@@ -19,22 +20,17 @@ import {
   ToolbarFilter,
   ToolbarSearch,
   lanayaLeadStatus,
+  useStatusTranslator,
   type DataTableColumn,
 } from "@/design-system";
-import { KpiRow, LanayaPage, formatDate, formatPhone, formatRelative } from "@/features/lanaya/components/frame";
+import { KpiRow, LanayaPage, formatPhone, useLanayaDates } from "@/features/lanaya/components/frame";
 import { AddLeadDialog, CapacityCard, NetworkTabs, QuickInvitation } from "@/features/lanaya/components/network";
 import type { LanayaLead, LeadFilters } from "@/features/lanaya/contract";
 import { describeLanayaFailure } from "@/features/lanaya/errors";
 import { useLanayaLeads, useLanayaOverview, useUpdateLead } from "@/features/lanaya/hooks";
 import { loadStateOf } from "@/lib/query/load-state";
 
-const STATUS_OPTIONS = [{ value: "", label: "Tous les statuts" }, ...lanayaLeadStatus.options()];
-const PERIOD_OPTIONS = [
-  { value: "", label: "Toute la période" },
-  { value: "7", label: "7 derniers jours" },
-  { value: "30", label: "30 derniers jours" },
-  { value: "90", label: "90 derniers jours" },
-];
+const PERIODS = ["7", "30", "90"] as const;
 /** The statuses a Lanabaga sets by hand; "Invitation envoyée" and "Converti" follow the invitations. */
 const MANUAL_STATUSES = ["prospect", "contacted", "no_response", "lost"];
 
@@ -53,6 +49,11 @@ function LeadCell({ lead }: { lead: LanayaLead }) {
 }
 
 export function ProspectsContent() {
+  const t = useTranslations("lanaya");
+  const ts = useStatusTranslator();
+  const { relative } = useLanayaDates();
+  const statusOptions = [{ value: "", label: t("invitations.allStatuses") }, ...lanayaLeadStatus.options(ts)];
+  const periodOptions = [{ value: "", label: t("prospects.period.all") }, ...PERIODS.map((days) => ({ value: days, label: t("prospects.period.last", { days }) }))];
   const [filters, setFilters] = useState<LeadFilters>({ page: 1 });
   const [searchInput, setSearchInput] = useState("");
   const [adding, setAdding] = useState(false);
@@ -74,13 +75,13 @@ export function ProspectsContent() {
   const conversion = summary && summary.total > 0 ? Math.round((summary.converted / summary.total) * 100) : null;
 
   const columns: DataTableColumn<LanayaLead>[] = [
-    { id: "lead", header: "Prospect", mobile: "title", className: "@2xl:max-w-44", cell: (lead) => <LeadCell lead={lead} /> },
-    { id: "phone", header: "Contact", className: "whitespace-nowrap tabular-nums", cell: (lead) => formatPhone(lead.phone) },
-    { id: "city", header: "Ville", className: "whitespace-nowrap", cell: (lead) => lead.city },
+    { id: "lead", header: t("prospects.columns.lead"), mobile: "title", className: "@2xl:max-w-44", cell: (lead) => <LeadCell lead={lead} /> },
+    { id: "phone", header: t("prospects.columns.contact"), className: "whitespace-nowrap tabular-nums", cell: (lead) => formatPhone(lead.phone) },
+    { id: "city", header: t("prospects.columns.city"), className: "whitespace-nowrap", cell: (lead) => lead.city },
     // Beside the invitation form there is no room for it: it stays on the sheet of the prospect and in the phone card.
-    { id: "source", header: "Source", mobile: "detail", className: "@2xl:hidden @[56rem]:table-cell", cell: (lead) => lead.declared_source.label },
-    { id: "status", header: "Statut", mobile: "badge", cell: (lead) => <StatusBadge domain="lanayaLead" code={lead.status.value} /> },
-    { id: "activity", header: "Dernière activité", mobile: "detail", className: "whitespace-nowrap", cell: (lead) => formatRelative(lead.last_activity_at) },
+    { id: "source", header: t("prospects.columns.source"), mobile: "detail", className: "@2xl:hidden @[56rem]:table-cell", cell: (lead) => lead.declared_source.label },
+    { id: "status", header: t("prospects.columns.status"), mobile: "badge", cell: (lead) => <StatusBadge domain="lanayaLead" code={lead.status.value} /> },
+    { id: "activity", header: t("prospects.columns.activity"), mobile: "detail", className: "whitespace-nowrap", cell: (lead) => relative(lead.last_activity_at) },
   ];
 
   function invite(lead: LanayaLead) {
@@ -92,19 +93,19 @@ export function ProspectsContent() {
   return (
     <LanayaPage>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-        <PageHeader className="min-w-0 flex-1" title="Prospects" description="Gérez vos prospects, suivez les invitations et convertissez-les en vendeurs." hideDescriptionOnPhone />
+        <PageHeader className="min-w-0 flex-1" title={t("prospects.title")} description={t("prospects.description")} hideDescriptionOnPhone />
         <NetworkTabs current="prospects" />
       </div>
 
-      <KpiRow label="Vos prospects" columns={3}>
-        <Stat layout="figure" label="Prospects actifs" icon={Users} value={summary?.active ?? "—"} hint="Nouveaux et en discussion" loading={!summary && !leads.isError} />
-        <Stat layout="figure" label="Invitations en attente" icon={Mail} value={summary?.invitations_open ?? "—"} hint="En attente de réponse" loading={!summary && !leads.isError} />
+      <KpiRow label={t("prospects.kpis.label")} columns={3}>
+        <Stat layout="figure" label={t("prospects.kpis.active")} icon={Users} value={summary?.active ?? "—"} hint={t("prospects.kpis.activeHint")} loading={!summary && !leads.isError} />
+        <Stat layout="figure" label={t("dashboard.kpis.invitations")} icon={Mail} value={summary?.invitations_open ?? "—"} hint={t("dashboard.kpis.invitationsHint")} loading={!summary && !leads.isError} />
         <Stat
           layout="figure"
-          label="Taux de conversion"
+          label={t("prospects.kpis.conversion")}
           icon={BarChart3}
-          value={conversion === null ? "—" : `${conversion} %`}
-          hint={summary ? (summary.total > 0 ? `${summary.converted} vendeur${summary.converted > 1 ? "s" : ""} sur ${summary.total} prospect${summary.total > 1 ? "s" : ""}` : "Aucun prospect pour l'instant") : undefined}
+          value={conversion === null ? "—" : t("prospects.kpis.percent", { value: conversion })}
+          hint={summary ? (summary.total > 0 ? t("prospects.kpis.conversionHint", { converted: summary.converted, total: summary.total }) : t("dashboard.leads.none")) : undefined}
           loading={!summary && !leads.isError}
         />
       </KpiRow>
@@ -114,20 +115,20 @@ export function ProspectsContent() {
         <div className="flex min-w-0 flex-col gap-3">
           <Toolbar
             className="rounded-panel border border-border bg-surface p-3"
-            search={<ToolbarSearch label="Rechercher un prospect, un téléphone" value={searchInput} onValueChange={setSearchInput} onSubmit={(value) => setFilter({ search: value.trim() || undefined })} />}
+            search={<ToolbarSearch label={t("prospects.search")} value={searchInput} onValueChange={setSearchInput} onSubmit={(value) => setFilter({ search: value.trim() || undefined })} />}
             filters={
               <>
-                <ToolbarFilter label="Statut" hideLabelInline value={filters.status ?? ""} onValueChange={(value) => setFilter({ status: value || undefined })} options={STATUS_OPTIONS} />
+                <ToolbarFilter label={t("prospects.columns.status")} hideLabelInline value={filters.status ?? ""} onValueChange={(value) => setFilter({ status: value || undefined })} options={statusOptions} />
                 {(page?.cities.length ?? 0) > 1 && (
                   <ToolbarFilter
-                    label="Ville"
+                    label={t("prospects.columns.city")}
                     hideLabelInline
                     value={filters.city ?? ""}
                     onValueChange={(value) => setFilter({ city: value || undefined })}
-                    options={[{ value: "", label: "Toutes les villes" }, ...(page?.cities ?? []).map((city) => ({ value: city, label: city }))]}
+                    options={[{ value: "", label: t("prospects.allCities") }, ...(page?.cities ?? []).map((city) => ({ value: city, label: city }))]}
                   />
                 )}
-                <ToolbarFilter label="Période" hideLabelInline value={filters.period ?? ""} onValueChange={(value) => setFilter({ period: value || undefined })} options={PERIOD_OPTIONS} />
+                <ToolbarFilter label={t("prospects.period.label")} hideLabelInline value={filters.period ?? ""} onValueChange={(value) => setFilter({ period: value || undefined })} options={periodOptions} />
               </>
             }
             activeFilterCount={(filters.status ? 1 : 0) + (filters.city ? 1 : 0) + (filters.period ? 1 : 0)}
@@ -135,21 +136,21 @@ export function ProspectsContent() {
             countAction={
               narrowed ? (
                 <Button variant="quiet" size="compact" icon={X} onClick={clear}>
-                  Tout afficher
+                  {t("common.showAll")}
                 </Button>
               ) : undefined
             }
           />
 
           <DataTable
-            caption="Prospects"
+            caption={t("prospects.title")}
             density="compact"
             header={{
-              title: "Liste des prospects",
-              description: "Tous vos prospects et leur statut d'évolution.",
+              title: t("prospects.listTitle"),
+              description: t("prospects.listDescription"),
               actions: (
                 <Button variant="outline" size="compact" icon={UserPlus} onClick={() => setAdding(true)}>
-                  Ajouter un prospect
+                  {t("dashboard.sellers.addLead")}
                 </Button>
               ),
             }}
@@ -158,31 +159,31 @@ export function ProspectsContent() {
             getRowId={(lead) => lead.id}
             state={loadStateOf(leads)}
             refreshing={leads.isFetching && leads.isSuccess}
-            error={{ title: "Les prospects n'ont pas pu être chargés", description: describeLanayaFailure(leads.error).message, onRetry: () => leads.refetch(), retrying: leads.isFetching }}
+            error={{ title: t("prospects.loadError"), description: describeLanayaFailure(leads.error).message, onRetry: () => leads.refetch(), retrying: leads.isFetching }}
             empty={
               narrowed
-                ? { title: "Aucun prospect ne correspond", description: "Modifiez la recherche ou les filtres.", action: <Button icon={X} onClick={clear}>Tout afficher</Button> }
+                ? { title: t("prospects.emptyFiltered"), description: t("prospects.emptyFilteredDescription"), action: <Button icon={X} onClick={clear}>{t("common.showAll")}</Button> }
                 : {
                     icon: UserPlus,
-                    title: "Aucun prospect pour l'instant",
-                    description: "Ajoutez les vendeurs que vous connaissez et qui acceptent d'être contactés.",
+                    title: t("dashboard.leads.none"),
+                    description: t("prospects.emptyDescription"),
                     action: (
                       <Button variant="outline" icon={UserPlus} onClick={() => setAdding(true)}>
-                        Ajouter un prospect
+                        {t("dashboard.sellers.addLead")}
                       </Button>
                     ),
                   }
             }
-            rowActionsLabel="Actions"
+            rowActionsLabel={t("prospects.actions")}
             mobileRowActions="footer"
             rowActions={(lead) => (
               <Button size="compact" icon={Eye} onClick={() => setOpened(lead)}>
-                Voir
+                {t("prospects.view")}
               </Button>
             )}
             pagination={
               page && page.meta.total > PAGE_SIZE
-                ? { page: page.meta.current_page, pageSize: PAGE_SIZE, total: page.meta.total, onPageChange: (next) => setFilter({ page: next }), itemLabel: "prospects", variant: "numbered" }
+                ? { page: page.meta.current_page, pageSize: PAGE_SIZE, total: page.meta.total, onPageChange: (next) => setFilter({ page: next }), itemLabel: t("prospects.itemLabel"), variant: "numbered" }
                 : undefined
             }
           />
@@ -201,6 +202,9 @@ export function ProspectsContent() {
 }
 
 function LeadSheet({ lead, onClose, onInvite }: { lead: LanayaLead | null; onClose: () => void; onInvite: (lead: LanayaLead) => void }) {
+  const t = useTranslations("lanaya");
+  const ts = useStatusTranslator();
+  const { date } = useLanayaDates();
   const update = useUpdateLead();
   const manual = lead ? MANUAL_STATUSES.includes(lead.status.value) : false;
 
@@ -208,7 +212,7 @@ function LeadSheet({ lead, onClose, onInvite }: { lead: LanayaLead | null; onClo
     if (!lead || status === lead.status.value) return;
     try {
       await update.mutateAsync({ id: lead.id, input: { status } });
-      toast.success("Statut du prospect mis à jour.");
+      toast.success(t("prospects.sheet.statusUpdated"));
       onClose();
     } catch (error) {
       toast.error(describeLanayaFailure(error).message);
@@ -227,7 +231,7 @@ function LeadSheet({ lead, onClose, onInvite }: { lead: LanayaLead | null; onClo
           footer={
             canInvite ? (
               <Button variant="primary" icon={Send} onClick={() => onInvite(lead)} className="w-full">
-                Inviter ce prospect
+                {t("prospects.sheet.invite")}
               </Button>
             ) : undefined
           }
@@ -237,18 +241,18 @@ function LeadSheet({ lead, onClose, onInvite }: { lead: LanayaLead | null; onClo
             <DescriptionList
               layout="stacked"
               items={[
-                { label: "Téléphone", value: <span className="tabular-nums">{formatPhone(lead.phone)}</span>, icon: Phone },
-                { label: "E-mail", value: lead.email ?? "—", icon: Mail },
-                { label: "Ville", value: lead.city },
-                { label: "Secteur", value: lead.sector ?? "—" },
-                { label: "Source", value: lead.declared_source.label },
-                { label: "Votre lien", value: lead.relation_to_lanabaga ?? "—" },
-                { label: "Ajouté le", value: formatDate(lead.created_at) },
+                { label: t("sellers.columns.phone"), value: <span className="tabular-nums">{formatPhone(lead.phone)}</span>, icon: Phone },
+                { label: t("prospects.sheet.email"), value: lead.email ?? "—", icon: Mail },
+                { label: t("prospects.columns.city"), value: lead.city },
+                { label: t("prospects.sheet.sector"), value: lead.sector ?? "—" },
+                { label: t("prospects.columns.source"), value: lead.declared_source.label },
+                { label: t("prospects.sheet.relation"), value: lead.relation_to_lanabaga ?? "—" },
+                { label: t("prospects.sheet.addedOn"), value: date(lead.created_at) },
               ]}
             />
             <div className="flex flex-wrap gap-2">
               <Button asChild size="compact" icon={Phone}>
-                <a href={`tel:+${digits}`}>Appeler</a>
+                <a href={`tel:+${digits}`}>{t("prospects.sheet.call")}</a>
               </Button>
               <Button asChild size="compact" icon={MessageCircle}>
                 <a href={`https://wa.me/${digits}`} target="_blank" rel="noopener noreferrer">
@@ -257,12 +261,12 @@ function LeadSheet({ lead, onClose, onInvite }: { lead: LanayaLead | null; onClo
               </Button>
             </div>
             {manual ? (
-              <FormField label="Statut du suivi" hint="« Invitation envoyée » et « Converti » suivent ses invitations.">
-                <Select value={lead.status.value} onChange={(e) => changeStatus(e.target.value)} disabled={update.isPending} options={lanayaLeadStatus.options().filter((option) => MANUAL_STATUSES.includes(option.value))} />
+              <FormField label={t("prospects.sheet.followUp")} hint={t("prospects.sheet.followUpHint")}>
+                <Select value={lead.status.value} onChange={(e) => changeStatus(e.target.value)} disabled={update.isPending} options={lanayaLeadStatus.options(ts).filter((option) => MANUAL_STATUSES.includes(option.value))} />
               </FormField>
             ) : (
               <p className="text-label font-normal text-foreground-muted">
-                {lead.status.value === "registered" ? "Ce prospect a accepté votre invitation : sa boutique figure dans vos vendeurs." : "Une invitation est en cours : son statut suit la réponse du vendeur."}
+                {lead.status.value === "registered" ? t("prospects.sheet.registered") : t("prospects.sheet.invited")}
               </p>
             )}
           </div>

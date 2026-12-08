@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { LucideIcon } from "lucide-react";
 import { Card, EmptyState, ErrorState, Money, Pagination, Skeleton, StatusBadge, cn, type PaginationProps } from "@/design-system";
 import type { ProductListItem } from "../contract";
@@ -42,6 +43,7 @@ const PICTURE_SIZES = "(min-width: 704px) 144px, (min-width: 608px) 33vw, 50vw";
 
 /** The catalogue as pictures: what each product looks like, its status, price and stock. */
 export function ProductGrid({ products, state = "ready", refreshing = false, error, empty, actions, pagination }: ProductGridProps) {
+  const t = useTranslations("vendorCatalog.grid");
   if (state === "error") {
     return (
       <Card flush>
@@ -64,11 +66,11 @@ export function ProductGrid({ products, state = "ready", refreshing = false, err
     <div className="@container/grid flex flex-col gap-3" aria-busy={loading || refreshing || undefined}>
       {loading && (
         <p role="status" className="sr-only">
-          Chargement…
+          {t("loading")}
         </p>
       )}
 
-      <ul aria-label="Produits" className={cn(GRID, refreshing && "opacity-60")}>
+      <ul aria-label={t("label")} className={cn(GRID, refreshing && "opacity-60")}>
         {loading
           ? Array.from({ length: 12 }, (_, index) => (
               <li key={index} className={CARD}>
@@ -95,6 +97,7 @@ export function ProductGrid({ products, state = "ready", refreshing = false, err
 }
 
 function ProductCard({ product, actions }: { product: ProductListItem; actions: ReactNode }) {
+  const t = useTranslations("vendorCatalog.grid");
   const reference = [product.sku, product.category].filter(Boolean).join(" · ");
   return (
     <li
@@ -122,7 +125,7 @@ function ProductCard({ product, actions }: { product: ProductListItem; actions: 
         >
           {product.name}
         </Link>
-        <p className="mt-0.5 truncate text-label font-normal text-foreground-muted">{reference || "Sans référence"}</p>
+        <p className="mt-0.5 truncate text-label font-normal text-foreground-muted">{reference || t("noReference")}</p>
 
         {/* At the foot of the card: prices and stocks line up along a row of cards. */}
         <div className="mt-auto flex flex-col items-start gap-1 pt-2">
@@ -130,7 +133,7 @@ function ProductCard({ product, actions }: { product: ProductListItem; actions: 
             <Money francs={product.priceFrancs} className="text-section-title text-foreground" />
             {product.hasVariants && (
               <span className="text-meta text-foreground-muted">
-                {product.variantCount > 1 ? `${product.variantCount} variantes` : "Avec variantes"}
+                {t("variants", { count: product.variantCount })}
               </span>
             )}
           </p>

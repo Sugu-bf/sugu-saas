@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { useLocale, useTranslations } from "next-intl";
 import { ImageOff, Package } from "lucide-react";
-import { Badge, StatusBadge, cn, stockStatus } from "@/design-system";
+import { Badge, StatusBadge, cn, stockStatus, useStatusTranslator } from "@/design-system";
+import { formatNumber } from "@/i18n/format";
 
 /**
  * A product picture, in whatever box its parent gives it (`relative` and
@@ -27,6 +29,7 @@ export function ProductImage({
   caption?: boolean;
   className?: string;
 }) {
+  const t = useTranslations("vendorCatalog.bits");
   const [failed, setFailed] = useState<string | null>(null);
   const MARK = "flex size-full flex-col items-center justify-center gap-1.5 text-foreground-subtle";
 
@@ -34,17 +37,17 @@ export function ProductImage({
     return (
       <span className={cn(MARK, className)}>
         <Package className="size-[38%] max-h-8 max-w-8" strokeWidth={1.5} aria-hidden="true" />
-        {caption && <span className="text-meta text-foreground-muted">Aucune photo</span>}
+        {caption && <span className="text-meta text-foreground-muted">{t("noPhoto")}</span>}
       </span>
     );
   }
   if (failed === src) {
     return (
-      <span role="img" aria-label="Image indisponible" className={cn(MARK, className)}>
+      <span role="img" aria-label={t("imageUnavailable")} className={cn(MARK, className)}>
         <ImageOff className="size-[38%] max-h-8 max-w-8" strokeWidth={1.5} aria-hidden="true" />
         {caption && (
           <span aria-hidden="true" className="text-meta text-foreground-muted">
-            Image indisponible
+            {t("imageUnavailable")}
           </span>
         )}
       </span>
@@ -64,10 +67,9 @@ export function ProductThumb({ src, size = "sm", className }: { src: string | nu
   );
 }
 
-const UNITS = new Intl.NumberFormat("fr-FR");
-
-export function formatUnits(value: number): string {
-  return UNITS.format(value);
+/** A count of units, in the language of the screen. */
+export function formatUnits(value: number, locale: string): string {
+  return formatNumber(value, { locale });
 }
 
 /**
@@ -76,13 +78,16 @@ export function formatUnits(value: number): string {
  * a table, where the number keeps a column of its own.
  */
 export function StockLine({ stock, level, className }: { stock: number | null; level: string | null; className?: string }) {
-  if (stock === null) return <span className={cn("text-label font-normal text-foreground-muted", className)}>Stock non renseigné</span>;
+  const t = useTranslations("vendorCatalog.bits");
+  const ts = useStatusTranslator();
+  const locale = useLocale();
+  if (stock === null) return <span className={cn("text-label font-normal text-foreground-muted", className)}>{t("stockUnknown")}</span>;
 
-  const status = level ? stockStatus.resolve(level) : null;
+  const status = level ? stockStatus.resolve(level, ts) : null;
   if (status?.code === "out_of_stock" || status?.code === "low_stock") {
     return (
       <Badge tone={status.tone} icon={status.icon} data-status={status.code} className={className}>
-        {status.code === "out_of_stock" ? "Rupture de stock" : `${status.label} · ${UNITS.format(stock)}`}
+        {status.code === "out_of_stock" ? t("outOfStock") : t("lowStock", { label: status.label, stock: formatUnits(stock, locale) })}
       </Badge>
     );
   }
@@ -91,17 +96,18 @@ export function StockLine({ stock, level, className }: { stock: number | null; l
       data-status={status?.code}
       className={cn("text-label whitespace-nowrap tabular-nums", status?.code === "in_stock" ? "text-success-fg" : "text-foreground-muted", className)}
     >
-      {UNITS.format(stock)} en stock
+      {t("inStock", { stock: formatUnits(stock, locale) })}
     </span>
   );
 }
 
 /** Units in stock with their level, on one line; a dash when the backend gave no stock. */
 export function StockCell({ stock, level, className }: { stock: number | null; level: string | null; className?: string }) {
+  const locale = useLocale();
   if (stock === null) return <span className="text-foreground-muted">—</span>;
   return (
     <span className={cn("inline-flex items-center justify-end gap-2 whitespace-nowrap", className)}>
-      <span className="font-medium tabular-nums">{UNITS.format(stock)}</span>
+      <span className="font-medium tabular-nums">{formatUnits(stock, locale)}</span>
       {level && <StatusBadge domain="stock" code={level} />}
     </span>
   );

@@ -4,6 +4,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import { sellerSeesLanaya } from "@/lib/auth/session-user";
 import type { User } from "@/types";
 import { TICKET_CATEGORIES } from "./contract";
+import { supportText } from "./i18n";
 
 // ============================================================
 // Support — which desk the screen talks to. The same screen serves
@@ -13,70 +14,61 @@ import { TICKET_CATEGORIES } from "./contract";
 // only says where to ask and how the form names things.
 // ============================================================
 
+/** A choice of the form; its label is read with `kindLabel`. */
 export interface SupportKind {
   value: string;
-  label: string;
 }
 
+/**
+ * Who answers, how the form names its list, what an empty list and the form
+ * say: `vendor.support.desk.<id>` (`team`, `kindLabel`, `kindPlaceholder`,
+ * `empty`, and `formNotice` when the desk has one).
+ */
 export interface SupportDesk {
   id: "seller" | "lanabaga";
   /** API path of the tickets, read through the BFF. */
   apiBase: string;
   /** Page of the portal that shows them. */
   route: string;
-  /** Who answers, as a sentence says it. */
-  team: string;
-  /** What the form asks for: a category, or the subject of a request to the programme. */
-  kindLabel: string;
   kinds: readonly SupportKind[];
   /** A seller's ticket is tied to their store. */
   needsStore: boolean;
-  empty: string;
-  /** Said above the form of a new request, when there is something to say. */
-  formNotice: string | null;
+  /** Something is said above the form of a new request. */
+  formNotice: boolean;
 }
 
 /** `LanayaTicketTopic::forSeller()`, in the same list as the categories (DEC-35). */
-const SELLER_PROGRAMME_KINDS: SupportKind[] = [
-  { value: "lanaya:my_lanabaga", label: "Programme LanayaFere – mon Lanabaga" },
-  { value: "lanaya:conduct", label: "Programme LanayaFere – signaler un comportement" },
-];
+const SELLER_PROGRAMME_KINDS: SupportKind[] = [{ value: "lanaya:my_lanabaga" }, { value: "lanaya:conduct" }];
 
 export const SELLER_DESK: SupportDesk = {
   id: "seller",
   apiBase: "sellers/support/tickets",
   route: "/vendor/tickets",
-  team: "l'équipe Feredia",
-  kindLabel: "Catégorie",
   kinds: [...TICKET_CATEGORIES, ...SELLER_PROGRAMME_KINDS],
   needsStore: true,
-  empty: "Une question, un problème de paiement ou de livraison ? Écrivez à l'équipe Feredia.",
-  formNotice: null,
+  formNotice: false,
 };
 
-/** `LanayaTicketTopic::forLanabaga()`. */
+/** `LanayaTicketTopic::forLanabaga()`. Labels: `vendor.support.topics.<value>`. */
 export const LANABAGA_TOPICS: SupportKind[] = [
-  { value: "application", label: "Ma candidature" },
-  { value: "documents", label: "Pièces et identité" },
-  { value: "agreement", label: "Convention" },
-  { value: "stores", label: "Boutiques confiées" },
-  { value: "orders", label: "Commandes suivies" },
-  { value: "account", label: "Compte et accès" },
-  { value: "conduct", label: "Signaler un comportement" },
-  { value: "other", label: "Autre question" },
+  { value: "application" },
+  { value: "documents" },
+  { value: "agreement" },
+  { value: "stores" },
+  { value: "orders" },
+  { value: "account" },
+  { value: "conduct" },
+  { value: "other" },
 ];
 
 export const LANABAGA_DESK: SupportDesk = {
   id: "lanabaga",
   apiBase: "lanaya/me/tickets",
   route: "/lanabaga/support",
-  team: "l'équipe LanayaFere",
-  // « Sujet » is the title of the request: the list is its theme.
-  kindLabel: "Thème",
+  // « Sujet » is the title of the request: the list is its theme (`kindLabel`).
   kinds: LANABAGA_TOPICS,
   needsStore: false,
-  empty: "Une question sur votre candidature, vos pièces, votre convention ou une boutique confiée ? Écrivez à l'équipe LanayaFere.",
-  formNotice: "N'envoyez jamais votre pièce d'identité ici : déposez-la dans « Documents », où elle est protégée. Un signalement de comportement est lu en priorité.",
+  formNotice: true,
 };
 
 const DeskContext = createContext<SupportDesk>(SELLER_DESK);
@@ -95,6 +87,25 @@ export function deskKinds(desk: SupportDesk, user?: Pick<User, "lanaya_seller"> 
   if (desk.id !== "seller" || (user && sellerSeesLanaya(user))) return desk.kinds;
   return desk.kinds.filter((kind) => !kind.value.startsWith("lanaya:"));
 }
+
+/** The label of a kind of the form, in the language of the screen. */
+export function kindLabel(desk: SupportDesk, value: string, locale?: string): string {
+  const t = supportText(locale);
+  if (desk.id === "lanabaga") {
+    const topic = LANABAGA_TOPIC_KEYS.find((key) => key === value);
+    return topic ? t(`topics.${topic}`) : value;
+  }
+  if (value.startsWith("lanaya:")) {
+    const topic = PROGRAMME_KEYS.find((key) => `lanaya:${key}` === value);
+    return topic ? t("programmeTopic", { topic: t(`programmeKinds.${topic}`) }) : t("programme");
+  }
+  const category = CATEGORY_KEYS.find((key) => key === value);
+  return category ? t(`categories.${category}`) : value;
+}
+
+const LANABAGA_TOPIC_KEYS = ["application", "documents", "agreement", "stores", "orders", "account", "conduct", "other"] as const;
+const PROGRAMME_KEYS = ["my_lanabaga", "conduct"] as const;
+const CATEGORY_KEYS = TICKET_CATEGORIES.map((category) => category.value);
 
 /** The fields Laravel reads for the kind chosen in the form. */
 export function kindFields(desk: SupportDesk, value: string): Record<string, string> {

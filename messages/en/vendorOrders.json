@@ -1,1 +1,354 @@
-{}
+{
+  "bits": {
+    "noNumber": "No number",
+    "twoStepPayment": "Two-step payment",
+    "cashOnDelivery": "Cash on delivery",
+    "directSale": "Direct sale"
+  },
+  "codStep": {
+    "awaiting_vendor": "Awaiting your confirmation",
+    "awaiting_negotiation": "Delivery price under discussion",
+    "awaiting_delivery_payment": "Delivery fee to be paid by the customer",
+    "awaiting_pickup": "Pickup by the courier",
+    "awaiting_inspection": "Customer inspecting the parcel",
+    "awaiting_product_payment": "Product to be paid by the customer",
+    "awaiting_code": "Awaiting delivery code",
+    "completed": "Journey completed"
+  },
+  "tracking": {
+    "status": {
+      "done": "Done",
+      "current": "In progress",
+      "upcoming": "Upcoming"
+    },
+    "state": {
+      "inProgress": "Current step",
+      "completed": "Journey completed",
+      "interrupted": "Journey interrupted"
+    },
+    "undated": "Date not recorded",
+    "bannerLabel": "Current order step",
+    "stepOf": "Step {done} of {total}",
+    "progressLabel": "Order progress",
+    "next": "Next step: {title}.",
+    "stepsLabel": "Order steps"
+  },
+  "transitions": {
+    "confirm": {
+      "label": "Confirm order",
+      "question": "Confirm this order?",
+      "consequence": "You confirm the items are available. The order moves to \"Confirmed\" and the customer is notified.",
+      "done": "Order confirmed."
+    },
+    "requestDelivery": {
+      "label": "Request delivery",
+      "question": "Request delivery?",
+      "consequence": "A delivery request is opened for this order, which moves to \"Processing\". Get the parcel ready for the courier.",
+      "done": "Delivery request sent."
+    },
+    "markShipped": {
+      "label": "Mark as shipped",
+      "question": "Mark the order as shipped?",
+      "consequence": "Do this once the parcel has left your shop. The order moves to \"Shipped\" and the customer is notified.",
+      "done": "Order marked as shipped."
+    },
+    "markDelivered": {
+      "label": "Mark as delivered",
+      "question": "Mark the order as delivered?",
+      "consequence": "Do this once the customer has received their items. The order moves to \"Delivered\".",
+      "done": "Order marked as delivered."
+    },
+    "confirmReturn": {
+      "label": "Confirm return received",
+      "question": "Confirm the returned parcel has been received?",
+      "consequence": "Do this once the parcel refused by the customer is back in your shop. The order moves to \"Returned\" and the delivery is closed.",
+      "done": "Return receipt confirmed."
+    },
+    "cancel": {
+      "label": "Cancel order",
+      "question": "Cancel this order?",
+      "consequence": "The order moves to \"Canceled\" and the customer is notified. This cannot be undone.",
+      "done": "Order canceled."
+    }
+  },
+  "guidance": {
+    "returning": {
+      "title": "Parcel refused, on its way back to your shop",
+      "body": "The customer refused the parcel. Confirm receipt as soon as it is back in your shop."
+    },
+    "confirm": {
+      "title": "This order is awaiting your confirmation",
+      "body": "Check that the items are available, then confirm the order."
+    },
+    "unpaid": {
+      "title": "Shipped, awaiting customer payment",
+      "body": "The customer still has to pay {waiting, select, both {the delivery fee and the product} deliveryFee {the delivery fee} other {for the product}}. The order cannot be marked as delivered before then."
+    },
+    "inDelivery": {
+      "title": "Delivery in progress",
+      "body": "The order will move to \"Delivered\" once the customer has confirmed their delivery code with the courier. There is nothing for you to do."
+    }
+  },
+  "errors": {
+    "notFound": "This order could not be found.",
+    "conflict": "The order status has changed. Refresh the page before trying again.",
+    "refused": "This action is not possible in the order's current status."
+  },
+  "sale": {
+    "errors": {
+      "noLines": "Add at least one item.",
+      "overStock": "Not enough stock for \"{name}\" ({stock} available).",
+      "wholeNumber": "Enter a whole number.",
+      "percentOver": "The discount cannot exceed 100%.",
+      "amountOver": "The discount cannot exceed the subtotal.",
+      "customer": "Choose a customer.",
+      "customerName": "Enter the customer's name.",
+      "customerPhone": "Enter a phone number of at least 8 digits.",
+      "customerEmail": "This email address is not valid.",
+      "agency": "Choose a delivery agency.",
+      "addressLine": "Enter the delivery address."
+    },
+    "unnamedCustomer": "Unnamed customer",
+    "unnamedAgency": "Agency",
+    "meta": {
+      "title": "New sale · Seller area",
+      "description": "Record a direct sale: items, customer, discount or delivery."
+    },
+    "loading": "Loading…",
+    "steps": {
+      "items": "Items",
+      "customer": "Customer",
+      "delivery": "Delivery",
+      "review": "Summary"
+    },
+    "fields": {
+      "lines": "Items",
+      "discount": "Discount",
+      "customer": "Customer",
+      "customerName": "Customer name",
+      "customerPhone": "Phone",
+      "customerEmail": "Email",
+      "agency": "Agency",
+      "addressLine": "Delivery address"
+    },
+    "savedWithReference": "Sale {reference} recorded.",
+    "saved": "Sale recorded.",
+    "description": "Record a sale made in store, by phone or on social media.",
+    "stepsLabel": "Sale steps",
+    "submitFailed": "The sale was not recorded",
+    "amount": "Amount",
+    "submit": "Record sale",
+    "totals": {
+      "items": "Items ({count})",
+      "toCollect": "Total to collect"
+    },
+    "searchFailed": "The search failed",
+    "searching": "Searching",
+    "items": {
+      "addTitle": "Add items",
+      "addDescription": "Search your shop's catalogue.",
+      "searchLabel": "Search for a product",
+      "searchPlaceholder": "Product name or SKU",
+      "noMatch": "No product matches \"{search}\".",
+      "outOfStock": "Out of stock",
+      "inStock": "{count} in stock",
+      "addProduct": "Add {name}",
+      "added": "Added",
+      "add": "Add",
+      "linesTitle": "Items in this sale",
+      "noLines": "No items yet.",
+      "unitPrice": "<price></price> each · {stock} in stock",
+      "decrease": "Remove one {name}",
+      "quantity": "Quantity of {name}: {quantity}",
+      "increase": "Add one {name}",
+      "remove": "Remove {name} from the sale"
+    },
+    "discount": {
+      "description": "Optional. It applies to the sale total.",
+      "kind": "Discount type",
+      "amount": "Amount in FCFA",
+      "percent": "Percentage"
+    },
+    "customer": {
+      "question": "Is this customer already in your records?",
+      "existing": "Existing customer",
+      "new": "New customer",
+      "newDescription": "They will be added to your customer records.",
+      "noContact": "No contact details on record",
+      "change": "Change",
+      "searchLabel": "Search for a customer",
+      "searchPlaceholder": "Name, phone or email",
+      "noMatch": "No customer matches \"{search}\". Choose \"New customer\" to create one.",
+      "chooseNamed": "Choose {name}",
+      "choose": "Choose",
+      "fullName": "Full name",
+      "phoneHint": "Burkina Faso number, without the country code."
+    },
+    "delivery": {
+      "question": "How does the customer receive their items?",
+      "pickupDescription": "The customer leaves with their items. The sale is recorded as delivered and paid.",
+      "shippingDescription": "The order is created as \"Confirmed\", payable on delivery. The delivery fee is then agreed with the agency.",
+      "agenciesFailed": "Agencies could not be loaded",
+      "agenciesLoading": "Loading agencies",
+      "noAgency": {
+        "title": "No delivery agency available",
+        "body": "No active agency is available at the moment. Choose \"Over-the-counter sale\" or try again later."
+      },
+      "addressHint": "Neighbourhood, street, landmark.",
+      "city": "City",
+      "noteHint": "Optional. Shown on the order and on the delivery slip.",
+      "chooseAgency": "Choose an agency"
+    },
+    "review": {
+      "edit": "Edit",
+      "contact": "Contact",
+      "after": "Once recorded",
+      "afterPickup": "Order delivered, payment collected",
+      "afterShipping": "Order confirmed, payment on delivery",
+      "stock": {
+        "title": "Stock will be updated",
+        "body": "Quantities sold are deducted from stock as soon as the sale is recorded."
+      }
+    }
+  },
+  "list": {
+    "columns": {
+      "order": "Order",
+      "customer": "Customer",
+      "date": "Date",
+      "items": "Items",
+      "status": "Status",
+      "payment": "Payment",
+      "amount": "Amount"
+    },
+    "noCustomer": "No customer details",
+    "itemsPreview": "{quantity} × {name}{others, plural, =0 {} one { + # other} other { + # others}}",
+    "unnamedItem": "Item",
+    "itemCount": "{count, plural, one {# item} other {# items}}",
+    "exportSelectionDone": "Selection exported.",
+    "exportDone": "Order export downloaded.",
+    "exportFailed": "Export failed. {reason}",
+    "slipFailed": "Delivery slip unavailable. {reason}",
+    "confirmed": "Order {reference} confirmed.",
+    "title": "Orders",
+    "description": "Marketplace orders and direct sales from your shop.",
+    "newSale": "New sale",
+    "exportCsv": "Export to CSV",
+    "tabsLabel": "Filter orders by status",
+    "allTab": "All",
+    "searchLabel": "Number, customer or phone",
+    "period": {
+      "label": "Period",
+      "all": "All dates",
+      "today": "Today",
+      "last7": "Last 7 days",
+      "last30": "Last 30 days",
+      "thisMonth": "This month"
+    },
+    "origin": {
+      "label": "Origin",
+      "all": "All",
+      "marketplace": "Marketplace",
+      "direct": "Direct sale"
+    },
+    "noun": {
+      "one": "order",
+      "other": "orders"
+    },
+    "showAll": "Show all",
+    "loadError": "Orders could not be loaded",
+    "emptyFiltered": {
+      "title": "No matching orders",
+      "description": "Change the search or filters to broaden the results."
+    },
+    "empty": {
+      "title": "No orders yet",
+      "description": "Marketplace orders and your direct sales will appear here."
+    },
+    "rowLabel": "order {reference}",
+    "exportSelection": "Export selection",
+    "rowActions": "Actions for order {reference}",
+    "open": "Open order",
+    "slip": "Delivery slip (PDF)",
+    "confirmTitle": "Confirm order {reference}?",
+    "meta": {
+      "title": "Orders · Seller area",
+      "description": "Manage your customer orders: tracking, filtering by status, details and export."
+    },
+    "loading": "Loading orders…"
+  },
+  "detail": {
+    "meta": {
+      "title": "Order details · Seller area",
+      "description": "Order details: items, customer, delivery, payment and timeline."
+    },
+    "slipUnavailable": "Delivery slip unavailable.",
+    "invoiceLinkCopied": "Invoice link copied.",
+    "invoiceUnavailable": "Invoice unavailable.",
+    "whatsappInvoice": "Hello{named, select, yes { {name}} other {}}, here is the invoice for your order {reference}: {url}",
+    "title": "Order {reference}",
+    "placedOn": "Placed on {date}",
+    "items": "Items",
+    "itemsFromShop": "{count, plural, one {# item from your shop} other {# items from your shop}}",
+    "amounts": "Amounts",
+    "delivery": "Delivery",
+    "discount": "Discount",
+    "taxes": "Taxes",
+    "customerTotal": "Total payable by the customer",
+    "yourItemsTotal": "Total of your items",
+    "sharedOrder": "This order also contains items from other shops: the total covers the whole order, the \"Items\" line covers yours.",
+    "tracking": "Order tracking",
+    "noTracking": "No tracking has been provided for this order.",
+    "customer": "Customer",
+    "call": "Call",
+    "noPhone": "No phone number on record.",
+    "payment": "Payment",
+    "deliveryFee": "Delivery fee",
+    "product": "Product",
+    "pickupCodes": "{count, plural, one {Pickup code} other {Pickup codes}}",
+    "pickupHint": "Give this to the courier when they come to collect the parcel.",
+    "pickupUnavailable": "Pickup code unavailable",
+    "retry": "Try again",
+    "pickupLoadError": "The pickup code could not be loaded.",
+    "documents": "Documents",
+    "copyInvoiceLink": "Copy invoice link",
+    "sendInvoiceWhatsapp": "Send invoice via WhatsApp",
+    "otherActions": "Other actions",
+    "keepOrder": "Keep order",
+    "cancel": "Cancel",
+    "handoff": {
+      "confirmed": "Handover to courier confirmed",
+      "waiting": "Waiting for the courier",
+      "confirmItem": "Confirm handover of {name} to the courier",
+      "done": "Handover to courier confirmed.",
+      "confirm": "Confirm handover to courier"
+    },
+    "copyFailed": "Copying is not possible on this device.",
+    "copied": "Copied",
+    "copy": "Copy",
+    "paid": "Paid",
+    "toPay": "To be paid",
+    "deliveryFacts": {
+      "mode": "Method",
+      "method": {
+        "pickup": "Over-the-counter sale",
+        "shipping": "Delivery by an agency"
+      },
+      "agency": "Agency",
+      "tracking": "Tracking",
+      "courier": "Courier",
+      "address": "Address",
+      "note": "Note",
+      "none": "No delivery information is recorded for this order.",
+      "noAddress": "No delivery address on record."
+    },
+    "notFound": {
+      "title": "Order not found",
+      "description": "This order does not exist or does not belong to your shop."
+    },
+    "forbidden": "Access denied",
+    "loadError": "The order could not be loaded",
+    "back": "Back to orders",
+    "loading": "Loading order…"
+  }
+}

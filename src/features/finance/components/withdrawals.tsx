@@ -3,13 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { ArrowUpFromLine, ListChecks } from "lucide-react";
 import { Alert, Button, Card, DescriptionList, EmptyState, ErrorState, Money, Pagination, Sheet, SheetContent, Skeleton, StatusBadge, Tabs, TabsContent, TabsList, TabsTrigger } from "@/design-system";
 import { formatDayTime } from "@/features/agency/format";
 import type { FinanceProfile } from "../api";
 import { WITHDRAWAL_STATES, type Withdrawal, type WithdrawalState } from "../contract";
 import { useFinanceScope, useSummary, useWithdrawals } from "../hooks";
-import { FINANCE_SPACES, financePaths } from "../spaces";
+import { FINANCE_SPACES, financePaths, spaceWording } from "../spaces";
 import { describeFinanceFailure, isForbidden, payoutMethodLabel } from "../wording";
 import { FinanceHeader, FinancePage, IconTile, useReturnFocus, withdrawalItems, withdrawalNote } from "./bits";
 
@@ -20,13 +21,14 @@ import { FinanceHeader, FinancePage, IconTile, useReturnFocus, withdrawalItems, 
 const PAGE_SIZE = 20;
 
 const STATE_PARAM: Record<WithdrawalState, string> = { in_progress: "en-cours", paid: "payes", closed: "clos" };
-const STATE_LABEL: Record<WithdrawalState, string> = { in_progress: "En cours", paid: "Payés", closed: "Refusés ou annulés" };
+const STATE_LABEL = { in_progress: "withdrawals.inProgress", paid: "withdrawals.paid", closed: "withdrawals.closed" } as const satisfies Record<WithdrawalState, string>;
 const stateOf = (param: string | null): WithdrawalState | undefined => WITHDRAWAL_STATES.find((state) => STATE_PARAM[state] === param);
 
 export function FinanceWithdrawals({ profile }: { profile: FinanceProfile }) {
   const space = FINANCE_SPACES[profile];
   const paths = financePaths(space);
   const scope = useFinanceScope(profile);
+  const t = useTranslations("finance");
 
   const router = useRouter();
   const pathname = usePathname();
@@ -51,14 +53,14 @@ export function FinanceWithdrawals({ profile }: { profile: FinanceProfile }) {
   };
 
   const canWithdraw = summary.data?.withdrawal.allowed ?? false;
-  const back = { label: `Retour : ${space.title}`, href: paths.overview };
+  const back = { label: t("common.back", { title: spaceWording(profile, t).title }), href: paths.overview };
 
   if (isError && !data && isForbidden(error)) {
     return (
       <FinancePage>
-        <FinanceHeader title="Mes retraits" back={back} />
-        <Alert tone="warning" title="Accès réservé">
-          {describeFinanceFailure(error).message}
+        <FinanceHeader title={t("withdrawals.title")} back={back} />
+        <Alert tone="warning" title={t("common.restricted")}>
+          {describeFinanceFailure(error, t).message}
         </Alert>
       </FinancePage>
     );
@@ -67,30 +69,30 @@ export function FinanceWithdrawals({ profile }: { profile: FinanceProfile }) {
   return (
     <FinancePage>
       <FinanceHeader
-        title="Mes retraits"
+        title={t("withdrawals.title")}
         back={back}
         actions={
           canWithdraw ? (
             <Button asChild variant="primary" size="compact" icon={ArrowUpFromLine}>
-              <Link href={paths.withdraw}>Nouveau retrait</Link>
+              <Link href={paths.withdraw}>{t("withdrawals.newWithdrawal")}</Link>
             </Button>
           ) : undefined
         }
       />
 
       <Tabs value={state ?? "all"} onValueChange={(value) => update({ etat: value === "all" ? null : STATE_PARAM[value as WithdrawalState], page: null })}>
-        <TabsList label="Demandes par état" variant="pills">
+        <TabsList label={t("withdrawals.byState")} variant="pills">
           <TabsTrigger value="all" count={data?.counts.all}>
-            Toutes
+            {t("common.all")}
           </TabsTrigger>
           <TabsTrigger value="in_progress" tone="warning" count={data?.counts.in_progress}>
-            {STATE_LABEL.in_progress}
+            {t(STATE_LABEL.in_progress)}
           </TabsTrigger>
           <TabsTrigger value="paid" tone="success" count={data?.counts.paid}>
-            {STATE_LABEL.paid}
+            {t(STATE_LABEL.paid)}
           </TabsTrigger>
           <TabsTrigger value="closed" tone="danger" count={data?.counts.closed}>
-            {STATE_LABEL.closed}
+            {t(STATE_LABEL.closed)}
           </TabsTrigger>
         </TabsList>
 
@@ -99,29 +101,29 @@ export function FinanceWithdrawals({ profile }: { profile: FinanceProfile }) {
             {!data && !isError ? (
               <div className="flex flex-col gap-3 py-2" aria-busy>
                 <p role="status" className="sr-only">
-                  Chargement des demandes…
+                  {t("withdrawals.loading")}
                 </p>
                 {Array.from({ length: 4 }, (_, index) => (
                   <Skeleton key={index} className="h-14 rounded-control" />
                 ))}
               </div>
             ) : isError && !data ? (
-              <ErrorState description={describeFinanceFailure(error).message} onRetry={() => refetch()} retrying={isFetching} />
+              <ErrorState description={describeFinanceFailure(error, t).message} onRetry={() => refetch()} retrying={isFetching} />
             ) : data && data.rows.length === 0 ? (
               <EmptyState
                 icon={ListChecks}
-                title={state ? "Aucune demande dans cet état" : "Aucune demande de retrait"}
-                description={state ? "Choisissez un autre état pour voir vos autres demandes." : "Vos demandes de retrait et leur suivi apparaîtront ici."}
+                title={state ? t("withdrawals.emptyStateTitle") : t("withdrawals.emptyTitle")}
+                description={state ? t("withdrawals.emptyStateText") : t("withdrawals.emptyText")}
                 action={
                   !state && canWithdraw ? (
                     <Button asChild variant="primary" icon={ArrowUpFromLine}>
-                      <Link href={paths.withdraw}>Demander un retrait</Link>
+                      <Link href={paths.withdraw}>{t("common.requestWithdrawal")}</Link>
                     </Button>
                   ) : undefined
                 }
               />
             ) : (
-              <ul aria-label="Demandes de retrait" className="flex flex-col divide-y divide-border">
+              <ul aria-label={t("withdrawals.listLabel")} className="flex flex-col divide-y divide-border">
                 {data?.rows.map((withdrawal) => (
                   <li key={withdrawal.id}>
                     <button
@@ -130,18 +132,18 @@ export function FinanceWithdrawals({ profile }: { profile: FinanceProfile }) {
                         focus.remember();
                         setOpened(withdrawal);
                       }}
-                      aria-label={`Retrait ${withdrawal.number ?? ""}, voir le détail`}
+                      aria-label={t("withdrawals.rowLabel", { number: withdrawal.number ?? "" })}
                       className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-control px-2 py-3 text-left transition-colors duration-100 hover:bg-surface-hover"
                     >
                       <IconTile icon={ArrowUpFromLine} tone="brand" />
                       <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="truncate text-body font-semibold text-foreground">{withdrawal.number ?? "Retrait"}</span>
+                        <span className="truncate text-body font-semibold text-foreground">{withdrawal.number ?? t("withdrawals.fallbackName")}</span>
                         <span className="truncate text-meta text-foreground-muted tabular-nums">
-                          {formatDayTime(withdrawal.requestedAt)} · {payoutMethodLabel(withdrawal.method)}
+                          {formatDayTime(withdrawal.requestedAt)} · {payoutMethodLabel(withdrawal.method, t)}
                         </span>
                       </span>
                       <span className="flex shrink-0 flex-col items-end gap-1">
-                        <Money cents={withdrawal.amount} className="text-body font-semibold text-foreground" />
+                        <Money equivalent={false} cents={withdrawal.amount} className="text-body font-semibold text-foreground" />
                         <StatusBadge domain="payout" code={withdrawal.status} />
                       </span>
                     </button>
@@ -152,7 +154,7 @@ export function FinanceWithdrawals({ profile }: { profile: FinanceProfile }) {
           </Card>
 
           {data && data.total > data.pageSize && (
-            <Pagination page={data.page} pageSize={data.pageSize} total={data.total} disabled={isFetching} onPageChange={(next) => update({ page: next > 1 ? String(next) : null })} variant="numbered" itemLabel="demandes" />
+            <Pagination page={data.page} pageSize={data.pageSize} total={data.total} disabled={isFetching} onPageChange={(next) => update({ page: next > 1 ? String(next) : null })} variant="numbered" itemLabel={t("withdrawals.itemLabel")} />
           )}
         </TabsContent>
       </Tabs>
@@ -170,18 +172,19 @@ export function FinanceWithdrawals({ profile }: { profile: FinanceProfile }) {
 
 /** Detail of one request: what was asked, what it costs, where it goes, and what its state means. */
 export function WithdrawalSheet({ withdrawal, onClose }: { withdrawal: Withdrawal | null; onClose: () => void }) {
-  const note = withdrawal ? withdrawalNote(withdrawal) : null;
+  const t = useTranslations("finance");
+  const note = withdrawal ? withdrawalNote(withdrawal, t) : null;
   return (
     <Sheet open={withdrawal !== null} onOpenChange={(open) => !open && onClose()}>
       {withdrawal && (
-        <SheetContent title="Détail du retrait">
+        <SheetContent title={t("withdrawals.sheetTitle")}>
           <div className="flex flex-col gap-4">
             {note && (
               <Alert tone={note.tone} title={note.text}>
                 {withdrawal.note}
               </Alert>
             )}
-            <DescriptionList items={withdrawalItems(withdrawal)} />
+            <DescriptionList items={withdrawalItems(withdrawal, t)} />
           </div>
         </SheetContent>
       )}

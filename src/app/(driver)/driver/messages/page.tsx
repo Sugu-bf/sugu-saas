@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = {
-  title: "Messages · Espace coursier",
-  description: "Vos échanges avec les clients et les boutiques de vos missions.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("driver");
+  return { title: t("meta.inbox.title"), description: t("meta.inbox.description") };
+}
 
 /** The screen is drawn by the layout of this segment. */
 export default function CourierMessagesPage() {

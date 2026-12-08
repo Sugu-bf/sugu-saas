@@ -1,1 +1,598 @@
-{}
+{
+  "common": {
+    "courier": "Courier",
+    "backHome": "Back to home",
+    "showAll": "Show all",
+    "missionsItem": "missions",
+    "actions": "Actions",
+    "view": "View"
+  },
+  "meta": {
+    "dashboard": {
+      "title": "Home · Courier space",
+      "description": "Your missions to accept, in progress and completed, and the next mission to handle."
+    },
+    "missions": {
+      "title": "Missions · Courier space",
+      "description": "Your available, in-progress and completed missions."
+    },
+    "mission": {
+      "title": "Mission · Courier space",
+      "description": "Progress, pickup, delivery and payment of a mission."
+    },
+    "missionSteps": {
+      "title": "Update the mission · Courier space",
+      "description": "The steps of a mission: pickup, transit, arrival, handover."
+    },
+    "documents": {
+      "title": "My documents · Courier space",
+      "description": "The status of your file and your supporting documents."
+    },
+    "addDocument": {
+      "title": "Add a document · Courier space",
+      "description": "Send or replace a document in your file."
+    },
+    "earnings": {
+      "title": "My earnings · Courier space",
+      "description": "Available balance, pending withdrawals and latest transactions."
+    },
+    "earningsHistory": {
+      "title": "History · Courier space",
+      "description": "All transactions on your earnings."
+    },
+    "earningsMethods": {
+      "title": "Payment methods · Courier space",
+      "description": "The accounts your withdrawals are paid into."
+    },
+    "earningsWithdraw": {
+      "title": "Request a withdrawal · Courier space",
+      "description": "Withdraw your funds to a mobile money or bank account."
+    },
+    "earningsWithdrawals": {
+      "title": "Withdrawal requests · Courier space",
+      "description": "Your withdrawal requests and their progress."
+    },
+    "history": {
+      "title": "Mission history · Courier space",
+      "description": "Your completed missions: delivered or failed."
+    },
+    "inbox": {
+      "title": "Messages · Courier space",
+      "description": "Your conversations with the customers and shops of your missions."
+    },
+    "thread": {
+      "title": "Conversation · Courier space",
+      "description": "Conversation with the customer or the shop of a mission."
+    },
+    "profile": {
+      "title": "My profile · Courier space",
+      "description": "Your identity, the verification of your account and your settings."
+    },
+    "settings": {
+      "title": "Settings · Courier space",
+      "description": "Your profile, your vehicle, your notifications and the security of your account."
+    }
+  },
+  "loading": {
+    "dashboard": "Loading home…",
+    "figures": "Loading figures",
+    "missions": "Loading missions…",
+    "mission": "Loading mission…",
+    "steps": "Loading steps…",
+    "history": "Loading history…"
+  },
+  "format": {
+    "minutes": "{minutes} min",
+    "hours": "{hours} h {minutes}",
+    "km": "{distance} km"
+  },
+  "errors": {
+    "notFound": "This mission cannot be found, or is no longer yours.",
+    "conflict": "The mission has changed. Refresh before trying again.",
+    "refused": "This action is not possible in the mission's current state."
+  },
+  "vehicle": {
+    "moto": "Motorbike",
+    "velo": "Bicycle",
+    "voiture": "Car",
+    "tricycle": "Tricycle"
+  },
+  "dashboard": {
+    "greeting": "Hello, {name}",
+    "greetingNoName": "Hello",
+    "online": "Online",
+    "onlineHint": "Your account is active: your agency can assign you missions.",
+    "offline": "Offline",
+    "loadError": "Unable to load your home page",
+    "figures": "Your missions in figures",
+    "toAccept": "To accept",
+    "inProgress": "In progress",
+    "done": "Completed",
+    "failed": "{count, plural, =1 {Failed delivery} other {Failed deliveries}}",
+    "weekTotal": "Total this week",
+    "nextMission": "Next mission",
+    "seeAll": "See all",
+    "seeDetails": "See details",
+    "emptyTitle": "No missions yet",
+    "emptyBody": "The missions your agency assigns you will appear here.",
+    "activity": "Recent activity"
+  },
+  "missions": {
+    "title": "Missions",
+    "refresh": "Refresh missions",
+    "lists": "Mission lists",
+    "search": "Search for a mission",
+    "phaseLabel": "Mission step",
+    "phase": {
+      "all": "All",
+      "pickup": "Pickup",
+      "dropoff": "Delivery"
+    },
+    "scope": {
+      "offered": "Available",
+      "in_progress": "In progress",
+      "done": "Completed"
+    },
+    "section": {
+      "offered": "Available missions",
+      "in_progress": "Missions in progress",
+      "done": "Completed missions"
+    },
+    "empty": {
+      "offered": {
+        "title": "No missions available",
+        "description": "The missions your agency offers you will appear here."
+      },
+      "in_progress": {
+        "title": "No missions in progress",
+        "description": "Accept an available mission to find it here."
+      },
+      "done": {
+        "title": "No completed missions",
+        "description": "Your delivered or failed missions will appear here."
+      }
+    },
+    "loadError": "Unable to load your missions",
+    "noMatch": "No missions match",
+    "noMatchBody": "Change the search or the filter.",
+    "confirmDelivery": "Confirm delivery",
+    "view": "View mission",
+    "label": "Mission {reference}",
+    "labelNone": "Mission",
+    "collection": {
+      "cod": "To collect (COD)",
+      "mobileMoneyPaid": "Paid by mobile money",
+      "codMixte": "COD Mixte: the customer pays by mobile money",
+      "prepaid": "Already paid: nothing to collect",
+      "online": "Paid online: nothing to collect"
+    },
+    "action": {
+      "accept": "Accept",
+      "refuse": "Decline the mission",
+      "confirm_collection": "Confirm pickup",
+      "start_transit": "Start delivery",
+      "mark_arrived": "Confirm arrival",
+      "mark_delivered": "I delivered the parcel",
+      "signal_delay": "Report a delay",
+      "mark_failed": "Report a failure"
+    },
+    "done": {
+      "accept": "Mission accepted.",
+      "refuse": "Mission declined: it goes back to your agency.",
+      "confirm_collection": "Pickup confirmed.",
+      "start_transit": "Delivery started.",
+      "mark_arrived": "Arrival confirmed.",
+      "mark_delivered": "Parcel handed over: the mission is complete.",
+      "signal_delay": "Delay reported to your agency.",
+      "mark_failed": "Delivery failure reported."
+    },
+    "blocked": {
+      "COLLECTION_PENDING": "First confirm the pickup at each shop.",
+      "DELIVERY_FEE_UNPAID": "The customer has not paid the delivery fee yet: the trip cannot start.",
+      "FEES_UNPAID": "The customer has not paid everything yet: the parcel cannot be handed over.",
+      "ALREADY_COLLECTED": "You have already picked up a parcel: the mission can no longer be declined.",
+      "default": "This step is not possible right now."
+    },
+    "failure": {
+      "NO_ANSWER": "The customer does not answer",
+      "WRONG_ADDRESS": "Address not found or incorrect",
+      "CLIENT_REFUSED": "The customer refuses the parcel",
+      "OUT_OF_COVERAGE": "Address outside my area",
+      "RESCHEDULED": "The customer asks for another day"
+    }
+  },
+  "missionDetail": {
+    "back": "Back to missions",
+    "notFound": "Mission not found",
+    "loadError": "Unable to load the mission",
+    "moreActions": "More actions",
+    "acceptedAt": "Accepted at {time}",
+    "failedTitle": "Delivery failed",
+    "noFailureReason": "No reason was recorded.",
+    "failedOn": "Reported on {date}.",
+    "awaitingFee": "The customer must pay the delivery fee before the mission can start.",
+    "info": "Details",
+    "customerNote": "Customer instructions: ",
+    "directionsStore": "Directions to the shop",
+    "directionsCustomer": "Directions to the customer",
+    "toCollect": "Parcels to pick up",
+    "collected": "Picked up",
+    "notCollected": "To pick up",
+    "tracking": "Order tracking",
+    "allSteps": "All the steps of the mission",
+    "seeSteps": "See the steps",
+    "contact": {
+      "button": "Contact",
+      "call": "Call {name}",
+      "callCustomer": "Call the customer",
+      "sms": "Send a text message",
+      "whatsapp": "Customer's WhatsApp",
+      "writeCustomer": "Message the customer",
+      "writeStore": "Message {name}",
+      "writeStoreFallback": "Message the shop"
+    },
+    "codMixte": {
+      "title": "COD Mixte payment",
+      "body": "The customer pays by mobile money, in two instalments. You collect no cash.",
+      "deliveryFee": "Delivery fee",
+      "products": "Products",
+      "paidOn": "Paid on {date}",
+      "paid": "Paid",
+      "waiting": "Waiting for the customer"
+    }
+  },
+  "missionSteps": {
+    "title": "Update the mission",
+    "back": "Back to the mission",
+    "steps": {
+      "accept": {
+        "title": "Accept the mission",
+        "todo": "Your agency has assigned it to you.",
+        "done": "You accepted the mission."
+      },
+      "confirm_collection": {
+        "title": "Confirm pickup",
+        "todo": "Pick up the parcel at the shop.",
+        "done": "You picked up the parcel at the shop."
+      },
+      "start_transit": {
+        "title": "In transit",
+        "todo": "Start the delivery once you have the parcel.",
+        "done": "The parcel is on its way to the customer."
+      },
+      "mark_arrived": {
+        "title": "Arrived at the customer",
+        "todo": "Confirm once you are there.",
+        "done": "You are there."
+      },
+      "mark_delivered": {
+        "title": "Hand over the parcel",
+        "todo": "Enter the delivery code the customer gives you.",
+        "done": "The parcel has been handed to the customer."
+      }
+    },
+    "failTitle": "Delivery failure",
+    "failedBody": "The delivery was reported as failed.",
+    "failPrompt": "Report a problem.",
+    "state": {
+      "done": ": done",
+      "current": ": to do now",
+      "upcoming": ": upcoming"
+    }
+  },
+  "actions": {
+    "refuse": {
+      "title": "Decline this mission?",
+      "body": "It goes back to your agency, which will assign it to another courier. You will no longer see it in your missions."
+    },
+    "collect": {
+      "title": "Confirm pickup",
+      "description": "Check the parcel with the shop, then enter the code it gives you.",
+      "allCollected": "All the parcels of this mission have been picked up.",
+      "noItem": "No item is linked to this shop: the pickup cannot be confirmed from here. Contact your agency.",
+      "code": "Pickup code",
+      "codeHint": "Given by the shop at handover."
+    },
+    "deliver": {
+      "title": "Hand over the parcel",
+      "description": "The customer gives you their delivery code once the parcel has been checked and paid for.",
+      "noCode": "No code was issued for this delivery: it cannot be closed from here. Contact your agency.",
+      "atHandover": "At handover",
+      "code": "Delivery code",
+      "codeHint": "Ask the customer for it: it proves the parcel was handed to them.",
+      "submit": "Confirm delivery"
+    },
+    "fail": {
+      "title": "Report a delivery failure",
+      "description": "The mission is closed as failed. Your agency decides what happens next.",
+      "what": "What happened?",
+      "choose": "Choose a reason",
+      "details": "Details",
+      "detailsHint": "Optional. Read by your agency."
+    },
+    "delay": {
+      "title": "Report a delay",
+      "description": "Your agency is notified. The mission continues.",
+      "reason": "Reason for the delay",
+      "reasonHint": "Optional."
+    }
+  },
+  "place": {
+    "pickupPrefix": "Pickup: ",
+    "dropoffPrefix": "Delivery: ",
+    "pickupPoint": "Pickup point",
+    "recipient": "Recipient",
+    "recipientMissing": "Recipient not provided",
+    "addressMissing": "Address not provided",
+    "collectedAt": "Picked up at {time}"
+  },
+  "journey": {
+    "label": "Mission progress",
+    "steps": {
+      "assigned": "Assigned",
+      "collected": "Picked up",
+      "in_transit": "In transit",
+      "delivered": "Delivered"
+    },
+    "done": ": done",
+    "current": ": in progress",
+    "upcoming": ": upcoming"
+  },
+  "map": {
+    "pickup": "Map of the pickup point: {name}",
+    "dropoff": "Map of the delivery address: {name}",
+    "directions": "Get directions"
+  },
+  "history": {
+    "title": "Mission history",
+    "count": "({formatted} {count, plural, one {mission} other {missions}})",
+    "tabsLabel": "Missions by outcome",
+    "tabs": {
+      "all": "All",
+      "delivered": "Completed",
+      "failed": "Failed"
+    },
+    "search": "Search by reference, customer or address",
+    "from": "From",
+    "to": "To",
+    "rangeError": "The end date is before the start date.",
+    "caption": "Completed missions",
+    "columns": {
+      "reference": "Reference",
+      "date": "Date",
+      "client": "Customer",
+      "status": "Status",
+      "amount": "Amount collected"
+    },
+    "clientMissing": "Customer not provided",
+    "nothingCollected": "Nothing to collect",
+    "openMission": "View mission {reference}",
+    "openMissionNone": "View mission",
+    "noMatch": "No missions match",
+    "noMatchBody": "Change the search, the dates or the filter.",
+    "emptyTitle": "No completed missions",
+    "emptyBody": "Your delivered or failed missions will appear here."
+  },
+  "documents": {
+    "title": "My documents",
+    "back": "Back to profile",
+    "loadError": "Unable to load your documents",
+    "list": "Documents in your file",
+    "formats": "Accepted formats: JPG, PNG, PDF (5 MB max). Your documents are only read by your agency and authorised teams.",
+    "add": "Add a document",
+    "rejected": "This document was rejected: send it again.",
+    "rejectedWithReason": "Reason for rejection: {reason}",
+    "lost": "The file is no longer on the server. Send this document again.",
+    "viewFile": "View file",
+    "viewFileOf": "View file: {title}",
+    "replace": "Replace",
+    "replaceOf": "Replace: {title}",
+    "send": "Send",
+    "sendOf": "Send: {title}"
+  },
+  "addDocument": {
+    "title": "Add a document",
+    "replaceTitle": "Replace a document",
+    "back": "Back to documents",
+    "type": "Document type",
+    "chooseType": "Choose a type",
+    "typeRequired": "Choose the document type.",
+    "fileRequired": "Attach the document file.",
+    "replaces": "A document of this type has already been sent: the new file replaces it and goes back to verification.",
+    "file": "File",
+    "pick": "Click to select a file",
+    "drop": "or drag and drop it here",
+    "formats": "JPG, PNG or PDF (5 MB max)",
+    "preview": "Preview",
+    "remove": "Remove this file",
+    "submit": "Send the document",
+    "sent": "{title}: document sent. Your agency will check it."
+  },
+  "kyc": {
+    "checkStatus": "Check my status",
+    "missing": "{count, plural, =1 {Document to send} other {Documents to send}}: {documents}.",
+    "documentStatus": {
+      "verified": "Approved",
+      "pending": "Pending",
+      "rejected": "Rejected",
+      "not_uploaded": "To send"
+    },
+    "state": {
+      "approved": "Approved",
+      "pending": "Under review",
+      "incomplete": "Incomplete",
+      "rejected": "Rejected",
+      "paused": "Paused",
+      "suspended": "Suspended",
+      "unknown": "Unknown status"
+    },
+    "line": {
+      "required": "Required document",
+      "optional": "Optional document",
+      "sent": "Sent",
+      "sentOn": "Sent on {date}"
+    },
+    "documents": {
+      "id_card": {
+        "title": "Identity document",
+        "hint": "National ID card or passport"
+      },
+      "driver_license": {
+        "title": "Driving licence",
+        "hint": "Currently valid"
+      },
+      "vehicle_registration": {
+        "title": "Vehicle registration",
+        "hint": "Of the vehicle used for deliveries"
+      },
+      "insurance": {
+        "title": "Insurance certificate",
+        "hint": "Of the vehicle used for deliveries"
+      }
+    },
+    "file": {
+      "wrongType": "The file must be an image (JPG, PNG) or a PDF.",
+      "tooLarge": "The file must not exceed 5 MB.",
+      "empty": "This file is empty.",
+      "megabytes": "{size} MB",
+      "kilobytes": "{size} KB"
+    },
+    "verification": {
+      "yourAgency": "your agency",
+      "approved": {
+        "title": "Your file is approved",
+        "body": "You can receive and carry out deliveries."
+      },
+      "incomplete": {
+        "title": "Incomplete file",
+        "body": "Send the requested documents: your agency cannot review your file without them."
+      },
+      "pending": {
+        "title": "File under review",
+        "body": "Your documents have been sent. You can deliver as soon as {agency} has approved them."
+      },
+      "rejected": {
+        "title": "File rejected",
+        "body": "{agency} rejected your file. Send your documents again, or contact them.",
+        "withReason": "Reason given by {agency}: {reason}"
+      },
+      "paused": {
+        "title": "Account paused",
+        "body": "{agency} has paused your account: no missions are offered to you for now."
+      },
+      "suspended": {
+        "title": "Account suspended",
+        "body": "{agency} has suspended your account. Contact them to find out more."
+      },
+      "unknown": {
+        "title": "Unknown file status",
+        "body": "Refresh the page. If the message persists, contact your agency."
+      }
+    }
+  },
+  "profile": {
+    "title": "My profile",
+    "loadError": "Unable to load your profile",
+    "identity": "Identity",
+    "account": "My account",
+    "personal": "Personal information",
+    "vehicle": "Vehicle",
+    "notProvided": "Not provided",
+    "documents": "Documents",
+    "earnings": "Earnings",
+    "messages": "Messages",
+    "settings": "Settings",
+    "settingsDetail": "Notifications, security",
+    "logout": "Sign out",
+    "noDocuments": "No documents sent",
+    "documentsVerified": "{verified} of {sent} approved",
+    "verification": "Account verification",
+    "completeFile": "View or complete my file"
+  },
+  "settings": {
+    "description": "Manage your profile, your vehicle and the security of your account",
+    "unavailable": "Settings unavailable",
+    "save": "Save",
+    "loadError": {
+      "title": "Unable to load settings",
+      "description": "An error occurred while loading your settings."
+    },
+    "sections": {
+      "profile": "My profile",
+      "vehicle": "Vehicle",
+      "notifications": "Notifications",
+      "security": "Security",
+      "delete": "Delete account"
+    },
+    "profile": {
+      "title": "My profile",
+      "description": "Personal information",
+      "firstNameRequired": "Enter your first name.",
+      "lastNameRequired": "Enter your last name.",
+      "phoneInvalid": "This number is not valid.",
+      "saved": "Profile saved.",
+      "photoAlt": "Your photo",
+      "photoNote": "Your profile photo is the one your agency recorded with your file.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "phone": "Phone",
+      "email": "Email",
+      "emailHint": "The sign-in address cannot be changed here.",
+      "address": "Address",
+      "quarter": "Neighbourhood",
+      "city": "City",
+      "lockedTitle": "Your identity has been verified",
+      "lockedBody": "Your name and number are the ones your agency verified: ask them to change them. Your address can still be changed here.",
+      "openTitle": "Your file has not been approved yet",
+      "openBody": "You can correct your name and number until your agency approves your file.",
+      "file": "My file",
+      "fileApproved": "Approved: you can deliver.",
+      "fileProgress": "{submitted} of {required} {submitted, plural, one {document sent} other {documents sent}}.",
+      "seeDocuments": "View my documents"
+    },
+    "vehicle": {
+      "title": "Vehicle",
+      "description": "Information about your delivery vehicle",
+      "typeRequired": "Choose the vehicle type.",
+      "saved": "Vehicle saved.",
+      "type": "Vehicle type",
+      "brand": "Make",
+      "brandPlaceholder": "E.g. Yamaha",
+      "model": "Model",
+      "modelPlaceholder": "E.g. YBR 125",
+      "plate": "Registration number",
+      "yours": "Your vehicle",
+      "lockedTitle": "Vehicle approved with your file",
+      "lockedBody": "The type and registration number are those of the approved registration document: to change them, contact your agency. The make and model can still be changed.",
+      "openTitle": "Your agency checks your vehicle",
+      "openBody": "Your agency will check this information against your registration document. Changing it does not approve anything automatically."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "description": "What you receive, and what you can choose.",
+      "emailOn": "You will also receive an email for each new mission.",
+      "emailOff": "No more emails for new missions.",
+      "newMissions": "New missions",
+      "newMissionsBody": "Get alerts for new missions (app and web space).",
+      "essential": "Essential to your work: always on.",
+      "changes": "Mission changes",
+      "changesBody": "Delivery failure or mission withdrawn by your agency.",
+      "alwaysOn": "Always on.",
+      "email": "New mission emails",
+      "emailBody": "In addition to the app, an email to {email}.",
+      "noEmail": "No email address on your account.",
+      "messages": "Messages",
+      "messagesBody": "New messages in your conversations (app and web space).",
+      "noSms": "No alerts are sent by SMS or WhatsApp."
+    },
+    "security": {
+      "unknownDevice": "Unknown device",
+      "active": "active {activity}"
+    },
+    "delete": {
+      "noMissions": "You will no longer receive missions and will not be able to sign in.",
+      "inactive": "Your agency sees your account as inactive.",
+      "kept": "Your past deliveries and earnings remain on record, for traceability."
+    }
+  }
+}

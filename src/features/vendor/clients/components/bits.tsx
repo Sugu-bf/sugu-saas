@@ -1,10 +1,13 @@
 "use client";
 
 import type { ReactNode } from "react";
+import type { useTranslations } from "next-intl";
 import type { LucideIcon } from "lucide-react";
 import { ChevronRight } from "lucide-react";
 import { Avatar, Skeleton, asFrancs, cn, formatMoneyFromFrancs } from "@/design-system";
+import { formatDate, formatNumber } from "@/i18n/format";
 import { ApiError } from "@/lib/http/api-error";
+import { runtimeLocale } from "@/lib/i18n/runtime";
 import type { Client } from "../contract";
 
 // Pieces the Clients screens share. They follow their mock-up
@@ -29,17 +32,18 @@ export function ClientsPage({ children, ...props }: { children: ReactNode; "aria
 
 // ── Words and numbers ───────────────────────────────────────
 
-const UNITS = new Intl.NumberFormat("fr-FR");
-const DAY = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+/** Translator of `vendor.clients` (from `useTranslations` or `getTranslations`). */
+export type ClientsT = ReturnType<typeof useTranslations<"vendor.clients">>;
 
-export const formatUnits = (value: number) => UNITS.format(value);
+/** A count, in the language of the screen (`locale` from `useLocale()`; the page's language otherwise). */
+export const formatUnits = (value: number, locale: string = runtimeLocale()) => formatNumber(value, { locale });
 export const formatFrancs = (value: number) => formatMoneyFromFrancs(asFrancs(value));
+/** A count and its noun, for callers that bring their own words. */
 export const plural = (count: number, one: string, other: string) => `${formatUnits(count)} ${count > 1 ? other : one}`;
 
-export function formatDay(value: string | null | undefined): string {
+export function formatDay(value: string | null | undefined, locale: string = runtimeLocale()): string {
   if (!value) return "—";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "—" : DAY.format(date);
+  return formatDate(value, { locale }, { day: "numeric", month: "short", year: "numeric" }) || "—";
 }
 
 /** `+226 70 12 34 56`: a number a person can read; anything else is left as it is. */
@@ -49,14 +53,14 @@ export function formatPhone(phone: string | null): string {
   return match ? `${match[1]} ${match[2].replace(/(\d{2})(?=\d)/g, "$1 ")}` : phone;
 }
 
-/** What went wrong, in words a seller can act on. */
-export function describeFailure(error: unknown): string {
+/** What went wrong, in words a seller can act on; `export` when the list was being exported. */
+export function describeFailure(error: unknown, t: ClientsT, action: "load" | "export" = "load"): string {
   if (error instanceof ApiError) {
-    if (error.status === 0) return "La connexion a été interrompue. Vérifiez votre réseau, puis réessayez.";
-    if (error.status === 404) return "Votre compte n'a pas de boutique : les clients sont réservés aux vendeurs.";
-    if (error.status === 429) return "Trop de demandes en peu de temps. Patientez une minute, puis réessayez.";
+    if (error.status === 0) return t("failure.offline");
+    if (error.status === 404) return t("failure.noStore");
+    if (error.status === 429) return t("failure.tooMany");
   }
-  return "Les clients n'ont pas pu être chargés. Réessayez dans un instant.";
+  return action === "export" ? t("failure.exportFailed") : t("failure.loadFailed");
 }
 
 export const isNotFound = (error: unknown) => error instanceof ApiError && error.status === 404;

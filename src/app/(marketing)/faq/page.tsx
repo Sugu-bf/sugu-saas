@@ -1,7 +1,4 @@
-import { MarketingPageShell } from "@/components/marketing/marketing-page-shell";
-import { marketingPages } from "@/lib/marketing-pages";
-import { createPublicMetadata } from "@/lib/seo";
+import { MarketingPageShell, marketingPageMetadata } from "@/components/marketing/marketing-page-shell";
 
-const page = marketingPages.faq;
-export const metadata = createPublicMetadata({ title: "Questions fréquentes", description: page.description, path: page.path });
-export default function FaqMarketingPage() { return <MarketingPageShell page={page} />; }
+export const generateMetadata = () => marketingPageMetadata("faq");
+export default function FaqMarketingPage() { return <MarketingPageShell pageKey="faq" />; }

@@ -1,24 +1,56 @@
+import type { Metadata } from "next";
 import Image from "next/image";
+import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/features/i18n/language-switcher";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Maximize2 } from "lucide-react";
-import type { MarketingPageContent } from "@/lib/marketing-pages";
-import { publicPageJsonLd } from "@/lib/seo";
+import {
+  marketingPages,
+  resolveMarketingPage,
+  type MarketingPageKey,
+  type MarketingPageMessages,
+} from "@/lib/marketing-pages";
+import { createPublicMetadata, getSeoContext, publicPageJsonLd } from "@/lib/seo";
 import { PUBLIC_MARKETPLACE_URL } from "@/lib/env/public-domains";
 import { JsonLd } from "@/components/seo/json-ld";
 
 const sellerDashboardPreview = "/images/landing/tableau-de-bord-vendeur-feredia.webp";
 
 const publicLinks = [
-  { href: "/vendeurs", label: "Vendeurs" },
-  { href: "/agences-de-livraison", label: "Agences" },
-  { href: "/coursiers", label: "Coursiers" },
-  { href: "/fonctionnalites", label: "Fonctionnalités" },
-  { href: "/tarifs", label: "Tarifs" },
-  { href: "/faq", label: "FAQ" },
-];
+  { href: "/vendeurs", label: "sellers" },
+  { href: "/agences-de-livraison", label: "agencies" },
+  { href: "/coursiers", label: "couriers" },
+  { href: "/fonctionnalites", label: "features" },
+  { href: "/tarifs", label: "pricing" },
+  { href: "/faq", label: "faq" },
+] as const;
 
-export function MarketingPageShell({ page }: { page: MarketingPageContent }) {
+/** A marketing page in the language of the current request. */
+async function loadMarketingPage(key: MarketingPageKey) {
+  const t = await getTranslations("marketing");
+  // The texts of a page form one object (features, outcomes, questions):
+  // read it whole, then order it with the page structure.
+  const messages = (t.raw as (key: string) => Record<string, unknown>)("pages")[marketingPages[key].messageKey] as MarketingPageMessages;
+  return resolveMarketingPage(key, messages);
+}
+
+/** `generateMetadata` of a marketing page: title, description, canonical URL, og:locale. */
+export async function marketingPageMetadata(key: MarketingPageKey): Promise<Metadata> {
+  const page = await loadMarketingPage(key);
+  return createPublicMetadata({
+    title: page.metaTitle,
+    description: page.description,
+    path: page.path,
+    seo: await getSeoContext(),
+  });
+}
+
+export async function MarketingPageShell({ pageKey }: { pageKey: MarketingPageKey }) {
+  const [page, seo, t] = await Promise.all([
+    loadMarketingPage(pageKey),
+    getSeoContext(),
+    getTranslations("marketing"),
+  ]);
   return (
     <div className="min-h-screen bg-[#f7f0e7] text-[#07111f]">
       <JsonLd
@@ -27,26 +59,27 @@ export function MarketingPageShell({ page }: { page: MarketingPageContent }) {
           description: page.description,
           path: page.path,
           faqs: page.faqs,
+          seo,
         })}
       />
 
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#07111f]/95 text-white backdrop-blur-xl">
         <nav
           className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"
-          aria-label="Navigation Feredia Partenaires"
+          aria-label={t("nav.shellAria")}
         >
           <Link
             href="/"
             className="flex items-baseline gap-0.5"
-            aria-label="Feredia Partenaires — Accueil"
+            aria-label={t("nav.homeAria")}
           >
             <span className="text-2xl font-black tracking-[-0.04em]">Feredia</span>
-            <span className="text-xs font-black text-[#f15412]">Partenaires</span>
+            <span className="text-xs font-black text-[#f15412]">{t("nav.brandSuffix")}</span>
           </Link>
           <div className="hidden items-center gap-5 text-sm font-bold text-white/70 lg:flex">
             {publicLinks.map((link) => (
               <Link key={link.href} href={link.href} className="transition hover:text-white">
-                {link.label}
+                {t(`nav.${link.label}`)}
               </Link>
             ))}
           </div>
@@ -55,7 +88,7 @@ export function MarketingPageShell({ page }: { page: MarketingPageContent }) {
             href="/login"
             className="rounded-full bg-white px-5 py-2.5 text-sm font-black text-[#07111f] transition hover:bg-[#c9f2e2]"
           >
-            Connexion
+            {t("nav.login")}
           </Link>
         </nav>
       </header>
@@ -65,9 +98,9 @@ export function MarketingPageShell({ page }: { page: MarketingPageContent }) {
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_10%,rgba(241,84,18,.32),transparent_32rem)]" />
           <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] lg:px-8 lg:py-28">
             <div className="self-center">
-              <nav className="mb-8 text-sm font-bold text-white/50" aria-label="Fil d’Ariane">
+              <nav className="mb-8 text-sm font-bold text-white/50" aria-label={t("shell.breadcrumbAria")}>
                 <Link href="/" className="hover:text-white">
-                  Feredia Partenaires
+                  {seo.siteName}
                 </Link>
                 <span aria-hidden="true"> / </span>
                 <span className="text-white/80">{page.eyebrow}</span>
@@ -93,7 +126,7 @@ export function MarketingPageShell({ page }: { page: MarketingPageContent }) {
                   href={PUBLIC_MARKETPLACE_URL}
                   className="inline-flex items-center rounded-full border border-white/20 px-7 py-4 font-black text-white transition hover:bg-white/10"
                 >
-                  Acheter sur Feredia
+                  {t("shell.buyOnFeredia")}
                 </a>
               </div>
             </div>
@@ -102,7 +135,7 @@ export function MarketingPageShell({ page }: { page: MarketingPageContent }) {
               <div className="rounded-2xl border border-white/15 bg-white/8 p-1.5 shadow-2xl sm:p-2">
                 <Image
                   src={sellerDashboardPreview}
-                  alt="Tableau de bord vendeur de Feredia Partenaires avec l’alerte de stock, les commandes et la courbe des ventes sur sept jours."
+                  alt={t("shell.previewAlt")}
                   width={1816}
                   height={866}
                   priority
@@ -110,7 +143,7 @@ export function MarketingPageShell({ page }: { page: MarketingPageContent }) {
                 />
               </div>
               <figcaption className="mt-2 flex flex-wrap items-center justify-between gap-x-4 px-1 text-xs text-white/75">
-                <span>Espace vendeur · Données de démonstration</span>
+                <span>{t("shell.previewCaption")}</span>
                 <a
                   href={sellerDashboardPreview}
                   target="_blank"
@@ -118,8 +151,8 @@ export function MarketingPageShell({ page }: { page: MarketingPageContent }) {
                   className="inline-flex min-h-9 items-center gap-1.5 font-semibold text-white after:absolute after:inset-0 after:cursor-zoom-in hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
                   <Maximize2 className="size-3.5" aria-hidden="true" />
-                  Agrandir
-                  <span className="sr-only"> le tableau de bord vendeur (nouvel onglet)</span>
+                  {t("shell.enlarge")}
+                  <span className="sr-only">{t("shell.enlargeSr")}</span>
                 </a>
               </figcaption>
             </figure>
@@ -130,10 +163,10 @@ export function MarketingPageShell({ page }: { page: MarketingPageContent }) {
           <div className="grid gap-8 lg:grid-cols-[.75fr_1.25fr]">
             <div>
               <p className="text-sm font-black uppercase tracking-[0.18em] text-[#f15412]">
-                Le principe
+                {t("shell.principleEyebrow")}
               </p>
               <h2 className="mt-4 text-4xl font-black leading-tight tracking-[-0.04em] sm:text-5xl">
-                Un même fil pour toute l’opération.
+                {t("shell.principleTitle")}
               </h2>
               <p className="mt-6 text-lg font-semibold leading-8 text-slate-600">{page.promise}</p>
             </div>
@@ -158,10 +191,10 @@ export function MarketingPageShell({ page }: { page: MarketingPageContent }) {
           <div className="mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:px-8">
             <div>
               <p className="text-sm font-black uppercase tracking-[0.18em] text-[#0e6b57]">
-                Résultats recherchés
+                {t("shell.outcomesEyebrow")}
               </p>
               <h2 className="mt-4 text-4xl font-black tracking-[-0.04em]">
-                Plus clair pour l’équipe. Plus fiable pour le client.
+                {t("shell.outcomesTitle")}
               </h2>
             </div>
             <ul className="grid gap-4">
@@ -184,7 +217,7 @@ export function MarketingPageShell({ page }: { page: MarketingPageContent }) {
         {page.faqs && (
           <section className="mx-auto max-w-4xl px-4 py-20 sm:px-6">
             <h2 className="text-center text-4xl font-black tracking-[-0.04em]">
-              Questions fréquentes
+              {t("shell.faqTitle")}
             </h2>
             <div className="mt-10 grid gap-4">
               {page.faqs.map((item) => (
@@ -206,10 +239,10 @@ export function MarketingPageShell({ page }: { page: MarketingPageContent }) {
           <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-16 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
             <div>
               <p className="text-sm font-black uppercase tracking-[0.18em] text-[#c9f2e2]">
-                Prêt à avancer ?
+                {t("shell.readyEyebrow")}
               </p>
               <h2 className="mt-3 max-w-3xl text-4xl font-black tracking-[-0.04em]">
-                Donnez un système clair à votre prochaine commande.
+                {t("shell.readyTitle")}
               </h2>
             </div>
             <Link
@@ -228,25 +261,22 @@ export function MarketingPageShell({ page }: { page: MarketingPageContent }) {
           <div>
             <Link href="/" className="flex items-baseline gap-0.5 text-white">
               <span className="text-2xl font-black">Feredia</span>
-              <span className="text-xs font-black text-[#f15412]">Partenaires</span>
+              <span className="text-xs font-black text-[#f15412]">{t("nav.brandSuffix")}</span>
             </Link>
-            <p className="mt-3 max-w-xl text-sm font-semibold">
-              Le système professionnel de l’écosystème Feredia pour les ventes et la livraison.
-              Édité par SCYENS SARL.
-            </p>
+            <p className="mt-3 max-w-xl text-sm font-semibold">{t("shell.footerTagline")}</p>
           </div>
           <nav
             className="flex flex-wrap gap-x-5 gap-y-3 text-sm font-bold"
-            aria-label="Écosystème Feredia"
+            aria-label={t("nav.ecosystemAria")}
           >
             <a href={PUBLIC_MARKETPLACE_URL} className="hover:text-white">
-              Marketplace Feredia
+              {t("nav.marketplace")}
             </a>
             <a href="https://sugupay.net/" className="hover:text-white">
               SuguPay
             </a>
             <Link href="/faq" className="hover:text-white">
-              FAQ
+              {t("nav.faq")}
             </Link>
           </nav>
         </div>

@@ -1,1 +1,734 @@
-{}
+{
+  "unknown": {
+    "label": "Statut inconnu",
+    "empty": "Aucun statut transmis.",
+    "unrecognized": "Code non reconnu : {code}"
+  },
+  "order": {
+    "pending": {
+      "label": "En attente",
+      "description": "Commande reçue, à confirmer."
+    },
+    "awaiting_payment": {
+      "label": "Paiement attendu"
+    },
+    "confirmed": {
+      "label": "Confirmée"
+    },
+    "processing": {
+      "label": "En préparation"
+    },
+    "packed": {
+      "label": "Emballée"
+    },
+    "shipped": {
+      "label": "Expédiée"
+    },
+    "delivered": {
+      "label": "Livrée"
+    },
+    "canceled": {
+      "label": "Annulée"
+    },
+    "returned": {
+      "label": "Retournée"
+    },
+    "failed": {
+      "label": "Échouée"
+    }
+  },
+  "payment": {
+    "pending": {
+      "label": "En attente",
+      "description": "Créé, pas encore encaissé."
+    },
+    "authorized": {
+      "label": "Autorisé",
+      "description": "Autorisé, pas encore capturé."
+    },
+    "captured": {
+      "label": "Encaissé"
+    },
+    "failed": {
+      "label": "Échoué"
+    },
+    "canceled": {
+      "label": "Annulé"
+    },
+    "partially_refunded": {
+      "label": "Remboursé en partie"
+    },
+    "refunded": {
+      "label": "Remboursé"
+    }
+  },
+  "orderPayment": {
+    "paid": {
+      "label": "Payée"
+    },
+    "partial": {
+      "label": "Payée en partie",
+      "description": "COD Mixte : un seul des deux frais est réglé."
+    },
+    "cod_pending": {
+      "label": "Paiement à la livraison",
+      "description": "Montant à collecter à la remise du colis."
+    },
+    "pending": {
+      "label": "Paiement attendu"
+    },
+    "hold": {
+      "label": "En vérification"
+    },
+    "refunded": {
+      "label": "Remboursée"
+    },
+    "failed": {
+      "label": "Paiement échoué"
+    }
+  },
+  "delivery": {
+    "pending": {
+      "label": "À prendre en charge",
+      "description": "Aucun coursier n'a encore accepté la livraison."
+    },
+    "awaiting_fee_payment": {
+      "label": "Frais de livraison attendus",
+      "description": "COD Mixte : le client doit régler les frais de livraison."
+    },
+    "assigned": {
+      "label": "Ramassage à faire",
+      "description": "Un coursier est assigné."
+    },
+    "picked_up": {
+      "label": "Colis collecté"
+    },
+    "in_transit": {
+      "label": "En route"
+    },
+    "arrived": {
+      "label": "Arrivé chez le client"
+    },
+    "delivery_failed": {
+      "label": "Échec de livraison"
+    },
+    "delivered": {
+      "label": "Livrée"
+    },
+    "returning": {
+      "label": "Retour vers le vendeur",
+      "description": "Colis refusé : il repart vers la boutique."
+    },
+    "returned": {
+      "label": "Retourné au vendeur",
+      "description": "Le vendeur a confirmé la réception du colis retourné."
+    },
+    "canceled": {
+      "label": "Annulée",
+      "description": "La commande a été annulée : plus rien n'est à livrer."
+    }
+  },
+  "agencyDelivery": {
+    "to_accept": {
+      "label": "À accepter",
+      "description": "Demande reçue : à accepter ou à refuser."
+    },
+    "pending": {
+      "label": "À assigner",
+      "description": "Aucun livreur n'est encore assigné."
+    },
+    "awaiting_fee_payment": {
+      "label": "Frais attendus",
+      "description": "COD Mixte : le client doit régler les frais de livraison."
+    },
+    "assigned": {
+      "label": "À ramasser",
+      "description": "Le livreur doit collecter le colis."
+    },
+    "picked_up": {
+      "label": "Colis collecté"
+    },
+    "in_transit": {
+      "label": "En livraison"
+    },
+    "arrived": {
+      "label": "Chez le client"
+    },
+    "delivery_failed": {
+      "label": "Échec",
+      "description": "La tentative de livraison a échoué."
+    },
+    "delivered": {
+      "label": "Livrée"
+    },
+    "returning": {
+      "label": "Retour vers le vendeur",
+      "description": "Colis refusé : il repart vers la boutique."
+    },
+    "returned": {
+      "label": "Retourné au vendeur",
+      "description": "Le vendeur a confirmé la réception du colis retourné."
+    },
+    "canceled": {
+      "label": "Annulée",
+      "description": "La commande a été annulée : plus rien n'est à livrer."
+    }
+  },
+  "courierMission": {
+    "available": {
+      "label": "Disponible",
+      "description": "Libre dans votre agence : à accepter pour la prendre."
+    },
+    "to_accept": {
+      "label": "À accepter",
+      "description": "Votre agence vous l'a confiée : à accepter ou à refuser."
+    },
+    "awaiting_fee_payment": {
+      "label": "Frais attendus",
+      "description": "COD Mixte : le client doit régler les frais de livraison."
+    },
+    "to_collect": {
+      "label": "À collecter",
+      "description": "Le colis est à prendre à la boutique."
+    },
+    "collected": {
+      "label": "Collectée",
+      "description": "Vous avez le colis."
+    },
+    "in_transit": {
+      "label": "En transit"
+    },
+    "arrived": {
+      "label": "Arrivé",
+      "description": "Vous êtes chez le client : le colis reste à remettre."
+    },
+    "delivered": {
+      "label": "Terminée"
+    },
+    "failed": {
+      "label": "Échec",
+      "description": "La tentative de livraison a échoué."
+    },
+    "returning": {
+      "label": "Retour vers le vendeur",
+      "description": "Colis refusé : il repart vers la boutique."
+    },
+    "returned": {
+      "label": "Retourné au vendeur"
+    },
+    "canceled": {
+      "label": "Annulée",
+      "description": "La commande a été annulée : plus rien n'est à livrer."
+    }
+  },
+  "deliveryPayment": {
+    "paid": {
+      "label": "Payé"
+    },
+    "partial": {
+      "label": "Payé en partie",
+      "description": "COD Mixte : un seul des deux frais est réglé."
+    },
+    "cod_pending": {
+      "label": "À encaisser",
+      "description": "Montant à collecter à la remise du colis."
+    },
+    "pending": {
+      "label": "En attente",
+      "description": "Le paiement de la commande n'est pas encore reçu."
+    },
+    "unpaid": {
+      "label": "Non réglé",
+      "description": "La commande n'est pas encore réglée."
+    },
+    "hold": {
+      "label": "En vérification"
+    },
+    "refunded": {
+      "label": "Remboursé"
+    },
+    "failed": {
+      "label": "Non payé"
+    }
+  },
+  "codRemittance": {
+    "pending": {
+      "label": "À vérifier",
+      "description": "Confirmez que le livreur vous a bien remis ces espèces."
+    },
+    "verified": {
+      "label": "Reçue",
+      "description": "Réception confirmée : en attente de l'encaissement par Feredia."
+    },
+    "settled": {
+      "label": "Encaissée",
+      "description": "Feredia a encaissé la remise : les commandes couvertes sont réglables."
+    },
+    "disputed": {
+      "label": "Contestée",
+      "description": "Un écart a été signalé : l'équipe Feredia l'examine."
+    }
+  },
+  "product": {
+    "draft": {
+      "label": "Brouillon"
+    },
+    "submitted": {
+      "label": "En validation",
+      "description": "Soumis, en attente de modération."
+    },
+    "active": {
+      "label": "En ligne",
+      "description": "Approuvé et visible par les acheteurs."
+    },
+    "rejected": {
+      "label": "Rejeté"
+    },
+    "archived": {
+      "label": "Archivé"
+    },
+    "changes_requested": {
+      "label": "À corriger",
+      "description": "Corrections demandées par la modération avant la mise en ligne."
+    },
+    "suspended": {
+      "label": "Suspendu"
+    },
+    "unpublished": {
+      "label": "Hors ligne",
+      "description": "Approuvé, retiré de la vente par le vendeur."
+    }
+  },
+  "stock": {
+    "in_stock": {
+      "label": "En stock"
+    },
+    "low_stock": {
+      "label": "Stock faible"
+    },
+    "out_of_stock": {
+      "label": "Rupture"
+    }
+  },
+  "payout": {
+    "pending": {
+      "label": "En attente"
+    },
+    "approved": {
+      "label": "Approuvé"
+    },
+    "processing": {
+      "label": "En cours"
+    },
+    "paid": {
+      "label": "Payé"
+    },
+    "failed": {
+      "label": "Échoué"
+    },
+    "rejected": {
+      "label": "Rejeté"
+    },
+    "canceled": {
+      "label": "Annulé"
+    }
+  },
+  "payoutMethod": {
+    "pending": {
+      "label": "En vérification",
+      "description": "Un opérateur Feredia doit vérifier ce compte avant tout retrait."
+    },
+    "verified": {
+      "label": "Vérifiée"
+    },
+    "paused": {
+      "label": "Suspendue"
+    },
+    "disabled": {
+      "label": "Désactivée"
+    }
+  },
+  "kycDocument": {
+    "pending": {
+      "label": "En vérification"
+    },
+    "approved": {
+      "label": "Approuvé"
+    },
+    "rejected": {
+      "label": "Rejeté"
+    }
+  },
+  "kycRequest": {
+    "pending": {
+      "label": "En vérification"
+    },
+    "approved": {
+      "label": "Approuvée"
+    },
+    "rejected": {
+      "label": "Rejetée"
+    },
+    "needs_more_info": {
+      "label": "Infos requises"
+    }
+  },
+  "courier": {
+    "active": {
+      "label": "Actif"
+    },
+    "suspended": {
+      "label": "Suspendu"
+    },
+    "inactive": {
+      "label": "Inactif"
+    },
+    "pending_kyc": {
+      "label": "KYC en attente"
+    }
+  },
+  "courierActivity": {
+    "on_delivery": {
+      "label": "En livraison",
+      "description": "Au moins une livraison en cours."
+    },
+    "available": {
+      "label": "Disponible",
+      "description": "En attente d'une course."
+    },
+    "paused": {
+      "label": "En pause",
+      "description": "Compte mis en pause : aucune course ne lui est proposée."
+    },
+    "to_verify": {
+      "label": "À vérifier",
+      "description": "Pièces justificatives à vérifier."
+    },
+    "suspended": {
+      "label": "Suspendu"
+    }
+  },
+  "suguBoxInbound": {
+    "pending": {
+      "label": "En attente"
+    },
+    "in_progress": {
+      "label": "En cours de contrôle"
+    },
+    "completed": {
+      "label": "Terminée"
+    },
+    "cancelled": {
+      "label": "Annulée"
+    }
+  },
+  "suguBoxOutbound": {
+    "pending": {
+      "label": "À préparer"
+    },
+    "picking": {
+      "label": "En préparation"
+    },
+    "packed": {
+      "label": "Prête à expédier"
+    },
+    "shipped": {
+      "label": "Expédiée"
+    },
+    "cancelled": {
+      "label": "Annulée"
+    }
+  },
+  "suguBoxListing": {
+    "draft": {
+      "label": "Brouillon"
+    },
+    "published": {
+      "label": "Publiée"
+    },
+    "unpublished": {
+      "label": "Dépubliée"
+    },
+    "out_of_stock": {
+      "label": "Rupture"
+    }
+  },
+  "suguBoxMovement": {
+    "inbound": {
+      "label": "Entrée"
+    },
+    "outbound": {
+      "label": "Sortie"
+    },
+    "transfer": {
+      "label": "Transfert"
+    },
+    "adjustment": {
+      "label": "Ajustement"
+    }
+  },
+  "customerSegment": {
+    "vip": {
+      "label": "VIP",
+      "description": "Parmi vos meilleurs clients, par le montant ou le nombre de commandes."
+    },
+    "loyal": {
+      "label": "Fidèle",
+      "description": "A commandé plusieurs fois dans votre boutique."
+    },
+    "new": {
+      "label": "Nouveau",
+      "description": "Client de votre boutique depuis peu."
+    },
+    "active": {
+      "label": "Actif",
+      "description": "A commandé récemment."
+    },
+    "inactive": {
+      "label": "Inactif",
+      "description": "N'a pas commandé depuis longtemps."
+    },
+    "prospect": {
+      "label": "Sans commande",
+      "description": "Enregistré par vos soins, n'a pas encore commandé."
+    }
+  },
+  "discount": {
+    "active": {
+      "label": "Actif",
+      "description": "Appliqué en ce moment."
+    },
+    "scheduled": {
+      "label": "À venir",
+      "description": "Commencera à sa date de début."
+    },
+    "expired": {
+      "label": "Expiré",
+      "description": "Sa date de fin est passée."
+    },
+    "disabled": {
+      "label": "Désactivé",
+      "description": "Arrêté par vos soins."
+    },
+    "exhausted": {
+      "label": "Épuisé",
+      "description": "Sa limite d'utilisations est atteinte."
+    }
+  },
+  "groupBuy": {
+    "open": {
+      "label": "En cours",
+      "description": "Les clients rejoignent le groupe ; le prix baisse à chaque palier atteint."
+    },
+    "confirming": {
+      "label": "Confirmation",
+      "description": "Le prix est atteint : les grosses réservations paient d'abord, en ligne. Le palier est recalculé sur ce qui est payé."
+    },
+    "locked": {
+      "label": "Prix obtenu",
+      "description": "Le prix est figé : chaque membre commande sa part avant la date limite."
+    },
+    "failed": {
+      "label": "Non atteint",
+      "description": "Clos sans palier atteint : personne n'a eu le prix de groupe."
+    },
+    "finished": {
+      "label": "Terminé",
+      "description": "La période de commande est terminée."
+    },
+    "cancelled": {
+      "label": "Annulé",
+      "description": "Arrêté avant la fin. Les acheteurs ne paient rien."
+    }
+  },
+  "ticket": {
+    "open": {
+      "label": "Ouvert",
+      "description": "Votre demande est enregistrée auprès de l'équipe Feredia."
+    },
+    "pending_customer": {
+      "label": "Réponse attendue",
+      "description": "L'équipe Feredia attend votre réponse."
+    },
+    "pending_internal": {
+      "label": "En cours",
+      "description": "L'équipe Feredia traite votre demande."
+    },
+    "escalated": {
+      "label": "En cours",
+      "description": "L'équipe Feredia traite votre demande."
+    },
+    "resolved": {
+      "label": "Résolu",
+      "description": "Demande traitée. Une réponse de votre part la rouvre."
+    },
+    "closed": {
+      "label": "Fermé",
+      "description": "Ce ticket ne reçoit plus de réponse."
+    }
+  },
+  "lanayaApplication": {
+    "draft": {
+      "label": "Brouillon"
+    },
+    "submitted": {
+      "label": "Soumise"
+    },
+    "in_review": {
+      "label": "En revue"
+    },
+    "info_requested": {
+      "label": "À compléter"
+    },
+    "approved": {
+      "label": "Admise"
+    },
+    "rejected": {
+      "label": "Refusée"
+    },
+    "withdrawn": {
+      "label": "Retirée"
+    }
+  },
+  "lanayaAccount": {
+    "none": {
+      "label": "Non ouvert"
+    },
+    "active": {
+      "label": "Actif"
+    },
+    "suspended": {
+      "label": "Suspendu"
+    },
+    "closed": {
+      "label": "Fermé"
+    }
+  },
+  "lanayaIdentity": {
+    "none": {
+      "label": "Non déposée"
+    },
+    "pending": {
+      "label": "À vérifier"
+    },
+    "verified": {
+      "label": "Vérifiée"
+    },
+    "rejected": {
+      "label": "Refusée"
+    },
+    "expired": {
+      "label": "Expirée"
+    }
+  },
+  "lanayaDocument": {
+    "pending": {
+      "label": "À vérifier"
+    },
+    "approved": {
+      "label": "Validée"
+    },
+    "rejected": {
+      "label": "Refusée"
+    },
+    "superseded": {
+      "label": "Remplacée"
+    }
+  },
+  "lanayaReference": {
+    "pending": {
+      "label": "Non contactée"
+    },
+    "contacted": {
+      "label": "Contactée"
+    },
+    "validated": {
+      "label": "Référence validée"
+    },
+    "no_answer": {
+      "label": "Sans réponse"
+    },
+    "rejected": {
+      "label": "Non confirmée"
+    }
+  },
+  "lanayaAgreement": {
+    "recorded": {
+      "label": "À contrôler"
+    },
+    "valid": {
+      "label": "Valide"
+    },
+    "rejected": {
+      "label": "Refusée au contrôle"
+    },
+    "terminated": {
+      "label": "Terminée"
+    }
+  },
+  "lanayaLead": {
+    "prospect": {
+      "label": "Nouveau"
+    },
+    "contacted": {
+      "label": "En discussion"
+    },
+    "invited": {
+      "label": "Invitation envoyée"
+    },
+    "no_response": {
+      "label": "Sans réponse"
+    },
+    "registered": {
+      "label": "Converti"
+    },
+    "lost": {
+      "label": "Abandonné"
+    }
+  },
+  "lanayaInvitation": {
+    "open": {
+      "label": "En attente"
+    },
+    "accepted": {
+      "label": "Acceptée"
+    },
+    "declined": {
+      "label": "Refusée"
+    },
+    "revoked": {
+      "label": "Révoquée"
+    },
+    "expired": {
+      "label": "Expirée"
+    }
+  },
+  "lanayaAssignment": {
+    "proposed": {
+      "label": "En attente de l'accord du vendeur"
+    },
+    "active": {
+      "label": "Active"
+    },
+    "declined": {
+      "label": "Refusée par le vendeur"
+    },
+    "cancelled": {
+      "label": "Proposition retirée"
+    },
+    "ended": {
+      "label": "Terminée"
+    }
+  },
+  "lanayaAttribution": {
+    "active": {
+      "label": "En cours"
+    },
+    "removed": {
+      "label": "Retirée"
+    },
+    "replaced": {
+      "label": "Réattribuée"
+    }
+  }
+}

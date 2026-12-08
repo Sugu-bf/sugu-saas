@@ -2,20 +2,26 @@
 
 import { use } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ArrowLeft, SearchX, ShieldAlert } from "lucide-react";
 import { Button, EmptyState, ErrorState } from "@/design-system";
-import { describeFailure } from "@/features/vendor/catalog/errors";
+import { useDescribeCatalogFailure } from "@/features/vendor/catalog/errors";
 import { useProduct } from "@/features/vendor/catalog/hooks";
 import ProductDetailLoading from "./loading";
 import { ProductDetailContent } from "./product-detail-content";
 
-const backToList = (
-  <Button asChild icon={ArrowLeft}>
-    <Link href="/vendor/products">Retour aux produits</Link>
-  </Button>
-);
+function BackToList() {
+  const t = useTranslations("vendorCatalog.page");
+  return (
+    <Button asChild icon={ArrowLeft}>
+      <Link href="/vendor/products">{t("backToList")}</Link>
+    </Button>
+  );
+}
 
 export default function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const t = useTranslations("vendorCatalog.page");
+  const describeFailure = useDescribeCatalogFailure();
   const { id } = use(params);
   const product = useProduct(id);
 
@@ -30,9 +36,9 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
       <div className="sugu-ui mx-auto w-full max-w-6xl rounded-panel border border-border bg-surface">
         <EmptyState
           icon={SearchX}
-          title="Produit introuvable"
-          description="Ce produit n'existe pas ou n'appartient pas à votre boutique."
-          action={backToList}
+          title={t("notFound")}
+          description={t("notFoundHint")}
+          action={<BackToList />}
         />
       </div>
     );
@@ -41,7 +47,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   if (failure.kind === "forbidden") {
     return (
       <div className="sugu-ui mx-auto w-full max-w-6xl rounded-panel border border-border bg-surface">
-        <EmptyState icon={ShieldAlert} title="Accès refusé" description={failure.message} action={backToList} />
+        <EmptyState icon={ShieldAlert} title={t("forbidden")} description={failure.message} action={<BackToList />} />
       </div>
     );
   }
@@ -49,7 +55,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   return (
     <div className="sugu-ui mx-auto w-full max-w-6xl rounded-panel border border-border bg-surface">
       <ErrorState
-        title="Le produit n'a pas pu être chargé"
+        title={t("loadError")}
         description={failure.message}
         onRetry={() => product.refetch()}
         retrying={product.isFetching}

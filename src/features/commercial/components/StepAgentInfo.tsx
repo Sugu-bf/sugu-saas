@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { User, Phone } from "lucide-react";
 import { Field, PillInput } from "@/components/shared/settings-ui";
 import type { CommercialFormData } from "../types/commercial.types";
@@ -9,18 +10,19 @@ interface StepAgentInfoProps {
 }
 
 export default function StepAgentInfo({ data, onChange, errors }: StepAgentInfoProps) {
+  const t = useTranslations("commercial.agent");
   return (
     <div className="space-y-4 animate-fade-in">
       <div className="text-center mb-6">
-        <h2 className="text-lg font-bold text-gray-900 dark:text-white">{"Identité de l'Agent Commercial"}</h2>
-        <p className="text-xs text-gray-500 dark:text-gray-400">{"Renseignez vos informations professionnelles pour l'audit de cette soumission."}</p>
+        <h2 className="text-lg font-bold text-gray-900 dark:text-white">{t("title")}</h2>
+        <p className="text-xs text-gray-500 dark:text-gray-400">{t("subtitle")}</p>
       </div>
 
-      <Field label="Nom Complet du Commercial" required hint="Saisissez votre nom et prénom">
+      <Field label={t("nameLabel")} required hint={t("nameHint")}>
         <PillInput
           value={data.agent_name}
           onChange={(v) => onChange("agent_name", v)}
-          placeholder="Ex: Watson Simpore"
+          placeholder={t("namePlaceholder")}
           prefix={<User className="h-4 w-4" />}
           className={errors.agent_name ? "border-red-300 focus:border-red-500" : ""}
         />
@@ -29,11 +31,11 @@ export default function StepAgentInfo({ data, onChange, errors }: StepAgentInfoP
         )}
       </Field>
 
-      <Field label="Numéro de Téléphone du Commercial" required hint="Format international (ex: +22670112233)">
+      <Field label={t("phoneLabel")} required hint={t("phoneHint")}>
         <PillInput
           value={data.agent_phone}
           onChange={(v) => onChange("agent_phone", v)}
-          placeholder="Ex: +22670112233"
+          placeholder={t("phonePlaceholder")}
           prefix={<Phone className="h-4 w-4" />}
           className={errors.agent_phone ? "border-red-300 focus:border-red-500" : ""}
         />

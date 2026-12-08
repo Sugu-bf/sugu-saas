@@ -1,4 +1,6 @@
 import type { CourierUpdateRequest, NewCourierRequest } from "./api";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+import { agencyText } from "../i18n";
 import { vehicleFormValue, type Courier } from "./contract";
 
 // ============================================================
@@ -49,33 +51,45 @@ export const EMPTY_COURIER_FORM: CourierForm = {
   sendInvitation: false,
 };
 
-export const COURIER_STEPS = [
-  { id: "identity", label: "Identité" },
-  { id: "vehicle", label: "Véhicule" },
-  { id: "access", label: "Pièces et accès" },
-] as const;
+const STEP_IDS = ["identity", "vehicle", "access"] as const;
 
-export type CourierStepId = (typeof COURIER_STEPS)[number]["id"];
+export type CourierStepId = (typeof STEP_IDS)[number];
 export type CourierField = keyof CourierForm;
 
-export const COURIER_FIELDS: Record<CourierField, { label: string; id: string; step: CourierStepId }> = {
-  firstName: { label: "Prénom", id: "courier-first-name", step: "identity" },
-  lastName: { label: "Nom", id: "courier-last-name", step: "identity" },
-  phone: { label: "Téléphone", id: "courier-phone", step: "identity" },
-  email: { label: "E-mail", id: "courier-email", step: "identity" },
-  dateOfBirth: { label: "Date de naissance", id: "courier-date-of-birth", step: "identity" },
-  gender: { label: "Genre", id: "courier-gender", step: "identity" },
-  quartier: { label: "Quartier", id: "courier-quartier", step: "identity" },
-  address: { label: "Adresse", id: "courier-address", step: "identity" },
-  emergencyContactName: { label: "Personne à prévenir", id: "courier-emergency-name", step: "identity" },
-  emergencyContactPhone: { label: "Téléphone de cette personne", id: "courier-emergency-phone", step: "identity" },
-  vehicleType: { label: "Type de véhicule", id: "courier-vehicle-type", step: "vehicle" },
-  vehicleMake: { label: "Marque et modèle", id: "courier-vehicle-make", step: "vehicle" },
-  vehiclePlate: { label: "Immatriculation", id: "courier-vehicle-plate", step: "vehicle" },
-  vehicleColor: { label: "Couleur", id: "courier-vehicle-color", step: "vehicle" },
-  vehicleYear: { label: "Année", id: "courier-vehicle-year", step: "vehicle" },
-  sendInvitation: { label: "Invitation par e-mail", id: "courier-send-invitation", step: "access" },
+/** The steps of the registration, with their title in a locale. */
+export const courierSteps = (locale: string = DEFAULT_LOCALE): { id: CourierStepId; label: string }[] =>
+  STEP_IDS.map((id) => ({ id, label: agencyText(locale)(`courierForm.steps.${id}`) }));
+
+export const COURIER_STEPS = courierSteps();
+
+const FIELD_META: Record<CourierField, { id: string; step: CourierStepId }> = {
+  firstName: { id: "courier-first-name", step: "identity" },
+  lastName: { id: "courier-last-name", step: "identity" },
+  phone: { id: "courier-phone", step: "identity" },
+  email: { id: "courier-email", step: "identity" },
+  dateOfBirth: { id: "courier-date-of-birth", step: "identity" },
+  gender: { id: "courier-gender", step: "identity" },
+  quartier: { id: "courier-quartier", step: "identity" },
+  address: { id: "courier-address", step: "identity" },
+  emergencyContactName: { id: "courier-emergency-name", step: "identity" },
+  emergencyContactPhone: { id: "courier-emergency-phone", step: "identity" },
+  vehicleType: { id: "courier-vehicle-type", step: "vehicle" },
+  vehicleMake: { id: "courier-vehicle-make", step: "vehicle" },
+  vehiclePlate: { id: "courier-vehicle-plate", step: "vehicle" },
+  vehicleColor: { id: "courier-vehicle-color", step: "vehicle" },
+  vehicleYear: { id: "courier-vehicle-year", step: "vehicle" },
+  sendInvitation: { id: "courier-send-invitation", step: "access" },
 };
+
+/** Each field of the form: its label in a locale, its element id, its step. */
+export function courierFields(locale: string = DEFAULT_LOCALE): Record<CourierField, { label: string; id: string; step: CourierStepId }> {
+  const t = agencyText(locale);
+  return Object.fromEntries(
+    (Object.keys(FIELD_META) as CourierField[]).map((field) => [field, { ...FIELD_META[field], label: t(`courierForm.fields.${field}`) }]),
+  ) as Record<CourierField, { label: string; id: string; step: CourierStepId }>;
+}
+
+export const COURIER_FIELDS = courierFields();
 
 /** Fields of the API, as a 422 names them, to the fields of the form. */
 export const COURIER_SERVER_FIELD: Record<string, CourierField> = {
@@ -97,12 +111,8 @@ export const COURIER_SERVER_FIELD: Record<string, CourierField> = {
   vehicle_year: "vehicleYear",
 };
 
-export const VEHICLE_OPTIONS: { value: VehicleChoice; label: string; description: string }[] = [
-  { value: "moto", label: "Moto", description: "Deux-roues motorisé." },
-  { value: "velo", label: "Vélo", description: "Petits colis, courtes distances." },
-  { value: "tricycle", label: "Tricycle", description: "Colis volumineux." },
-  { value: "voiture", label: "Voiture", description: "Colis fragiles ou nombreux." },
-];
+/** The vehicles a courier may be registered with; label and description are `courierForm.vehicleOptions.<value>`. */
+export const VEHICLE_OPTIONS: { value: VehicleChoice }[] = [{ value: "moto" }, { value: "velo" }, { value: "tricycle" }, { value: "voiture" }];
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const digits = (phone: string) => phone.replace(/\D/g, "");
@@ -117,39 +127,47 @@ function sixteenYearsAgo(now: Date): Date {
  * registration needs a vehicle type; an edit leaves what is not typed as it is.
  * With a step, only the fields of that step are checked.
  */
-export function validateCourierForm(form: CourierForm, mode: "register" | "edit", step?: CourierStepId, now: Date = new Date()): Partial<Record<CourierField, string>> {
+export function validateCourierForm(
+  form: CourierForm,
+  mode: "register" | "edit",
+  step?: CourierStepId,
+  now: Date = new Date(),
+  locale: string = DEFAULT_LOCALE,
+): Partial<Record<CourierField, string>> {
   const errors: Partial<Record<CourierField, string>> = {};
+  const t = agencyText(locale);
+  const atMost = (count: number) => t("courierForm.errors.atMost", { count });
 
-  if (form.firstName.trim().length < 2) errors.firstName = "Le prénom compte au moins 2 caractères.";
-  else if (form.firstName.trim().length > 100) errors.firstName = "100 caractères au plus.";
+  if (form.firstName.trim().length < 2) errors.firstName = t("courierForm.errors.firstNameShort");
+  else if (form.firstName.trim().length > 100) errors.firstName = atMost(100);
   // A courier recorded under one name only keeps it: the edit does not ask for a second.
   const lastName = form.lastName.trim();
-  if (lastName.length < 2 && !(mode === "edit" && lastName === "")) errors.lastName = "Le nom compte au moins 2 caractères.";
-  else if (lastName.length > 100) errors.lastName = "100 caractères au plus.";
+  if (lastName.length < 2 && !(mode === "edit" && lastName === "")) errors.lastName = t("courierForm.errors.lastNameShort");
+  else if (lastName.length > 100) errors.lastName = atMost(100);
 
-  if (form.phone.trim() === "") errors.phone = "Indiquez son numéro : il s'en sert pour se connecter.";
-  else if (digits(form.phone).length < 8) errors.phone = "Ce numéro est trop court.";
-  else if (form.phone.trim().length > 20) errors.phone = "20 caractères au plus.";
+  if (form.phone.trim() === "") errors.phone = t("courierForm.errors.phoneRequired");
+  else if (digits(form.phone).length < 8) errors.phone = t("courierForm.errors.phoneShort");
+  else if (form.phone.trim().length > 20) errors.phone = atMost(20);
 
-  if (form.email.trim() !== "" && !EMAIL.test(form.email.trim())) errors.email = "Cette adresse e-mail n'est pas valide.";
+  if (form.email.trim() !== "" && !EMAIL.test(form.email.trim())) errors.email = t("courierForm.errors.emailInvalid");
 
   if (form.dateOfBirth !== "") {
     const born = new Date(`${form.dateOfBirth}T00:00:00`);
-    if (Number.isNaN(born.getTime())) errors.dateOfBirth = "Cette date n'est pas valide.";
-    else if (born > sixteenYearsAgo(now)) errors.dateOfBirth = "Un livreur doit avoir au moins 16 ans.";
+    if (Number.isNaN(born.getTime())) errors.dateOfBirth = t("courierForm.errors.dateInvalid");
+    else if (born > sixteenYearsAgo(now)) errors.dateOfBirth = t("courierForm.errors.tooYoung");
   }
 
-  if (form.quartier.length > 255) errors.quartier = "255 caractères au plus.";
-  if (form.address.length > 500) errors.address = "500 caractères au plus.";
-  if (form.emergencyContactPhone.trim() !== "" && digits(form.emergencyContactPhone).length < 8) errors.emergencyContactPhone = "Ce numéro est trop court.";
+  if (form.quartier.length > 255) errors.quartier = atMost(255);
+  if (form.address.length > 500) errors.address = atMost(500);
+  if (form.emergencyContactPhone.trim() !== "" && digits(form.emergencyContactPhone).length < 8) errors.emergencyContactPhone = t("courierForm.errors.phoneShort");
 
-  if (mode === "register" && form.vehicleType === "") errors.vehicleType = "Choisissez son véhicule.";
-  if (form.vehicleMake.length > 100) errors.vehicleMake = "100 caractères au plus.";
-  if (form.vehiclePlate.length > 20) errors.vehiclePlate = "20 caractères au plus.";
-  if (form.vehicleColor.length > 50) errors.vehicleColor = "50 caractères au plus.";
-  if (form.vehicleYear.trim() !== "" && !/^(19|20)\d{2}$/.test(form.vehicleYear.trim())) errors.vehicleYear = "Une année sur quatre chiffres, par exemple 2022.";
+  if (mode === "register" && form.vehicleType === "") errors.vehicleType = t("courierForm.errors.vehicleRequired");
+  if (form.vehicleMake.length > 100) errors.vehicleMake = atMost(100);
+  if (form.vehiclePlate.length > 20) errors.vehiclePlate = atMost(20);
+  if (form.vehicleColor.length > 50) errors.vehicleColor = atMost(50);
+  if (form.vehicleYear.trim() !== "" && !/^(19|20)\d{2}$/.test(form.vehicleYear.trim())) errors.vehicleYear = t("courierForm.errors.yearInvalid");
 
-  if (form.sendInvitation && form.email.trim() === "") errors.sendInvitation = "Une invitation demande son adresse e-mail (étape Identité).";
+  if (form.sendInvitation && form.email.trim() === "") errors.sendInvitation = t("courierForm.errors.invitationNeedsEmail");
 
   if (!step) return errors;
   return Object.fromEntries(Object.entries(errors).filter(([field]) => COURIER_FIELDS[field as CourierField].step === step));

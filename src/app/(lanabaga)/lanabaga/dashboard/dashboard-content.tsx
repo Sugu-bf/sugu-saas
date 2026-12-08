@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { AlertTriangle, ArrowRight, ChevronRight, CircleCheck, Clock, FileSignature, HandCoins, Package, Send, ShieldCheck, Store, UserPlus, Users } from "lucide-react";
 import { Avatar, Badge, Button, Card, DataTable, ErrorState, PageHeader, Skeleton, Stat, StatusBadge, type DataTableColumn } from "@/design-system";
 import { useSession } from "@/features/auth";
-import { KpiRow, LanayaPage, Panel, formatDate, formatPhone, formatRelative } from "@/features/lanaya/components/frame";
+import { KpiRow, LanayaPage, Panel, formatPhone, useLanayaDates } from "@/features/lanaya/components/frame";
 import { useLanayaOverview } from "@/features/lanaya/hooks";
 import type { LanayaOverview } from "@/features/lanaya/contract";
 import { describeLanayaFailure } from "@/features/lanaya/errors";
+import type { LanayaT } from "@/features/lanaya/i18n";
 
 /**
  * Tableau de bord du Lanabaga (maquette 8). Every figure comes from the
@@ -17,17 +19,18 @@ import { describeLanayaFailure } from "@/features/lanaya/errors";
  * commissions block says plainly that nothing is computed in this phase.
  */
 export function DashboardContent() {
+  const t = useTranslations("lanaya.dashboard");
   const { data: user } = useSession();
   const overview = useLanayaOverview();
   const firstName = user?.name?.split(" ")[0] ?? "";
 
   const header = (
     <PageHeader
-      title={firstName ? `Bonjour, ${firstName}` : "Bonjour"}
-      titleAddon={<Badge tone="success" icon={CircleCheck}>Compte admis</Badge>}
-      description="Voici un aperçu de votre espace Lanabaga et des actions à suivre."
+      title={firstName ? t("greetingNamed", { name: firstName }) : t("greeting")}
+      titleAddon={<Badge tone="success" icon={CircleCheck}>{t("admitted")}</Badge>}
+      description={t("description")}
       hideDescriptionOnPhone
-      primaryAction={{ label: "Inviter un vendeur", icon: Send, href: "/lanabaga/prospects#invitation" }}
+      primaryAction={{ label: t("invite"), icon: Send, href: "/lanabaga/prospects#invitation" }}
     />
   );
 
@@ -36,7 +39,7 @@ export function DashboardContent() {
       <LanayaPage>
         {header}
         <Card flush>
-          <ErrorState title="Le tableau de bord n'a pas pu être chargé" description={describeLanayaFailure(overview.error).message} onRetry={() => overview.refetch()} retrying={overview.isFetching} />
+          <ErrorState title={t("loadError")} description={describeLanayaFailure(overview.error).message} onRetry={() => overview.refetch()} retrying={overview.isFetching} />
         </Card>
       </LanayaPage>
     );
@@ -49,11 +52,11 @@ export function DashboardContent() {
     <LanayaPage aria-busy={loading || undefined}>
       {header}
 
-      <KpiRow label="Votre activité">
-        <Stat layout="figure" label="Vendeurs actifs" icon={Users} value={data ? `${data.capacity.active} / ${data.capacity.effective}` : "—"} hint="Sur votre capacité actuelle" loading={loading} />
-        <Stat layout="figure" label="Invitations en attente" icon={Send} value={data?.counts.invitations_open ?? "—"} hint="En attente de réponse" loading={loading} />
-        <Stat layout="figure" label="Actions requises" icon={AlertTriangle} value={data?.counts.actions_required ?? "—"} hint="À traiter rapidement" loading={loading} />
-        <Stat layout="figure" label="Capacité disponible" icon={Package} value={data?.capacity.available ?? "—"} hint="Places disponibles" loading={loading} />
+      <KpiRow label={t("kpis.label")}>
+        <Stat layout="figure" label={t("kpis.active")} icon={Users} value={data ? `${data.capacity.active} / ${data.capacity.effective}` : "—"} hint={t("kpis.activeHint")} loading={loading} />
+        <Stat layout="figure" label={t("kpis.invitations")} icon={Send} value={data?.counts.invitations_open ?? "—"} hint={t("kpis.invitationsHint")} loading={loading} />
+        <Stat layout="figure" label={t("kpis.actions")} icon={AlertTriangle} value={data?.counts.actions_required ?? "—"} hint={t("kpis.actionsHint")} loading={loading} />
+        <Stat layout="figure" label={t("kpis.capacity")} icon={Package} value={data?.capacity.available ?? "—"} hint={t("kpis.capacityHint")} loading={loading} />
       </KpiRow>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -80,18 +83,18 @@ interface SellerRow {
   since: string | null;
 }
 
-const RELATION_BADGE: Record<SellerRow["relation"], { tone: "success" | "warning" | "neutral"; label: string }> = {
-  active: { tone: "success", label: "Confiée" },
-  proposed: { tone: "warning", label: "Accord du vendeur attendu" },
-  introduced: { tone: "neutral", label: "Présentée" },
+const RELATION_BADGE: Record<SellerRow["relation"], { tone: "success" | "warning" | "neutral" }> = {
+  active: { tone: "success" },
+  proposed: { tone: "warning" },
+  introduced: { tone: "neutral" },
 };
 
 /** Entrusted stores first (DEC-29), then those only introduced; a store appears once. */
-function sellerRows(data?: LanayaOverview): SellerRow[] {
+function sellerRows(data: LanayaOverview | undefined, t: LanayaT): SellerRow[] {
   if (!data) return [];
   const rows: SellerRow[] = data.assigned.map((assignment) => ({
     id: assignment.store?.id ?? assignment.id,
-    name: assignment.store?.name ?? "Boutique",
+    name: assignment.store?.name ?? t("dashboard.sellers.storeFallback"),
     city: assignment.store?.city ?? null,
     phone: null,
     relation: assignment.status.value === "active" ? "active" : "proposed",
@@ -109,10 +112,11 @@ function sellerRows(data?: LanayaOverview): SellerRow[] {
   return rows;
 }
 
-const SELLER_COLUMNS: DataTableColumn<SellerRow>[] = [
+function sellerColumns(t: LanayaT, date: (iso: string | null | undefined) => string): DataTableColumn<SellerRow>[] {
+  return [
   {
     id: "seller",
-    header: "Vendeur",
+    header: t("dashboard.sellers.columns.seller"),
     mobile: "title",
     cell: (row) => (
       <span className="flex min-w-0 items-center gap-3">
@@ -126,40 +130,43 @@ const SELLER_COLUMNS: DataTableColumn<SellerRow>[] = [
   },
   {
     id: "status",
-    header: "Statut",
+    header: t("dashboard.sellers.columns.status"),
     mobile: "badge",
-    cell: (row) => <Badge tone={RELATION_BADGE[row.relation].tone}>{RELATION_BADGE[row.relation].label}</Badge>,
+    cell: (row) => <Badge tone={RELATION_BADGE[row.relation].tone}>{t(`dashboard.sellers.relation.${row.relation}`)}</Badge>,
   },
-  { id: "city", header: "Ville", cell: (row) => row.city ?? <span className="text-foreground-muted">—</span>, mobileCell: (row) => row.city },
-  { id: "since", header: "Depuis le", className: "whitespace-nowrap", cell: (row) => formatDate(row.since) },
-];
+  { id: "city", header: t("dashboard.sellers.columns.city"), cell: (row) => row.city ?? <span className="text-foreground-muted">—</span>, mobileCell: (row) => row.city },
+  { id: "since", header: t("dashboard.sellers.columns.since"), className: "whitespace-nowrap", cell: (row) => date(row.since) },
+  ];
+}
 
 function SellersCard({ data, loading }: { data?: LanayaOverview; loading: boolean }) {
+  const t = useTranslations("lanaya");
+  const { date } = useLanayaDates();
   return (
     <DataTable
-      caption="Mes vendeurs"
+      caption={t("dashboard.sellers.title")}
       header={{
-        title: "Mes vendeurs",
-        description: "Les boutiques que Feredia vous confie, et celles que vous avez présentées.",
+        title: t("dashboard.sellers.title"),
+        description: t("dashboard.sellers.description"),
         actions: (
           <Button asChild size="compact" variant="outline" trailingIcon={ArrowRight}>
-            <Link href="/lanabaga/sellers">Voir tous les vendeurs</Link>
+            <Link href="/lanabaga/sellers">{t("dashboard.sellers.seeAll")}</Link>
           </Button>
         ),
       }}
-      columns={SELLER_COLUMNS}
-      rows={sellerRows(data)}
+      columns={sellerColumns(t, date)}
+      rows={sellerRows(data, t)}
       getRowId={(row) => row.id}
       state={loading ? "loading" : "ready"}
       loadingRowCount={3}
       tableFrom="narrow"
       empty={{
         icon: Store,
-        title: "Aucun vendeur pour l'instant",
-        description: "Une boutique apparaît ici quand son propriétaire accepte votre invitation, ou quand Feredia vous la confie.",
+        title: t("dashboard.sellers.emptyTitle"),
+        description: t("dashboard.sellers.emptyDescription"),
         action: (
           <Button asChild size="compact" variant="outline" icon={UserPlus}>
-            <Link href="/lanabaga/prospects">Ajouter un prospect</Link>
+            <Link href="/lanabaga/prospects">{t("dashboard.sellers.addLead")}</Link>
           </Button>
         ),
       }}
@@ -167,22 +174,14 @@ function SellersCard({ data, loading }: { data?: LanayaOverview; loading: boolea
   );
 }
 
-const ACTION_COPY: Record<string, { title: string; body: (count: number) => string; href: string; icon: typeof Clock }> = {
-  invitations_expiring: {
-    title: "Invitations bientôt expirées",
-    body: (n) => `${n} invitation${n > 1 ? "s expirent" : " expire"} dans moins de 3 jours.`,
-    href: "/lanabaga/invitations",
-    icon: Clock,
-  },
-  invitations_waiting: {
-    title: "Invitations en attente",
-    body: (n) => `${n} invitation${n > 1 ? "s sont" : " est"} en attente de réponse depuis plus de 5 jours.`,
-    href: "/lanabaga/invitations",
-    icon: Send,
-  },
+/** The actions the server may list, each with its words (`dashboard.actions.<key>`). */
+const ACTION_COPY: Record<string, { key: "invitationsExpiring" | "invitationsWaiting"; href: string; icon: typeof Clock }> = {
+  invitations_expiring: { key: "invitationsExpiring", href: "/lanabaga/invitations", icon: Clock },
+  invitations_waiting: { key: "invitationsWaiting", href: "/lanabaga/invitations", icon: Send },
 };
 
 function ActionsCard({ data, loading }: { data?: LanayaOverview; loading: boolean }) {
+  const t = useTranslations("lanaya.dashboard.actions");
   // The moment the board was opened: the count of days stays stable across renders.
   const [now] = useState(() => Date.now());
   const agreementSoon = (() => {
@@ -194,19 +193,19 @@ function ActionsCard({ data, loading }: { data?: LanayaOverview; loading: boolea
   const count = (data?.actions.length ?? 0) + (agreementSoon !== null ? 1 : 0);
 
   return (
-    <Panel title="Actions prioritaires" description="Les éléments qui demandent votre attention." actions={count > 0 ? <Badge tone="warning">{`${count} action${count > 1 ? "s" : ""}`}</Badge> : undefined}>
+    <Panel title={t("title")} description={t("description")} actions={count > 0 ? <Badge tone="warning">{t("count", { count })}</Badge> : undefined}>
       {loading ? (
         <Skeleton className="h-24 rounded-control" />
       ) : count === 0 ? (
-        <p className="text-body text-foreground-muted">Rien à traiter pour l&apos;instant.</p>
+        <p className="text-body text-foreground-muted">{t("none")}</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {agreementSoon !== null && (
-            <ActionRow icon={FileSignature} title="Convention à renouveler" body={`Votre convention arrive à échéance dans ${agreementSoon} jour${agreementSoon > 1 ? "s" : ""}.`} href="/lanabaga/compliance" />
+            <ActionRow icon={FileSignature} title={t("agreement.title")} body={t("agreement.body", { count: agreementSoon })} href="/lanabaga/compliance" />
           )}
           {data?.actions.map((action) => {
             const copy = ACTION_COPY[action.key];
-            return copy ? <ActionRow key={action.key} icon={copy.icon} title={copy.title} body={copy.body(action.count)} href={copy.href} /> : null;
+            return copy ? <ActionRow key={action.key} icon={copy.icon} title={t(`${copy.key}.title`)} body={t(`${copy.key}.body`, { count: action.count })} href={copy.href} /> : null;
           })}
         </ul>
       )}
@@ -230,20 +229,22 @@ function ActionRow({ icon: Icon, title, body, href }: { icon: typeof Clock; titl
 }
 
 function RecentLeadsCard({ data, loading }: { data?: LanayaOverview; loading: boolean }) {
+  const t = useTranslations("lanaya.dashboard.leads");
+  const { relative } = useLanayaDates();
   return (
     <Panel
-      title="Prospects récents"
-      description="Les derniers prospects ajoutés."
+      title={t("title")}
+      description={t("description")}
       actions={
         <Button asChild size="compact" variant="quiet" trailingIcon={ArrowRight}>
-          <Link href="/lanabaga/prospects">Voir tous</Link>
+          <Link href="/lanabaga/prospects">{t("seeAll")}</Link>
         </Button>
       }
     >
       {loading ? (
         <Skeleton className="h-28 rounded-control" />
       ) : !data || data.recent_leads.length === 0 ? (
-        <p className="text-body text-foreground-muted">Aucun prospect pour l&apos;instant.</p>
+        <p className="text-body text-foreground-muted">{t("none")}</p>
       ) : (
         <ul className="divide-y divide-border">
           {data.recent_leads.map((lead) => (
@@ -254,7 +255,7 @@ function RecentLeadsCard({ data, loading }: { data?: LanayaOverview; loading: bo
                 <p className="truncate text-meta text-foreground-muted">{lead.city}</p>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">
-                <span className="text-meta text-foreground-subtle">{formatRelative(lead.created_at)}</span>
+                <span className="text-meta text-foreground-subtle">{relative(lead.created_at)}</span>
                 <StatusBadge domain="lanayaLead" code={lead.status.value} />
               </div>
             </li>
@@ -266,17 +267,19 @@ function RecentLeadsCard({ data, loading }: { data?: LanayaOverview; loading: bo
 }
 
 function StatusCard({ data, loading }: { data?: LanayaOverview; loading: boolean }) {
+  const t = useTranslations("lanaya.dashboard.status");
+  const { date } = useLanayaDates();
   const agreement = data?.profile.agreement;
   return (
-    <Panel title="Statut LanayaFere" description="État de votre compte et de votre conformité.">
+    <Panel title={t("title")} description={t("description")}>
       {loading || !data ? (
         <Skeleton className="h-28 rounded-control" />
       ) : (
         <ul className="flex flex-col gap-2">
-          <StatusRow icon={FileSignature} ok={!!agreement?.in_force} title={agreement?.in_force ? "Convention valide" : "Convention à régulariser"} body={agreement ? `Signée le ${formatDate(agreement.signed_at)}${agreement.valid_until ? `, jusqu'au ${formatDate(agreement.valid_until)}` : ""}` : "Aucune convention en vigueur"} />
-          <StatusRow icon={ShieldCheck} ok={data.profile.identity_status.value === "verified"} title={`Identité : ${data.profile.identity_status.label}`} body="Vérifiée par l'équipe Risk & Compliance de Feredia" />
+          <StatusRow icon={FileSignature} ok={!!agreement?.in_force} title={agreement?.in_force ? t("agreementValid") : t("agreementToFix")} body={agreement ? (agreement.valid_until ? t("signedUntil", { signed: date(agreement.signed_at), until: date(agreement.valid_until) }) : t("signed", { signed: date(agreement.signed_at) })) : t("noAgreement")} />
+          <StatusRow icon={ShieldCheck} ok={data.profile.identity_status.value === "verified"} title={t("identity", { status: data.profile.identity_status.label })} body={t("identityBody")} />
           {/* Pas de badge avant qu'il ne soit gagné (cahier §16-17) : un niveau, sans score. */}
-          <StatusRow icon={Users} ok title={`Niveau : ${data.level.label}`} body="Aucun badge n'est attribué pendant le pilote : il se mérite par des commandes réellement accompagnées." />
+          <StatusRow icon={Users} ok title={t("level", { level: data.level.label })} body={t("levelBody")} />
         </ul>
       )}
     </Panel>
@@ -297,12 +300,13 @@ function StatusRow({ icon: Icon, ok, title, body }: { icon: typeof Clock; ok: bo
 
 /** Required by the specification (§21.1, mission §26): shown, and honestly empty. */
 function CommissionsCard() {
+  const t = useTranslations("lanaya.dashboard.commissions");
   return (
-    <Panel title="Commissions et honoraires" description="Votre rémunération LanayaFere.">
+    <Panel title={t("title")} description={t("description")}>
       <div className="flex items-start gap-3">
         <HandCoins className="mt-0.5 size-5 shrink-0 text-foreground-subtle" aria-hidden="true" />
         <p className="text-body text-foreground-muted">
-          Pas encore ouvert : aucune commission n&apos;est calculée pendant cette phase du programme. Présenter une boutique ne donne pas, à lui seul, droit à une commission.
+          {t("body")}
         </p>
       </div>
     </Panel>

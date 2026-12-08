@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { useParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { MapPin, Phone } from "lucide-react";
 import { Avatar, Button, Skeleton, StatusBadge } from "@/design-system";
 import { useSession } from "@/features/auth/hooks";
@@ -31,32 +32,33 @@ import { MessagingWorkspace, type ThreadExtras } from "@/features/messaging/comp
 function MissionPanel({ conversation }: { conversation: Conversation }) {
   const delivery = useDelivery(conversation.shipmentId ?? "");
   const mission = delivery.data;
+  const t = useTranslations("agency.messagingScreen");
 
   return (
     <div className="space-y-4 p-4" data-mission-panel>
-      <h3 className="text-section-title text-foreground">Mission</h3>
+      <h3 className="text-section-title text-foreground">{t("mission")}</h3>
 
       {delivery.isLoading ? (
-        <div className="space-y-3" aria-busy="true" aria-label="Chargement de la mission">
+        <div className="space-y-3" aria-busy="true" aria-label={t("loading")}>
           <Skeleton className="h-5 w-32" />
           <Skeleton className="h-12 w-full" />
           <Skeleton className="h-12 w-full" />
         </div>
       ) : !mission ? (
-        <p className="text-body text-foreground-muted">{conversation.shipmentId ? "La fiche de cette livraison n'a pas pu être chargée." : "Cette conversation n'est rattachée à aucune livraison."}</p>
+        <p className="text-body text-foreground-muted">{conversation.shipmentId ? t("loadFailed") : t("noDelivery")}</p>
       ) : (
         <>
           <div className="space-y-2">
-            <p className="text-body font-semibold text-foreground tabular-nums">{mission.reference ?? conversation.orderNumber ?? "Livraison"}</p>
+            <p className="text-body font-semibold text-foreground tabular-nums">{mission.reference ?? conversation.orderNumber ?? t("delivery")}</p>
             <StatusBadge domain="agencyDelivery" code={displayStatusOf(mission)} />
           </div>
 
           <dl className="space-y-4 border-t border-border pt-4">
-            <Person label="Client" name={mission.recipient.name} phone={mission.recipient.phone} />
-            <Person label="Coursier" name={mission.courier?.name ?? conversation.courier?.name ?? null} phone={mission.courier?.phone ?? null} />
+            <Person label={t("customer")} name={mission.recipient.name} phone={mission.recipient.phone} />
+            <Person label={t("courier")} name={mission.courier?.name ?? conversation.courier?.name ?? null} phone={mission.courier?.phone ?? null} />
             {(mission.recipient.address || mission.recipient.city) && (
               <div>
-                <dt className="text-meta text-foreground-subtle">Adresse</dt>
+                <dt className="text-meta text-foreground-subtle">{t("address")}</dt>
                 <dd className="mt-1 flex gap-2 text-body text-foreground">
                   <MapPin className="mt-0.5 size-4 shrink-0 text-foreground-subtle" aria-hidden="true" />
                   <span>
@@ -72,7 +74,7 @@ function MissionPanel({ conversation }: { conversation: Conversation }) {
 
       {conversation.shipmentId && (
         <Button asChild variant="outline" className="w-full">
-          <Link href={`/agency/deliveries/${conversation.shipmentId}`}>Voir la livraison</Link>
+          <Link href={`/agency/deliveries/${conversation.shipmentId}`}>{t("seeDelivery")}</Link>
         </Button>
       )}
     </div>
@@ -80,6 +82,7 @@ function MissionPanel({ conversation }: { conversation: Conversation }) {
 }
 
 function Person({ label, name, phone }: { label: string; name: string | null; phone: string | null }) {
+  const t = useTranslations("agency.messagingScreen");
   if (!name && !phone) return null;
   return (
     <div>
@@ -87,7 +90,7 @@ function Person({ label, name, phone }: { label: string; name: string | null; ph
       <dd className="mt-1 flex items-center gap-2">
         <Avatar name={name ?? label} size="md" />
         <span className="min-w-0">
-          <span className="block truncate text-body font-medium text-foreground">{name ?? "Non renseigné"}</span>
+          <span className="block truncate text-body font-medium text-foreground">{name ?? t("notProvided")}</span>
           {phone && (
             <a href={telHref(phone)} className="flex items-center gap-1 text-label text-foreground-muted tabular-nums hover:text-foreground">
               <Phone className="size-3.5" aria-hidden="true" />
@@ -101,13 +104,14 @@ function Person({ label, name, phone }: { label: string; name: string | null; ph
 }
 
 function useAgencyExtras(conversation: Conversation): ThreadExtras {
-  const state = conversation.shipment ? (conversation.shipment.active ? "Mission en cours" : "Mission terminée") : null;
+  const t = useTranslations("agency.messagingScreen");
+  const state = conversation.shipment ? (conversation.shipment.active ? t("missionActive") : t("missionDone")) : null;
 
   return {
     phone: null,
     subtitle: [conversation.courier?.name, state].filter(Boolean).join(" · ") || null,
     links: {
-      context: conversation.shipmentId ? { label: `Livraison ${conversation.orderNumber ?? ""}`.trim(), href: `/agency/deliveries/${conversation.shipmentId}` } : null,
+      context: conversation.shipmentId ? { label: t("deliveryLink", { reference: conversation.orderNumber ?? "" }).trim(), href: `/agency/deliveries/${conversation.shipmentId}` } : null,
     },
     panel: <MissionPanel conversation={conversation} />,
   };

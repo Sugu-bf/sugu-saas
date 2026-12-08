@@ -2,14 +2,17 @@
 
 import { use } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ArrowLeft, SearchX } from "lucide-react";
 import { Button, EmptyState, ErrorState } from "@/design-system";
-import { describeFailure } from "@/features/vendor/catalog/errors";
+import { useDescribeCatalogFailure } from "@/features/vendor/catalog/errors";
 import { ProductForm } from "@/features/vendor/catalog/form/product-form";
 import { useProduct } from "@/features/vendor/catalog/hooks";
 import ProductFormLoading from "../../new/loading";
 
 export default function EditProductPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ step?: string | string[] }> }) {
+  const t = useTranslations("vendorCatalog.page");
+  const describeFailure = useDescribeCatalogFailure();
   const { id } = use(params);
   // `?step=photos`: the product page sends straight to what is missing.
   const { step } = use(searchParams);
@@ -28,11 +31,11 @@ export default function EditProductPage({ params, searchParams }: { params: Prom
       <div className="sugu-ui mx-auto w-full max-w-6xl rounded-panel border border-border bg-surface">
         <EmptyState
           icon={SearchX}
-          title="Produit introuvable"
-          description="Ce produit n'existe pas ou n'appartient pas à votre boutique."
+          title={t("notFound")}
+          description={t("notFoundHint")}
           action={
             <Button asChild icon={ArrowLeft}>
-              <Link href="/vendor/products">Retour aux produits</Link>
+              <Link href="/vendor/products">{t("backToList")}</Link>
             </Button>
           }
         />
@@ -43,7 +46,7 @@ export default function EditProductPage({ params, searchParams }: { params: Prom
   return (
     <div className="sugu-ui mx-auto w-full max-w-6xl rounded-panel border border-border bg-surface">
       <ErrorState
-        title="Le produit n'a pas pu être chargé"
+        title={t("loadError")}
         description={failure.message}
         onRetry={() => product.refetch()}
         retrying={product.isFetching}

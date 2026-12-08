@@ -1,1 +1,384 @@
-{}
+{
+  "overview": {
+    "meta": {
+      "title": "Feredia Box · Espace vendeur",
+      "description": "Stock, réceptions, expéditions et alertes de votre espace Feredia Box."
+    },
+    "units": "{count, plural, one {{figure} unité} other {{figure} unités}}",
+    "activityTitle": "{label} de {count}",
+    "title": "Vue d'ensemble Feredia Box",
+    "description": "Un aperçu complet de votre logistique Feredia Box : stock, réceptions, expéditions et alertes.",
+    "crumb": "Vue d'ensemble",
+    "kpis": "Chiffres clés de Feredia Box",
+    "figures": {
+      "stock": {
+        "label": "Stock total",
+        "unit": "articles en entrepôt",
+        "link": "Voir le stock"
+      },
+      "received": {
+        "label": "Réceptions du jour",
+        "unit": "articles réceptionnés",
+        "link": "Voir les réceptions"
+      },
+      "toPrepare": {
+        "label": "Expéditions en attente",
+        "unit": "commandes à préparer",
+        "link": "Voir les expéditions"
+      },
+      "orders": {
+        "label": "Commandes Feredia Box",
+        "unit": "ce mois-ci",
+        "link": "Voir les commandes"
+      },
+      "alerts": {
+        "label": "Alertes",
+        "unit": "produits en alerte",
+        "link": "Voir les alertes"
+      }
+    },
+    "seeAll": "Voir toutes",
+    "receptions": {
+      "title": "Réceptions récentes",
+      "seeAll": "Voir toutes les réceptions",
+      "emptyTitle": "Aucune réception",
+      "emptyDescription": "Les dépôts que l'entrepôt Feredia reçoit de votre boutique apparaîtront ici."
+    },
+    "expeditions": {
+      "title": "Expéditions récentes",
+      "seeAll": "Voir toutes les expéditions",
+      "emptyTitle": "Aucune expédition",
+      "emptyDescription": "Les commandes que l'entrepôt prépare pour vous apparaîtront ici."
+    },
+    "alerts": {
+      "title": "Alertes stock",
+      "seeAll": "Voir toutes les alertes de stock",
+      "emptyTitle": "Aucune alerte",
+      "emptyDescription": "Tous vos articles en entrepôt sont au-dessus de leur seuil."
+    },
+    "activity": {
+      "title": "Activité récente",
+      "seeAll": "Voir tous les mouvements",
+      "empty": "Aucun mouvement de stock pour le moment."
+    }
+  },
+  "receptions": {
+    "meta": {
+      "title": "Réceptions Feredia Box · Espace vendeur",
+      "description": "Les marchandises que l'entrepôt Feredia Box reçoit de votre boutique."
+    },
+    "title": "Réceptions",
+    "description": "Suivez les marchandises que l'entrepôt Feredia Box reçoit de votre boutique.",
+    "kpis": "Réceptions par situation",
+    "figures": {
+      "pending": "En attente",
+      "inProgress": "En cours de contrôle",
+      "completed": "Terminées (30 derniers jours)"
+    },
+    "search": "Rechercher une réception, un produit…",
+    "caption": "Réceptions",
+    "view": "Voir la réception {reference}",
+    "emptyFilteredTitle": "Aucune réception ne correspond",
+    "emptyFilteredDescription": "Modifiez la recherche, le statut ou les dates.",
+    "emptyTitle": "Aucune réception",
+    "emptyDescription": "Quand vous déposez des produits à l'entrepôt Feredia, la réception apparaît ici avec son contrôle.",
+    "itemLabel": "réceptions"
+  },
+  "receptionDetail": {
+    "meta": {
+      "title": "Réception Feredia Box · Espace vendeur",
+      "description": "Le contrôle d'une réception, article par article."
+    },
+    "back": "Réceptions",
+    "title": "Réception",
+    "titleWith": "Réception {reference}",
+    "notFound": "Réception introuvable",
+    "backTo": "Retour aux réceptions",
+    "line": {
+      "conform": "Conforme",
+      "gap": "Écart ({gap})",
+      "partial": "Reçu en partie",
+      "waiting": "En attente"
+    },
+    "steps": {
+      "created": "Créée",
+      "waiting": "En attente",
+      "arrived": "Dépôt arrivé",
+      "control": "Contrôle",
+      "done": "Terminée"
+    },
+    "createdOn": "Créée le {date}",
+    "createdOnBy": "Créée le {date} par {by}",
+    "cancelledTitle": "Réception annulée",
+    "cancelled": "L'entrepôt n'attend plus ce dépôt. Rien de ce qui suit n'entrera en stock.",
+    "cancelledSince": "L'entrepôt n'attend plus ce dépôt depuis le {date}. Rien de ce qui suit n'entrera en stock.",
+    "journey": "Étapes de la réception",
+    "facts": {
+      "store": "Boutique",
+      "warehouse": "Entrepôt",
+      "expected": "Date prévue",
+      "items": "Articles",
+      "references": "{count, plural, one {référence} other {références}}",
+      "total": "Quantité totale",
+      "unitsHint": "unités attendues, {received} reçues"
+    },
+    "caption": "Articles de la réception",
+    "itemsTitle": "Articles de la réception ({count})",
+    "emptyDescription": "Cette réception n'a pas encore de ligne.",
+    "notes": "Notes",
+    "noNotes": "L'entrepôt n'a laissé aucune note sur cette réception."
+  },
+  "expeditions": {
+    "meta": {
+      "title": "Expéditions Feredia Box · Espace vendeur",
+      "description": "Les commandes que l'entrepôt Feredia Box prépare et expédie pour vous."
+    },
+    "title": "Expéditions",
+    "description": "Suivez les commandes que l'entrepôt Feredia Box prépare et expédie pour vous.",
+    "search": "Rechercher une référence, une commande…",
+    "statusOptions": {
+      "toPrepare": "À préparer",
+      "packed": "Prêtes à expédier",
+      "shipped": "Expédiées",
+      "cancelled": "Annulées"
+    },
+    "destination": "Destination",
+    "allDestinations": "Toutes les destinations",
+    "kpis": "Expéditions par situation",
+    "figures": {
+      "toPrepare": "À préparer",
+      "packed": "Prêtes",
+      "shipped": "Expédiées",
+      "cancelled": "Annulées"
+    },
+    "noOrder": "Sortie hors commande",
+    "caption": "Expéditions",
+    "view": "Voir l'expédition {reference}",
+    "emptyFilteredTitle": "Aucune expédition ne correspond",
+    "emptyFilteredDescription": "Modifiez la recherche, le statut, la destination ou les dates.",
+    "emptyTitle": "Aucune expédition",
+    "emptyDescription": "Dès qu'une commande contient un produit stocké chez Feredia, l'entrepôt la prépare et elle apparaît ici.",
+    "itemLabel": "expéditions"
+  },
+  "expeditionDetail": {
+    "meta": {
+      "title": "Expédition Feredia Box · Espace vendeur",
+      "description": "La préparation et le suivi d'une expédition."
+    },
+    "back": "Expéditions",
+    "title": "Expédition",
+    "titleWith": "Expédition {reference}",
+    "notFound": "Expédition introuvable",
+    "backTo": "Retour aux expéditions",
+    "words": {
+      "pending": "L'entrepôt Feredia a reçu la demande. La préparation n'a pas encore commencé.",
+      "picking": "L'entrepôt prélève vos articles dans leurs casiers.",
+      "packed": "Les articles sont préparés et emballés. Le colis attend son départ de l'entrepôt.",
+      "shipped": "Le colis a quitté l'entrepôt Feredia.",
+      "cancelled": "Cette expédition a été annulée. Les articles déjà prélevés ont été remis en casier.",
+      "unknown": "L'entrepôt n'a pas précisé où en est cette expédition."
+    },
+    "unknownStatus": "Statut inconnu",
+    "steps": {
+      "created": "Créée",
+      "createdFromOrder": "L'expédition a été créée automatiquement depuis la commande.",
+      "createdByWarehouse": "L'expédition a été créée par l'entrepôt.",
+      "picking": "Préparation",
+      "pickingSentence": "Les articles sont prélevés dans leurs casiers.",
+      "packed": "Prête",
+      "packedSentence": "Tous les articles sont préparés et emballés.",
+      "shipped": "Expédiée",
+      "shippedSentence": "Le colis a quitté l'entrepôt Feredia.",
+      "cancelled": "Annulée",
+      "waiting": "En attente"
+    },
+    "pick": {
+      "done": "Préparé",
+      "inProgress": "En cours",
+      "toPrepare": "À préparer"
+    },
+    "copied": "Le lien de l'expédition est copié.",
+    "copyFailed": "Le lien n'a pas pu être copié. Copiez l'adresse de la page.",
+    "description": "Créée le {date} · {items}",
+    "print": "Imprimer le bon",
+    "copyLink": "Copier le lien",
+    "journey": "Étapes de l'expédition",
+    "caption": "Articles à expédier",
+    "itemsTitle": "Articles à expédier ({count})",
+    "viewOrder": "Voir la commande",
+    "emptyDescription": "Cette expédition n'a pas de ligne pour votre boutique.",
+    "tracking": "Suivi d'expédition",
+    "order": "Commande",
+    "orderNumber": "N° de commande",
+    "date": "Date",
+    "customer": "Client",
+    "yourItems": "Vos articles",
+    "noOrder": "Cette sortie de stock ne vient pas d'une commande de la marketplace.",
+    "destination": "Destination",
+    "recipient": "Destinataire",
+    "noAddress": "Aucune adresse de livraison n'est attachée à cette expédition.",
+    "warehouse": "Entrepôt",
+    "preparedBy": "Préparée par",
+    "code": "Code",
+    "packedOn": "Prête le",
+    "shippedOn": "Expédiée le",
+    "waiting": "En attente"
+  },
+  "movements": {
+    "meta": {
+      "title": "Mouvements Feredia Box · Espace vendeur",
+      "description": "Le journal des mouvements de stock de vos produits dans Feredia Box."
+    },
+    "title": "Mouvements",
+    "description": "Consultez tous les mouvements de stock de vos produits dans Feredia Box.",
+    "export": "Exporter",
+    "exported": "Le fichier des mouvements a été téléchargé.",
+    "search": "Produit, SKU, casier…",
+    "typeFilter": "Type de mouvement",
+    "allTypes": "Tous les types",
+    "userFilter": "Utilisateur",
+    "allUsers": "Tous les utilisateurs",
+    "unnamedUser": "Sans nom",
+    "kpis": "Mouvements par type",
+    "figures": {
+      "inbound": "Entrées",
+      "outbound": "Sorties",
+      "adjustment": "Ajustements",
+      "transfer": "Transferts"
+    },
+    "moved": "{count, plural, one {# article déplacé} other {# articles déplacés}}",
+    "net": "{count, plural, one {{figure} article} other {{figure} articles}}",
+    "caption": "Mouvements de stock",
+    "emptyFilteredTitle": "Aucun mouvement ne correspond",
+    "emptyFilteredDescription": "Modifiez la recherche, le type, l'utilisateur ou les dates.",
+    "emptyTitle": "Aucun mouvement",
+    "emptyDescription": "Chaque entrée, sortie, transfert ou ajustement de vos produits en entrepôt est inscrit ici.",
+    "itemLabel": "mouvements"
+  },
+  "stock": {
+    "meta": {
+      "title": "Mon stock Feredia Box · Espace vendeur",
+      "description": "Le stock de vos produits dans les entrepôts Feredia Box."
+    },
+    "title": "Mon stock",
+    "description": "Consultez le stock de vos produits dans les entrepôts Feredia Box.",
+    "export": "Exporter CSV",
+    "exported": "Le fichier du stock a été téléchargé.",
+    "search": "Rechercher un produit, un SKU…",
+    "stateFilter": "Statut du stock",
+    "states": {
+      "all": "Tous",
+      "inStock": "En stock",
+      "low": "Stock faible",
+      "out": "Rupture",
+      "alerts": "Toutes les alertes"
+    },
+    "sortFilter": "Trier par",
+    "sorts": {
+      "nameAsc": "Produit A → Z",
+      "nameDesc": "Produit Z → A",
+      "availableAsc": "Disponible croissant",
+      "availableDesc": "Disponible décroissant",
+      "recent": "Dernier mouvement"
+    },
+    "lastMovement": {
+      "inbound": "Entrée de stock",
+      "outbound": "Sortie de stock",
+      "transfer": "Transfert",
+      "adjustment": "Ajustement",
+      "fallback": "Mouvement"
+    },
+    "neverReceived": "Jamais reçu",
+    "binTitle": "{warehouse} : {quantity} en casier {code}",
+    "caption": "Stock en entrepôt Feredia Box",
+    "viewMovementsOf": "Voir les mouvements de {name}",
+    "moreActions": "Autres actions pour {name}",
+    "viewMovements": "Voir les mouvements",
+    "openProduct": "Ouvrir la fiche produit",
+    "emptyFilteredTitle": "Aucun article ne correspond",
+    "emptyFilteredDescription": "Modifiez la recherche ou les filtres.",
+    "emptyTitle": "Aucun stock en entrepôt",
+    "emptyDescription": "Dès que l'entrepôt Feredia reçoit vos produits, ils apparaissent ici avec leur casier.",
+    "itemLabel": "articles"
+  },
+  "format": {
+    "dayAt": "{day} à {time}"
+  },
+  "failure": {
+    "network": "La connexion a été interrompue. Vérifiez votre réseau, puis réessayez.",
+    "forbidden": "Votre compte n'a pas de boutique : Feredia Box est réservé aux vendeurs.",
+    "throttled": "Trop de demandes en peu de temps. Patientez une minute, puis réessayez.",
+    "server": "Le service Feredia Box ne répond pas pour le moment. Réessayez dans un instant.",
+    "other": "Les données Feredia Box n'ont pas pu être chargées. Réessayez.",
+    "restricted": "Accès réservé",
+    "loadTitle": "Chargement impossible"
+  },
+  "unnamedProduct": "Produit sans nom",
+  "journey": {
+    "current": "En cours",
+    "waiting": "En attente",
+    "srState": " : {state}",
+    "state": {
+      "done": "fait",
+      "current": "en cours",
+      "upcoming": "à venir"
+    }
+  },
+  "filters": {
+    "rangeError": "La date de fin est avant la date de début."
+  },
+  "columns": {
+    "receptionNumber": "N° réception",
+    "warehouse": "Entrepôt",
+    "items": "Articles",
+    "date": "Date",
+    "status": "Statut",
+    "expeditionNumber": "N° expédition",
+    "customer": "Client",
+    "product": "Produit",
+    "sku": "SKU",
+    "currentStock": "Stock actuel",
+    "threshold": "Seuil",
+    "reference": "Référence",
+    "quantity": "Quantité",
+    "expectedDate": "Date prévue",
+    "createdOn": "Créée le",
+    "order": "Commande",
+    "destination": "Destination",
+    "shippedDate": "Date d'expédition",
+    "type": "Type",
+    "before": "Avant",
+    "after": "Après",
+    "location": "Emplacement",
+    "user": "Utilisateur",
+    "reason": "Motif",
+    "bin": "Casier",
+    "available": "Disponible",
+    "reserved": "Réservé",
+    "total": "Total",
+    "lastMovement": "Dernier mouvement",
+    "expectedQty": "Qté attendue",
+    "receivedQty": "Qté reçue",
+    "state": "État",
+    "pickStatus": "Statut de préparation"
+  },
+  "list": {
+    "actions": "Actions",
+    "view": "Voir",
+    "showAll": "Tout afficher",
+    "status": "Statut",
+    "warehouse": "Entrepôt",
+    "allStatuses": "Tous les statuts",
+    "allWarehouses": "Tous les entrepôts",
+    "from": "Du",
+    "to": "Au"
+  },
+  "count": {
+    "items": "{count, plural, one {# article} other {# articles}}"
+  },
+  "detail": {
+    "notFoundDescription": "Elle n'existe pas, ou elle n'appartient pas à votre boutique.",
+    "print": "Imprimer",
+    "noItems": "Aucun article"
+  }
+}

@@ -1,13 +1,16 @@
+import { useTranslations } from "next-intl";
 import { Badge, StatusBadge, cn } from "@/design-system";
 import { Store } from "lucide-react";
+import { formatDate } from "@/i18n/format";
+import type { OrdersT } from "../i18n";
 
-const DATE_TIME = new Intl.DateTimeFormat("fr-FR", {
+const DATE_TIME: Intl.DateTimeFormatOptions = {
   day: "2-digit",
   month: "short",
   year: "numeric",
   hour: "2-digit",
   minute: "2-digit",
-});
+};
 
 function parse(iso: string | null): Date | null {
   if (!iso) return null;
@@ -16,42 +19,43 @@ function parse(iso: string | null): Date | null {
 }
 
 /** "08 oct. 2026, 09:30", or a dash when the backend sent no usable date. */
-export function formatOrderDateTime(iso: string | null): string {
+export function formatOrderDateTime(iso: string | null, locale = "fr"): string {
   const date = parse(iso);
-  return date ? DATE_TIME.format(date) : "—";
+  return date ? formatDate(date, { locale }, DATE_TIME) : "—";
 }
 
-const DAY_TIME = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+const DAY_TIME: Intl.DateTimeFormatOptions = { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" };
 
 /** Compact form for table cells: the year only when it is not the current one. */
-export function formatOrderDateShort(iso: string | null, now: Date = new Date()): string {
+export function formatOrderDateShort(iso: string | null, locale = "fr", now: Date = new Date()): string {
   const date = parse(iso);
   if (!date) return "—";
-  return date.getFullYear() === now.getFullYear() ? DAY_TIME.format(date) : DATE_TIME.format(date);
+  return formatDate(date, { locale }, date.getFullYear() === now.getFullYear() ? DAY_TIME : DATE_TIME);
 }
 
 /** What to call an order when the backend gave it no number. */
-export function orderLabel(reference: string | null): string {
-  return reference ?? "Sans numéro";
+export function orderLabel(reference: string | null, t: OrdersT): string {
+  return reference ?? t("bits.noNumber");
 }
 
 /**
  * Step of the COD Mixte flow (`Order::getCurrentCodStep`), worded for the
  * seller. An unknown step yields nothing rather than a guess.
  */
-const COD_STEP_LABEL: Record<string, string> = {
-  awaiting_vendor: "Votre confirmation est attendue",
-  awaiting_negotiation: "Prix de livraison en discussion",
-  awaiting_delivery_payment: "Frais de livraison à régler par le client",
-  awaiting_pickup: "Ramassage par le coursier",
-  awaiting_inspection: "Vérification du colis par le client",
-  awaiting_product_payment: "Produit à régler par le client",
-  awaiting_code: "Code de livraison attendu",
-  completed: "Parcours terminé",
-};
+const COD_STEPS = [
+  "awaiting_vendor",
+  "awaiting_negotiation",
+  "awaiting_delivery_payment",
+  "awaiting_pickup",
+  "awaiting_inspection",
+  "awaiting_product_payment",
+  "awaiting_code",
+  "completed",
+] as const;
+type CodStep = (typeof COD_STEPS)[number];
 
-export function codStepLabel(step: string | null): string | null {
-  return step ? (COD_STEP_LABEL[step] ?? null) : null;
+export function codStepLabel(step: string | null, t: OrdersT): string | null {
+  return step && (COD_STEPS as readonly string[]).includes(step) ? t(`codStep.${step as CodStep}`) : null;
 }
 
 export interface OrderPaymentProps {
@@ -67,25 +71,27 @@ export interface OrderPaymentProps {
  * a shipped order can still be unpaid.
  */
 export function OrderPayment({ paymentStatus, codFlow, codStep, className }: OrderPaymentProps) {
-  const step = codFlow === "mixte" ? codStepLabel(codStep) : null;
+  const t = useTranslations("vendorOrders");
+  const step = codFlow === "mixte" ? codStepLabel(codStep, t) : null;
   return (
     <span className={cn("inline-flex flex-col items-start gap-1", className)}>
       <StatusBadge domain="orderPayment" code={paymentStatus} />
       {codFlow === "mixte" && (
         <span className="text-meta text-foreground-muted">
-          Paiement en deux temps{step ? ` · ${step}` : ""}
+          {t("bits.twoStepPayment")}{step ? ` · ${step}` : ""}
         </span>
       )}
-      {codFlow === "legacy" && <span className="text-meta text-foreground-muted">Espèces à la livraison</span>}
+      {codFlow === "legacy" && <span className="text-meta text-foreground-muted">{t("bits.cashOnDelivery")}</span>}
     </span>
   );
 }
 
 /** Marks a manual sale among marketplace orders. */
 export function DirectSaleBadge() {
+  const t = useTranslations("vendorOrders");
   return (
     <Badge tone="neutral" icon={Store}>
-      Vente directe
+      {t("bits.directSale")}
     </Badge>
   );
 }

@@ -1,6 +1,7 @@
 import { cn } from "../cn";
 import { Badge } from "../primitives/badge";
 import { statusRegistries, type StatusDomain } from "./domains";
+import { useStatusTranslator } from "./use-status";
 
 export interface StatusBadgeProps {
   /** Which business axis the code belongs to. */
@@ -15,7 +16,8 @@ export interface StatusBadgeProps {
  * the domain registry; an unrecognised code shows as "Statut inconnu".
  */
 export function StatusBadge({ domain, code, className }: StatusBadgeProps) {
-  const status = statusRegistries[domain].resolve(code);
+  const t = useStatusTranslator();
+  const status = statusRegistries[domain].resolve(code, t);
   return (
     <Badge
       tone={status.tone}

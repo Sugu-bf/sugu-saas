@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
   ArrowRight,
@@ -75,7 +76,7 @@ import { DeliveryLink, DeliveryStatus, Destination } from "@/features/agency/com
 import { AgencyPage, KpiMoney, KpiRow } from "@/features/agency/components/page";
 import { Panel } from "@/features/agency/components/panel";
 import { StaticMap } from "@/features/agency/components/static-map";
-import { DOCUMENT_TYPE_LABEL, documentLabel, vehicleLabel, type Courier, type CourierDayEvent, type CourierDetail, type CourierDocument } from "@/features/agency/couriers/contract";
+import { DOCUMENT_TYPES, documentLabel, vehicleLabel, type Courier, type CourierDayEvent, type CourierDetail, type CourierDocument } from "@/features/agency/couriers/contract";
 import { courierDocumentFilePath } from "@/features/agency/couriers/api";
 import { useCourier, useCourierAction } from "@/features/agency/couriers/hooks";
 import type { DeliveryRow } from "@/features/agency/deliveries/contract";
@@ -99,8 +100,11 @@ import {
 
 const LIST = "/agency/drivers";
 
-const VEHICLE_ICON: Record<string, LucideIcon> = { Moto: Bike, Vélo: Bike, Voiture: Car, Tricycle: Truck };
-const WEEKDAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+type ProfileT = ReturnType<typeof useTranslations<"agency.courierProfile">>;
+
+/** The icon of a vehicle, by the type the API sends (French or English codes). */
+const VEHICLE_ICON: Record<string, LucideIcon> = { moto: Bike, motorcycle: Bike, velo: Bike, bike: Bike, voiture: Car, car: Car, tricycle: Truck };
+const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
 function Empty({ children }: { children: React.ReactNode }) {
   return <p className="text-body text-foreground-muted">{children}</p>;
@@ -108,40 +112,49 @@ function Empty({ children }: { children: React.ReactNode }) {
 
 // ── Day events ──────────────────────────────────────────────
 
-const EVENT: Record<string, { label: string; icon: LucideIcon; tone: Tone | "brand" }> = {
-  assigned: { label: "Course assignée", icon: UserCheck, tone: "info" },
-  picked_up: { label: "Colis récupéré", icon: Package, tone: "brand" },
-  in_transit: { label: "En cours de livraison", icon: Truck, tone: "info" },
-  arrived: { label: "Arrivé chez le client", icon: MapPin, tone: "info" },
-  delivered: { label: "Livraison réussie", icon: CircleCheck, tone: "success" },
-  delivery_failed: { label: "Tentative échouée", icon: CircleAlert, tone: "danger" },
-  returning: { label: "Retour vers le vendeur", icon: Undo2, tone: "danger" },
-  returned: { label: "Retourné au vendeur", icon: Undo2, tone: "neutral" },
-  canceled: { label: "Livraison annulée", icon: Ban, tone: "neutral" },
-  incident: { label: "Incident signalé", icon: Siren, tone: "danger" },
-  proof_submitted: { label: "Preuve de remise envoyée", icon: FileText, tone: "success" },
-  note: { label: "Note ajoutée", icon: FileText, tone: "neutral" },
+type EventKey = "assigned" | "picked_up" | "in_transit" | "arrived" | "delivered" | "delivery_failed" | "returning" | "returned" | "canceled" | "incident" | "proof_submitted" | "note";
+
+/** Each event is named by `courierProfile.events.<key>`. */
+const EVENT: Record<EventKey, { icon: LucideIcon; tone: Tone | "brand" }> = {
+  assigned: { icon: UserCheck, tone: "info" },
+  picked_up: { icon: Package, tone: "brand" },
+  in_transit: { icon: Truck, tone: "info" },
+  arrived: { icon: MapPin, tone: "info" },
+  delivered: { icon: CircleCheck, tone: "success" },
+  delivery_failed: { icon: CircleAlert, tone: "danger" },
+  returning: { icon: Undo2, tone: "danger" },
+  returned: { icon: Undo2, tone: "neutral" },
+  canceled: { icon: Ban, tone: "neutral" },
+  incident: { icon: Siren, tone: "danger" },
+  proof_submitted: { icon: FileText, tone: "success" },
+  note: { icon: FileText, tone: "neutral" },
 };
 
+const isEventKey = (value: string): value is EventKey => Object.hasOwn(EVENT, value);
+
 /** An event is named by the status it led to, else by its type; an unknown one is still listed. */
-function eventOf(event: CourierDayEvent) {
-  return EVENT[event.status ?? ""] ?? EVENT[event.type] ?? { label: "Mise à jour de la course", icon: Clock, tone: "neutral" as const };
+function eventOf(event: CourierDayEvent, t: ProfileT): { label: string; icon: LucideIcon; tone: Tone | "brand" } {
+  const key = [event.status ?? "", event.type].find(isEventKey);
+  if (!key) return { label: t("events.fallback"), icon: Clock, tone: "neutral" };
+  return { label: t(`events.${key}`), ...EVENT[key] };
 }
 
 function DayEvents({ events }: { events: CourierDayEvent[] }) {
+  const t = useTranslations("agency.courierProfile");
+  const locale = useLocale();
   const [all, setAll] = useState(false);
-  if (events.length === 0) return <Empty>Rien d&apos;enregistré aujourd&apos;hui pour ce livreur.</Empty>;
+  if (events.length === 0) return <Empty>{t("day.empty")}</Empty>;
   const shown = all ? events : events.slice(0, DAY_EVENTS_SHOWN);
   return (
     <>
     <ol className="flex flex-col">
       {shown.map((event, index) => {
-        const { label, icon: Icon, tone } = eventOf(event);
+        const { label, icon: Icon, tone } = eventOf(event, t);
         const last = index === shown.length - 1;
         return (
           <li key={`${event.at}-${index}`} className="flex gap-3">
             <time dateTime={event.at} className="w-10 shrink-0 pt-1.5 text-meta text-foreground-muted tabular-nums">
-              {formatTime(event.at)}
+              {formatTime(event.at, locale)}
             </time>
             <div className="flex flex-col items-center">
               <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-control", iconTileClass[tone])}>
@@ -153,7 +166,7 @@ function DayEvents({ events }: { events: CourierDayEvent[] }) {
               <p className="text-body font-medium text-foreground">{label}</p>
               <p className="truncate text-meta text-foreground-muted">
                 <Link href={`/agency/deliveries/${event.deliveryId}`} className="rounded-compact tabular-nums underline-offset-2 hover:underline">
-                  {event.reference ?? "Course sans numéro"}
+                  {event.reference ?? t("day.noReference")}
                 </Link>
                 {event.memo && ` · ${event.memo}`}
               </p>
@@ -164,7 +177,7 @@ function DayEvents({ events }: { events: CourierDayEvent[] }) {
     </ol>
     {events.length > DAY_EVENTS_SHOWN && (
       <Button variant="quiet" size="compact" className="mt-3" aria-expanded={all} onClick={() => setAll(!all)}>
-        {all ? "Réduire" : `Voir toute la journée (${events.length})`}
+        {all ? t("day.collapse") : t("day.showAll", { count: events.length })}
       </Button>
     )}
     </>
@@ -173,16 +186,16 @@ function DayEvents({ events }: { events: CourierDayEvent[] }) {
 
 // ── Documents ───────────────────────────────────────────────
 
-function expiryOf(document: CourierDocument): { text: string; tone: Tone } | null {
+function expiryOf(document: CourierDocument, t: ProfileT, locale: string): { text: string; tone: Tone } | null {
   const date = parseDate(document.expiresOn);
   if (!date) return null;
   const days = Math.round((date.getTime() - new Date().setHours(0, 0, 0, 0)) / 86_400_000);
-  if (days < 0) return { text: `Expirée le ${formatLongDate(document.expiresOn)}`, tone: "danger" };
-  if (days <= 30) return { text: `Expire le ${formatLongDate(document.expiresOn)}`, tone: "warning" };
-  return { text: `Valable jusqu'au ${formatLongDate(document.expiresOn)}`, tone: "neutral" };
+  const formatted = formatLongDate(document.expiresOn, locale);
+  if (days < 0) return { text: t("expiry.expired", { date: formatted }), tone: "danger" };
+  if (days <= 30) return { text: t("expiry.expires", { date: formatted }), tone: "warning" };
+  return { text: t("expiry.valid", { date: formatted }), tone: "neutral" };
 }
 
-const DOCUMENT_TYPES = Object.entries(DOCUMENT_TYPE_LABEL).map(([value, label]) => ({ value, label }));
 /** The backend takes pictures and PDF up to 5 MB (AddCourierKycDocumentRequest). */
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
@@ -197,6 +210,9 @@ function AddDocumentDialog({ courier, open, onOpenChange }: { courier: Courier; 
 }
 
 function AddDocumentPanel({ courier, action, close }: { courier: Courier; action: ReturnType<typeof useCourierAction>; close: () => void }) {
+  const t = useTranslations("agency.courierProfile");
+  const locale = useLocale();
+  const documentTypes = DOCUMENT_TYPES.map((value) => ({ value: value as string, label: documentLabel(value, locale) }));
   const [type, setType] = useState("id_card");
   const [number, setNumber] = useState("");
   const [expiresOn, setExpiresOn] = useState("");
@@ -206,9 +222,9 @@ function AddDocumentPanel({ courier, action, close }: { courier: Courier; action
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     const next: Record<string, string> = {};
-    if (!file) next.file = "Choisissez le fichier de la pièce.";
-    else if (file.size > MAX_FILE_BYTES) next.file = "Le fichier dépasse 5 Mo.";
-    else if (!/\.(jpe?g|png|pdf)$/i.test(file.name)) next.file = "Formats acceptés : JPG, PNG ou PDF.";
+    if (!file) next.file = t("document.fileRequired");
+    else if (file.size > MAX_FILE_BYTES) next.file = t("document.fileTooLarge");
+    else if (!/\.(jpe?g|png|pdf)$/i.test(file.name)) next.file = t("document.fileFormat");
     setErrors(next);
     if (Object.keys(next).length > 0 || !file) return;
 
@@ -216,12 +232,12 @@ function AddDocumentPanel({ courier, action, close }: { courier: Courier; action
       await action.mutateAsync({
         type: "document",
         id: courier.id,
-        document: { type, name: documentLabel(type), number: number.trim() || undefined, expiresOn: expiresOn || undefined, file },
+        document: { type, name: documentLabel(type, locale), number: number.trim() || undefined, expiresOn: expiresOn || undefined, file },
       });
-      toast.success("Pièce ajoutée. Elle attend votre vérification.");
+      toast.success(t("document.added"));
       close();
     } catch (error) {
-      const failure = describeAgencyFailure(error);
+      const failure = describeAgencyFailure(error, locale);
       setErrors({ file: failure.fields["files.0"] ?? failure.fields.files ?? "", number: failure.fields.document_number ?? "", expiresOn: failure.fields.expires_on ?? "" });
       toast.error(failure.message);
     }
@@ -230,31 +246,31 @@ function AddDocumentPanel({ courier, action, close }: { courier: Courier; action
   return (
       <DialogContent
         size="sm"
-        title="Ajouter une pièce"
-        description={`Au dossier de ${courier.name}. Photo ou PDF, 5 Mo au plus.`}
+        title={t("document.title")}
+        description={t("document.description", { name: courier.name })}
         footer={
           <>
             <DialogClose asChild>
-              <Button disabled={action.isPending}>Annuler</Button>
+              <Button disabled={action.isPending}>{t("document.cancel")}</Button>
             </DialogClose>
             <Button type="submit" form="courier-document-form" variant="primary" icon={Check} loading={action.isPending}>
-              Ajouter la pièce
+              {t("document.submit")}
             </Button>
           </>
         }
       >
         <form id="courier-document-form" onSubmit={submit} noValidate className="flex flex-col gap-4">
-          <FormField label="Type de pièce" required>
-            <Select value={type} onChange={(event) => setType(event.target.value)} options={DOCUMENT_TYPES} />
+          <FormField label={t("document.type")} required>
+            <Select value={type} onChange={(event) => setType(event.target.value)} options={documentTypes} />
           </FormField>
-          <FormField label="Numéro de la pièce" error={errors.number || null}>
+          <FormField label={t("document.number")} error={errors.number || null}>
             <Input value={number} onChange={(event) => setNumber(event.target.value)} maxLength={100} autoComplete="off" />
           </FormField>
-          <FormField label="Date d'expiration" error={errors.expiresOn || null}>
+          <FormField label={t("document.expiresOn")} error={errors.expiresOn || null}>
             <Input type="date" value={expiresOn} onChange={(event) => setExpiresOn(event.target.value)} />
           </FormField>
           {/* A native file field: wired to its label, hint and error by hand. */}
-          <FormField id="courier-document-file" label="Fichier" required error={errors.file || null} hint="JPG, PNG ou PDF.">
+          <FormField id="courier-document-file" label={t("document.file")} required error={errors.file || null} hint={t("document.fileHint")}>
             <input
               id="courier-document-file"
               type="file"
@@ -285,16 +301,18 @@ function CommissionDialog({ courier, rate, own, open, onOpenChange }: { courier:
 }
 
 function CommissionPanel({ courier, rate, own, action, close }: { courier: Courier; rate: number; own: boolean; action: ReturnType<typeof useCourierAction>; close: () => void }) {
-  const [value, setValue] = useState(String(rate).replace(".", ","));
+  const t = useTranslations("agency.courierProfile");
+  const locale = useLocale();
+  const [value, setValue] = useState(locale === "fr" ? String(rate).replace(".", ",") : String(rate));
   const [error, setError] = useState<string | null>(null);
 
   async function save(next: number | null) {
     try {
       await action.mutateAsync({ type: "commission", id: courier.id, rate: next });
-      toast.success(next === null ? `${courier.name} revient au taux de l'agence.` : `Part de ${courier.name} fixée à ${formatRate(next)}.`);
+      toast.success(next === null ? t("commission.reset", { name: courier.name }) : t("commission.set", { name: courier.name, rate: formatRate(next, locale) }));
       close();
     } catch (failure) {
-      toast.error(describeAgencyFailure(failure).message);
+      toast.error(describeAgencyFailure(failure, locale).message);
     }
   }
 
@@ -302,7 +320,7 @@ function CommissionPanel({ courier, rate, own, action, close }: { courier: Couri
     event.preventDefault();
     const next = Number(value.replace(",", ".").trim());
     if (value.trim() === "" || !Number.isFinite(next) || next < 0 || next > 100) {
-      setError("Saisissez un pourcentage entre 0 et 100.");
+      setError(t("commission.invalid"));
       return;
     }
     void save(next);
@@ -311,23 +329,23 @@ function CommissionPanel({ courier, rate, own, action, close }: { courier: Couri
   return (
       <DialogContent
         size="sm"
-        title={`Part de ${courier.name}`}
-        description="Ce qui lui revient sur le prix de chaque livraison qu'il termine ; le reste revient à l'agence. Les livraisons déjà terminées gardent le taux du jour de leur remise."
+        title={t("commission.title", { name: courier.name })}
+        description={t("commission.description")}
         footer={
           <>
             {own && (
               <Button variant="quiet" disabled={action.isPending} onClick={() => save(null)}>
-                Revenir au taux de l&apos;agence
+                {t("commission.backToAgency")}
               </Button>
             )}
             <Button type="submit" form="courier-commission-form" variant="primary" icon={Check} loading={action.isPending}>
-              Enregistrer
+              {t("commission.save")}
             </Button>
           </>
         }
       >
         <form id="courier-commission-form" onSubmit={submit} noValidate>
-          <FormField label="Part du livreur" required error={error}>
+          <FormField label={t("commission.label")} required error={error}>
             <Input
               inputMode="decimal"
               suffix="%"
@@ -345,11 +363,12 @@ function CommissionPanel({ courier, rate, own, action, close }: { courier: Couri
 
 // ── Page ────────────────────────────────────────────────────
 
-const RECENT_COLUMNS: DataTableColumn<DeliveryRow>[] = [
-  { id: "reference", header: "N°", mobile: "title", className: "whitespace-nowrap", cell: (delivery) => <DeliveryLink delivery={delivery} /> },
+function recentColumns(t: ProfileT, locale: string): DataTableColumn<DeliveryRow>[] {
+  return [
+  { id: "reference", header: t("columns.number"), mobile: "title", className: "whitespace-nowrap", cell: (delivery) => <DeliveryLink delivery={delivery} /> },
   {
     id: "client",
-    header: "Client",
+    header: t("columns.client"),
     mobile: "subtitle",
     className: "@2xl:max-w-36",
     cell: (delivery) => (
@@ -360,21 +379,24 @@ const RECENT_COLUMNS: DataTableColumn<DeliveryRow>[] = [
   },
   {
     id: "address",
-    header: "Adresse",
+    header: t("columns.address"),
     // The address gives way first: it is cut with its tooltip, a name should be read whole beside the menu of the row.
     className: "@2xl:max-w-28 @4xl:max-w-44",
     cell: (delivery) => <Destination delivery={delivery} icon={false} />,
     mobileCell: (delivery) => <Destination delivery={delivery} icon={false} wrap />,
   },
-  { id: "amount", header: "Montant", numeric: true, cell: (delivery) => <Money francs={delivery.feeFrancs} /> },
-  { id: "status", header: "Statut", mobile: "badge", cell: (delivery) => <DeliveryStatus delivery={delivery} late="icon" />, mobileCell: (delivery) => <DeliveryStatus delivery={delivery} stacked /> },
-  { id: "date", header: "Date", className: "whitespace-nowrap", cell: (delivery) => <span className="tabular-nums">{formatDayTime(delivery.createdAt)}</span> },
-];
+  { id: "amount", header: t("columns.amount"), numeric: true, cell: (delivery) => <Money francs={delivery.feeFrancs} /> },
+  { id: "status", header: t("columns.status"), mobile: "badge", cell: (delivery) => <DeliveryStatus delivery={delivery} late="icon" />, mobileCell: (delivery) => <DeliveryStatus delivery={delivery} stacked /> },
+  { id: "date", header: t("columns.date"), className: "whitespace-nowrap", cell: (delivery) => <span className="tabular-nums">{formatDayTime(delivery.createdAt, undefined, locale)}</span> },
+  ];
+}
 
 /** Events of the day shown before « Voir toute la journée ». */
 const DAY_EVENTS_SHOWN = 6;
 
 export function CourierProfileContent({ id }: { id: string }) {
+  const t = useTranslations("agency.courierProfile");
+  const locale = useLocale();
   const query = useCourier(id);
   const agencyId = useAgencyId();
   const [intent, setIntent] = useState<CourierIntent | null>(null);
@@ -390,13 +412,13 @@ export function CourierProfileContent({ id }: { id: string }) {
   }, [ready]);
 
   if (query.isError) {
-    const failure = describeAgencyFailure(query.error);
+    const failure = describeAgencyFailure(query.error, locale);
     return (
       <AgencyPage>
-        <PageHeader title="Livreur" back={{ label: "Retour aux livreurs", href: LIST }} />
+        <PageHeader title={t("title")} back={{ label: t("back"), href: LIST }} />
         <div className="rounded-panel border border-border bg-surface">
           <ErrorState
-            title={failure.kind === "not_found" ? "Ce livreur est introuvable" : "La fiche du livreur n'a pas pu être chargée"}
+            title={failure.kind === "not_found" ? t("notFound") : t("loadFailed")}
             description={failure.message}
             onRetry={failure.kind === "not_found" ? undefined : () => query.refetch()}
             retrying={query.isFetching}
@@ -410,65 +432,65 @@ export function CourierProfileContent({ id }: { id: string }) {
 
   const { courier, activity }: CourierDetail = query.data;
   const can = courierAbilities(courier);
-  const vehicle = vehicleLabel(courier.vehicleType);
-  const VehicleIcon = VEHICLE_ICON[vehicle ?? ""] ?? Bike;
+  const vehicle = vehicleLabel(courier.vehicleType, locale);
+  const VehicleIcon = VEHICLE_ICON[courier.vehicleType?.toLowerCase() ?? ""] ?? Bike;
   const identity = courier.documents?.find((document) => document.type === "id_card") ?? null;
   const history = `/agency/deliveries?courier=${encodeURIComponent(courier.userId)}`;
   const suspended = courier.activity === "suspended";
 
   const primary: PageAction | undefined = can.assign
-    ? { label: "Confier une course", icon: Send, onSelect: () => setIntent({ kind: "assign", courier }) }
+    ? { label: t("actions.assign"), icon: Send, onSelect: () => setIntent({ kind: "assign", courier }) }
     : can.verify
-      ? { label: "Valider les pièces", icon: ShieldCheck, onSelect: () => setIntent({ kind: "verify", courier }) }
+      ? { label: t("actions.verify"), icon: ShieldCheck, onSelect: () => setIntent({ kind: "verify", courier }) }
       : can.activate
-        ? { label: "Réactiver le compte", icon: UserCheck, onSelect: () => setIntent({ kind: "activate", courier }) }
+        ? { label: t("actions.activate"), icon: UserCheck, onSelect: () => setIntent({ kind: "activate", courier }) }
         : can.resume
-          ? { label: "Reprendre l'activité", icon: CirclePlay, onSelect: () => setIntent({ kind: "resume", courier }) }
+          ? { label: t("actions.resume"), icon: CirclePlay, onSelect: () => setIntent({ kind: "resume", courier }) }
           : undefined;
 
   const secondaryActions: PageAction[] = [
-    ...(courier.phone ? [{ label: "Appeler", icon: Phone, href: telHref(courier.phone) }, { label: "WhatsApp", icon: MessageCircle, href: whatsappHref(courier.phone) }] : []),
-    { label: "Historique complet", icon: History, href: history },
+    ...(courier.phone ? [{ label: t("actions.call"), icon: Phone, href: telHref(courier.phone) }, { label: t("actions.whatsapp"), icon: MessageCircle, href: whatsappHref(courier.phone) }] : []),
+    { label: t("actions.history"), icon: History, href: history },
   ];
   const moreActions: PageAction[] = [
-    { label: "Modifier la fiche", icon: Pencil, href: `${LIST}/${courier.id}/edit` },
-    ...(can.pause ? [{ label: "Mettre en pause", icon: CirclePause, onSelect: () => setIntent({ kind: "pause", courier }) }] : []),
-    ...(can.resume && primary?.label !== "Reprendre l'activité" ? [{ label: "Reprendre l'activité", icon: CirclePlay, onSelect: () => setIntent({ kind: "resume", courier }) }] : []),
-    ...(can.suspend ? [{ label: "Suspendre le compte", icon: Ban, tone: "danger" as const, onSelect: () => setIntent({ kind: "suspend", courier }) }] : []),
+    { label: t("actions.edit"), icon: Pencil, href: `${LIST}/${courier.id}/edit` },
+    ...(can.pause ? [{ label: t("actions.pause"), icon: CirclePause, onSelect: () => setIntent({ kind: "pause", courier }) }] : []),
+    ...(can.resume && primary?.label !== t("actions.resume") ? [{ label: t("actions.resume"), icon: CirclePlay, onSelect: () => setIntent({ kind: "resume", courier }) }] : []),
+    ...(can.suspend ? [{ label: t("actions.suspend"), icon: Ban, tone: "danger" as const, onSelect: () => setIntent({ kind: "suspend", courier }) }] : []),
   ];
 
   const personal: DescriptionItem[] = [
-    { label: "Nom complet", icon: User, value: courier.name },
+    { label: t("personal.name"), icon: User, value: courier.name },
     {
-      label: "Téléphone",
+      label: t("personal.phone"),
       icon: Phone,
       value: courier.phone ? (
         <a href={telHref(courier.phone)} className="rounded-compact tabular-nums underline-offset-2 hover:underline">
           {courier.phone}
         </a>
       ) : (
-        "Non renseigné"
+        t("personal.notProvided")
       ),
     },
-    ...(courier.email ? [{ label: "E-mail", icon: Mail, value: <span className="break-all">{courier.email}</span> }] : []),
-    { label: "Inscrit le", icon: CalendarDays, value: formatLongDate(courier.hiredAt ?? courier.createdAt) },
-    ...(courier.address || courier.quartier ? [{ label: "Adresse", icon: MapPin, value: courier.address ?? courier.quartier }] : []),
+    ...(courier.email ? [{ label: t("personal.email"), icon: Mail, value: <span className="break-all">{courier.email}</span> }] : []),
+    { label: t("personal.joined"), icon: CalendarDays, value: formatLongDate(courier.hiredAt ?? courier.createdAt, locale) },
+    ...(courier.address || courier.quartier ? [{ label: t("personal.address"), icon: MapPin, value: courier.address ?? courier.quartier }] : []),
     {
-      label: "Pièce d'identité",
+      label: t("personal.identity"),
       icon: IdCard,
-      value: identity ? (identity.number ? <span className="tabular-nums">{identity.number}</span> : "Transmise") : "Non transmise",
+      value: identity ? (identity.number ? <span className="tabular-nums">{identity.number}</span> : t("personal.identitySent")) : t("personal.identityMissing"),
     },
     ...(courier.emergencyContactName || courier.emergencyContactPhone
-      ? [{ label: "Contact d'urgence", icon: Siren, value: [courier.emergencyContactName, courier.emergencyContactPhone].filter(Boolean).join(" · ") }]
+      ? [{ label: t("personal.emergency"), icon: Siren, value: [courier.emergencyContactName, courier.emergencyContactPhone].filter(Boolean).join(" · ") }]
       : []),
   ];
 
   const vehicleItems: DescriptionItem[] = [
-    { label: "Type", value: vehicle ?? "Non renseigné" },
-    ...(courier.vehicleMake ? [{ label: "Marque et modèle", value: courier.vehicleMake }] : []),
-    ...(courier.vehicleColor ? [{ label: "Couleur", value: courier.vehicleColor }] : []),
-    { label: "Immatriculation", value: courier.vehiclePlate ? <span className="tabular-nums">{courier.vehiclePlate}</span> : "Non renseignée" },
-    ...(courier.vehicleYear ? [{ label: "Année", value: <span className="tabular-nums">{courier.vehicleYear}</span> }] : []),
+    { label: t("vehicle.type"), value: vehicle ?? t("personal.notProvided") },
+    ...(courier.vehicleMake ? [{ label: t("vehicle.make"), value: courier.vehicleMake }] : []),
+    ...(courier.vehicleColor ? [{ label: t("vehicle.color"), value: courier.vehicleColor }] : []),
+    { label: t("vehicle.plate"), value: courier.vehiclePlate ? <span className="tabular-nums">{courier.vehiclePlate}</span> : t("personal.notProvidedF") },
+    ...(courier.vehicleYear ? [{ label: t("vehicle.year"), value: <span className="tabular-nums">{courier.vehicleYear}</span> }] : []),
   ];
 
   const mission = activity?.mission ?? null;
@@ -481,24 +503,22 @@ export function CourierProfileContent({ id }: { id: string }) {
     <AgencyPage>
       <PageHeader
         title={courier.name}
-        back={{ label: "Retour aux livreurs", href: LIST }}
+        back={{ label: t("back"), href: LIST }}
         leading={<Avatar name={courier.name} size="xl" />}
         titleAddon={<StatusBadge domain="courierActivity" code={courier.activity} />}
         description={
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             {courier.employeeId && (
-              <span>
-                Matricule <span className="font-medium text-foreground tabular-nums">{courier.employeeId}</span>
-              </span>
+              <span>{t.rich("header.employeeId", { id: courier.employeeId, value: (chunks) => <span className="font-medium text-foreground tabular-nums">{chunks}</span> })}</span>
             )}
             <Badge tone={courier.kycVerified ? "success" : "warning"} icon={courier.kycVerified ? ShieldCheck : CircleAlert}>
-              {courier.kycVerified ? "Pièces validées" : "Pièces à vérifier"}
+              {courier.kycVerified ? t("header.kycVerified") : t("header.kycPending")}
             </Badge>
             {/* An account waiting for its documents was never opened: it is not « en pause », which the agency decides. */}
             <Badge tone={suspended ? "danger" : courier.isActive ? "success" : "neutral"} icon={suspended ? Ban : courier.isActive ? CircleCheck : CirclePause}>
-              {suspended ? "Compte suspendu" : courier.isActive ? "Compte actif" : courier.activity === "to_verify" ? "Compte non activé" : "Compte en pause"}
+              {suspended ? t("header.suspended") : courier.isActive ? t("header.active") : courier.activity === "to_verify" ? t("header.notActivated") : t("header.paused")}
             </Badge>
-            {since(courier.hiredAt) && <Badge icon={Clock}>{since(courier.hiredAt)}</Badge>}
+            {since(courier.hiredAt, undefined, locale) && <Badge icon={Clock}>{since(courier.hiredAt, undefined, locale)}</Badge>}
           </span>
         }
         primaryAction={primary}
@@ -507,39 +527,39 @@ export function CourierProfileContent({ id }: { id: string }) {
       />
 
       {!activity && (
-        <Alert tone="info" title="Activité indisponible">
-          Le détail de l&apos;activité de ce livreur n&apos;a pas été transmis. Sa fiche et ses pièces restent consultables.
+        <Alert tone="info" title={t("noActivity.title")}>
+          {t("noActivity.body")}
         </Alert>
       )}
 
-      <KpiRow columns={4} label="Chiffres du livreur">
+      <KpiRow columns={4} label={t("kpis.label")}>
         <Stat
           layout="figure"
-          label="Livraisons"
+          label={t("kpis.deliveries")}
           icon={Package}
-          value={formatCount(courier.totalDeliveries)}
-          hint={activity ? `${formatCount(activity.deliveriesThisMonth)} ce mois-ci` : undefined}
+          value={formatCount(courier.totalDeliveries, locale)}
+          hint={activity ? t("kpis.thisMonth", { value: formatCount(activity.deliveriesThisMonth, locale) }) : undefined}
         />
         <Stat
           layout="figure"
-          label="Taux de succès"
+          label={t("kpis.success")}
           icon={Star}
-          value={courier.successRate === null ? "—" : formatRate(courier.successRate)}
-          hint={courier.successRate === null ? "Pas encore de livraison" : `${formatCount(courier.completedDeliveries)} livraison${courier.completedDeliveries > 1 ? "s" : ""} réussie${courier.completedDeliveries > 1 ? "s" : ""}`}
+          value={courier.successRate === null ? "—" : formatRate(courier.successRate, locale)}
+          hint={courier.successRate === null ? t("kpis.noDeliveryYet") : t("kpis.completed", { count: courier.completedDeliveries, formatted: formatCount(courier.completedDeliveries, locale) })}
         />
         <Stat
           layout="figure"
-          label="Temps moyen"
+          label={t("kpis.averageTime")}
           icon={Timer}
           value={activity?.averageDeliveryMinutes === null || activity?.averageDeliveryMinutes === undefined ? "—" : formatDuration(activity.averageDeliveryMinutes)}
-          hint="De la collecte à la remise, sur 90 jours"
+          hint={t("kpis.averageHint")}
         />
         <Stat
           layout="figure"
-          label="Revenus générés"
+          label={t("kpis.revenue")}
           icon={HandCoins}
           value={activity ? <KpiMoney francs={activity.revenueTotalFrancs} /> : "—"}
-          hint={activity ? `${formatMoneyFromFrancs(activity.revenueThisMonthFrancs)} ce mois-ci` : undefined}
+          hint={activity ? t("kpis.thisMonth", { value: formatMoneyFromFrancs(activity.revenueThisMonthFrancs) }) : undefined}
         />
       </KpiRow>
 
@@ -550,7 +570,7 @@ export function CourierProfileContent({ id }: { id: string }) {
           "xl:grid-cols-3 xl:[grid-template-areas:'personal_mission_position''vehicle_zone_earnings''recent_recent_day''documents_documents_documents']",
         )}
       >
-        <Panel title="Mission actuelle" className="[grid-area:mission]" actions={mission && <DeliveryStatus delivery={mission} />}>
+        <Panel title={t("mission.title")} className="[grid-area:mission]" actions={mission && <DeliveryStatus delivery={mission} />}>
           {mission ? (
             <div className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -561,18 +581,18 @@ export function CourierProfileContent({ id }: { id: string }) {
                   <DeliveryLink delivery={mission} />
                 </span>
                 <Button asChild variant="outline" size="compact" trailingIcon={ArrowRight}>
-                  <Link href={`/agency/deliveries/${mission.id}`}>Voir la course</Link>
+                  <Link href={`/agency/deliveries/${mission.id}`}>{t("mission.see")}</Link>
                 </Button>
               </div>
               <DescriptionList
                 className="-my-2"
                 items={[
                   {
-                    label: "Client",
+                    label: t("mission.client"),
                     icon: User,
                     value: (
                       <span className="flex flex-col md:items-end">
-                        <span>{mission.recipient.name ?? "Non renseigné"}</span>
+                        <span>{mission.recipient.name ?? t("personal.notProvided")}</span>
                         {mission.recipient.phone && (
                           <a href={telHref(mission.recipient.phone)} className="rounded-compact text-meta text-foreground-muted tabular-nums underline-offset-2 hover:underline">
                             {mission.recipient.phone}
@@ -581,17 +601,17 @@ export function CourierProfileContent({ id }: { id: string }) {
                       </span>
                     ),
                   },
-                  { label: "Adresse de livraison", icon: MapPin, value: [mission.recipient.address, mission.zone?.name ?? mission.recipient.city].filter(Boolean).join(", ") || "Non renseignée" },
-                  ...(mission.eta ? [{ label: "Arrivée prévue", icon: Clock, value: <span className="tabular-nums">{formatDayTime(mission.eta)}</span> }] : []),
+                  { label: t("mission.address"), icon: MapPin, value: [mission.recipient.address, mission.zone?.name ?? mission.recipient.city].filter(Boolean).join(", ") || t("personal.notProvidedF") },
+                  ...(mission.eta ? [{ label: t("mission.eta"), icon: Clock, value: <span className="tabular-nums">{formatDayTime(mission.eta, undefined, locale)}</span> }] : []),
                 ]}
               />
             </div>
           ) : (
             <div className="flex flex-col items-start gap-3">
-              <Empty>{can.assign ? "Aucune course en main : ce livreur est disponible." : "Aucune course en main."}</Empty>
+              <Empty>{can.assign ? t("mission.availableEmpty") : t("mission.empty")}</Empty>
               {can.assign && (
                 <Button size="compact" icon={Send} onClick={() => setIntent({ kind: "assign", courier })}>
-                  Confier une course
+                  {t("actions.assign")}
                 </Button>
               )}
             </div>
@@ -599,13 +619,13 @@ export function CourierProfileContent({ id }: { id: string }) {
         </Panel>
 
         <Panel
-          title="Dernière position"
+          title={t("position.title")}
           className="[grid-area:position]"
           actions={
             position && (
               <Button asChild variant="outline" size="compact" trailingIcon={ExternalLink}>
                 <a href={mapsPointHref(position.lat, position.lng)} target="_blank" rel="noreferrer">
-                  Ouvrir la carte
+                  {t("position.openMap")}
                 </a>
               </Button>
             )
@@ -615,7 +635,7 @@ export function CourierProfileContent({ id }: { id: string }) {
             <StaticMap
               lat={position.lat}
               lng={position.lng}
-              label={`Carte : dernière position connue de ${courier.name}`}
+              label={t("position.mapLabel", { name: courier.name })}
               marker={
                 <span className="flex size-10 items-center justify-center rounded-pill border-2 border-white bg-brand text-white shadow-overlay">
                   <VehicleIcon className="size-5" />
@@ -625,22 +645,22 @@ export function CourierProfileContent({ id }: { id: string }) {
               <p className="flex items-center gap-2 rounded-control bg-surface px-2.5 py-1.5 text-meta text-foreground shadow-raised">
                 <Navigation className="size-3.5 shrink-0 text-info-icon" aria-hidden="true" />
                 <span>
-                  <span className="block font-medium">{relativeTime(position.recordedAt) ?? "Position transmise"}</span>
-                  {position.recordedAt && <span className="text-foreground-muted tabular-nums">{formatDayTime(position.recordedAt)}</span>}
+                  <span className="block font-medium">{relativeTime(position.recordedAt, undefined, locale) ?? t("position.sent")}</span>
+                  {position.recordedAt && <span className="text-foreground-muted tabular-nums">{formatDayTime(position.recordedAt, undefined, locale)}</span>}
                 </span>
               </p>
             </StaticMap>
           ) : (
-            <Empty>Le téléphone de ce livreur n&apos;a transmis aucune position.</Empty>
+            <Empty>{t("position.none")}</Empty>
           )}
         </Panel>
 
         <Panel
-          title="Informations personnelles"
+          title={t("personal.title")}
           className="[grid-area:personal]"
           actions={
             <Button asChild size="compact">
-              <Link href={`${LIST}/${courier.id}/edit`}>Modifier</Link>
+              <Link href={`${LIST}/${courier.id}/edit`}>{t("personal.edit")}</Link>
             </Button>
           }
         >
@@ -648,11 +668,11 @@ export function CourierProfileContent({ id }: { id: string }) {
         </Panel>
 
         <Panel
-          title="Véhicule"
+          title={t("vehicle.title")}
           className="[grid-area:vehicle]"
           actions={
             <Button asChild size="compact">
-              <Link href={`${LIST}/${courier.id}/edit`}>Modifier</Link>
+              <Link href={`${LIST}/${courier.id}/edit`}>{t("personal.edit")}</Link>
             </Button>
           }
         >
@@ -661,27 +681,25 @@ export function CourierProfileContent({ id }: { id: string }) {
               <VehicleIcon className="size-5" aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <p className="truncate text-body font-semibold text-foreground">{[vehicle, courier.vehicleMake].filter(Boolean).join(" – ") || "Véhicule non renseigné"}</p>
+              <p className="truncate text-body font-semibold text-foreground">{[vehicle, courier.vehicleMake].filter(Boolean).join(" – ") || t("vehicle.none")}</p>
               {courier.vehiclePlate && <p className="text-meta text-foreground-muted tabular-nums">{courier.vehiclePlate}</p>}
             </div>
           </div>
           <DescriptionList items={vehicleItems} className="-mb-2" />
         </Panel>
 
-        <Panel title="Zone et rythme" className="[grid-area:zone]">
+        <Panel title={t("zone.title")} className="[grid-area:zone]">
           <DescriptionList
             className="-mt-2"
             items={[
-              { label: "Zone principale", icon: MapPin, value: courier.quartier ?? "Non renseignée" },
-              ...(courier.branch ? [{ label: "Antenne", icon: MapPin, value: courier.branch }] : []),
+              { label: t("zone.main"), icon: MapPin, value: courier.quartier ?? t("personal.notProvidedF") },
+              ...(courier.branch ? [{ label: t("zone.branch"), icon: MapPin, value: courier.branch }] : []),
               {
-                label: "Heures d'activité",
+                label: t("zone.hours"),
                 icon: Clock,
                 value:
                   rhythm && rhythm.firstHour !== null && rhythm.lastHour !== null ? (
-                    <span className="tabular-nums">
-                      {String(rhythm.firstHour).padStart(2, "0")} h – {String(rhythm.lastHour + 1).padStart(2, "0")} h
-                    </span>
+                    <span className="tabular-nums">{t("zone.hoursRange", { from: String(rhythm.firstHour).padStart(2, "0"), to: String(rhythm.lastHour + 1).padStart(2, "0") })}</span>
                   ) : (
                     "—"
                   ),
@@ -691,16 +709,16 @@ export function CourierProfileContent({ id }: { id: string }) {
           <div className="mt-2 border-t border-border pt-3">
             <p className="flex items-center gap-2 text-label text-foreground-muted">
               <CalendarDays className="size-4 shrink-0 text-foreground-subtle" aria-hidden="true" />
-              Jours actifs
+              {t("zone.activeDays")}
             </p>
-            <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Jours de la semaine où il a livré">
+            <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={t("zone.daysLabel")}>
               {WEEKDAYS.map((day, index) => {
                 const active = (rhythm?.byWeekday[index] ?? 0) > 0;
                 return (
                   <li key={day}>
                     <Badge tone={active ? "warning" : "neutral"} className={cn(!active && "text-foreground-muted")}>
-                      {day}
-                      <span className="sr-only">{active ? " : actif" : " : inactif"}</span>
+                      {t(`weekdays.${day}`)}
+                      <span className="sr-only">{active ? t("zone.dayActive") : t("zone.dayInactive")}</span>
                     </Badge>
                   </li>
                 );
@@ -708,19 +726,19 @@ export function CourierProfileContent({ id }: { id: string }) {
             </ul>
             <p className="mt-2 text-meta text-foreground-muted">
               {rhythm && delivered30 > 0
-                ? `Constaté sur ${delivered30 > 1 ? `ses ${formatCount(delivered30)} livraisons` : "sa seule livraison"} des ${rhythm.windowDays} derniers jours.`
-                : "Aucune livraison terminée sur les 30 derniers jours."}
+                ? t("zone.observed", { count: delivered30, formatted: formatCount(delivered30, locale), days: rhythm.windowDays })
+                : t("zone.none")}
             </p>
           </div>
         </Panel>
 
         <Panel
-          title="Gains du mois"
+          title={t("earnings.title")}
           className="[grid-area:earnings]"
           actions={
             earnings && (
               <Button size="compact" icon={Percent} onClick={() => setCommissionOpen(true)}>
-                Modifier le taux
+                {t("earnings.editRate")}
               </Button>
             )
           }
@@ -731,67 +749,67 @@ export function CourierProfileContent({ id }: { id: string }) {
                 className="-my-2"
                 items={[
                   {
-                    label: "Courses livrées",
+                    label: t("earnings.delivered"),
                     icon: HandCoins,
-                    value: <Money francs={earnings.thisMonth.revenueFrancs} className="font-semibold" />,
+                    value: <Money equivalent={false} francs={earnings.thisMonth.revenueFrancs} className="font-semibold" />,
                   },
                   {
-                    label: "Part de l'agence",
+                    label: t("earnings.agencyShare"),
                     icon: Percent,
                     value: (
                       <span className="inline-flex flex-wrap items-center justify-end gap-2">
-                        <Money francs={earnings.thisMonth.agencyShareFrancs} />
-                        <Badge>{formatRate(Math.round((100 - earnings.commissionRate) * 10) / 10)}</Badge>
+                        <Money equivalent={false} francs={earnings.thisMonth.agencyShareFrancs} />
+                        <Badge>{formatRate(Math.round((100 - earnings.commissionRate) * 10) / 10, locale)}</Badge>
                       </span>
                     ),
                   },
                   {
-                    label: "Part du livreur",
+                    label: t("earnings.courierShare"),
                     icon: User,
                     value: (
                       <span className="inline-flex flex-wrap items-center justify-end gap-2">
-                        <Money francs={earnings.thisMonth.courierShareFrancs} className="font-semibold text-success-fg" />
-                        <Badge tone="success">{formatRate(earnings.commissionRate)}</Badge>
+                        <Money equivalent={false} francs={earnings.thisMonth.courierShareFrancs} className="font-semibold text-success-fg" />
+                        <Badge tone="success">{formatRate(earnings.commissionRate, locale)}</Badge>
                       </span>
                     ),
                   },
-                  { label: "Mois dernier", icon: CalendarDays, value: <Money francs={earnings.lastMonth.revenueFrancs} /> },
+                  { label: t("earnings.lastMonth"), icon: CalendarDays, value: <Money equivalent={false} francs={earnings.lastMonth.revenueFrancs} /> },
                 ]}
               />
               <p className="mt-3 text-meta text-foreground-muted">
-                {earnings.rateIsOwn ? "Taux propre à ce livreur." : "Taux par défaut de l'agence."} Chaque livraison terminée garde le taux du jour de sa remise.
+                {earnings.rateIsOwn ? t("earnings.ownRate") : t("earnings.defaultRate")} {t("earnings.rateNote")}
               </p>
             </>
           ) : (
-            <Empty>Le partage des gains n&apos;a pas été transmis.</Empty>
+            <Empty>{t("earnings.none")}</Empty>
           )}
         </Panel>
 
         <DataTable
           className="[grid-area:recent]"
-          caption="Dernières livraisons"
+          caption={t("recent.title")}
           header={{
-            title: "Dernières livraisons",
+            title: t("recent.title"),
             actions: (
               <Button asChild variant="outline" size="compact" trailingIcon={ArrowRight}>
-                <Link href={history}>Voir toutes les livraisons</Link>
+                <Link href={history}>{t("recent.seeAll")}</Link>
               </Button>
             ),
           }}
-          columns={RECENT_COLUMNS}
+          columns={recentColumns(t, locale)}
           density="compact"
           rows={activity?.recentDeliveries ?? []}
           getRowId={(delivery) => delivery.id}
           rowActions={(delivery) => <DeliveryRowActions delivery={delivery} onIntent={setDeliveryIntent} menuOnly />}
-          empty={{ icon: Package, title: "Aucune livraison confiée à ce livreur", description: "Ses courses apparaîtront ici dès la première." }}
+          empty={{ icon: Package, title: t("recent.emptyTitle"), description: t("recent.emptyDescription") }}
         />
 
-        <Panel title="Activité du jour" className="[grid-area:day]">
+        <Panel title={t("day.title")} className="[grid-area:day]">
           <DayEvents events={activity?.todayEvents ?? []} />
         </Panel>
 
         <Panel
-          title="Pièces justificatives"
+          title={t("documents.title")}
           icon={ShieldCheck}
           tone={courier.kycVerified ? "success" : "warning"}
           className="scroll-mt-4 [grid-area:documents]"
@@ -800,32 +818,32 @@ export function CourierProfileContent({ id }: { id: string }) {
               {can.verify && (
                 <>
                   <Button size="compact" icon={ShieldX} onClick={() => setIntent({ kind: "reject", courier })}>
-                    Refuser
+                    {t("documents.reject")}
                   </Button>
                   <Button size="compact" variant="primary" icon={ShieldCheck} onClick={() => setIntent({ kind: "verify", courier })}>
-                    Valider les pièces
+                    {t("documents.verify")}
                   </Button>
                 </>
               )}
               <Button size="compact" icon={Plus} onClick={() => setDocumentOpen(true)}>
-                Ajouter une pièce
+                {t("documents.add")}
               </Button>
             </>
           }
         >
           <div id="pieces">
             {courier.documents === null ? (
-              <Empty>Les pièces sont réservées au responsable de l&apos;agence.</Empty>
+              <Empty>{t("documents.managerOnly")}</Empty>
             ) : courier.documents.length === 0 ? (
               <Empty>
                 {courier.kycVerified
-                  ? "Aucune pièce au dossier. Vous pouvez y ajouter sa pièce d'identité et son permis."
-                  : "Aucune pièce transmise. Ajoutez sa pièce d'identité et son permis avant de valider son compte."}
+                  ? t("documents.emptyVerified")
+                  : t("documents.emptyPending")}
               </Empty>
             ) : (
               <ul className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
                 {courier.documents.map((document) => {
-                  const expiry = expiryOf(document);
+                  const expiry = expiryOf(document, t, locale);
                   return (
                     <li key={document.id} className="flex min-w-0 items-start gap-3 rounded-control border border-border p-3">
                       <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-control", iconTileClass.neutral)}>
@@ -833,27 +851,27 @@ export function CourierProfileContent({ id }: { id: string }) {
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="flex flex-wrap items-center gap-2">
-                          <span className="text-body font-medium text-foreground">{documentLabel(document.type)}</span>
+                          <span className="text-body font-medium text-foreground">{documentLabel(document.type, locale)}</span>
                           <StatusBadge domain="kycDocument" code={document.status} />
                         </p>
-                        {document.number && <p className="truncate text-meta text-foreground-muted tabular-nums">N° {document.number}</p>}
+                        {document.number && <p className="truncate text-meta text-foreground-muted tabular-nums">{t("documents.number", { number: document.number })}</p>}
                         {expiry && <p className={cn("text-meta", expiry.tone === "danger" ? "text-danger-fg" : expiry.tone === "warning" ? "text-warning-fg" : "text-foreground-muted")}>{expiry.text}</p>}
                         {/* Opened through the portal, behind the session: never by a link to the host of the API. */}
                         {document.file === "available" && agencyId && (
                           <a href={courierDocumentFilePath(agencyId, courier.id, document.id)} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 rounded-compact text-meta font-medium text-primary underline-offset-2 hover:underline">
-                            Voir le fichier
+                            {t("documents.viewFile")}
                             <ExternalLink className="size-3" aria-hidden="true" />
                           </a>
                         )}
                         {/* The record outlived its file: said, instead of a link that would answer an error page. */}
-                        {document.file === "missing" && <p className="mt-1 text-meta text-warning-fg">Le fichier n&apos;est plus sur le serveur. Ajoutez de nouveau cette pièce.</p>}
+                        {document.file === "missing" && <p className="mt-1 text-meta text-warning-fg">{t("documents.missing")}</p>}
                       </div>
                     </li>
                   );
                 })}
               </ul>
             )}
-            {courier.kycVerifiedAt && <p className="mt-3 text-meta text-foreground-muted">Pièces validées le {formatDay(courier.kycVerifiedAt)}.</p>}
+            {courier.kycVerifiedAt && <p className="mt-3 text-meta text-foreground-muted">{t("documents.verifiedOn", { date: formatDay(courier.kycVerifiedAt, undefined, locale) })}</p>}
           </div>
         </Panel>
       </div>
@@ -867,10 +885,11 @@ export function CourierProfileContent({ id }: { id: string }) {
 }
 
 export function CourierProfileSkeleton() {
+  const t = useTranslations("agency.courierProfile");
   return (
     <AgencyPage aria-busy>
       <p role="status" className="sr-only">
-        Chargement de la fiche du livreur…
+        {t("loading")}
       </p>
       <Skeleton className="h-5 w-40" />
       <div className="flex items-center gap-4">
@@ -880,7 +899,8 @@ export function CourierProfileSkeleton() {
           <Skeleton className="h-5 w-80 max-w-full" />
         </div>
       </div>
-      <KpiRow columns={4} label="Chargement des indicateurs">
+      <KpiRow columns={4} label={t("loadingKpis")}>
+
         {Array.from({ length: 4 }, (_, index) => (
           <Skeleton key={index} className="h-28 rounded-panel" />
         ))}

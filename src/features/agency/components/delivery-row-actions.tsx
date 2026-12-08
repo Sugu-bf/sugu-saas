@@ -2,17 +2,21 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { Ban, Check, Eye, MoreHorizontal, Phone, RotateCw, UserPlus, type LucideIcon } from "lucide-react";
 import { Button, DropdownMenu, DropdownMenuItem, DropdownMenuSeparator, IconButton, cn } from "@/design-system";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { deliveryLabel, type DeliveryRow } from "../deliveries/contract";
 import { telHref } from "../format";
+import { agencyText } from "../i18n";
 import { assignLabelOf, statusActionsFor, type DeliveryIntent } from "./delivery-actions";
 
 /** What a row asks for first: a decision, a courier, a new attempt — or nothing but to be followed. */
-export function primaryActionOf(delivery: DeliveryRow, followLabel: string): { label: string; icon: LucideIcon; intent: DeliveryIntent | null } {
-  if (delivery.awaitingDecision) return { label: "Accepter", icon: Check, intent: { kind: "accept", delivery } };
-  if (delivery.status === "delivery_failed" && delivery.canAssign) return { label: "Relancer", icon: RotateCw, intent: { kind: "assign", delivery } };
-  if (delivery.canAssign && !delivery.courier) return { label: "Assigner", icon: UserPlus, intent: { kind: "assign", delivery } };
+export function primaryActionOf(delivery: DeliveryRow, followLabel: string, locale: string = DEFAULT_LOCALE): { label: string; icon: LucideIcon; intent: DeliveryIntent | null } {
+  const t = agencyText(locale);
+  if (delivery.awaitingDecision) return { label: t("deliveryActions.row.accept"), icon: Check, intent: { kind: "accept", delivery } };
+  if (delivery.status === "delivery_failed" && delivery.canAssign) return { label: t("deliveryActions.assign.retry"), icon: RotateCw, intent: { kind: "assign", delivery } };
+  if (delivery.canAssign && !delivery.courier) return { label: t("deliveryActions.assign.assign"), icon: UserPlus, intent: { kind: "assign", delivery } };
   return { label: followLabel, icon: Eye, intent: null };
 }
 
@@ -24,7 +28,7 @@ export function primaryActionOf(delivery: DeliveryRow, followLabel: string): { l
 export function DeliveryRowActions({
   delivery,
   onIntent,
-  followLabel = "Suivi",
+  followLabel,
   className = "min-w-24",
   menuOnly = false,
 }: {
@@ -37,11 +41,13 @@ export function DeliveryRowActions({
   /** The menu alone, for a table that lists deliveries without asking anything of them (the last ones of a courier). */
   menuOnly?: boolean;
 }) {
+  const t = useTranslations("agency.deliveryActions.row");
+  const locale = useLocale();
   const router = useRouter();
   const page = `/agency/deliveries/${delivery.id}`;
-  const primary = primaryActionOf(delivery, followLabel);
+  const primary = primaryActionOf(delivery, followLabel ?? t("follow"), locale);
   const { intent } = primary;
-  const transitions = statusActionsFor(delivery);
+  const transitions = statusActionsFor(delivery, locale);
   const button = cn(className, "justify-start px-2.5");
 
   return (
@@ -55,21 +61,21 @@ export function DeliveryRowActions({
           <Link href={page}>{primary.label}</Link>
         </Button>
       )}
-      <DropdownMenu trigger={<IconButton icon={MoreHorizontal} label={`Autres actions pour la livraison ${deliveryLabel(delivery.reference)}`} className="flex-none!" />}>
+      <DropdownMenu trigger={<IconButton icon={MoreHorizontal} label={t("more", { name: deliveryLabel(delivery.reference, locale) })} className="flex-none!" />}>
         <DropdownMenuItem icon={Eye} onSelect={() => router.push(page)}>
-          Ouvrir la livraison
+          {t("open")}
         </DropdownMenuItem>
         {delivery.recipient.phone && (
           <DropdownMenuItem asChild>
             <a href={telHref(delivery.recipient.phone)}>
               <Phone className="size-4 shrink-0" aria-hidden="true" />
-              <span className="truncate">Appeler le client</span>
+              <span className="truncate">{t("callCustomer")}</span>
             </a>
           </DropdownMenuItem>
         )}
         {(delivery.canAssign || delivery.canReassign) && !delivery.awaitingDecision && (
           <DropdownMenuItem icon={delivery.status === "delivery_failed" ? RotateCw : UserPlus} onSelect={() => onIntent({ kind: "assign", delivery })}>
-            {assignLabelOf(delivery)}
+            {assignLabelOf(delivery, locale)}
           </DropdownMenuItem>
         )}
         {transitions.length > 0 && <DropdownMenuSeparator />}
@@ -82,7 +88,7 @@ export function DeliveryRowActions({
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem icon={Ban} tone="danger" onSelect={() => onIntent({ kind: "refuse", delivery })}>
-              Refuser la livraison
+              {t("refuse")}
             </DropdownMenuItem>
           </>
         )}
