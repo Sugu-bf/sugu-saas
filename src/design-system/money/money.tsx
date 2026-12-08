@@ -17,9 +17,9 @@ import { MoneyEquivalent } from "./money-equivalent";
    Pick the function that names the unit the endpoint really returns.
 
    Display currency (docs/I18N.md, backend docs/CURRENCIES.md): FCFA
-   is the money of account and is always shown first. When the account
-   chose another currency, `<Money>` appends a muted indicative
-   equivalent ("≈ 15,20 $"). Financial screens (wallet, earnings,
+   is the money of account. When the account chose another currency,
+   `<Money>` shows the indicative converted amount alone ("≈ 15,20 $"),
+   without the FCFA amount next to it (printed: FCFA). Financial screens (wallet, earnings,
    withdrawals, payout methods, COD remittances, ledger, invoices and
    slips) pass `equivalent={false}` and stay FCFA only. The plain
    helpers below always return FCFA only.
@@ -91,9 +91,9 @@ export function formatMoneyFromFrancs(francs: number | null | undefined, options
 type MoneyProps = MoneyFormatOptions & {
   className?: string;
   /**
-   * Append the indicative equivalent in the display currency of the
-   * account (nothing when it is FCFA). `false` on financial screens, which
-   * stay FCFA only. Defaults to `true`.
+   * Show the amount in the display currency of the account (FCFA when it
+   * is FCFA). `false` on financial screens, which stay FCFA only.
+   * Defaults to `true`.
    */
   equivalent?: boolean;
 } & (
@@ -111,8 +111,11 @@ export function Money({ className, equivalent = true, ...props }: MoneyProps) {
   const amountFrancs = inCents ? (cents === null || cents === undefined ? cents : cents / 100) : francs;
   return (
     <span className={cn("whitespace-nowrap tabular-nums", className)}>
-      {text}
-      {equivalent && <MoneyEquivalent francs={amountFrancs} />}
+      {equivalent && rest.currency !== false ? (
+        <MoneyEquivalent francs={amountFrancs} base={text} showPlus={rest.showPlus} />
+      ) : (
+        text
+      )}
     </span>
   );
 }

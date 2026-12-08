@@ -17,22 +17,23 @@ function renderWith(currency: string | null, ui: React.ReactNode) {
 const text = (element: Element) => (element.textContent ?? "").replace(/ /g, " ");
 
 describe("<Money /> — indicative equivalent in the display currency", () => {
-  it("keeps FCFA first and appends a muted ≈ amount when another currency is chosen", () => {
-    renderWith("USD", <Money francs={8_539} />);
-    const amount = screen.getByText(
-      (_, element) => element?.tagName === "SPAN" && text(element).startsWith("8 539 FCFA"),
-    );
-    const equivalent = amount.querySelector("[data-money-equivalent]");
+  it("shows the converted amount alone when another currency is chosen (FCFA only when printed)", () => {
+    const { container } = renderWith("USD", <Money francs={8_539} />);
+    const equivalent = container.querySelector("[data-money-equivalent]");
     expect(equivalent).not.toBeNull();
     expect(text(equivalent!)).toContain("≈ 15,20 $");
+    expect(text(equivalent!)).not.toContain("8 539");
     expect(equivalent).toHaveAttribute("title", "Montant indicatif, payé en FCFA");
-    expect(equivalent).toHaveClass("text-foreground-muted", "print:hidden");
+    expect(equivalent).toHaveClass("print:hidden");
+    const printed = Array.from(container.querySelectorAll("span")).find((el) => el.classList.contains("print:inline"));
+    expect(printed).toHaveClass("hidden");
+    expect(text(printed!)).toBe("8 539 FCFA");
   });
 
   it("converts centimes and follows the language of the screen", () => {
     setTestLocale("en");
     const { container } = renderWith("EUR", <Money cents={1_000_000} />);
-    expect(text(container)).toContain("10,000 FCFA ≈ €15.24");
+    expect(text(container.querySelector("[data-money-equivalent]")!)).toContain("≈ €15.24");
     expect(container.querySelector("[data-money-equivalent]")).toHaveAttribute(
       "title",
       "Indicative amount, paid in FCFA",
