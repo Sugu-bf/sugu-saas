@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { apiBase, clientAddressHeaders, localeFromHeaders } from "@/lib/bff/upstream";
+import { errorsTranslator } from "@/lib/i18n/runtime";
 import { checkSameOrigin, forbiddenOrigin } from "@/lib/bff/same-origin";
 
 // ============================================================
@@ -46,7 +47,7 @@ export async function POST(request: NextRequest) {
   } catch {
     // The cause (host, timeout) is not for the visitor.
     return NextResponse.json(
-      { success: false, message: "Service momentanément indisponible. Réessayez." },
+      { success: false, message: errorsTranslator(localeFromHeaders(request.headers))("failure.server") },
       { status: 502 },
     );
   }
