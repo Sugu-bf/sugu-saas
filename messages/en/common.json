@@ -1,7 +1,7 @@
 {
   "language": {
     "label": "Language",
-    "switchTo": "Switch to {language}",
+    "switchTo": "Switch to: {language}",
     "current": "Current language: {language}"
   },
   "seo": {
