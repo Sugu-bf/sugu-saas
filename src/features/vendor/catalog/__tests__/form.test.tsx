@@ -424,3 +424,31 @@ describe("pictures of a description", () => {
     await expect(prepareDescriptionImage(picture("defile.gif", "image/gif", DESCRIPTION_IMAGE_MAX_BYTES + 1), T)).rejects.toThrow("« defile.gif » dépasse 5 Mo.");
   });
 });
+
+describe("writing language and automatic translation", () => {
+  it("sends the writing language and the refusal of the automatic translation", () => {
+    const created = buildProductBody(ready({ sourceLocale: "en", translationOptOut: true }), "create");
+    expect(created.get("source_locale")).toBe("en");
+    expect(created.get("translation_opt_out")).toBe("1");
+
+    const updated = buildProductBody(ready({ sourceLocale: "fr" }), "update");
+    expect(updated.get("source_locale")).toBe("fr");
+    expect(updated.get("translation_opt_out")).toBe("0");
+  });
+
+  it("keeps the stored language, and asks for one when it is still to be detected", () => {
+    const stored = formFromProduct(parseProductDetail(productRow({ source_locale: "en", translation_opt_out: true })));
+    expect(stored).toMatchObject({ sourceLocale: "en", translationOptOut: true });
+
+    const unknown = formFromProduct(parseProductDetail(productRow({ source_locale: null })));
+    expect(unknown).toMatchObject({ sourceLocale: "", translationOptOut: false });
+    expect(validateForm({ ...unknown, name: "Pagne" }, "draft", T).sourceLocale).toBe("Choisissez la langue dans laquelle vous écrivez ce produit.");
+    // Nothing is sent rather than a language the seller did not choose.
+    expect(buildProductBody({ ...unknown, name: "Pagne" }, "update").has("source_locale")).toBe(false);
+  });
+
+  it("refuses a language the platform does not offer", () => {
+    expect(validateForm(ready({ sourceLocale: "xx" }), "draft", T)).toHaveProperty("sourceLocale");
+    expect(validateForm(ready({ sourceLocale: "en" }), "submit", T)).toEqual({});
+  });
+});

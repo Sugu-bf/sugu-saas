@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { AlertCircle, ArrowLeft, ArrowRight, Check, Circle, Pencil, Save, Send, X } from "lucide-react";
 import {
@@ -28,6 +28,7 @@ import {
   formatMoneyFromFrancs,
   type StepDefinition,
 } from "@/design-system";
+import { LOCALE_META, isLocale } from "@/i18n/locales";
 import { ApiError } from "@/lib/http/api-error";
 import { isOutcomeUnknown } from "@/lib/http/failure";
 import type { ProductCategoryOption } from "../api";
@@ -44,6 +45,7 @@ import {
   keptPhotos,
   originCountryOptions,
   plainText,
+  SOURCE_LOCALES,
   validateForm,
   type FormErrors,
   type ProductForm as FormState,
@@ -85,6 +87,7 @@ function stepDefinitions(t: FormT): StepDefinition[] {
 
 type FieldKey =
   | "name"
+  | "sourceLocale"
   | "categoryIds"
   | "descriptionHtml"
   | "weight"
@@ -101,6 +104,7 @@ type FieldKey =
 /** Label (key of `vendorCatalog.form.fields`), control id and step of each field, for the error summary. */
 const FIELDS: Record<string, { label: FieldKey; id: string; step: number }> = {
   name: { label: "name", id: "product-name", step: 0 },
+  sourceLocale: { label: "sourceLocale", id: "product-source-locale", step: 0 },
   categoryIds: { label: "categoryIds", id: "product-category", step: 0 },
   descriptionHtml: { label: "descriptionHtml", id: "product-description", step: 0 },
   weight: { label: "weight", id: "product-weight", step: 0 },
@@ -118,6 +122,8 @@ const FIELDS: Record<string, { label: FieldKey; id: string; step: number }> = {
 /** Field of a Laravel validation error → field of the form. */
 const SERVER_FIELD: Record<string, string> = {
   name: "name",
+  source_locale: "sourceLocale",
+  translation_opt_out: "sourceLocale",
   description: "descriptionHtml",
   price: "price",
   compareAtPrice: "compareAtPrice",
@@ -216,8 +222,12 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
   const tErrors = useTranslations("errors");
   const describeFailure = useDescribeCatalogFailure();
   const router = useRouter();
+  const uiLocale = useLocale();
   const editing = Boolean(product);
-  const [form, setForm] = useState<FormState>(() => (product ? formFromProduct(product) : EMPTY_FORM));
+  // A new product is presumed written in the language of the interface; the seller can say otherwise.
+  const [form, setForm] = useState<FormState>(() =>
+    product ? formFromProduct(product) : { ...EMPTY_FORM, sourceLocale: SOURCE_LOCALES.includes(uiLocale) ? uiLocale : EMPTY_FORM.sourceLocale },
+  );
   const [step, setStep] = useState(() => Math.max(0, STEPS.findIndex((item) => item.id === initialStep)));
   const [errors, setErrors] = useState<FormErrors>({});
   const [failure, setFailure] = useState<string | null>(null);
@@ -650,6 +660,25 @@ function StepInformations({
           <CategoryField value={form.categoryIds} onChange={(ids) => set("categoryIds", ids)} options={categories} loading={categoriesLoading} failed={categoriesFailed} error={errors.categoryIds} />
 
           <DescriptionField value={form.descriptionHtml} onChange={(html) => set("descriptionHtml", html)} error={errors.descriptionHtml} />
+        </Section>
+      </Card>
+
+      <Card className="@container">
+        <Section title={t("language.title")} description={t("language.description")} headingLevel={3}>
+          <FormField id={FIELDS.sourceLocale.id} label={t("fields.sourceLocale")} required error={errors.sourceLocale} hint={t("language.hint")}>
+            <Select
+              value={form.sourceLocale}
+              onChange={(event) => set("sourceLocale", event.target.value)}
+              placeholder={form.sourceLocale ? undefined : t("language.choose")}
+              options={SOURCE_LOCALES.map((code) => ({ value: code, label: isLocale(code) ? LOCALE_META[code].label : code.toUpperCase() }))}
+            />
+          </FormField>
+          <Checkbox
+            label={t("language.optOut")}
+            description={t("language.optOutHint")}
+            checked={form.translationOptOut}
+            onChange={(event) => set("translationOptOut", event.target.checked)}
+          />
         </Section>
       </Card>
 

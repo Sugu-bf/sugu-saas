@@ -1,0 +1,198 @@
+{
+  "meta": {
+    "title": "Traductions",
+    "description": "Traduction automatique de vos produits et vos corrections."
+  },
+  "status": {
+    "translated": "Traduit",
+    "in_progress": "Traduction en cours",
+    "not_translated": "Pas encore traduit",
+    "failed": "Échec de la traduction",
+    "opted_out": "Traduction désactivée",
+    "unknown": "État inconnu"
+  },
+  "states": {
+    "to_review": "Nouvelles traductions",
+    "pending": "En vérification",
+    "rejected": "Corrections refusées",
+    "stale": "À mettre à jour",
+    "failed": "En échec",
+    "in_progress": "En cours",
+    "not_translated": "Pas encore traduits",
+    "opted_out": "Traduction désactivée"
+  },
+  "fields": {
+    "name": "Nom du produit",
+    "option_name": "Nom de l'option",
+    "short_description": "Description courte",
+    "description": "Description",
+    "meta_title": "Titre pour les moteurs de recherche",
+    "meta_description": "Description pour les moteurs de recherche",
+    "value": "Valeur",
+    "title": "Nom de la variante",
+    "accessories_included": "Accessoires fournis",
+    "defects": "Défauts",
+    "repair_history": "Historique des réparations",
+    "condition_comment": "Commentaire sur l'état"
+  },
+  "items": {
+    "products": "Fiche produit",
+    "product_options": "Option « {label} »",
+    "product_option_values": "Valeur « {label} »",
+    "product_variants": "Variante « {label} »",
+    "product_secondhand_details": "Détails de l'article d'occasion",
+    "unknown": "Contenu"
+  },
+  "engines": {
+    "azure": "Azure",
+    "deepl": "DeepL"
+  },
+  "badges": {
+    "missing": "Pas encore traduit",
+    "human": "Traduction humaine",
+    "machine": "Automatique",
+    "machineEngine": "Automatique · {engine}",
+    "new": "Nouveau",
+    "stale": "Original modifié depuis",
+    "pending": "En vérification",
+    "rejected": "Correction refusée"
+  },
+  "screen": {
+    "title": "Traductions de « {name} »",
+    "description": "Vos produits sont traduits automatiquement pour les acheteurs qui lisent une autre langue. Relisez les traductions et corrigez-les si besoin.",
+    "products": "Produits",
+    "breadcrumb": "Traductions",
+    "overview": "Toutes les traductions",
+    "backToOverview": "Retour aux traductions",
+    "loading": "Chargement des traductions…",
+    "notFound": "Produit introuvable",
+    "notFoundHint": "Ce produit n'existe pas ou n'appartient pas à votre boutique.",
+    "loadError": "Impossible de charger les traductions",
+    "review": {
+      "title": "Vos corrections sont vérifiées par Sugu",
+      "body": "Le texte original ne change jamais. Une correction que vous proposez est relue par l'équipe Sugu avant d'être publiée : en attendant, les acheteurs continuent de voir la traduction actuelle. Vous êtes prévenu par e-mail si une correction est refusée."
+    },
+    "optedOut": {
+      "title": "La traduction automatique est désactivée",
+      "body": "Les acheteurs voient le texte original, ou les traductions que vous avez écrites et que Sugu a validées."
+    },
+    "offline": {
+      "title": "Traduit une fois en ligne",
+      "body": "La traduction automatique démarre quand le produit est publié. Vous pouvez déjà proposer vos propres traductions."
+    },
+    "noLocales": "Aucune langue à traduire",
+    "noLocalesHint": "Ce produit est écrit dans la seule langue proposée aux acheteurs.",
+    "localesLabel": "Langues de traduction",
+    "sourceUnknown": "langue à détecter",
+    "counts": "{published} sur {fields} textes visibles par les acheteurs",
+    "pendingCount": "{count, plural, one {# correction en vérification} other {# corrections en vérification}}",
+    "rejectedCount": "{count, plural, one {# correction refusée} other {# corrections refusées}}",
+    "task": {
+      "done": "Traduit automatiquement le {date}",
+      "inProgress": "La traduction automatique est en cours. Revenez dans quelques minutes.",
+      "failed": "La dernière traduction automatique a échoué. Elle sera relancée automatiquement."
+    },
+    "reset": "Revenir à la traduction automatique",
+    "resetDialog": {
+      "title": "Revenir à la traduction automatique en {language} ?",
+      "description": "Vos traductions et vos corrections en attente dans cette langue seront abandonnées, et le produit sera traduit de nouveau automatiquement. Cette action est définitive.",
+      "confirm": "Revenir à l'automatique"
+    },
+    "resetDone": "La traduction automatique va être refaite.",
+    "noItems": "Rien à traduire",
+    "noItemsHint": "Les textes de ce produit sont vides : ajoutez un nom ou une description pour qu'ils soient traduits.",
+    "original": "Original ({language})",
+    "originalOf": "{field}, texte original",
+    "translation": "Traduction ({language})",
+    "translationOf": "{field}, traduction en {language}",
+    "length": "{count} / {max} caractères.",
+    "pendingHint": "Votre correction est en vérification.",
+    "staleHint": "L'original a changé depuis cette traduction : relisez-la.",
+    "publishedNow": "Les acheteurs voient pour l'instant :",
+    "rejected": {
+      "title": "Correction refusée",
+      "reason": "Motif : {reason}",
+      "noReason": "Sugu n'a pas validé cette correction. Vous pouvez en proposer une autre."
+    },
+    "changedCount": "{count, plural, one {# texte modifié, pas encore envoyé} other {# textes modifiés, pas encore envoyés}}",
+    "noChanges": "Modifiez une traduction pour proposer une correction.",
+    "noChangesOptedOut": "La traduction automatique est désactivée : vous pouvez écrire vos propres traductions.",
+    "discard": "Annuler mes modifications",
+    "submit": "Proposer la correction",
+    "submitted": "Correction envoyée. Elle sera visible des acheteurs une fois validée par Sugu.",
+    "errors": {
+      "title": "Correction non envoyée",
+      "empty": "La traduction ne peut pas être vide.",
+      "tooLong": "La traduction ne doit pas dépasser {max} caractères.",
+      "summary": "Certaines traductions ne sont pas acceptées : rien n'a été envoyé. Corrigez les champs signalés.",
+      "uncertain": "La réponse n'est pas arrivée : votre correction a peut-être été enregistrée. Rechargez la page pour vérifier avant de la renvoyer."
+    }
+  },
+  "settings": {
+    "title": "Réglages de traduction",
+    "description": "La langue dans laquelle vous avez écrit ce produit, et si Sugu doit le traduire automatiquement.",
+    "sourceLocale": "Langue de rédaction",
+    "sourceHint": "Les traductions partent de cette langue. En la changeant, le produit est traduit de nouveau.",
+    "detect": "À détecter automatiquement",
+    "saveSource": "Enregistrer la langue",
+    "optOut": "Ne pas traduire automatiquement ce produit",
+    "optOutHint": "Les acheteurs verront le texte original, ou vos propres traductions validées.",
+    "optOutDialog": {
+      "title": "Désactiver la traduction automatique ?",
+      "description": "Les traductions automatiques déjà publiées de ce produit seront retirées : les acheteurs qui lisent une autre langue verront le texte original. Vos traductions validées et vos corrections en attente sont conservées.",
+      "confirm": "Désactiver la traduction"
+    },
+    "saved": "Réglages de traduction enregistrés.",
+    "uncertain": "La réponse n'est pas arrivée : le réglage a peut-être été enregistré. Rechargez la page pour vérifier."
+  },
+  "overview": {
+    "title": "Traductions",
+    "description": "Vos produits traduits automatiquement, langue par langue. Ouvrez un produit pour relire et corriger ses traductions.",
+    "loading": "Chargement des traductions…",
+    "summaryLabel": "Produits par état de traduction",
+    "search": "Rechercher un produit (nom ou référence)",
+    "localeFilter": "Langue",
+    "allLocales": "Toutes les langues",
+    "stateFilter": "État",
+    "allStates": "Tous les états",
+    "showAll": "Tout afficher",
+    "noun": {
+      "one": "produit",
+      "other": "produits"
+    },
+    "columns": {
+      "product": "Produit",
+      "source": "Langue de rédaction",
+      "locales": "Traductions",
+      "updated": "Modifié le",
+      "actions": "Actions"
+    },
+    "sourceUnknown": "À détecter",
+    "notes": {
+      "new": "{count, plural, one {# nouveau texte} other {# nouveaux textes}}",
+      "pending": "{count, plural, one {# en vérification} other {# en vérification}}",
+      "rejected": "{count, plural, one {# refusée} other {# refusées}}",
+      "stale": "{count, plural, one {# à mettre à jour} other {# à mettre à jour}}"
+    },
+    "open": "Relire",
+    "openLabel": "Relire les traductions de {name}",
+    "empty": "Aucun produit pour l'instant",
+    "emptyHint": "Vos produits apparaîtront ici dès qu'ils seront créés.",
+    "noMatch": "Aucun produit ne correspond",
+    "noMatchHint": "Modifiez la recherche ou les filtres.",
+    "loadError": "Impossible de charger les traductions"
+  },
+  "card": {
+    "title": "Traductions",
+    "description": "Ce produit est traduit automatiquement pour les acheteurs qui lisent une autre langue.",
+    "action": "Traductions",
+    "source": "Langue de rédaction",
+    "sourceUnknown": "À détecter",
+    "automatic": "Traduction automatique",
+    "optedOut": "Désactivée",
+    "loading": "Chargement de l'état des traductions",
+    "new": "{count, plural, one {# nouveau} other {# nouveaux}}",
+    "rejected": "{count, plural, one {# refusée} other {# refusées}}",
+    "manage": "Relire les traductions"
+  }
+}

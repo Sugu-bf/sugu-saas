@@ -15,6 +15,7 @@ import insights from "../../messages/fr/insights.json";
 import marketing from "../../messages/fr/marketing.json";
 import auth from "../../messages/fr/auth.json";
 import vendorCatalog from "../../messages/fr/vendorCatalog.json";
+import vendorTranslations from "../../messages/fr/vendorTranslations.json";
 import vendorSugubox from "../../messages/fr/vendorSugubox.json";
 import vendorOrders from "../../messages/fr/vendorOrders.json";
 import vendor from "../../messages/fr/vendor.json";
@@ -36,6 +37,7 @@ export const frCatalog = {
   marketing,
   auth,
   vendorCatalog,
+  vendorTranslations,
   vendorSugubox,
   vendorOrders,
   vendor,

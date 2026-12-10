@@ -234,6 +234,10 @@
         "low_stock": {
           "label": "Stock bas",
           "description": "Un produit passe sous son seuil d'alerte (dans votre espace Pro)."
+        },
+        "product_translated": {
+          "label": "Produits traduits",
+          "description": "Un récapitulatif quotidien des produits traduits automatiquement, à relire."
         }
       },
       "saved": "Préférences de notification enregistrées.",

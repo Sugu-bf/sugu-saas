@@ -6,6 +6,8 @@
 // endpoints. One independent data set per session token, so tests can mutate
 // the catalogue without seeing each other. Nothing here reaches a real backend.
 
+import { translationRoutes } from "./mock-translations.mjs";
+
 const STORE_ID = "store-11";
 const LOW = 10;
 const DAY = 86_400_000;
@@ -228,6 +230,8 @@ function resource(item, detail = false) {
     shortDescription: item.shortDescription,
     createdAt: item.createdAt,
     updatedAt: item.updatedAt,
+    source_locale: item.sourceLocale === undefined ? "fr" : item.sourceLocale,
+    translation_opt_out: Boolean(item.translationOptOut),
     ...(detail && item.moderation ? { moderation: { ...item.moderation, logs: [] } } : {}),
   };
 }
@@ -418,6 +422,8 @@ function applyForm(item, form, state, creating) {
   item.compareAt = one(form, "compareAtPrice") ? Number(one(form, "compareAtPrice")) : null;
   item.categoryIds = all(form, "category[]");
   item.originCountry = one(form, "country_of_origin") ?? item.originCountry ?? null;
+  if (one(form, "source_locale") !== undefined) item.sourceLocale = one(form, "source_locale") || null;
+  if (one(form, "translation_opt_out") !== undefined) item.translationOptOut = one(form, "translation_opt_out") === "1";
   if (one(form, "weight")) item.weight = Math.round(Number(one(form, "weight")) * (one(form, "weightUnit") === "kg" ? 1000 : 1));
   item.minOrderQuantity = Number(one(form, "minOrderQuantity") ?? 1);
   item.trackStock = one(form, "trackStock") !== "0";
@@ -519,6 +525,11 @@ export default async function catalogExtension({ req, res, url, path, method, to
     const limit = Math.min(100, Number(url.searchParams.get("limit") ?? 10));
     return { page, limit, slice: rows.slice((page - 1) * limit, page * limit), pages: Math.ceil(rows.length / limit) };
   };
+
+  // Product translations (docs/CONTENT_TRANSLATIONS.md §6).
+  if (path === "/sellers/translations" || /^\/sellers\/products\/[^/]+\/(translations|translation-settings)/.test(path)) {
+    if (await translationRoutes({ state, own, url, path, method, send, res, readJson, req })) return true;
+  }
 
   // What the form sent, for the tests that check the request itself.
   if (method === "GET" && path === "/__catalog/received") return send(res, 200, { received: state.received }), true;

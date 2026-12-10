@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
-import { BarChart3, Calculator, Crown, ExternalLink, Facebook, MapPin, MessageCircle, Package, PackageCheck, PackageX, Truck } from "lucide-react";
+import { BarChart3, Calculator, Crown, ExternalLink, Facebook, Languages, MapPin, MessageCircle, Package, PackageCheck, PackageX, Truck } from "lucide-react";
 import { Alert, Badge, Button, DataTable, EmptyState, ErrorState, FormField, Input, Select, Skeleton, Switch, formatMoneyFromFrancs, asFrancs, type DataTableColumn } from "@/design-system";
 import { api } from "@/lib/http/client";
 import { env } from "@/lib/env";
@@ -139,7 +139,7 @@ const CHANNELS: { key: Exclude<VendorChannel, "app">; reachable: (r: VendorSetti
   { key: "whatsapp", reachable: (r) => r.whatsapp },
 ];
 
-const EVENT_ICONS = { new_order: Package, order_shipped: Truck, order_delivered: PackageCheck, order_cancelled: PackageX, low_stock: BarChart3 } as const;
+const EVENT_ICONS = { new_order: Package, order_shipped: Truck, order_delivered: PackageCheck, order_cancelled: PackageX, low_stock: BarChart3, product_translated: Languages } as const;
 
 function toMatrix(model: VendorSettingsModel): NotificationMatrix {
   const matrix: NotificationMatrix = {};

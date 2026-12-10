@@ -191,6 +191,7 @@ describe("AppShell — phone tab bar and menus", () => {
     expect(labels).toEqual([
       "Clients",
       "Inventaire",
+      "Traductions",
       "Statistiques",
       "Marketing",
       "Achats groupés",

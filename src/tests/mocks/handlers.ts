@@ -1,4 +1,5 @@
 import { http, HttpResponse } from "msw";
+import { translationHandlers } from "./translations";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api";
 
@@ -6,6 +7,9 @@ const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/
  * MSW handlers for dev/test environment.
  */
 export const handlers = [
+  // Product content translations (seller), through the BFF relay.
+  ...translationHandlers,
+
   // Auth: login
   http.post(`${API_BASE}/auth/login`, async ({ request }) => {
     const body = (await request.json()) as { email: string; password: string };

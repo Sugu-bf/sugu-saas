@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, LOCALES } from "@/i18n/locales";
 import type { ProductDetail } from "../contract";
 import type { CatalogT } from "../i18n";
 
@@ -88,6 +89,14 @@ export interface ProductForm {
   axes: VariantAxis[];
   variants: VariantDraft[];
   photos: PhotoDraft[];
+  /**
+   * Language the seller writes the product in (`source_locale`): what the
+   * automatic translation starts from. Empty for a stored product whose
+   * language is still to be detected: the seller is asked to choose it.
+   */
+  sourceLocale: string;
+  /** The seller refuses the automatic translation of this product. */
+  translationOptOut: boolean;
 }
 
 export const EMPTY_FORM: ProductForm = {
@@ -109,7 +118,12 @@ export const EMPTY_FORM: ProductForm = {
   axes: [],
   variants: [],
   photos: [],
+  sourceLocale: DEFAULT_LOCALE,
+  translationOptOut: false,
 };
+
+/** Languages a product can be written in: those of the platform (`Locales::codes()` on the server). */
+export const SOURCE_LOCALES: readonly string[] = LOCALES;
 
 /** Countries offered as origin (ISO 3166-1 alpha-2); named by `vendorCatalog.form.countries.<code>`. */
 export const ORIGIN_COUNTRY_CODES = ["BF", "BJ", "CM", "CI", "GH", "GN", "ML", "NE", "SN", "TG"] as const;
@@ -197,6 +211,8 @@ export function formFromProduct(product: ProductDetail): ProductForm {
       previewId: null,
       detourError: null,
     })),
+    sourceLocale: product.sourceLocale && SOURCE_LOCALES.includes(product.sourceLocale) ? product.sourceLocale : "",
+    translationOptOut: product.translationOptOut,
   };
 }
 
@@ -304,6 +320,7 @@ export function validateForm(form: ProductForm, intent: SaveIntent, t: CatalogT)
   else if (name.length > 200) errors.name = t("form.validation.nameTooLong");
   else if (submit && name.length < 3) errors.name = t("form.validation.nameTooShort");
 
+  if (!SOURCE_LOCALES.includes(form.sourceLocale)) errors.sourceLocale = t("form.validation.sourceLocaleRequired");
   if (submit && form.categoryIds.length === 0) errors.categoryIds = t("form.validation.categoryRequired");
   if (submit && !plainText(form.descriptionHtml)) errors.descriptionHtml = t("form.validation.descriptionRequired");
   if (submit && keptPhotos(form).length === 0) errors.photos = t("form.validation.photosRequired");
@@ -406,6 +423,10 @@ export function buildProductBody(form: ProductForm, mode: "create" | "update"): 
   body.append("trackStock", flag(form.trackStock));
   body.append("lowStockThreshold", form.lowStockThreshold.trim());
   body.append("allowBackorder", flag(false));
+
+  // What the automatic translation starts from, and whether it may run.
+  if (form.sourceLocale) body.append("source_locale", form.sourceLocale);
+  body.append("translation_opt_out", flag(form.translationOptOut));
 
   if (form.categoryIds.length > 0) body.append("primary_category_id", form.categoryIds[0]);
   form.categoryIds.forEach((id) => body.append("category[]", id));

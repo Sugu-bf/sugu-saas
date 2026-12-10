@@ -341,7 +341,8 @@
       "variantInteger": "Whole number, zero or more.",
       "variantMinOrder": "Between 1 and {max}.",
       "variantSkuLength": "64 characters at most.",
-      "variantSkuDuplicate": "This reference is already used by another variant."
+      "variantSkuDuplicate": "This reference is already used by another variant.",
+      "sourceLocaleRequired": "Choose the language you write this product in."
     },
     "descriptionImage": {
       "thisImage": "This image",
@@ -357,6 +358,7 @@
     },
     "fields": {
       "name": "Product name",
+      "sourceLocale": "Writing language",
       "categoryIds": "Category",
       "descriptionHtml": "Description",
       "weight": "Weight",
@@ -460,6 +462,14 @@
       "nameHint": "As buyers will see it.",
       "descriptionPlaceholder": "Describe your product",
       "descriptionHint": "Material, dimensions, use, care: what helps buyers choose."
+    },
+    "language": {
+      "title": "Language and translation",
+      "description": "Sugu translates your products for buyers who read another language.",
+      "hint": "The language you write the name and description in. It is used to translate the product automatically.",
+      "choose": "Choose a language",
+      "optOut": "Do not translate this product automatically",
+      "optOutHint": "Buyers will see the text as you wrote it. You can still propose your own translations."
     },
     "shipping": {
       "title": "Delivery",

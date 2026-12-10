@@ -234,6 +234,10 @@
         "low_stock": {
           "label": "Low stock",
           "description": "A product falls below its alert threshold (in your Pro space)."
+        },
+        "product_translated": {
+          "label": "Products translated",
+          "description": "A daily summary of the products translated automatically, to read through."
         }
       },
       "saved": "Notification preferences saved.",

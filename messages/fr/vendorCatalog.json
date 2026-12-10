@@ -341,7 +341,8 @@
       "variantInteger": "Entier positif ou nul.",
       "variantMinOrder": "Entre 1 et {max}.",
       "variantSkuLength": "64 caractères au plus.",
-      "variantSkuDuplicate": "Cette référence est déjà utilisée par une autre variante."
+      "variantSkuDuplicate": "Cette référence est déjà utilisée par une autre variante.",
+      "sourceLocaleRequired": "Choisissez la langue dans laquelle vous écrivez ce produit."
     },
     "descriptionImage": {
       "thisImage": "Cette image",
@@ -357,6 +358,7 @@
     },
     "fields": {
       "name": "Nom du produit",
+      "sourceLocale": "Langue de rédaction",
       "categoryIds": "Catégorie",
       "descriptionHtml": "Description",
       "weight": "Poids",
@@ -460,6 +462,14 @@
       "nameHint": "Tel que les acheteurs le verront.",
       "descriptionPlaceholder": "Décrivez votre produit",
       "descriptionHint": "Matière, dimensions, usage, entretien : ce qui aide à choisir."
+    },
+    "language": {
+      "title": "Langue et traduction",
+      "description": "Sugu traduit vos produits pour les acheteurs qui lisent une autre langue.",
+      "hint": "La langue dans laquelle vous écrivez le nom et la description. Elle sert à traduire le produit automatiquement.",
+      "choose": "Choisissez une langue",
+      "optOut": "Ne pas traduire automatiquement ce produit",
+      "optOutHint": "Les acheteurs verront le texte tel que vous l'avez écrit. Vous pourrez toujours proposer vos propres traductions."
     },
     "shipping": {
       "title": "Livraison",

@@ -234,6 +234,9 @@ const rawDetailSchema = rawListItemSchema.extend({
   gallery: z.array(z.object({ id, url: z.string(), is_main: z.boolean().nullish() })).nullish(),
   variants: z.array(rawVariantSchema).nullish(),
   bulkPrices: z.array(rawBulkPriceSchema).nullish(),
+  // Language of origin of the content (null: to be detected) and refusal of the automatic translation.
+  source_locale: nullableString,
+  translation_opt_out: z.boolean().nullish(),
   moderation: z
     .object({
       rejectionReason: nullableString,
@@ -306,6 +309,10 @@ export interface ProductDetail extends ProductListItem {
   bulkPrices: ProductBulkPrice[];
   moderation: ProductModeration | null;
   updatedAt: string | null;
+  /** Language the product is written in; null while it is to be detected. */
+  sourceLocale: string | null;
+  /** The seller refused the automatic translation of this product. */
+  translationOptOut: boolean;
 }
 
 function optionsOf(raw: Record<string, unknown> | null | undefined): Record<string, string> {
@@ -381,6 +388,8 @@ export function parseProductDetail(raw: unknown): ProductDetail {
         }
       : null,
     updatedAt: product.updatedAt,
+    sourceLocale: product.source_locale,
+    translationOptOut: Boolean(product.translation_opt_out),
   };
 }
 

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Boxes, ImagePlus, Pencil, Send, Trash2 } from "lucide-react";
+import { Boxes, ImagePlus, Languages, Pencil, Send, Trash2 } from "lucide-react";
 import {
   Alert,
   Badge,
@@ -26,6 +26,7 @@ import { useDescribeCatalogFailure } from "@/features/vendor/catalog/errors";
 import { isOriginCountry } from "@/features/vendor/catalog/form/model";
 import { RichText } from "@/features/vendor/catalog/form/rich-text";
 import { useDeleteProduct, useSubmitProduct } from "@/features/vendor/catalog/hooks";
+import { ProductTranslationsCard } from "@/features/vendor/translations/components/product-translations-card";
 
 /** `App\Enums\Products\ProductCondition` → key of `vendorCatalog.detail.condition`. An unknown value is not shown. */
 const CONDITION: Record<string, "new" | "refurbished" | "used" | "sealed" | "likeNew" | "veryGood" | "good" | "acceptable" | "forParts"> = {
@@ -58,6 +59,7 @@ const MODERATION: Record<string, { tone: "info" | "warning" | "danger"; key: "dr
 export function ProductDetailContent({ product }: { product: ProductDetail }) {
   const tc = useTranslations("vendorCatalog");
   const t = useTranslations("vendorCatalog.detail");
+  const tTranslations = useTranslations("vendorTranslations.card");
   const locale = useLocale();
   const describeFailure = useDescribeCatalogFailure();
   const millimetres = (value: number | null) => (value === null ? "—" : t("centimetres", { value: formatUnits(value / 10, locale) }));
@@ -141,6 +143,7 @@ export function ProductDetailContent({ product }: { product: ProductDetail }) {
           ...(product.canSubmit || backOnline ? [{ label: t("edit"), icon: Pencil, href: `/vendor/products/${product.id}/edit` }] : []),
           ...otherPublication.map((entry) => ({ label: entry.label, icon: entry.icon, onSelect: entry.onSelect, disabled: publication.isPending })),
           { label: t("manageStock"), icon: Boxes, href: inventoryHref },
+          { label: tTranslations("action"), icon: Languages, href: `/vendor/products/${product.id}/translations` },
           { label: t("delete"), icon: Trash2, onSelect: () => setConfirmDelete(true), disabled: remove.isPending },
         ]}
       />
@@ -269,6 +272,7 @@ export function ProductDetailContent({ product }: { product: ProductDetail }) {
           </Card>
         </div>
 
+        <div className="flex min-w-0 flex-col gap-4">
         {facts.length > 0 && (
           <Card className="@container">
             <Section title={tc("form.steps.informations")}>
@@ -287,6 +291,8 @@ export function ProductDetailContent({ product }: { product: ProductDetail }) {
             </Section>
           </Card>
         )}
+        <ProductTranslationsCard product={product} />
+        </div>
       </div>
 
       <ConfirmDialog

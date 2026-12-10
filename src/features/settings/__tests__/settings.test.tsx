@@ -190,9 +190,29 @@ describe("NotificationsSection", () => {
     const [path, body] = http.put.mock.calls[0];
     expect(path).toBe("sellers/settings/notifications");
     expect(body.channels).toEqual({ sms: false, email: true, push: true, whatsapp: true });
-    expect(body.eventPreferences).toHaveLength(5);
+    expect(body.eventPreferences).toHaveLength(6);
     expect(body.eventPreferences[0]).toEqual({ event: "new_order", sms: false, email: false, push: true, whatsapp: true });
     expect(body.eventPreferences.every((row: { sms: boolean }) => row.sms === false)).toBe(true);
+  });
+});
+
+describe("NotificationsSection: products translated", () => {
+  it("offers the daily translation summary by e-mail only, on by default, and sends its switch", async () => {
+    const user = userEvent.setup({ delay: null });
+    http.put.mockResolvedValue({ success: true });
+    wrap(<NotificationsSection model={parseVendorSettings(VENDOR_RAW)} />);
+
+    expect(screen.getByText("Produits traduits")).toBeInTheDocument();
+    const email = screen.getByRole("switch", { name: "Produits traduits par E-mail" });
+    expect(email).toHaveAttribute("aria-checked", "true");
+    expect(screen.queryByRole("switch", { name: "Produits traduits par Application" })).toBeNull();
+
+    await user.click(email);
+    await user.click(screen.getAllByRole("button", { name: /Enregistrer/ })[0]);
+
+    await waitFor(() => expect(http.put).toHaveBeenCalled());
+    const [, body] = http.put.mock.calls[0];
+    expect(body.eventPreferences).toContainEqual({ event: "product_translated", sms: false, email: false, push: false, whatsapp: false });
   });
 });
 

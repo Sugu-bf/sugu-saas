@@ -15,6 +15,7 @@ import {
   Headset,
   History,
   House,
+  Languages,
   LayoutDashboard,
   MessagesSquare,
   Package,
@@ -122,6 +123,8 @@ const vendor: WorkspaceNavigation = {
         { id: "vendor-products", label: "nav.products", shortLabel: "nav.catalog", href: "/vendor/products", icon: Package, mobilePriority: 4 },
         { id: "vendor-clients", label: "nav.clients", href: "/vendor/clients", icon: Contact },
         { id: "vendor-inventory", label: "nav.inventory", href: "/vendor/inventory", icon: ClipboardList },
+        // Automatic translation of the product content, and the seller's corrections (docs/CONTENT_TRANSLATIONS.md §6).
+        { id: "vendor-translations", label: "nav.translations", href: "/vendor/translations", icon: Languages },
       ],
     },
     {

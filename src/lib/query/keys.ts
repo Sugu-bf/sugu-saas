@@ -25,6 +25,12 @@ export const queryKeys = {
       [...queryKeys.vendor.all, "products", "detail", id] as const,
     productStats: () =>
       [...queryKeys.vendor.all, "products", "stats"] as const,
+    /** Translations of a product: under "products", so a saved product refreshes them. */
+    productTranslations: (id: string) =>
+      [...queryKeys.vendor.all, "products", "translations", id] as const,
+    /** Translation overview of the catalogue (`sellers/translations`). */
+    translations: (filters?: Record<string, unknown>) =>
+      [...queryKeys.vendor.all, "translations", filters] as const,
     productSearch: (query: string) =>
       [...queryKeys.vendor.all, "productSearch", query] as const,
     customerSearch: (query: string) =>

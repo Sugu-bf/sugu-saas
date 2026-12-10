@@ -1,0 +1,198 @@
+{
+  "meta": {
+    "title": "Translations",
+    "description": "Automatic translation of your products and your corrections."
+  },
+  "status": {
+    "translated": "Translated",
+    "in_progress": "Translation in progress",
+    "not_translated": "Not translated yet",
+    "failed": "Translation failed",
+    "opted_out": "Translation turned off",
+    "unknown": "Unknown status"
+  },
+  "states": {
+    "to_review": "New translations",
+    "pending": "Under review",
+    "rejected": "Corrections declined",
+    "stale": "To update",
+    "failed": "Failed",
+    "in_progress": "In progress",
+    "not_translated": "Not translated yet",
+    "opted_out": "Translation turned off"
+  },
+  "fields": {
+    "name": "Product name",
+    "option_name": "Option name",
+    "short_description": "Short description",
+    "description": "Description",
+    "meta_title": "Search engine title",
+    "meta_description": "Search engine description",
+    "value": "Value",
+    "title": "Variant name",
+    "accessories_included": "Accessories included",
+    "defects": "Defects",
+    "repair_history": "Repair history",
+    "condition_comment": "Condition notes"
+  },
+  "items": {
+    "products": "Product page",
+    "product_options": "Option “{label}”",
+    "product_option_values": "Value “{label}”",
+    "product_variants": "Variant “{label}”",
+    "product_secondhand_details": "Second-hand item details",
+    "unknown": "Content"
+  },
+  "engines": {
+    "azure": "Azure",
+    "deepl": "DeepL"
+  },
+  "badges": {
+    "missing": "Not translated yet",
+    "human": "Human translation",
+    "machine": "Automatic",
+    "machineEngine": "Automatic · {engine}",
+    "new": "New",
+    "stale": "Original changed since",
+    "pending": "Under review",
+    "rejected": "Correction declined"
+  },
+  "screen": {
+    "title": "Translations of “{name}”",
+    "description": "Your products are translated automatically for buyers who read another language. Read the translations through and correct them if needed.",
+    "products": "Products",
+    "breadcrumb": "Translations",
+    "overview": "All translations",
+    "backToOverview": "Back to translations",
+    "loading": "Loading translations…",
+    "notFound": "Product not found",
+    "notFoundHint": "This product does not exist or does not belong to your shop.",
+    "loadError": "Could not load the translations",
+    "review": {
+      "title": "Sugu reviews your corrections",
+      "body": "The original text never changes. A correction you propose is checked by the Sugu team before it goes live: until then, buyers keep seeing the current translation. You are told by e-mail if a correction is declined."
+    },
+    "optedOut": {
+      "title": "Automatic translation is turned off",
+      "body": "Buyers see the original text, or the translations you wrote and Sugu approved."
+    },
+    "offline": {
+      "title": "Translated once online",
+      "body": "Automatic translation starts when the product is published. You can already propose your own translations."
+    },
+    "noLocales": "No language to translate into",
+    "noLocalesHint": "This product is written in the only language offered to buyers.",
+    "localesLabel": "Translation languages",
+    "sourceUnknown": "language to be detected",
+    "counts": "{published} of {fields} texts visible to buyers",
+    "pendingCount": "{count, plural, one {# correction under review} other {# corrections under review}}",
+    "rejectedCount": "{count, plural, one {# correction declined} other {# corrections declined}}",
+    "task": {
+      "done": "Translated automatically on {date}",
+      "inProgress": "Automatic translation is in progress. Come back in a few minutes.",
+      "failed": "The last automatic translation failed. It will be retried automatically."
+    },
+    "reset": "Go back to the automatic translation",
+    "resetDialog": {
+      "title": "Go back to the automatic translation in {language}?",
+      "description": "Your translations and pending corrections in this language will be dropped, and the product will be translated automatically again. This cannot be undone.",
+      "confirm": "Go back to automatic"
+    },
+    "resetDone": "The automatic translation will be made again.",
+    "noItems": "Nothing to translate",
+    "noItemsHint": "The texts of this product are empty: add a name or a description for them to be translated.",
+    "original": "Original ({language})",
+    "originalOf": "{field}, original text",
+    "translation": "Translation ({language})",
+    "translationOf": "{field}, translation into {language}",
+    "length": "{count} / {max} characters.",
+    "pendingHint": "Your correction is under review.",
+    "staleHint": "The original changed since this translation: read it through.",
+    "publishedNow": "Buyers currently see:",
+    "rejected": {
+      "title": "Correction declined",
+      "reason": "Reason: {reason}",
+      "noReason": "Sugu did not approve this correction. You can propose another one."
+    },
+    "changedCount": "{count, plural, one {# text changed, not sent yet} other {# texts changed, not sent yet}}",
+    "noChanges": "Change a translation to propose a correction.",
+    "noChangesOptedOut": "Automatic translation is turned off: you can write your own translations.",
+    "discard": "Discard my changes",
+    "submit": "Propose the correction",
+    "submitted": "Correction sent. Buyers will see it once Sugu approves it.",
+    "errors": {
+      "title": "Correction not sent",
+      "empty": "The translation cannot be empty.",
+      "tooLong": "The translation must not exceed {max} characters.",
+      "summary": "Some translations were not accepted: nothing was sent. Fix the fields marked.",
+      "uncertain": "No answer came back: your correction may have been saved. Reload the page to check before sending it again."
+    }
+  },
+  "settings": {
+    "title": "Translation settings",
+    "description": "The language you wrote this product in, and whether Sugu should translate it automatically.",
+    "sourceLocale": "Writing language",
+    "sourceHint": "Translations start from this language. Changing it translates the product again.",
+    "detect": "Detect automatically",
+    "saveSource": "Save the language",
+    "optOut": "Do not translate this product automatically",
+    "optOutHint": "Buyers will see the original text, or your own approved translations.",
+    "optOutDialog": {
+      "title": "Turn off automatic translation?",
+      "description": "The automatic translations already published for this product will be removed: buyers who read another language will see the original text. Your approved translations and pending corrections are kept.",
+      "confirm": "Turn off translation"
+    },
+    "saved": "Translation settings saved.",
+    "uncertain": "No answer came back: the setting may have been saved. Reload the page to check."
+  },
+  "overview": {
+    "title": "Translations",
+    "description": "Your products translated automatically, language by language. Open a product to read and correct its translations.",
+    "loading": "Loading translations…",
+    "summaryLabel": "Products by translation status",
+    "search": "Search a product (name or reference)",
+    "localeFilter": "Language",
+    "allLocales": "All languages",
+    "stateFilter": "Status",
+    "allStates": "All statuses",
+    "showAll": "Show all",
+    "noun": {
+      "one": "product",
+      "other": "products"
+    },
+    "columns": {
+      "product": "Product",
+      "source": "Writing language",
+      "locales": "Translations",
+      "updated": "Updated",
+      "actions": "Actions"
+    },
+    "sourceUnknown": "To be detected",
+    "notes": {
+      "new": "{count, plural, one {# new text} other {# new texts}}",
+      "pending": "{count, plural, one {# under review} other {# under review}}",
+      "rejected": "{count, plural, one {# declined} other {# declined}}",
+      "stale": "{count, plural, one {# to update} other {# to update}}"
+    },
+    "open": "Review",
+    "openLabel": "Review the translations of {name}",
+    "empty": "No products yet",
+    "emptyHint": "Your products will show here as soon as they are created.",
+    "noMatch": "No product matches",
+    "noMatchHint": "Change the search or the filters.",
+    "loadError": "Could not load the translations"
+  },
+  "card": {
+    "title": "Translations",
+    "description": "This product is translated automatically for buyers who read another language.",
+    "action": "Translations",
+    "source": "Writing language",
+    "sourceUnknown": "To be detected",
+    "automatic": "Automatic translation",
+    "optedOut": "Turned off",
+    "loading": "Loading the translation status",
+    "new": "{count, plural, one {# new} other {# new}}",
+    "rejected": "{count, plural, one {# declined} other {# declined}}",
+    "manage": "Review the translations"
+  }
+}

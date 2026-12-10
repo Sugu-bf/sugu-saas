@@ -202,6 +202,8 @@ export const VENDOR_EVENTS = [
   { key: "order_delivered", channels: ["email", "push", "whatsapp"] },
   { key: "order_cancelled", channels: ["email", "push", "whatsapp"] },
   { key: "low_stock", channels: ["app"] },
+  // Daily summary of the products translated automatically (docs/CONTENT_TRANSLATIONS.md §6).
+  { key: "product_translated", channels: ["email"] },
 ] as const;
 
 export type VendorChannel = "email" | "push" | "whatsapp" | "app";
