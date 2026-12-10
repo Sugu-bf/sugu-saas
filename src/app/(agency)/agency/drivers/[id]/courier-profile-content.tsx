@@ -62,7 +62,7 @@ import {
   Stat,
   StatusBadge,
   cn,
-  formatMoneyFromFrancs,
+  useFormatFrancs,
   iconTileClass,
   type DataTableColumn,
   type DescriptionItem,
@@ -397,6 +397,7 @@ const DAY_EVENTS_SHOWN = 6;
 export function CourierProfileContent({ id }: { id: string }) {
   const t = useTranslations("agency.courierProfile");
   const locale = useLocale();
+  const formatMoneyFromFrancs = useFormatFrancs();
   const query = useCourier(id);
   const agencyId = useAgencyId();
   const [intent, setIntent] = useState<CourierIntent | null>(null);
@@ -751,14 +752,14 @@ export function CourierProfileContent({ id }: { id: string }) {
                   {
                     label: t("earnings.delivered"),
                     icon: HandCoins,
-                    value: <Money equivalent={false} francs={earnings.thisMonth.revenueFrancs} className="font-semibold" />,
+                    value: <Money francs={earnings.thisMonth.revenueFrancs} className="font-semibold" />,
                   },
                   {
                     label: t("earnings.agencyShare"),
                     icon: Percent,
                     value: (
                       <span className="inline-flex flex-wrap items-center justify-end gap-2">
-                        <Money equivalent={false} francs={earnings.thisMonth.agencyShareFrancs} />
+                        <Money francs={earnings.thisMonth.agencyShareFrancs} />
                         <Badge>{formatRate(Math.round((100 - earnings.commissionRate) * 10) / 10, locale)}</Badge>
                       </span>
                     ),
@@ -768,12 +769,12 @@ export function CourierProfileContent({ id }: { id: string }) {
                     icon: User,
                     value: (
                       <span className="inline-flex flex-wrap items-center justify-end gap-2">
-                        <Money equivalent={false} francs={earnings.thisMonth.courierShareFrancs} className="font-semibold text-success-fg" />
+                        <Money francs={earnings.thisMonth.courierShareFrancs} className="font-semibold text-success-fg" />
                         <Badge tone="success">{formatRate(earnings.commissionRate, locale)}</Badge>
                       </span>
                     ),
                   },
-                  { label: t("earnings.lastMonth"), icon: CalendarDays, value: <Money equivalent={false} francs={earnings.lastMonth.revenueFrancs} /> },
+                  { label: t("earnings.lastMonth"), icon: CalendarDays, value: <Money francs={earnings.lastMonth.revenueFrancs} /> },
                 ]}
               />
               <p className="mt-3 text-meta text-foreground-muted">

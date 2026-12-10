@@ -125,3 +125,4 @@ export {
   francsToCents,
 } from "./money/money";
 export type { MoneyCents, MoneyFormatOptions, MoneyFrancs } from "./money/money";
+export { useFormatCents, useFormatFrancs, useMoneyParts } from "./money/money-equivalent";

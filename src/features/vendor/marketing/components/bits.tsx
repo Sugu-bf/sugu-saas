@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Badge, asFrancs, formatMoneyFromFrancs } from "@/design-system";
+import { Badge, asFrancs, formatMoneyFromFrancs, useFormatFrancs } from "@/design-system";
 import { formatDate, formatNumber } from "@/i18n/format";
 import { ApiError } from "@/lib/http/api-error";
 import { describeFailureWith, type Failure } from "@/lib/http/failure";
@@ -25,6 +25,7 @@ export function MarketingPage({ children, ...props }: { children: ReactNode; "ar
   );
 }
 
+/** FCFA, as typed in the forms (coupon, promotion): the amount entered is in FCFA. */
 export const formatFrancs = (value: number) => formatMoneyFromFrancs(asFrancs(value));
 
 const DAY_YEAR: Intl.DateTimeFormatOptions = { day: "2-digit", month: "short", year: "numeric" };
@@ -36,6 +37,8 @@ export function useMarketingWords() {
   const locale = useLocale();
 
   const units = useCallback((value: number) => formatNumber(value, { locale }), [locale]);
+  /** Amounts shown in the lists: the display currency of the account. */
+  const money = useFormatFrancs();
 
   /** "01 oct. – 31 déc. 2026"; the year of the start is said when it differs. */
   const period = useCallback(
@@ -55,10 +58,10 @@ export function useMarketingWords() {
   const reduction = useCallback(
     (type: string, value: number): string => {
       if (type === "percent_off") return t("percentOff", { value: units(value) });
-      if (type === "amount_off") return `−${formatFrancs(value)}`;
+      if (type === "amount_off") return `−${money(value)}`;
       return "—";
     },
-    [t, units],
+    [t, units, money],
   );
 
   const typeLabel = useCallback((type: string) => (TYPE_LABELS[type] ? t(`types.${TYPE_LABELS[type]}`) : type), [t]);
@@ -75,7 +78,7 @@ export function useMarketingWords() {
     [t],
   );
 
-  return useMemo(() => ({ t, locale, units, period, reduction, typeLabel, problems }), [t, locale, units, period, reduction, typeLabel, problems]);
+  return useMemo(() => ({ t, locale, units, money, period, reduction, typeLabel, problems }), [t, locale, units, money, period, reduction, typeLabel, problems]);
 }
 
 export function TypeBadge({ type }: { type: string }) {

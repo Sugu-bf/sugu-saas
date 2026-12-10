@@ -21,9 +21,9 @@ describe("<Money /> — indicative equivalent in the display currency", () => {
     const { container } = renderWith("USD", <Money francs={8_539} />);
     const equivalent = container.querySelector("[data-money-equivalent]");
     expect(equivalent).not.toBeNull();
-    expect(text(equivalent!)).toContain("≈ 15,20 $");
+    expect(text(equivalent!)).toContain("15,20 $");
     expect(text(equivalent!)).not.toContain("8 539");
-    expect(equivalent).toHaveAttribute("title", "Montant indicatif, payé en FCFA");
+    expect(equivalent).toHaveAttribute("title", "Montant approximatif ; le prix réel est en FCFA.");
     expect(equivalent).toHaveClass("print:hidden");
     const printed = Array.from(container.querySelectorAll("span")).find((el) => el.classList.contains("print:inline"));
     expect(printed).toHaveClass("hidden");
@@ -33,10 +33,10 @@ describe("<Money /> — indicative equivalent in the display currency", () => {
   it("converts centimes and follows the language of the screen", () => {
     setTestLocale("en");
     const { container } = renderWith("EUR", <Money cents={1_000_000} />);
-    expect(text(container.querySelector("[data-money-equivalent]")!)).toContain("≈ €15.24");
+    expect(text(container.querySelector("[data-money-equivalent]")!)).toContain("€15.24");
     expect(container.querySelector("[data-money-equivalent]")).toHaveAttribute(
       "title",
-      "Indicative amount, paid in FCFA",
+      "Approximate amount; the real price is in FCFA.",
     );
   });
 

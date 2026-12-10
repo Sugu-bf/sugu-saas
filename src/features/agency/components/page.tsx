@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useLocale } from "next-intl";
 import { CalendarDays } from "lucide-react";
-import { cn, formatMoneyFromFrancs } from "@/design-system";
+import { cn, useMoneyParts } from "@/design-system";
 import { formatToday } from "../format";
 
 /** Frame of an agency page: the Foundation scope, and the width its tables need. */
@@ -30,9 +30,16 @@ export function TodayLabel({ now = new Date() }: { now?: Date }) {
 
 /** An amount as a key figure: the number large, the unit small beside it. */
 export function KpiMoney({ francs }: { francs: number }) {
+  const { value, unit } = useMoneyParts()(francs);
   return (
     <>
-      {formatMoneyFromFrancs(francs, { currency: false })} <span className="text-body font-semibold text-foreground-muted">FCFA</span>
+      {value}
+      {unit && (
+        <>
+          {" "}
+          <span className="text-body font-semibold text-foreground-muted">{unit}</span>
+        </>
+      )}
     </>
   );
 }

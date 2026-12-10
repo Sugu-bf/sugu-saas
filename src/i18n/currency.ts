@@ -184,5 +184,7 @@ export function formatEquivalent(
 ): string | null {
   if (!currency || currency.code === BASE_CURRENCY) return null;
   if (francs === null || francs === undefined || !Number.isFinite(francs)) return null;
-  return `≈${NBSP}${formatInCurrency(convertFromXof(francs, currency), currency, locale)}`;
+  // No « ≈ » (decision 2026-12-10): the terms of sale say a converted
+  // amount is approximate and the real price is the FCFA one.
+  return formatInCurrency(convertFromXof(francs, currency), currency, locale);
 }

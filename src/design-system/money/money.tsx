@@ -19,10 +19,12 @@ import { MoneyEquivalent } from "./money-equivalent";
    Display currency (docs/I18N.md, backend docs/CURRENCIES.md): FCFA
    is the money of account. When the account chose another currency,
    `<Money>` shows the indicative converted amount alone ("≈ 15,20 $"),
-   without the FCFA amount next to it (printed: FCFA). Financial screens (wallet, earnings,
-   withdrawals, payout methods, COD remittances, ledger, invoices and
-   slips) pass `equivalent={false}` and stay FCFA only. The plain
-   helpers below always return FCFA only.
+   without the FCFA amount next to it (printed: FCFA). Every amount shown
+   follows it, wallet and earnings included (decision 2026-12-10). FCFA
+   only (`equivalent={false}` or the plain helpers below): amounts typed
+   in a form and their limits, cash counted in hand (COD), invoices and
+   slips. Text: `useFormatFrancs` / `useFormatCents`; key figure split
+   from its unit: `useMoneyParts`.
    ============================================================ */
 
 declare const centsBrand: unique symbol;

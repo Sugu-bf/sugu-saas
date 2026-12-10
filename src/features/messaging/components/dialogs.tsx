@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Package, Search } from "lucide-react";
 import { toast } from "sonner";
-import { Button, ConfirmDialog, Dialog, DialogContent, EmptyState, ErrorState, FormField, Input, Select, Skeleton, Textarea, formatMoneyFromFrancs } from "@/design-system";
+import { Button, ConfirmDialog, Dialog, DialogContent, EmptyState, ErrorState, FormField, Input, Select, Skeleton, Textarea, useFormatFrancs } from "@/design-system";
 import { REPORT_REASONS, type MessagingScope } from "../api";
 import type { Conversation, Message } from "../contract";
 import { describeMessagingFailure, useConversationAction, useReportMessage, useShareableProducts } from "../hooks";
@@ -27,6 +27,7 @@ export function ShareProductDialog({
   onShare: (product: { id: string; name: string }) => void;
 }) {
   const t = useTranslations("messaging");
+  const formatMoneyFromFrancs = useFormatFrancs();
   const [typed, setTyped] = useState("");
   const [search, setSearch] = useState("");
   // One card per opening of the dialog: a second click before it closes shares nothing more.

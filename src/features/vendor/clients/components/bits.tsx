@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import type { useTranslations } from "next-intl";
 import type { LucideIcon } from "lucide-react";
 import { ChevronRight } from "lucide-react";
-import { Avatar, Skeleton, asFrancs, cn, formatMoneyFromFrancs } from "@/design-system";
+import { Avatar, Skeleton, cn, useFormatFrancs, useMoneyParts } from "@/design-system";
 import { formatDate, formatNumber } from "@/i18n/format";
 import { ApiError } from "@/lib/http/api-error";
 import { runtimeLocale } from "@/lib/i18n/runtime";
@@ -37,7 +37,8 @@ export type ClientsT = ReturnType<typeof useTranslations<"vendor.clients">>;
 
 /** A count, in the language of the screen (`locale` from `useLocale()`; the page's language otherwise). */
 export const formatUnits = (value: number, locale: string = runtimeLocale()) => formatNumber(value, { locale });
-export const formatFrancs = (value: number) => formatMoneyFromFrancs(asFrancs(value));
+/** Amounts in the display currency of the account (FCFA, or the indicative equivalent). */
+export const useFormatAmount = (): ((value: number) => string) => useFormatFrancs();
 /** A count and its noun, for callers that bring their own words. */
 export const plural = (count: number, one: string, other: string) => `${formatUnits(count)} ${count > 1 ? other : one}`;
 
@@ -88,9 +89,16 @@ export function ClientCell({ client }: { client: Pick<Client, "name" | "phone" |
  * its unit goes under it whole, never "F" on one line and "CFA" on the next.
  */
 export function Amount({ francs }: { francs: number }) {
+  const { value, unit } = useMoneyParts()(francs);
   return (
     <>
-      <span className="whitespace-nowrap">{formatMoneyFromFrancs(asFrancs(francs), { currency: false })}</span> <span className="text-body font-semibold whitespace-nowrap text-foreground-muted">FCFA</span>
+      <span className="whitespace-nowrap">{value}</span>
+      {unit && (
+        <>
+          {" "}
+          <span className="text-body font-semibold whitespace-nowrap text-foreground-muted">{unit}</span>
+        </>
+      )}
     </>
   );
 }

@@ -134,7 +134,15 @@
       "noInvoicesDescription": "Les factures apparaissent ici dès que vous en émettez une depuis une commande.",
       "shownOf": "{shown} sur {total}",
       "caption": "Factures récentes",
-      "invoicesHint": "Les factures se créent depuis le détail d'une commande."
+      "invoicesHint": "Les factures se créent depuis le détail d'une commande.",
+      "invoiceStatus": {
+        "draft": "Brouillon",
+        "issued": "Émise",
+        "paid": "Payée",
+        "partially_paid": "Partiellement payée",
+        "void": "Annulée",
+        "cancelled": "Annulée"
+      }
     },
     "delivery": {
       "columns": {

@@ -10,7 +10,7 @@ import { Figure, KpiGrid } from "@/features/vendor/clients/components/bits";
 import { ProductThumb } from "@/features/vendor/catalog/components/product-bits";
 import type { Coupon, MarketingBoard, Promotion } from "../contract";
 import { useMarketing, useMarketingCommand } from "../hooks";
-import { MARKETING, MarketingPage, TypeBadge, describeChangeFailure, describeLoadFailure, formatFrancs, useMarketingWords } from "./bits";
+import { MARKETING, MarketingPage, TypeBadge, describeChangeFailure, describeLoadFailure, useMarketingWords } from "./bits";
 import { CouponDialog } from "./coupon-dialog";
 import { PromotionDialog } from "./promotion-dialog";
 
@@ -21,7 +21,7 @@ type Tab = "codes" | "promotions";
  * the store, two tabs of one page (`?onglet=promotions`).
  */
 export function MarketingScreen() {
-  const { t, units: formatUnits, period: formatPeriod, reduction: formatReduction } = useMarketingWords();
+  const { t, units: formatUnits, money: formatFrancs, period: formatPeriod, reduction: formatReduction } = useMarketingWords();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -300,7 +300,7 @@ export function MarketingScreen() {
 
 /** The conditions of a code, each on its own short line. */
 function Conditions({ coupon }: { coupon: Coupon }) {
-  const { t } = useMarketingWords();
+  const { t, money: formatFrancs } = useMarketingWords();
   const lines = [coupon.minSubtotal ? t("conditions.minimum", { amount: formatFrancs(coupon.minSubtotal) }) : t("conditions.noMinimum")];
   if (coupon.perCustomerLimit) lines.push(t("conditions.perCustomer", { count: coupon.perCustomerLimit }));
   return (
@@ -313,7 +313,7 @@ function Conditions({ coupon }: { coupon: Coupon }) {
 
 /** What a seller must know about the codes before counting on them. */
 function CouponNotes({ board }: { board: MarketingBoard }) {
-  const { t } = useMarketingWords();
+  const { t, money: formatFrancs } = useMarketingWords();
   const ignored = board.couponList.filter((coupon) => !coupon.appliedAtCheckout);
   return (
     <>

@@ -421,6 +421,7 @@ function StatusBadgeDefault() {
 /** What the server recorded: its reference, its amounts, its state. */
 function Recorded({ withdrawal, historyHref, overviewHref, onAgain }: { withdrawal: Withdrawal; historyHref: string; overviewHref: string; onAgain: () => void }) {
   const t = useTranslations("finance");
+  const locale = useLocale();
   const note = withdrawalNote(withdrawal, t);
   // The result replaces the last step: it is brought to the top of the screen, and read out.
   const top = useRef<HTMLHeadingElement>(null);
@@ -442,7 +443,7 @@ function Recorded({ withdrawal, historyHref, overviewHref, onAgain }: { withdraw
       </section>
 
       <section className="rounded-panel border border-border bg-surface px-4 py-2">
-        <DescriptionList items={withdrawalItems(withdrawal, t)} />
+        <DescriptionList items={withdrawalItems(withdrawal, t, locale)} />
       </section>
 
       {note && <Alert tone={note.tone} title={note.text} />}

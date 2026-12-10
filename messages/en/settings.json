@@ -35,7 +35,7 @@
     "language": "Language",
     "languageHint": "Interface, emails, text messages and PDF documents.",
     "currency": "Currency",
-    "currencyHint": "Indicative equivalent shown next to FCFA; payments stay in FCFA.",
+    "currencyHint": "Amounts are shown as approximate equivalents; payments stay in FCFA, the real price.",
     "timezone": "Time zone",
     "timezoneHint": "Time used for dates and times.",
     "saved": "Preference saved.",

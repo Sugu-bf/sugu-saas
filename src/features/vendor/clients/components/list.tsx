@@ -11,7 +11,7 @@ import { useListAddress } from "@/features/vendor/sugubox/hooks";
 import { CLIENT_PAGE_SIZES, exportClientsCsv, type ClientFilters } from "../api";
 import { CLIENT_SORTS, SEGMENTS, type Client, type ClientSort, type ClientSummary } from "../contract";
 import { useClientSummary, useClients } from "../hooks";
-import { ClientCell, ClientsPage, Figure, KpiGrid, clientPath, describeFailure, formatDay, formatFrancs, formatUnits, type ClientsT } from "./bits";
+import { ClientCell, ClientsPage, Figure, KpiGrid, clientPath, describeFailure, formatDay, formatUnits, useFormatAmount, type ClientsT } from "./bits";
 import { CreateClientDialog } from "./create-dialog";
 
 const SORT_OF: Record<string, ClientSort> = { client: "name", orders: "orders", spent: "spent", lastOrder: "last_order" };
@@ -38,12 +38,13 @@ function StatusPill({ label, count, pressed, onSelect }: { label: string; count:
 }
 
 /** The rules of the segments, as the server applies them. */
-function rulesText(rules: ClientSummary["rules"], t: ClientsT): string {
+function rulesText(rules: ClientSummary["rules"], t: ClientsT, formatFrancs: (value: number) => string): string {
   return t("list.rules", { vipSpent: formatFrancs(rules.vipSpent), vipOrders: rules.vipOrders, loyalOrders: rules.loyalOrders, newDays: rules.newDays, inactiveDays: rules.inactiveDays });
 }
 
 export function ClientList() {
   const t = useTranslations("vendor.clients");
+  const formatFrancs = useFormatAmount();
   const locale = useLocale();
   const router = useRouter();
   const address = useListAddress(CLIENT_PAGE_SIZES);
@@ -225,7 +226,7 @@ export function ClientList() {
             }
           />
 
-          {summary.data && <p className="text-meta text-foreground-muted">{rulesText(summary.data.rules, t)} {t("list.spentNote")}</p>}
+          {summary.data && <p className="text-meta text-foreground-muted">{rulesText(summary.data.rules, t, formatFrancs)} {t("list.spentNote")}</p>}
         </>
       )}
 

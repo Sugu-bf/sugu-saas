@@ -1,5 +1,5 @@
 {
-  "indicative": "Montant indicatif, payé en FCFA",
+  "indicative": "Montant approximatif ; le prix réel est en FCFA.",
   "switcher": {
     "label": "Devise d'affichage",
     "current": "Devise affichée : {currency}",

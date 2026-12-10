@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowUpFromLine, ListChecks } from "lucide-react";
 import { Alert, Button, Card, DescriptionList, EmptyState, ErrorState, Money, Pagination, Sheet, SheetContent, Skeleton, StatusBadge, Tabs, TabsContent, TabsList, TabsTrigger } from "@/design-system";
 import { formatDayTime } from "@/features/agency/format";
@@ -29,6 +29,7 @@ export function FinanceWithdrawals({ profile }: { profile: FinanceProfile }) {
   const paths = financePaths(space);
   const scope = useFinanceScope(profile);
   const t = useTranslations("finance");
+  const locale = useLocale();
 
   const router = useRouter();
   const pathname = usePathname();
@@ -139,11 +140,11 @@ export function FinanceWithdrawals({ profile }: { profile: FinanceProfile }) {
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="truncate text-body font-semibold text-foreground">{withdrawal.number ?? t("withdrawals.fallbackName")}</span>
                         <span className="truncate text-meta text-foreground-muted tabular-nums">
-                          {formatDayTime(withdrawal.requestedAt)} · {payoutMethodLabel(withdrawal.method, t)}
+                          {formatDayTime(withdrawal.requestedAt, new Date(), locale)} · {payoutMethodLabel(withdrawal.method, t)}
                         </span>
                       </span>
                       <span className="flex shrink-0 flex-col items-end gap-1">
-                        <Money equivalent={false} cents={withdrawal.amount} className="text-body font-semibold text-foreground" />
+                        <Money cents={withdrawal.amount} className="text-body font-semibold text-foreground" />
                         <StatusBadge domain="payout" code={withdrawal.status} />
                       </span>
                     </button>
@@ -173,6 +174,7 @@ export function FinanceWithdrawals({ profile }: { profile: FinanceProfile }) {
 /** Detail of one request: what was asked, what it costs, where it goes, and what its state means. */
 export function WithdrawalSheet({ withdrawal, onClose }: { withdrawal: Withdrawal | null; onClose: () => void }) {
   const t = useTranslations("finance");
+  const locale = useLocale();
   const note = withdrawal ? withdrawalNote(withdrawal, t) : null;
   return (
     <Sheet open={withdrawal !== null} onOpenChange={(open) => !open && onClose()}>
@@ -184,7 +186,7 @@ export function WithdrawalSheet({ withdrawal, onClose }: { withdrawal: Withdrawa
                 {withdrawal.note}
               </Alert>
             )}
-            <DescriptionList items={withdrawalItems(withdrawal, t)} />
+            <DescriptionList items={withdrawalItems(withdrawal, t, locale)} />
           </div>
         </SheetContent>
       )}

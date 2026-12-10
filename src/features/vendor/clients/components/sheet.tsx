@@ -7,7 +7,7 @@ import { ArrowLeft, CalendarDays, ChevronDown, ChevronRight, Mail, MapPin, Phone
 import { Avatar, Button, Card, DropdownMenu, DropdownMenuItem, EmptyState, ErrorState, Skeleton, StatusBadge, Tabs, TabsContent, TabsList, TabsTrigger } from "@/design-system";
 import type { ClientOrder, ClientSheet as Sheet } from "../contract";
 import { useClient } from "../hooks";
-import { Amount, CLIENTS, ClientsPage, Figure, KpiGrid, describeFailure, formatDay, formatFrancs, formatPhone, formatUnits, isNotFound } from "./bits";
+import { Amount, CLIENTS, ClientsPage, Figure, KpiGrid, describeFailure, formatDay, formatPhone, formatUnits, isNotFound, useFormatAmount } from "./bits";
 
 const orderPath = (id: string) => `/vendor/orders/${id}`;
 const ordersOf = (client: Sheet) => `/vendor/orders?q=${encodeURIComponent(client.phone ?? client.name)}`;
@@ -237,6 +237,7 @@ function Fact({ icon: Icon, label, value, hint }: { icon: typeof Phone; label: s
 
 function OrderRow({ order }: { order: ClientOrder }) {
   const locale = useLocale();
+  const formatFrancs = useFormatAmount();
   return (
     <li>
       <Link href={orderPath(order.id)} className="group flex items-center gap-3 rounded-control py-2.5 outline-offset-2">

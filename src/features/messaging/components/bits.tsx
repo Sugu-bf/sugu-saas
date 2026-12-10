@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { AlertCircle, Check, CheckCheck, Clock, Download, FileText, Package, WifiOff } from "lucide-react";
-import { Badge, cn, formatMoneyFromFrancs } from "@/design-system";
+import { Badge, cn, useFormatFrancs } from "@/design-system";
 import { attachmentHref } from "../api";
 import type { Attachment, ProductCard } from "../contract";
 import { extensionOf } from "../contract";
@@ -121,6 +121,7 @@ export function Attachments({ attachments, align }: { attachments: Attachment[];
  */
 export function ProductCardView({ product, sentAt, href }: { product: ProductCard; sentAt: string; href: string | null }) {
   const t = useTranslations("messaging");
+  const formatMoneyFromFrancs = useFormatFrancs();
   const locale = useLocale();
   const current = product.current;
   const available = current ? current.available : true;

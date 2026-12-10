@@ -23,6 +23,9 @@ import { useRecentInvoices } from "./hooks";
 // - The invoices are those the shop issued for its orders, the real
 //   documents, downloaded through the portal.
 
+const INVOICE_STATUSES = ["draft", "issued", "paid", "partially_paid", "void", "cancelled"] as const;
+type InvoiceStatus = (typeof INVOICE_STATUSES)[number];
+
 const INVOICE_TONE: Record<string, "success" | "warning" | "info" | "neutral"> = {
   paid: "success",
   partially_paid: "warning",
@@ -32,6 +35,9 @@ const INVOICE_TONE: Record<string, "success" | "warning" | "info" | "neutral"> =
 
 export function PaymentsSection() {
   const t = useTranslations("vendor.settings.payments");
+  // The API's label is in French: the status code is translated here, the label kept for an unknown code.
+  const invoiceStatusLabel = (status: string, label: string | null | undefined) =>
+    INVOICE_STATUSES.includes(status as InvoiceStatus) ? t(`invoiceStatus.${status as InvoiceStatus}`) : (label ?? status);
   const locale = useLocale();
   const scope = useFinanceScope("vendor");
   const methods = useMethods(scope);
@@ -44,7 +50,7 @@ export function PaymentsSection() {
     { id: "date", header: t("columns.date"), mobile: "subtitle", cell: (row) => <span className="whitespace-nowrap tabular-nums">{formatDate(row.issued_at ?? row.created_at, { locale })}</span> },
     { id: "order", header: t("columns.order"), mobile: "field", cell: (row) => <span className="whitespace-nowrap tabular-nums">{row.order_number ?? "—"}</span> },
     { id: "amount", header: t("columns.amount"), numeric: true, mobile: "field", cell: (row) => formatMoneyFromFrancs(asFrancs(row.total_amount)) },
-    { id: "status", header: t("columns.status"), mobile: "badge", cell: (row) => <Badge tone={INVOICE_TONE[row.status] ?? "neutral"}>{row.status_label ?? row.status}</Badge> },
+    { id: "status", header: t("columns.status"), mobile: "badge", cell: (row) => <Badge tone={INVOICE_TONE[row.status] ?? "neutral"}>{invoiceStatusLabel(row.status, row.status_label)}</Badge> },
     {
       id: "action",
       header: t("columns.action"),

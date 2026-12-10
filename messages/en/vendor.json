@@ -134,7 +134,15 @@
       "noInvoicesDescription": "Invoices appear here as soon as you issue one from an order.",
       "shownOf": "{shown} of {total}",
       "caption": "Recent invoices",
-      "invoicesHint": "Invoices are created from an order's details."
+      "invoicesHint": "Invoices are created from an order's details.",
+      "invoiceStatus": {
+        "draft": "Draft",
+        "issued": "Issued",
+        "paid": "Paid",
+        "partially_paid": "Partially paid",
+        "void": "Void",
+        "cancelled": "Cancelled"
+      }
     },
     "delivery": {
       "columns": {

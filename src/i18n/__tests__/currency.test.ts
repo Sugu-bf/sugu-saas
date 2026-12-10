@@ -31,10 +31,10 @@ describe("convertFromXof — montant affiché = montant XOF × rate, arrondi à 
 });
 
 describe("formatEquivalent", () => {
-  it("prefixes the converted amount with ≈, in the language of the screen", () => {
-    expect(formatEquivalent(8_539, USD, "fr")).toBe(nb("≈ 15,20 $"));
-    expect(formatEquivalent(8_539, USD, "en")).toBe(nb("≈ $15.20"));
-    expect(formatEquivalent(10_000, EUR, "fr")).toBe(nb("≈ 15,24 €"));
+  it("writes the converted amount without any prefix, in the language of the screen", () => {
+    expect(formatEquivalent(8_539, USD, "fr")).toBe(nb("15,20 $"));
+    expect(formatEquivalent(8_539, USD, "en")).toBe(nb("$15.20"));
+    expect(formatEquivalent(10_000, EUR, "fr")).toBe(nb("15,24 €"));
   });
 
   it("uses only no-break spaces", () => {

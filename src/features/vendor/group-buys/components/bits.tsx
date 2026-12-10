@@ -3,7 +3,7 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ExternalLink, Truck } from "lucide-react";
-import { Badge, Button, Skeleton, StatusBadge, cn, formatMoneyFromCents } from "@/design-system";
+import { Badge, Button, Skeleton, StatusBadge, cn, useFormatFrancs } from "@/design-system";
 import { ProductThumb } from "@/features/vendor/catalog/components/product-bits";
 import { formatDate, formatNumber } from "@/i18n/format";
 import { ApiError } from "@/lib/http/api-error";
@@ -26,7 +26,6 @@ export function GroupBuysPage({ children, ...props }: { children: ReactNode; "ar
   );
 }
 
-const money = (cents: number) => formatMoneyFromCents(cents);
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
 const MOMENT: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" };
 
@@ -38,7 +37,8 @@ const units = (value: number, locale: string) => formatNumber(value, { locale })
 
 /** The words of the page in the current language, for the helpers below. */
 export function useGroupBuysWords(): GroupBuysWords {
-  return { t: useTranslations("vendor.groupBuys"), locale: useLocale() };
+  const formatFrancs = useFormatFrancs();
+  return { t: useTranslations("vendor.groupBuys"), locale: useLocale(), money: (cents: number) => formatFrancs(cents / 100) };
 }
 
 // ── The server's clock ──────────────────────────────────────
@@ -67,22 +67,22 @@ interface Fact {
   hint?: string | null;
 }
 
-const saving = (group: GroupBuy, t: GroupBuysT) => (group.savingPercent > 0 ? t("facts.saving", { percent: group.savingPercent, price: money(group.baseUnitPrice) }) : null);
+const saving = (group: GroupBuy, t: GroupBuysT, money: GroupBuysWords["money"]) => (group.savingPercent > 0 ? t("facts.saving", { percent: group.savingPercent, price: money(group.baseUnitPrice) }) : null);
 
 /** The price of the group, as its state allows to name it. */
-export function priceFact(group: GroupBuy, { t }: GroupBuysWords): Fact {
+export function priceFact(group: GroupBuy, { t, money }: GroupBuysWords): Fact {
   switch (group.status) {
     case "locked":
     case "finished":
-      return { label: t("facts.priceObtained"), value: money(group.lockedUnitPrice ?? group.currentUnitPrice), hint: saving(group, t) };
+      return { label: t("facts.priceObtained"), value: money(group.lockedUnitPrice ?? group.currentUnitPrice), hint: saving(group, t, money) };
     case "open":
-      return { label: t("facts.priceCurrent"), value: money(group.currentUnitPrice), hint: group.currentTierMinQty !== null ? saving(group, t) : t("facts.normalNoTier") };
+      return { label: t("facts.priceCurrent"), value: money(group.currentUnitPrice), hint: group.currentTierMinQty !== null ? saving(group, t, money) : t("facts.normalNoTier") };
     case "confirming":
       return { label: t("facts.priceProvisional"), value: money(group.lockedUnitPrice ?? group.currentUnitPrice), hint: t("facts.recalculated") };
     case "failed":
       return { label: t("facts.priceGroup"), value: t("facts.notReached"), hint: t("facts.normalPrice", { price: money(group.baseUnitPrice) }) };
     default:
-      if (group.lockedUnitPrice !== null) return { label: t("facts.priceObtained"), value: money(group.lockedUnitPrice), hint: saving(group, t) };
+      if (group.lockedUnitPrice !== null) return { label: t("facts.priceObtained"), value: money(group.lockedUnitPrice), hint: saving(group, t, money) };
       return { label: t("facts.priceReached"), value: group.currentTierMinQty !== null ? money(group.currentUnitPrice) : t("facts.noTier") };
   }
 }
@@ -141,7 +141,7 @@ export interface GaugeView {
 }
 
 /** The reserved quantity against the next tier; full once a tier is kept. */
-export function gaugeOf(group: GroupBuy, { t, locale }: GroupBuysWords): GaugeView {
+export function gaugeOf(group: GroupBuy, { t, locale, money }: GroupBuysWords): GaugeView {
   const reserved = group.reservedQty;
   if (group.nextTier) {
     return {

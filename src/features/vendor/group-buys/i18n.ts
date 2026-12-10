@@ -7,4 +7,6 @@ export type GroupBuysT = ReturnType<typeof useTranslations<"vendor.groupBuys">>;
 export interface GroupBuysWords {
   t: GroupBuysT;
   locale: string;
+  /** An amount the API returned in centimes, in the display currency of the account. */
+  money: (cents: number) => string;
 }

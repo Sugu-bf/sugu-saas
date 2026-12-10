@@ -1,5 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
-import { cn, formatMoneyFromCents, type MoneyCents } from "@/design-system";
+import { cn, useFormatCents, useMoneyParts, type MoneyCents } from "@/design-system";
 import { formatDate, formatNumber } from "@/i18n/format";
 import type { FinanceT } from "../i18n";
 
@@ -43,6 +43,7 @@ export function MonthlyBars({ months, selected, label, className }: { months: Ar
   const total = months.reduce((sum, entry) => sum + entry.amount, 0);
   const t = useTranslations("finance");
   const locale = useLocale();
+  const formatMoneyFromCents = useFormatCents();
 
   return (
     <figure className={cn("relative flex flex-col", className)}>
@@ -128,6 +129,8 @@ export function ShareRing({ shares, total, caption }: { shares: Share[]; total: 
   const sum = shares.reduce((accumulator, share) => accumulator + share.amount, 0);
   const t = useTranslations("finance");
   const locale = useLocale();
+  const formatMoneyFromCents = useFormatCents();
+  const totalParts = useMoneyParts()(total / 100);
   let offset = 0;
 
   return (
@@ -146,8 +149,8 @@ export function ShareRing({ shares, total, caption }: { shares: Share[]; total: 
               })}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center px-5 text-center">
-          <span className="text-body font-semibold text-foreground tabular-nums [overflow-wrap:anywhere]">{formatMoneyFromCents(total, { currency: false })}</span>
-          <span className="text-meta text-foreground-muted">FCFA</span>
+          <span className="text-body font-semibold text-foreground tabular-nums [overflow-wrap:anywhere]">{totalParts.value}</span>
+          {totalParts.unit && <span className="text-meta text-foreground-muted">{totalParts.unit}</span>}
         </div>
       </div>
 

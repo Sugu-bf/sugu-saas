@@ -2,9 +2,9 @@
 
 import { useRef, type ReactNode } from "react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, ChevronRight, type LucideIcon } from "lucide-react";
-import { DescriptionList, EmptyState, ErrorState, Money, Sheet, SheetContent, Skeleton, StatusBadge, cn, formatMoneyFromCents, iconTileClass, type DescriptionItem, type MoneyCents, type Tone } from "@/design-system";
+import { DescriptionList, EmptyState, ErrorState, Money, Sheet, SheetContent, Skeleton, StatusBadge, cn, formatMoneyFromCents, iconTileClass, useFormatCents, useMoneyParts, type DescriptionItem, type MoneyCents, type Tone } from "@/design-system";
 import { formatDayTime, formatLongDateTime } from "@/features/agency/format";
 import type { FinanceProfile } from "../api";
 import { signedAmount, type PayoutMethod, type WalletEntry, type Withdrawal } from "../contract";
@@ -97,18 +97,25 @@ export function Block({ title, action, children, className }: { title: string; a
  * The number is never broken nor cut: in a narrow card the unit goes under
  * it, and a number of ten digits or more is drawn smaller.
  */
-export function FigureAmount({ cents }: { cents: MoneyCents }) {
-  const number = formatMoneyFromCents(cents, { currency: false });
+export function FigureAmount({ cents, fcfa = false }: { cents: MoneyCents; /** Cash held in hand: always FCFA, the money actually counted. */ fcfa?: boolean }) {
+  const converted = useMoneyParts()(cents / 100);
+  const { value: number, unit } = fcfa ? { value: formatMoneyFromCents(cents, { currency: false }), unit: "FCFA" } : converted;
   return (
     <>
-      <span className={cn("whitespace-nowrap", number.length > 11 && "text-[1.125rem] leading-7 md:text-kpi")}>{number}</span> <span className="text-body font-semibold whitespace-nowrap text-foreground-muted">FCFA</span>
+      <span className={cn("whitespace-nowrap", number.length > 11 && "text-[1.125rem] leading-7 md:text-kpi")}>{number}</span>
+      {unit && (
+        <>
+          {" "}
+          <span className="text-body font-semibold whitespace-nowrap text-foreground-muted">{unit}</span>
+        </>
+      )}
     </>
   );
 }
 
 /** A movement: green with a plus when it came in, red with a minus when it left. */
 export function MovementAmount({ entry, className }: { entry: Pick<WalletEntry, "direction" | "amount">; className?: string }) {
-  return <Money equivalent={false} cents={signedAmount(entry)} showPlus className={cn("font-semibold", entry.direction === "credit" ? "text-success-fg" : "text-danger-fg", className)} />;
+  return <Money cents={signedAmount(entry)} showPlus className={cn("font-semibold", entry.direction === "credit" ? "text-success-fg" : "text-danger-fg", className)} />;
 }
 
 // ── Operations ──────────────────────────────────────────────
@@ -148,6 +155,8 @@ export function OperationList({
   detailed?: boolean;
 }) {
   const t = useTranslations("finance");
+  const locale = useLocale();
+  const formatCents = useFormatCents();
   if (load.loading) {
     return (
       <div className="flex flex-col gap-3 py-2" aria-busy>
@@ -174,7 +183,7 @@ export function OperationList({
             <button
               type="button"
               onClick={() => onOpen(entry)}
-              aria-label={t("operations.rowLabel", { title, amount: formatMoneyFromCents(signedAmount(entry), { showPlus: true }) })}
+              aria-label={t("operations.rowLabel", { title, amount: formatCents(signedAmount(entry), { showPlus: true }) })}
               className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-control px-2 py-3 text-left transition-colors duration-100 hover:bg-surface-hover"
             >
               <IconTile icon={wording.icon} tone={wording.tone} />
@@ -189,7 +198,7 @@ export function OperationList({
                     </>
                   )}
                 </span>
-                <span className="text-meta text-foreground-muted tabular-nums">{formatDayTime(entry.bookedAt)}</span>
+                <span className="text-meta text-foreground-muted tabular-nums">{formatDayTime(entry.bookedAt, new Date(), locale)}</span>
               </span>
               {/* Whole: the sentence carries a number, and a number is never cut. */}
               {detailed && <span className="hidden min-w-0 flex-1 text-label font-normal text-foreground-muted [overflow-wrap:anywhere] lg:block">{entry.detail ?? entryExplanation(entry, profile, t)}</span>}
@@ -208,16 +217,16 @@ export function OperationList({
 // ── Details ─────────────────────────────────────────────────
 
 /** The lines of a withdrawal request: what was asked, what it costs, where it goes, where it stands. */
-export function withdrawalItems(withdrawal: Withdrawal, t: FinanceT): DescriptionItem[] {
+export function withdrawalItems(withdrawal: Withdrawal, t: FinanceT, locale: string): DescriptionItem[] {
   return [
     { label: t("withdrawalItems.reference"), value: withdrawal.number ?? "—" },
-    { label: t("withdrawalItems.requested"), value: <Money equivalent={false} cents={withdrawal.amount} /> },
-    { label: t("withdrawalItems.fee"), value: <Money equivalent={false} cents={withdrawal.fee} /> },
-    { label: t("withdrawalItems.net"), value: <Money equivalent={false} cents={withdrawal.net} className="font-semibold text-foreground" /> },
+    { label: t("withdrawalItems.requested"), value: <Money cents={withdrawal.amount} /> },
+    { label: t("withdrawalItems.fee"), value: <Money cents={withdrawal.fee} /> },
+    { label: t("withdrawalItems.net"), value: <Money cents={withdrawal.net} className="font-semibold text-foreground" /> },
     { label: t("withdrawalItems.method"), value: payoutMethodLabel(withdrawal.method, t) },
     { label: t("withdrawalItems.account"), value: withdrawal.destination ?? "—" },
-    { label: t("withdrawalItems.requestedAt"), value: formatLongDateTime(withdrawal.requestedAt) },
-    ...(withdrawal.paidAt ? [{ label: t("withdrawalItems.paidAt"), value: formatLongDateTime(withdrawal.paidAt) }] : []),
+    { label: t("withdrawalItems.requestedAt"), value: formatLongDateTime(withdrawal.requestedAt, locale) },
+    ...(withdrawal.paidAt ? [{ label: t("withdrawalItems.paidAt"), value: formatLongDateTime(withdrawal.paidAt, locale) }] : []),
     { label: t("withdrawalItems.status"), value: <StatusBadge domain="payout" code={withdrawal.status} /> },
   ];
 }
@@ -247,6 +256,7 @@ export function withdrawalNote(withdrawal: Withdrawal, t: FinanceT): { tone: "in
 /** Detail of one movement, in a panel: what the server knows of it, nothing more. */
 export function EntrySheet({ entry, profile, onClose, footer }: { entry: WalletEntry | null; profile: FinanceProfile; onClose: () => void; footer?: (entry: WalletEntry) => ReactNode }) {
   const t = useTranslations("finance");
+  const locale = useLocale();
   return (
     <Sheet open={entry !== null} onOpenChange={(open) => !open && onClose()}>
       {entry && (
@@ -256,7 +266,7 @@ export function EntrySheet({ entry, profile, onClose, footer }: { entry: WalletE
               <IconTile icon={kindWording(entry.kind, profile, t).icon} tone={kindWording(entry.kind, profile, t).tone} size="lg" />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <p className="text-section-title text-foreground [overflow-wrap:anywhere]">{entryTitle(entry, profile, t)}</p>
-                <p className="text-meta text-foreground-muted tabular-nums">{formatLongDateTime(entry.bookedAt)}</p>
+                <p className="text-meta text-foreground-muted tabular-nums">{formatLongDateTime(entry.bookedAt, locale)}</p>
                 <MovementAmount entry={entry} className="mt-1 text-kpi" />
               </div>
             </div>
@@ -269,14 +279,14 @@ export function EntrySheet({ entry, profile, onClose, footer }: { entry: WalletE
                 { label: t("operations.direction"), value: entry.direction === "credit" ? t("operations.credit") : t("operations.debit") },
                 ...(entry.reference?.number ? [{ label: t("operations.reference"), value: entry.reference.number }] : []),
                 ...(entry.detail ? [{ label: t("operations.detail"), value: entry.detail }] : []),
-                { label: t("operations.amount"), value: <Money equivalent={false} cents={entry.amount} /> },
+                { label: t("operations.amount"), value: <Money cents={entry.amount} /> },
               ]}
             />
 
             {entry.withdrawal && (
               <section className="flex flex-col gap-2">
                 <h3 className="text-section-title text-foreground">{t("operations.withdrawalRequest")}</h3>
-                <DescriptionList items={withdrawalItems(entry.withdrawal, t)} />
+                <DescriptionList items={withdrawalItems(entry.withdrawal, t, locale)} />
               </section>
             )}
           </div>

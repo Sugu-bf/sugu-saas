@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { BarChart3, ChartNoAxesCombined, ShoppingBag, ShoppingCart, UserPlus, Wallet } from "lucide-react";
-import { Card, EmptyState, ErrorState, PageHeader, Skeleton, asFrancs, formatMoneyFromFrancs } from "@/design-system";
+import { Card, EmptyState, ErrorState, PageHeader, Skeleton, useFormatFrancs, useMoneyParts } from "@/design-system";
 import { ProductThumb } from "@/features/vendor/catalog/components/product-bits";
 import { Amount, Figure, KpiGrid } from "@/features/vendor/clients/components/bits";
 import { Panel, PeriodControl, RankedBar, Trend } from "@/features/insights/bits";
@@ -15,7 +15,6 @@ import { ApiError } from "@/lib/http/api-error";
 import type { ReportRange } from "../api";
 import { useSalesReport } from "../hooks";
 
-const francs = (value: number) => formatMoneyFromFrancs(asFrancs(value));
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 type StatisticsT = ReturnType<typeof useTranslations<"vendor.statistics">>;
@@ -46,6 +45,9 @@ export function StatisticsScreen() {
   const t = useTranslations("vendor.statistics");
   const locale = useLocale();
   const units = (value: number) => formatNumber(value, { locale });
+  // Amounts in the display currency of the account (FCFA, or the indicative equivalent).
+  const francs = useFormatFrancs();
+  const moneyParts = useMoneyParts();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -162,7 +164,7 @@ export function StatisticsScreen() {
               ) : (
                 <ShareRing
                   caption={t("categories.caption", { list: categories.map((category) => t("categories.item", { name: category.name, percent: units(category.percent) })).join(", ") })}
-                  center={{ value: formatMoneyFromFrancs(asFrancs(kpis.revenue.value), { currency: false }), label: "FCFA" }}
+                  center={(() => { const parts = moneyParts(kpis.revenue.value); return { value: parts.value, label: parts.unit ?? "" }; })()}
                   shares={categories.map((category, index) => ({
                     key: category.name,
                     label: category.name,

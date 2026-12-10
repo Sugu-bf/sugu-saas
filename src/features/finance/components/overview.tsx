@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowUpFromLine, Banknote, ChevronRight, Clock, Coins, CreditCard, Hourglass, ListChecks, PiggyBank, Receipt, ShieldAlert, Wallet } from "lucide-react";
-import { Alert, Button, ErrorState, Select, Skeleton, Stat, cn, formatMoneyFromCents } from "@/design-system";
+import { Alert, Button, ErrorState, Select, Skeleton, Stat, cn, formatMoneyFromCents, useFormatCents } from "@/design-system";
 import type { FinanceProfile } from "../api";
 import type { WalletEntry, WalletSummary } from "../contract";
 import { useEntries, useFinanceScope, useMethods, useSummary } from "../hooks";
@@ -27,6 +27,7 @@ export function FinanceOverview({ profile }: { profile: FinanceProfile }) {
   const scope = useFinanceScope(profile);
   const t = useTranslations("finance");
   const locale = useLocale();
+  const money = useFormatCents();
   const words = spaceWording(profile, t);
 
   const router = useRouter();
@@ -130,7 +131,7 @@ export function FinanceOverview({ profile }: { profile: FinanceProfile }) {
           <p className="mb-4 text-label font-normal text-foreground-muted">
             {t.rich("overview.period", {
               month: capital(longMonth(month, locale)),
-              amount: formatMoneyFromCents(data.period.earned),
+              amount: money(data.period.earned),
               earnings: words.earnings(data.period.count),
               strong: (chunks) => <span className="font-semibold text-foreground tabular-nums">{chunks}</span>,
             })}
@@ -177,6 +178,7 @@ export function FinanceOverview({ profile }: { profile: FinanceProfile }) {
 function Figures({ space, words, data, historyHref, refreshing }: { space: FinanceSpace; words: SpaceWording; data: WalletSummary; historyHref: string; refreshing: boolean }) {
   const t = useTranslations("finance");
   const locale = useLocale();
+  const money = useFormatCents();
   const month = longMonth(data.period.month, locale);
   const columns = space.holdsCash ? "lg:grid-cols-5" : "lg:grid-cols-4";
 
@@ -184,29 +186,29 @@ function Figures({ space, words, data, historyHref, refreshing }: { space: Finan
     <section aria-label={t("overview.keyFigures")} aria-busy={refreshing || undefined} className={cn("grid grid-cols-2 gap-2.5 md:gap-3", columns)}>
       <Link
         href={historyHref}
-        aria-label={t("overview.balanceLink", { label: words.balanceLabel, amount: formatMoneyFromCents(data.available) })}
+        aria-label={t("overview.balanceLink", { label: words.balanceLabel, amount: money(data.available) })}
         className="col-span-2 flex min-w-0 items-center gap-3 rounded-panel border border-border-strong bg-surface p-4 transition-colors duration-100 hover:border-primary lg:col-span-1 lg:flex-col lg:items-start lg:gap-0"
       >
         <Wallet className="size-6 shrink-0 text-foreground lg:size-5" strokeWidth={1.75} aria-hidden="true" />
         <span className="flex min-w-0 flex-1 flex-col lg:mt-3 lg:w-full">
           <span className="text-label text-foreground-muted lg:order-2 lg:mt-0.5">{words.balanceLabel}</span>
           {/* Never cut: a balance of several millions wraps before it hides a digit. */}
-          <span className="text-[1.625rem] leading-9 font-bold tracking-tight text-foreground tabular-nums [overflow-wrap:anywhere] lg:order-1 lg:text-kpi">{formatMoneyFromCents(data.available)}</span>
+          <span className="text-[1.625rem] leading-9 font-bold tracking-tight text-foreground tabular-nums [overflow-wrap:anywhere] lg:order-1 lg:text-kpi">{money(data.available)}</span>
         </span>
         <ChevronRight className="size-5 shrink-0 text-foreground-subtle lg:hidden" aria-hidden="true" />
       </Link>
 
       <Stat layout="figure" icon={Hourglass} label={t("overview.inWithdrawal")} value={<FigureAmount cents={data.inWithdrawal} />} hint={data.limits.pendingCount > 0 ? t("overview.requests", { count: data.limits.pendingCount }) : t("overview.noRequest")} />
-      <Stat layout="figure" icon={PiggyBank} label={words.totalLabel} value={<FigureAmount cents={data.earnedTotal} />} hint={t("overview.withdrawn", { amount: formatMoneyFromCents(data.withdrawn) })} />
+      <Stat layout="figure" icon={PiggyBank} label={words.totalLabel} value={<FigureAmount cents={data.earnedTotal} />} hint={t("overview.withdrawn", { amount: money(data.withdrawn) })} />
       <Stat
         layout="figure"
         icon={Banknote}
         label={words.monthLabel}
         value={<FigureAmount cents={data.period.earned} />}
-        hint={data.period.withdrawalFees > 0 ? t("overview.periodFees", { amount: formatMoneyFromCents(data.period.withdrawalFees) }) : month}
+        hint={data.period.withdrawalFees > 0 ? t("overview.periodFees", { amount: money(data.period.withdrawalFees) }) : month}
         className={cn(!space.holdsCash && "max-lg:col-span-2")}
       />
-      {data.cashHeld !== null && <Stat layout="figure" icon={Coins} label={t("overview.cashHeld")} value={<FigureAmount cents={data.cashHeld} />} hint={t("overview.cashHeldHint")} />}
+      {data.cashHeld !== null && <Stat layout="figure" icon={Coins} label={t("overview.cashHeld")} value={<FigureAmount cents={data.cashHeld} fcfa />} hint={t("overview.cashHeldHint")} />}
     </section>
   );
 }
