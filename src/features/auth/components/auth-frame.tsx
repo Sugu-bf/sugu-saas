@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { cn } from "@/design-system";
-import { BrandMark } from "@/components/app-shell/brand";
 import { LanguageSwitcher } from "@/features/i18n/language-switcher";
 
 /** Page frame of every authentication screen: brand, one card, quiet footer. */
@@ -12,12 +12,20 @@ export function AuthFrame({ children }: { children: ReactNode }) {
     <div className="sugu-ui flex min-h-dvh flex-col items-center bg-background px-4 pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:pt-16">
       <Link
         href="/"
-        className="flex items-center gap-2 rounded-control"
+        className="flex max-w-full items-center gap-3 rounded-control"
         aria-label={t("homeAria")}
       >
-        <BrandMark />
-        <span className="text-section-title text-foreground">
-          Feredia <span className="font-normal text-foreground-muted">{t("brandSuffix")}</span>
+        <Image
+          src="/feredia-logo.png"
+          alt="Feredia — Le plaisir de vendre"
+          width={1360}
+          height={440}
+          sizes="(min-width: 640px) 192px, 160px"
+          className="h-auto w-40 min-w-0 sm:w-48"
+          preload
+        />
+        <span className="border-l border-border pl-3 text-sm font-semibold text-foreground-muted sm:text-base">
+          {t("brandSuffix")}
         </span>
       </Link>
       <LanguageSwitcher className="mt-3 text-foreground-muted" variant="full" />
