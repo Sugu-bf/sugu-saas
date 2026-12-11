@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { cn } from "@/design-system";
 import { LanguageSwitcher } from "@/features/i18n/language-switcher";
+import ferediaLogo from "../../../../public/feredia-logo.png";
 
 /** Page frame of every authentication screen: brand, one card, quiet footer. */
 export function AuthFrame({ children }: { children: ReactNode }) {
@@ -16,10 +17,8 @@ export function AuthFrame({ children }: { children: ReactNode }) {
         aria-label={t("homeAria")}
       >
         <Image
-          src="/feredia-logo.png"
-          alt="Feredia — Le plaisir de vendre"
-          width={1360}
-          height={440}
+          src={ferediaLogo}
+          alt="Feredia"
           sizes="(min-width: 640px) 192px, 160px"
           className="h-auto w-40 min-w-0 sm:w-48"
           preload
