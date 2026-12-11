@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, X } from "lucide-react";
+import { Download, X } from "@/components/icons";
 import { useTranslations } from "next-intl";
 
 interface BeforeInstallPromptEvent extends Event {

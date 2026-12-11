@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { ImageOff, Package } from "lucide-react";
+import { ImageOff, Package } from "@/components/icons";
 import { Badge, StatusBadge, cn, stockStatus, useStatusTranslator } from "@/design-system";
 import { formatNumber } from "@/i18n/format";
 

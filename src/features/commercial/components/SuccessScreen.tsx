@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { CheckCircle2, Store, Mail, ArrowRight, Lightbulb } from "lucide-react";
+import { CheckCircle2, Store, Mail, ArrowRight, Lightbulb } from "@/components/icons";
 import { SectionCard, PillButton } from "@/components/shared/settings-ui";
 
 interface SuccessScreenProps {

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { BarChart3, Eye, Mail, MessageCircle, Phone, Send, UserPlus, Users, X } from "lucide-react";
+import { BarChart3, Eye, Mail, MessageCircle, Phone, Send, UserPlus, Users, X } from "@/components/icons";
 import {
   Avatar,
   Button,

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { ExternalLink, MessagesSquare, Store, UserPlus } from "lucide-react";
+import { ExternalLink, MessagesSquare, Store, UserPlus } from "@/components/icons";
 import { Alert, Avatar, Badge, Button, DataTable, PageHeader, StatusBadge, type DataTableColumn } from "@/design-system";
 import { LanayaPage, formatPhone, useLanayaDates } from "@/features/lanaya/components/frame";
 import { NetworkTabs } from "@/features/lanaya/components/network";

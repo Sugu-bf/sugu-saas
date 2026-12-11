@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SearchX } from "lucide-react";
+import { SearchX } from "@/components/icons";
 import { useTranslations } from "next-intl";
 
 export default function NotFound() {

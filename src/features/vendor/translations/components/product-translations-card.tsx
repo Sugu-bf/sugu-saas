@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Languages } from "lucide-react";
+import { Languages } from "@/components/icons";
 import { Badge, Button, Card, Section, Skeleton } from "@/design-system";
 import { LOCALE_META, isLocale } from "@/i18n/locales";
 import type { ProductDetail } from "@/features/vendor/catalog/contract";

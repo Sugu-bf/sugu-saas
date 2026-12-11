@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, type LucideIcon } from "lucide-react";
+import { ArrowLeft, type AppIcon } from "@/components/icons";
 import { Skeleton, cn } from "@/design-system";
 
 // The frame of a courier screen, after its mock-ups (V4): a phone first. A
@@ -66,7 +66,7 @@ export function ScreenHeader({
  * (`Stat layout="figure"`): the icon alone, dark, neither tinted nor in a
  * tile; the figure; its label. Colour is kept for what a status says.
  */
-export function KpiCard({ icon: Icon, value, label, loading = false, href }: { icon: LucideIcon; value: ReactNode; label: string; loading?: boolean; href?: string }) {
+export function KpiCard({ icon: Icon, value, label, loading = false, href }: { icon: AppIcon; value: ReactNode; label: string; loading?: boolean; href?: string }) {
   const body = (
     <>
       {/* Read label first; drawn icon, figure, label. */}

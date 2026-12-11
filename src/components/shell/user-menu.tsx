@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useSession, useLogout } from "@/features/auth";
-import { LogOut, Settings, User } from "lucide-react";
+import { LogOut, Settings, User } from "@/components/icons";
 import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
 

@@ -3,7 +3,7 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Slot, Slottable } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Loader2, type LucideIcon } from "lucide-react";
+import { Loader2, type AppIcon } from "@/components/icons";
 import { cn } from "../cn";
 import { Tooltip } from "./tooltip";
 
@@ -46,10 +46,10 @@ type ButtonVariantProps = Omit<VariantProps<typeof buttonVariants>, "iconOnly">;
 
 export interface ButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement>, ButtonVariantProps {
-  /** Lucide icon shown before the label. Expected on every important action. */
-  icon?: LucideIcon;
-  /** Lucide icon shown after the label (disclosure, external link…). */
-  trailingIcon?: LucideIcon;
+  /** Icon (from @/components/icons) shown before the label. Expected on every important action. */
+  icon?: AppIcon;
+  /** Icon (from @/components/icons) shown after the label (disclosure, external link…). */
+  trailingIcon?: AppIcon;
   /** Shows a spinner, sets `aria-busy` and blocks activation. */
   loading?: boolean;
   /** Render the child element (e.g. a `Link`) with the button styles. */
@@ -99,7 +99,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 export interface IconButtonProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "aria-label">,
     ButtonVariantProps {
-  icon: LucideIcon;
+  icon: AppIcon;
   /** Accessible name — mandatory, an icon alone says nothing. */
   label: string;
   loading?: boolean;

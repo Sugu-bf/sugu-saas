@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useSession, useLogout, SessionError } from "@/features/auth";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
-import { LogOut, RefreshCw, TriangleAlert } from "lucide-react";
+import { LogOut, RefreshCw, TriangleAlert } from "@/components/icons";
 import { Button } from "@/design-system";
 
 interface AuthGuardProps {

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, KeyRound, Loader2, Lock, RefreshCw, Send } from "lucide-react";
+import { ArrowLeft, KeyRound, Loader2, Lock, RefreshCw, Send } from "@/components/icons";
 import { Alert, Button, FormField, PasswordInput } from "@/design-system";
 import { postLoginPath } from "@/lib/auth/session-user";
 import { queryKeys } from "@/lib/query";

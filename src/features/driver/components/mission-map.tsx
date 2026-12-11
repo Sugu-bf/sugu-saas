@@ -1,4 +1,4 @@
-import { MapPin, Navigation, Store } from "lucide-react";
+import { MapPin, Navigation, Store } from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/design-system";
 import { StaticMap } from "@/features/agency/components/static-map";

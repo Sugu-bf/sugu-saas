@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { FileQuestion } from "lucide-react";
+import { FileQuestion } from "@/components/icons";
 
 interface EmptyStateProps {
   title?: string;

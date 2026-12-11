@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/icons";
 import { Tooltip, cn } from "@/design-system";
 import { UnreadMessagesBadge } from "@/features/messaging/components/nav-badge";
 import type { NavGroup, NavItem } from "./navigation";

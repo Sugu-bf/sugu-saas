@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { ArrowLeft, Ban, Info, Languages, RotateCcw, SearchX, Send, Undo2 } from "lucide-react";
+import { ArrowLeft, Ban, Info, Languages, RotateCcw, SearchX, Send, Undo2 } from "@/components/icons";
 import {
   Alert,
   Button,

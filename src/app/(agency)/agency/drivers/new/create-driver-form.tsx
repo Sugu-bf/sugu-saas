@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Bike, FileText, KeyRound, Plus, Trash2, User, UserPlus } from "lucide-react";
+import { Bike, FileText, KeyRound, Plus, Trash2, User, UserPlus } from "@/components/icons";
 import {
   Alert,
   Button,

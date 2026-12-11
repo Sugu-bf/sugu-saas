@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowDown, ArrowLeft, Ban, CircleX, Eye, Flag, MoreHorizontal, Package, PackagePlus, Phone, ShoppingBag, UserRound } from "lucide-react";
+import { ArrowDown, ArrowLeft, Ban, CircleX, Eye, Flag, MoreHorizontal, Package, PackagePlus, Phone, ShoppingBag, UserRound } from "@/components/icons";
 import { intlLocale } from "@/i18n/locales";
 import { Avatar, Button, DropdownMenu, DropdownMenuItem, DropdownMenuSeparator, ErrorState, IconButton, Skeleton, buttonVariants, cn } from "@/design-system";
 import { routeOf, type MessagingScope } from "../api";

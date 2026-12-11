@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useLocale } from "next-intl";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays } from "@/components/icons";
 import { cn, useMoneyParts } from "@/design-system";
 import { formatToday } from "../format";
 

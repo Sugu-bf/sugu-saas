@@ -2,8 +2,8 @@
 
 import type { ReactNode } from "react";
 import type { useTranslations } from "next-intl";
-import type { LucideIcon } from "lucide-react";
-import { ChevronRight } from "lucide-react";
+import type { AppIcon } from "@/components/icons";
+import { ChevronRight } from "@/components/icons";
 import { Avatar, Skeleton, cn, useFormatFrancs, useMoneyParts } from "@/design-system";
 import { formatDate, formatNumber } from "@/i18n/format";
 import { ApiError } from "@/lib/http/api-error";
@@ -118,7 +118,7 @@ export function KpiGrid({ label, children }: { label: string; children: ReactNod
  * filters the list it counts; `trend` is a line under the label, for a
  * comparison the server computed.
  */
-export function Figure({ icon: Icon, label, value, hint, trend, onSelect, pressed = false, loading = false }: { icon: LucideIcon; label: string; value: ReactNode | undefined; hint?: string; trend?: ReactNode; onSelect?: () => void; pressed?: boolean; loading?: boolean }) {
+export function Figure({ icon: Icon, label, value, hint, trend, onSelect, pressed = false, loading = false }: { icon: AppIcon; label: string; value: ReactNode | undefined; hint?: string; trend?: ReactNode; onSelect?: () => void; pressed?: boolean; loading?: boolean }) {
   const labelClass = "block text-left text-label text-foreground-muted";
   return (
     // The card measures itself: narrow (a phone, four across on a tablet) its icon goes above the figure, which then has the whole width.

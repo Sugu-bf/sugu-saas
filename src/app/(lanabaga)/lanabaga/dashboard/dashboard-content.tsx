@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, ArrowRight, ChevronRight, CircleCheck, Clock, FileSignature, HandCoins, Package, Send, ShieldCheck, Store, UserPlus, Users } from "lucide-react";
+import { AlertTriangle, ArrowRight, ChevronRight, CircleCheck, Clock, FileSignature, HandCoins, Package, Send, ShieldCheck, Store, UserPlus, Users } from "@/components/icons";
 import { Avatar, Badge, Button, Card, DataTable, ErrorState, PageHeader, Skeleton, Stat, StatusBadge, type DataTableColumn } from "@/design-system";
 import { useSession } from "@/features/auth";
 import { KpiRow, LanayaPage, Panel, formatPhone, useLanayaDates } from "@/features/lanaya/components/frame";

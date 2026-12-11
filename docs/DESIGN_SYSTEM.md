@@ -12,7 +12,7 @@ Fondations de l'interface professionnelle (vendeur, agence, coursier). Mode clai
 2. **Aucune classe `dark:`**, aucun `rounded-2xl/3xl`, aucun dégradé, aucune ombre colorée, aucun emoji dans du code neuf.
 3. **Un statut métier passe par `StatusBadge`.** Pas de table de correspondance locale.
 4. **Un montant passe par `formatMoneyFromCents` ou `formatMoneyFromFrancs`**, selon l'unité que l'endpoint renvoie réellement.
-5. **Une action importante porte une icône Lucide** (`icon={…}`). Un bouton sans libellé est un `IconButton`, dont le `label` est obligatoire.
+5. **Une action importante porte une icône Hugeicons** (importée depuis `@/components/icons`) (`icon={…}`). Un bouton sans libellé est un `IconButton`, dont le `label` est obligatoire.
 6. **L'orange ne sert qu'à l'action principale et à la sélection.** Une couleur de statut ne sert jamais de décor.
 7. **Ne pas mélanger** primitives du design system et anciens composants dans un même écran migré.
 

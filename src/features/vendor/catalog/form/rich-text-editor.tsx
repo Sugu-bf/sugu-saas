@@ -49,8 +49,8 @@ import {
   Trash2,
   Underline as UnderlineIcon,
   Undo2,
-  type LucideIcon,
-} from "lucide-react";
+  type AppIcon,
+} from "@/components/icons";
 import { Button, Dialog, DialogContent, DropdownMenu, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, FormField, Input, cn } from "@/design-system";
 import { DESCRIPTION_IMAGE_ACCEPT, DescriptionImageError, prepareDescriptionImage } from "./description-image";
 import { PROSE } from "./rich-text";
@@ -89,7 +89,7 @@ const ALIGNMENTS = [
   { value: "right", label: "alignRight", icon: AlignRight },
 ] as const;
 
-const BLOCK_STYLES: { label: "paragraph" | "heading1" | "heading2" | "heading3"; icon: LucideIcon; level: 1 | 2 | 3 | null }[] = [
+const BLOCK_STYLES: { label: "paragraph" | "heading1" | "heading2" | "heading3"; icon: AppIcon; level: 1 | 2 | 3 | null }[] = [
   { label: "paragraph", icon: Pilcrow, level: null },
   { label: "heading1", icon: Heading1, level: 1 },
   { label: "heading2", icon: Heading2, level: 2 },
@@ -140,7 +140,7 @@ export function linkAddress(input: string): string | null {
 
 interface ToolButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   label: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   /** On/off state of a formatting mark; leave undefined for an action. */
   pressed?: boolean;
   /** The button opens a menu: a chevron says so. */

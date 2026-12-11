@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { CircleCheck, Clock, FileText, FileWarning, RefreshCw, XCircle } from "lucide-react";
+import { CircleCheck, Clock, FileText, FileWarning, RefreshCw, XCircle } from "@/components/icons";
 import { Alert, Badge, Button, cn, type Tone } from "@/design-system";
 import { useSession } from "@/features/auth";
 import { formatDay } from "../format";

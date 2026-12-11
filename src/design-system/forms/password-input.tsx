@@ -1,13 +1,13 @@
 "use client";
 
 import { forwardRef, useState, type InputHTMLAttributes } from "react";
-import { Eye, EyeOff, type LucideIcon } from "lucide-react";
+import { Eye, EyeOff, type AppIcon } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { cn } from "../cn";
 import { controlClass, useFieldControl } from "./field";
 
 export interface PasswordInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type"> {
-  leadingIcon?: LucideIcon;
+  leadingIcon?: AppIcon;
 }
 
 /**

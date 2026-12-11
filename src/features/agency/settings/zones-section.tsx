@@ -4,7 +4,7 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Info, MapPinned, MoreHorizontal, Pause, Pencil, Play, Plus, Trash2 } from "lucide-react";
+import { Info, MapPinned, MoreHorizontal, Pause, Pencil, Play, Plus, Trash2 } from "@/components/icons";
 import {
   Alert,
   Badge,

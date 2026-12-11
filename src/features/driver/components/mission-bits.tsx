@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, Clock, MapPin, Route, Store, type LucideIcon } from "lucide-react";
+import { Check, Clock, MapPin, Route, Store, type AppIcon } from "@/components/icons";
 import { Button, Card, StatusBadge, cn, formatMoneyFromCents, iconTileClass } from "@/design-system";
 import { formatDuration, formatKm, formatTime } from "../format";
 import type { DriverT } from "../i18n";
@@ -17,7 +17,7 @@ export function MissionStatus({ mission, className }: { mission: Pick<Mission, "
 /** A place of the mission: the boutique (green) or the recipient (red), as the two ends of the trip. */
 export function Place({ kind, name, detail, time }: { kind: "pickup" | "dropoff"; name: string | null; detail: ReactNode; time?: string | null }) {
   const t = useTranslations("driver");
-  const Icon: LucideIcon = kind === "pickup" ? Store : MapPin;
+  const Icon: AppIcon = kind === "pickup" ? Store : MapPin;
   return (
     <div className="flex min-w-0 items-center gap-3">
       <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-control", iconTileClass[kind === "pickup" ? "success" : "danger"])}>

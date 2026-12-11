@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, MailCheck } from "lucide-react";
+import { ArrowRight, MailCheck } from "@/components/icons";
 import { Alert, Button, FormField, Input, PasswordInput, Stepper } from "@/design-system";
 import { AuthCard } from "@/features/auth/components/auth-frame";
 import { OTP_LENGTH, OtpInput } from "@/features/auth/components/otp-input";

@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Badge, StatusBadge, cn } from "@/design-system";
-import { Store } from "lucide-react";
+import { Store } from "@/components/icons";
 import { formatDate } from "@/i18n/format";
 import type { OrdersT } from "../i18n";
 

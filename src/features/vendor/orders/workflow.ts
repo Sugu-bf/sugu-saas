@@ -1,4 +1,4 @@
-import { CheckCircle2, PackageCheck, Truck, Undo2, XCircle, type LucideIcon } from "lucide-react";
+import { CheckCircle2, PackageCheck, Truck, Undo2, XCircle, type AppIcon } from "@/components/icons";
 import { codStepLabel } from "./components/order-bits";
 import type { OrderActionKey, OrderDetail } from "./contract";
 import type { OrdersT } from "./i18n";
@@ -11,7 +11,7 @@ import type { OrdersT } from "./i18n";
 
 export interface TransitionCopy {
   label: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   /** Title of the confirmation dialog. */
   question: string;
   /** What the server will do. */

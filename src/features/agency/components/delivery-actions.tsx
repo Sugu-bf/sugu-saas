@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { useLocale, useTranslations } from "next-intl";
-import { Ban, Check, CircleAlert, PackageCheck, Truck, Undo2, type LucideIcon } from "lucide-react";
+import { Ban, Check, CircleAlert, PackageCheck, Truck, Undo2, type AppIcon } from "@/components/icons";
 import { Button, ConfirmDialog, Dialog, DialogClose, DialogContent, FormField, Input, Textarea } from "@/design-system";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { deliveryLabel, type DeliveryRow } from "../deliveries/contract";
@@ -32,7 +32,7 @@ export type DeliveryIntent =
 
 interface StatusAction {
   label: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   /** What will happen, said before it does. */
   consequence: string;
   /** The toast once done, for one delivery. */
@@ -47,7 +47,7 @@ interface StatusAction {
 type StatusKey = "inTransit" | "delivered" | "deliveryFailed" | "pending";
 
 /** The status changes an agency makes by hand. `assigned` is not one: it comes with the choice of a courier. */
-const STATUS_ACTIONS: Record<string, { key: StatusKey; icon: LucideIcon; tone?: "danger"; withReason?: boolean }> = {
+const STATUS_ACTIONS: Record<string, { key: StatusKey; icon: AppIcon; tone?: "danger"; withReason?: boolean }> = {
   in_transit: { key: "inTransit", icon: Truck },
   delivered: { key: "delivered", icon: PackageCheck },
   delivery_failed: { key: "deliveryFailed", icon: CircleAlert, tone: "danger", withReason: true },

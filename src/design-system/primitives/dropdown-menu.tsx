@@ -2,7 +2,7 @@
 
 import type { ComponentPropsWithoutRef, ReactElement, ReactNode } from "react";
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import type { LucideIcon } from "lucide-react";
+import type { AppIcon } from "@/components/icons";
 import { cn } from "../cn";
 
 export interface DropdownMenuProps {
@@ -44,7 +44,7 @@ export function DropdownMenu({ trigger, children, align = "end", open, onOpenCha
 }
 
 export interface DropdownMenuItemProps extends ComponentPropsWithoutRef<typeof Menu.Item> {
-  icon?: LucideIcon;
+  icon?: AppIcon;
   tone?: "default" | "danger";
 }
 

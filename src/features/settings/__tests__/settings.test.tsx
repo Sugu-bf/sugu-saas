@@ -3,7 +3,7 @@ import { act, render, renderHook, screen, waitFor, within } from "@testing-libra
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { Scale, User } from "lucide-react";
+import { Scale, User } from "@/components/icons";
 import { ApiError } from "@/lib/http/api-error";
 
 // The settings of V9, with the server played by the HTTP client: what is

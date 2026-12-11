@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import type { LucideIcon } from "lucide-react";
+import type { AppIcon } from "@/components/icons";
 import { Card, EmptyState, ErrorState, Money, Pagination, Skeleton, StatusBadge, cn, type PaginationProps } from "@/design-system";
 import type { ProductListItem } from "../contract";
 import { ProductImage, StockLine } from "./product-bits";
@@ -15,7 +15,7 @@ export interface ProductGridProps {
   state?: "ready" | "loading" | "error";
   refreshing?: boolean;
   error?: { title?: string; description?: ReactNode; onRetry?: () => void; retrying?: boolean };
-  empty: { title: string; description?: ReactNode; action?: ReactNode; icon?: LucideIcon };
+  empty: { title: string; description?: ReactNode; action?: ReactNode; icon?: AppIcon };
   /** The menu of a product, the same as in the table. */
   actions: (product: ProductListItem) => ReactNode;
   pagination?: Omit<PaginationProps, "className">;

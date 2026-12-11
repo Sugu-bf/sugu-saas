@@ -3,7 +3,7 @@
 import { useMemo, type ReactNode } from "react";
 import { useLocale, useTimeZone, useTranslations } from "next-intl";
 import Link from "next/link";
-import { Check, ChevronRight, type LucideIcon } from "lucide-react";
+import { Check, ChevronRight, type AppIcon } from "@/components/icons";
 import { Alert, Card, ErrorState, Skeleton, cn } from "@/design-system";
 import { ProductThumb } from "@/features/vendor/catalog/components/product-bits";
 import { ApiError } from "@/lib/http/api-error";
@@ -159,7 +159,7 @@ export function KpiGrid({ label, columns, children }: { label: string; columns: 
  * A key figure of the overview, as its mock-up draws it: the icon alone,
  * the label, the figure, what it counts, and the list behind it.
  */
-export function FigureCard({ icon: Icon, label, value, unit, link, loading }: { icon: LucideIcon; label: string; value: number | undefined; unit: string; link: { label: string; href: string }; loading: boolean }) {
+export function FigureCard({ icon: Icon, label, value, unit, link, loading }: { icon: AppIcon; label: string; value: number | undefined; unit: string; link: { label: string; href: string }; loading: boolean }) {
   const f = useBoxFormat();
   return (
     <Card className="flex min-w-0 flex-col p-3 md:p-4">
@@ -179,7 +179,7 @@ export function FigureCard({ icon: Icon, label, value, unit, link, loading }: { 
  * the left, the label, the figure, and a chevron when the card filters the
  * list it counts. The icon stays plain: colour is kept for statuses.
  */
-export function FilterFigure({ icon: Icon, label, value, hint, onSelect, pressed = false, loading = false }: { icon: LucideIcon; label: string; value: number | undefined; hint?: string; onSelect?: () => void; pressed?: boolean; loading?: boolean }) {
+export function FilterFigure({ icon: Icon, label, value, hint, onSelect, pressed = false, loading = false }: { icon: AppIcon; label: string; value: number | undefined; hint?: string; onSelect?: () => void; pressed?: boolean; loading?: boolean }) {
   const f = useBoxFormat();
   const labelClass = "block text-left text-label text-foreground-muted";
   return (

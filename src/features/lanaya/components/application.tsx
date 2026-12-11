@@ -3,7 +3,7 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { toast } from "sonner";
 import { useLocale, useTranslations } from "next-intl";
-import { Building2, Camera, Eye, FileText, IdCard, Info, Upload, X, type LucideIcon } from "lucide-react";
+import { Building2, Camera, Eye, FileText, IdCard, Info, Upload, X, type AppIcon } from "@/components/icons";
 import { Alert, Button, Checkbox, IconButton, Input, StatusBadge, cn } from "@/design-system";
 import { Panel, useLanayaDates } from "./frame";
 import { ACCEPTED_FILES, documentFileHref, fileRefusal, type LanabagaDocument, type LanayaConsent, type LanayaMe } from "../contract";
@@ -15,7 +15,7 @@ import { useUploadLanayaDocument } from "../hooks";
 // ============================================================
 
 /** Each known type with its icon and its hint (`documents.hints.<key>`). */
-const DOCUMENT_COPY: Record<string, { icon: LucideIcon; hint: "identity" | "professionalPhoto" | "referenceLetter" | "structureRegistration" }> = {
+const DOCUMENT_COPY: Record<string, { icon: AppIcon; hint: "identity" | "professionalPhoto" | "referenceLetter" | "structureRegistration" }> = {
   identity: { icon: IdCard, hint: "identity" },
   professional_photo: { icon: Camera, hint: "professionalPhoto" },
   reference_letter: { icon: FileText, hint: "referenceLetter" },

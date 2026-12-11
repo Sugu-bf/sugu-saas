@@ -14,8 +14,8 @@ import {
   Sparkles,
   X,
   XCircle,
-  type LucideIcon,
-} from "lucide-react";
+  type AppIcon,
+} from "@/components/icons";
 import {
   Button,
   DataTable,
@@ -47,7 +47,7 @@ import { LocaleStatusBadge, type TranslationsT } from "./badges";
 // and paging are the server's, over the whole catalogue.
 // ============================================================
 
-const STATE_ICON: Record<OverviewState, LucideIcon> = {
+const STATE_ICON: Record<OverviewState, AppIcon> = {
   to_review: Sparkles,
   pending: Clock,
   rejected: XCircle,

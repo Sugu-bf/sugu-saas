@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { Truck } from "lucide-react";
+import { Truck } from "@/components/icons";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { iconTileClass } from "@/design-system";

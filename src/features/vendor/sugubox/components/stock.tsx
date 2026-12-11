@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { ArrowLeftRight, BarChart3, Boxes, Download, MoreHorizontal, PackageSearch } from "lucide-react";
+import { ArrowLeftRight, BarChart3, Boxes, Download, MoreHorizontal, PackageSearch } from "@/components/icons";
 import { Button, Card, DataTable, DropdownMenu, DropdownMenuItem, IconButton, PageHeader, StatusBadge, Toolbar, ToolbarFilter, ToolbarSearch, type DataTableColumn } from "@/design-system";
 import { exportStock } from "../api";
 import type { StockItem } from "../contract";

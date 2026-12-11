@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { Badge, cn, type Tone } from "@/design-system";
 import type { TrackingStepStatus, TrackingStepView, TrackingView } from "../tracking";

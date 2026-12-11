@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { BadgePercent, CalendarClock, CheckCircle2, Clock, MoreHorizontal, PackageSearch, Pencil, Power, PowerOff, ShoppingBag, Tag, TicketPercent, Trash2 } from "lucide-react";
+import { BadgePercent, CalendarClock, CheckCircle2, Clock, MoreHorizontal, PackageSearch, Pencil, Power, PowerOff, ShoppingBag, Tag, TicketPercent, Trash2 } from "@/components/icons";
 import { toast } from "sonner";
 import { Alert, Button, Card, ConfirmDialog, DataTable, DropdownMenu, DropdownMenuItem, ErrorState, IconButton, PageHeader, Skeleton, StatusBadge, Tabs, TabsContent, TabsList, TabsTrigger, type DataTableColumn } from "@/design-system";
 import { Figure, KpiGrid } from "@/features/vendor/clients/components/bits";

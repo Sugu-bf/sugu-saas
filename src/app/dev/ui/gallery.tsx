@@ -18,7 +18,7 @@ import {
   Trash2,
   Truck,
   Wallet,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   Alert,
   Avatar,
@@ -195,7 +195,7 @@ export function Gallery() {
           </Card>
         </Section>
 
-        <Section id="boutons" title="Boutons et actions" description="Quatre variantes, deux tailles, toujours en pilule. Une icône Lucide accompagne chaque action importante.">
+        <Section id="boutons" title="Boutons et actions" description="Quatre variantes, deux tailles, toujours en pilule. Une icône Hugeicons accompagne chaque action importante.">
           <Card className="flex flex-col gap-5">
             <Row label="Variantes · taille par défaut">
               <Button variant="primary" icon={Plus} onClick={() => demoOnly("Créer")}>

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Check, X } from "lucide-react";
+import { Check, X } from "@/components/icons";
 import { cn, type Tone } from "@/design-system";
 import type { JourneyStepView, JourneyView } from "../deliveries/journey";
 

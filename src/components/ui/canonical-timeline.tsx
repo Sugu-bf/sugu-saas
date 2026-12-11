@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
 import { formatDate } from "@/i18n/format";
 

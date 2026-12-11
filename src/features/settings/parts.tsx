@@ -3,7 +3,7 @@
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ChevronRight, ImageUp, Loader2, Lock, RotateCcw, Save, type LucideIcon } from "lucide-react";
+import { ChevronRight, ImageUp, Loader2, Lock, RotateCcw, Save, type AppIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { Button, Input, Switch, Textarea, cn, type InputProps, type TextareaProps } from "@/design-system";
 
@@ -302,7 +302,7 @@ export function ImageField({ label, url, placeholder, maxBytes, hint, buttonLabe
 // ── Rows ─────────────────────────────────────────────────────
 
 /** A line of a list on a phone: a name, a value, and where it leads. */
-export function LinkRow({ icon: Icon, title, detail, value, href, onSelect, badge }: { icon?: LucideIcon; title: string; detail?: ReactNode; value?: ReactNode; href?: string; onSelect?: () => void; badge?: ReactNode }) {
+export function LinkRow({ icon: Icon, title, detail, value, href, onSelect, badge }: { icon?: AppIcon; title: string; detail?: ReactNode; value?: ReactNode; href?: string; onSelect?: () => void; badge?: ReactNode }) {
   const body = (
     <>
       {Icon && <Icon className="size-4.5 shrink-0 text-foreground-subtle" aria-hidden="true" />}
@@ -340,7 +340,7 @@ export function ToggleRow({
   disabled = false,
   lockedNote,
 }: {
-  icon: LucideIcon;
+  icon: AppIcon;
   title: string;
   description: ReactNode;
   checked: boolean;

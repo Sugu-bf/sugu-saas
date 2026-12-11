@@ -4,7 +4,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, Clock3, Trash2 } from "lucide-react";
+import { AlertTriangle, Clock3, Trash2 } from "@/components/icons";
 import { Alert, Button, ConfirmDialog, ErrorState, FormField, Input, PasswordInput, Skeleton, formatMoneyFromCents, asCents } from "@/design-system";
 import { api } from "@/lib/http/client";
 import { ApiError } from "@/lib/http/api-error";

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, CalendarDays, ChevronDown, ChevronRight, Mail, MapPin, Phone, ReceiptText, ShoppingBag, ShoppingCart, UserRound, Wallet } from "lucide-react";
+import { ArrowLeft, CalendarDays, ChevronDown, ChevronRight, Mail, MapPin, Phone, ReceiptText, ShoppingBag, ShoppingCart, UserRound, Wallet } from "@/components/icons";
 import { Avatar, Button, Card, DropdownMenu, DropdownMenuItem, EmptyState, ErrorState, Skeleton, StatusBadge, Tabs, TabsContent, TabsList, TabsTrigger } from "@/design-system";
 import type { ClientOrder, ClientSheet as Sheet } from "../contract";
 import { useClient } from "../hooks";

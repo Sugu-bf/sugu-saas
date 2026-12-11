@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { CheckCircle2, Clock, Eye, PackageOpen, PackageSearch, ScanLine } from "lucide-react";
+import { CheckCircle2, Clock, Eye, PackageOpen, PackageSearch, ScanLine } from "@/components/icons";
 import { Alert, Button, DataTable, PageHeader, StatusBadge, Toolbar, ToolbarFilter, ToolbarSearch, suguBoxInboundStatus, type DataTableColumn, type SortState } from "@/design-system";
 import { DayFilter } from "@/features/finance/components/history";
 import type { Reception } from "../contract";

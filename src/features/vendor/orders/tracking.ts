@@ -20,8 +20,8 @@ import {
   Truck,
   Undo2,
   Wallet,
-  type LucideIcon,
-} from "lucide-react";
+  type AppIcon,
+} from "@/components/icons";
 import type { Tone } from "@/design-system";
 import { formatOrderDateTime } from "./components/order-bits";
 import type { OrderDetail, OrderTrackingStep, PickupCode } from "./contract";
@@ -44,7 +44,7 @@ export interface TrackingStepView {
   /** Stable React key. */
   id: string;
   key: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   title: string;
   summary: string | null;
   status: TrackingStepStatus;
@@ -95,7 +95,7 @@ const STATE_OF_STATUS: Record<string, string> = {
   returned: "returned",
 };
 
-const ICON: Record<string, LucideIcon> = {
+const ICON: Record<string, AppIcon> = {
   placed: ShoppingBag,
   vendor_confirmed: ClipboardCheck,
   preparing: PackageOpen,
@@ -119,9 +119,9 @@ const ICON: Record<string, LucideIcon> = {
 const EXCEPTION_KEYS = ["canceled", "returning", "returned", "delivery_failed", "agency_refused", "incident"];
 
 /** A manual sale is recorded by the seller and can be handed over at the counter. */
-const MANUAL_ICON: Record<string, LucideIcon> = { placed: Receipt, delivered: HandHelping };
+const MANUAL_ICON: Record<string, AppIcon> = { placed: Receipt, delivered: HandHelping };
 
-function iconOf(key: string, manual: boolean, completed: boolean): LucideIcon {
+function iconOf(key: string, manual: boolean, completed: boolean): AppIcon {
   if (manual && MANUAL_ICON[key]) return MANUAL_ICON[key];
   if (key === "delivered" && completed) return CircleCheckBig;
   return ICON[key] ?? CircleDashed;

@@ -11,8 +11,8 @@ import {
   Sparkles,
   UserCheck,
   XCircle,
-  type LucideIcon,
-} from "lucide-react";
+  type AppIcon,
+} from "@/components/icons";
 import { Badge, type Tone } from "@/design-system";
 import type { TranslationField, TranslationItem } from "../contract";
 
@@ -24,7 +24,7 @@ import type { TranslationField, TranslationItem } from "../contract";
 
 export type TranslationsT = ReturnType<typeof useTranslations<"vendorTranslations">>;
 
-const LOCALE_STATUS: Record<string, { tone: Tone; icon: LucideIcon }> = {
+const LOCALE_STATUS: Record<string, { tone: Tone; icon: AppIcon }> = {
   translated: { tone: "success", icon: UserCheck },
   in_progress: { tone: "info", icon: Hourglass },
   not_translated: { tone: "neutral", icon: CircleDashed },
@@ -106,7 +106,7 @@ function engineName(t: TranslationsT, engine: string): string {
 /** The badges of one field: where its text comes from, and what is waiting on it. */
 export function FieldBadges({ field }: { field: TranslationField }) {
   const t = useTranslations("vendorTranslations");
-  const badges: { key: string; tone: Tone; icon: LucideIcon; label: string }[] = [];
+  const badges: { key: string; tone: Tone; icon: AppIcon; label: string }[] = [];
 
   if (field.value === null) {
     if (!field.draft)

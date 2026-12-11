@@ -4,7 +4,7 @@ import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ListChecks, Receipt } from "lucide-react";
+import { ListChecks, Receipt } from "@/components/icons";
 import { Alert, Button, Card, Input, Pagination, Tabs, TabsContent, TabsList, TabsTrigger, Toolbar, ToolbarSearch } from "@/design-system";
 import type { FinanceProfile } from "../api";
 import { ENTRY_KINDS, type EntryKind, type WalletEntry } from "../contract";

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowUpFromLine, Banknote, ChevronRight, Clock, Coins, CreditCard, Hourglass, ListChecks, PiggyBank, Receipt, ShieldAlert, Wallet } from "lucide-react";
+import { ArrowUpFromLine, Banknote, ChevronRight, Clock, Coins, CreditCard, Hourglass, ListChecks, PiggyBank, Receipt, ShieldAlert, Wallet } from "@/components/icons";
 import { Alert, Button, ErrorState, Select, Skeleton, Stat, cn, formatMoneyFromCents, useFormatCents } from "@/design-system";
 import type { FinanceProfile } from "../api";
 import type { WalletEntry, WalletSummary } from "../contract";

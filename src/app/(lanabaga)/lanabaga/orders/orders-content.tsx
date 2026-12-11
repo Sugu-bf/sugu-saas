@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PackageSearch } from "lucide-react";
+import { PackageSearch } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { Alert, DataTable, PageHeader, StatusBadge, type DataTableColumn } from "@/design-system";
 import { LanayaPage, useLanayaDates } from "@/features/lanaya/components/frame";

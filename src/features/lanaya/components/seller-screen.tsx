@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { CircleCheck, HandHeart, Handshake, MapPin, MessageSquareQuote, MessagesSquare, ShieldCheck, Undo2, UserCheck, UserMinus, Users, Wallet, X, type LucideIcon } from "lucide-react";
+import { CircleCheck, HandHeart, Handshake, MapPin, MessageSquareQuote, MessagesSquare, ShieldCheck, Undo2, UserCheck, UserMinus, Users, Wallet, X, type AppIcon } from "@/components/icons";
 import { Alert, Avatar, Badge, Button, Card, Checkbox, ConfirmDialog, ErrorState, PageHeader, Radio, RadioGroup, Skeleton } from "@/design-system";
 import { LANABAGA_FILE_PATH } from "@/lib/auth/session-user";
 import { startSellerLanayaConversation } from "@/features/messaging/api";
@@ -302,7 +302,7 @@ function ProposalCard({ store }: { store: SellerStore }) {
   );
 }
 
-function Benefit({ icon: Icon, title, body }: { icon: LucideIcon; title: string; body: string }) {
+function Benefit({ icon: Icon, title, body }: { icon: AppIcon; title: string; body: string }) {
   return (
     <li className="flex items-start gap-3">
       <Icon className="mt-0.5 size-5 shrink-0 text-foreground-subtle" aria-hidden="true" />

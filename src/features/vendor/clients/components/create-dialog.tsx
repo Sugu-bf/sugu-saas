@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { UserPlus } from "lucide-react";
+import { UserPlus } from "@/components/icons";
 import { toast } from "sonner";
 import { Alert, Button, Dialog, DialogContent, FormField, Input } from "@/design-system";
 import { describeFailureWith } from "@/lib/http/failure";

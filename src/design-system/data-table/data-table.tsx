@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowDown, ArrowUp, ChevronDown, ChevronsUpDown, X, type LucideIcon } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, ChevronsUpDown, X, type AppIcon } from "@/components/icons";
 import { cn } from "../cn";
 import { Checkbox } from "../forms/choice";
 import { Button } from "../primitives/button";
@@ -78,7 +78,7 @@ export interface DataTableProps<Row> {
   /** A new page or sort is being fetched while the current rows stay visible. */
   refreshing?: boolean;
   error?: { title?: string; description?: ReactNode; onRetry?: () => void; retrying?: boolean };
-  empty: { title: string; description?: ReactNode; action?: ReactNode; icon?: LucideIcon };
+  empty: { title: string; description?: ReactNode; action?: ReactNode; icon?: AppIcon };
   /**
    * Controlled sort. The table never reorders `rows` itself: with server
    * pagination, sorting the loaded page would pass for a full sort.

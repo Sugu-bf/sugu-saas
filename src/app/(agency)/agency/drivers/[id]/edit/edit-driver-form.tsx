@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Bike, Check, User } from "lucide-react";
+import { Bike, Check, User } from "@/components/icons";
 import { Button, ErrorState, FormActions, FormErrorSummary, PageHeader, Skeleton } from "@/design-system";
 import { CourierIdentityFields, CourierVehicleFields } from "@/features/agency/components/courier-fields";
 import { AgencyPage } from "@/features/agency/components/page";

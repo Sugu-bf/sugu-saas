@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Minus, Package, Plus, Search, ShoppingCart, Trash2, UserRound, X } from "lucide-react";
+import { Minus, Package, Plus, Search, ShoppingCart, Trash2, UserRound, X } from "@/components/icons";
 import {
   Alert,
   Button,

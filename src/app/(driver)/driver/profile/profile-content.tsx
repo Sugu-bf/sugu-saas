@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Bike, ChevronRight, CircleCheck, FileText, HandCoins, LogOut, MessagesSquare, Settings, UserRound, type LucideIcon } from "lucide-react";
+import { Bike, ChevronRight, CircleCheck, FileText, HandCoins, LogOut, MessagesSquare, Settings, UserRound, type AppIcon } from "@/components/icons";
 import { Avatar, Button, Card, ErrorState, Skeleton, cn, iconTileClass } from "@/design-system";
 import { useLogout, useSession } from "@/features/auth";
 import { DriverPage, ScreenHeader } from "@/features/driver/components/frame";
@@ -126,7 +126,7 @@ function Verification({ file }: { file: CourierFile }) {
   );
 }
 
-function Row({ icon: Icon, href, label, detail }: { icon: LucideIcon; href: string; label: string; detail?: string }) {
+function Row({ icon: Icon, href, label, detail }: { icon: AppIcon; href: string; label: string; detail?: string }) {
   return (
     <Link href={href} className="flex min-h-touch items-center gap-3 px-4 py-3 hover:bg-surface-subtle">
       <Icon className="size-5 shrink-0 text-foreground-subtle" aria-hidden="true" />

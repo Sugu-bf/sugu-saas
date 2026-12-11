@@ -4,7 +4,7 @@ import { useId } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Archive, Banknote, CheckCircle2, Hourglass, Package, RefreshCw, Settings2, ShoppingBag, Tags, Users } from "lucide-react";
+import { Archive, Banknote, CheckCircle2, Hourglass, Package, RefreshCw, Settings2, ShoppingBag, Tags, Users } from "@/components/icons";
 import { Alert, Button, Card, EmptyState, ErrorState, PageHeader, Skeleton, Stat, Tabs, TabsContent, TabsList, TabsTrigger, asCents, centsToFrancs } from "@/design-system";
 import { Amount } from "@/features/vendor/clients/components/bits";
 import { formatNumber } from "@/i18n/format";

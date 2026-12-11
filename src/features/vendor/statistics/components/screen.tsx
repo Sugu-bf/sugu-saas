@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { BarChart3, ChartNoAxesCombined, ShoppingBag, ShoppingCart, UserPlus, Wallet } from "lucide-react";
+import { BarChart3, ChartNoAxesCombined, ShoppingBag, ShoppingCart, UserPlus, Wallet } from "@/components/icons";
 import { Card, EmptyState, ErrorState, PageHeader, Skeleton, useFormatFrancs, useMoneyParts } from "@/design-system";
 import { ProductThumb } from "@/features/vendor/catalog/components/product-bits";
 import { Amount, Figure, KpiGrid } from "@/features/vendor/clients/components/bits";

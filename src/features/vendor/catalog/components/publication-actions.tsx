@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Archive, ArchiveRestore, EyeOff, Globe, PencilLine, type LucideIcon } from "lucide-react";
+import { Archive, ArchiveRestore, EyeOff, Globe, PencilLine, type AppIcon } from "@/components/icons";
 import { ConfirmDialog } from "@/design-system";
 import type { ProductListItem, PublicationAction } from "../contract";
 import { useDescribeCatalogFailure } from "../errors";
@@ -21,7 +21,7 @@ type Product = Pick<ProductListItem, "id" | "name" | "status" | "publicationActi
 
 interface Wording {
   label: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   title: string;
   description: string;
   confirmLabel: string;
@@ -31,7 +31,7 @@ interface Wording {
 
 type WordingKey = "unpublished" | "published" | "archived" | "restore" | "withdraw" | "backToDraft";
 
-const ICONS: Record<WordingKey, LucideIcon> = {
+const ICONS: Record<WordingKey, AppIcon> = {
   unpublished: EyeOff,
   published: Globe,
   archived: Archive,

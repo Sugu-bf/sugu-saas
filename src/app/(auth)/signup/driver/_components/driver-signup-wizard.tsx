@@ -18,7 +18,7 @@ import {
   RefreshCw,
   ShieldCheck,
   UserPlus,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   Alert,
   Button,

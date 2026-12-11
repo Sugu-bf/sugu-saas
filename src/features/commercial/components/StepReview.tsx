@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { ShieldAlert, Eye, EyeOff, CreditCard, BriefcaseBusiness, MapPin } from "lucide-react";
+import { ShieldAlert, Eye, EyeOff, CreditCard, BriefcaseBusiness, MapPin } from "@/components/icons";
 import { Field, PillInput, PillSelect } from "@/components/shared/settings-ui";
 import type { CommercialFormData, CommercialCategory, CommercialCountry } from "../types/commercial.types";
 

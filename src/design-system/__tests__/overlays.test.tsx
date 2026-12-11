@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Trash2 } from "lucide-react";
+import { Trash2 } from "@/components/icons";
 import { describe, expect, it, vi } from "vitest";
 import { Button } from "../primitives/button";
 import { ConfirmDialog, Dialog, DialogClose, DialogContent, DialogTrigger } from "../primitives/dialog";

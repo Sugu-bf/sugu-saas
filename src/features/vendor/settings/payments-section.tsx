@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Download, FileText, Info, Pencil, Plus, Star } from "lucide-react";
+import { Download, FileText, Info, Pencil, Plus, Star } from "@/components/icons";
 import { Alert, Badge, Button, DataTable, EmptyState, ErrorState, Input, FormField, Skeleton, StatusBadge, formatMoneyFromCents, formatMoneyFromFrancs, asFrancs, type DataTableColumn } from "@/design-system";
 import { formatDate } from "@/i18n/format";
 import { MethodIdentity } from "@/features/finance/components/bits";

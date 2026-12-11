@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowUpFromLine, Check, CheckCircle2, CreditCard, Info, Plus, SearchCheck } from "lucide-react";
+import { ArrowUpFromLine, Check, CheckCircle2, CreditCard, Info, Plus, SearchCheck } from "@/components/icons";
 import { Alert, Button, DescriptionList, EmptyState, ErrorState, FormField, Input, Money, Skeleton, StatusBadge, Stepper, asFrancs, cn, formatMoneyFromCents, francsToCents, type MoneyCents } from "@/design-system";
 import { useOneAtATime } from "@/features/agency/single-flight";
 import { WithdrawalOutcomeUnknown, type FinanceProfile } from "../api";

@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "@/components/icons";
 import { SectionCard } from "@/components/shared/settings-ui";
 
 interface FormDisabledProps {

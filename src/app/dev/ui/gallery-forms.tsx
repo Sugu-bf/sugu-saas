@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
-import { Phone, Save, Send, User } from "lucide-react";
+import { Phone, Save, Send, User } from "@/components/icons";
 import {
   Alert,
   Button,

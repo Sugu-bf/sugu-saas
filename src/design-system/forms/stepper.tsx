@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { AlertCircle, ArrowLeft, ArrowRight, Check, type LucideIcon } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, Check, type AppIcon } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { cn } from "../cn";
 import { Button } from "../primitives/button";
@@ -228,7 +228,7 @@ export interface StepActionsProps {
   onNext: () => void;
   onSubmit: () => void;
   submitLabel: string;
-  submitIcon?: LucideIcon;
+  submitIcon?: AppIcon;
   /** The final submission is in flight. */
   submitting?: boolean;
   sticky?: boolean;

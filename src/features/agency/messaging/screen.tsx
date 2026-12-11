@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { MapPin, Phone } from "lucide-react";
+import { MapPin, Phone } from "@/components/icons";
 import { Avatar, Button, Skeleton, StatusBadge } from "@/design-system";
 import { useSession } from "@/features/auth/hooks";
 import { useCouriers } from "@/features/agency/couriers/hooks";

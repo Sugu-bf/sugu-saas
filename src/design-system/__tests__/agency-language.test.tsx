@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Download, Package, Pencil, Phone, Plus, Trash2 } from "lucide-react";
+import { Download, Package, Pencil, Phone, Plus, Trash2 } from "@/components/icons";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { DataTable, type DataTableColumn } from "../data-table/data-table";

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Bell, Bike, Car, FileCheck2, Lock, Mail, MessageSquare, Package, RefreshCw, ShieldCheck, Trash2, Truck, User } from "lucide-react";
+import { Bell, Bike, Car, FileCheck2, Lock, Mail, MessageSquare, Package, RefreshCw, ShieldCheck, Trash2, Truck, User } from "@/components/icons";
 import { Alert, Button, Card, ErrorState, FormField, Input, Select, Textarea } from "@/design-system";
 import { queryKeys } from "@/lib/query/keys";
 import type { DriverT } from "../i18n";

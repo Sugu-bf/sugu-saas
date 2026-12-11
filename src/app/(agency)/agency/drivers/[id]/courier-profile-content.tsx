@@ -40,8 +40,8 @@ import {
   Undo2,
   User,
   UserCheck,
-  type LucideIcon,
-} from "lucide-react";
+  type AppIcon,
+} from "@/components/icons";
 import {
   Alert,
   Avatar,
@@ -103,7 +103,7 @@ const LIST = "/agency/drivers";
 type ProfileT = ReturnType<typeof useTranslations<"agency.courierProfile">>;
 
 /** The icon of a vehicle, by the type the API sends (French or English codes). */
-const VEHICLE_ICON: Record<string, LucideIcon> = { moto: Bike, motorcycle: Bike, velo: Bike, bike: Bike, voiture: Car, car: Car, tricycle: Truck };
+const VEHICLE_ICON: Record<string, AppIcon> = { moto: Bike, motorcycle: Bike, velo: Bike, bike: Bike, voiture: Car, car: Car, tricycle: Truck };
 const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
 function Empty({ children }: { children: React.ReactNode }) {
@@ -115,7 +115,7 @@ function Empty({ children }: { children: React.ReactNode }) {
 type EventKey = "assigned" | "picked_up" | "in_transit" | "arrived" | "delivered" | "delivery_failed" | "returning" | "returned" | "canceled" | "incident" | "proof_submitted" | "note";
 
 /** Each event is named by `courierProfile.events.<key>`. */
-const EVENT: Record<EventKey, { icon: LucideIcon; tone: Tone | "brand" }> = {
+const EVENT: Record<EventKey, { icon: AppIcon; tone: Tone | "brand" }> = {
   assigned: { icon: UserCheck, tone: "info" },
   picked_up: { icon: Package, tone: "brand" },
   in_transit: { icon: Truck, tone: "info" },
@@ -133,7 +133,7 @@ const EVENT: Record<EventKey, { icon: LucideIcon; tone: Tone | "brand" }> = {
 const isEventKey = (value: string): value is EventKey => Object.hasOwn(EVENT, value);
 
 /** An event is named by the status it led to, else by its type; an unknown one is still listed. */
-function eventOf(event: CourierDayEvent, t: ProfileT): { label: string; icon: LucideIcon; tone: Tone | "brand" } {
+function eventOf(event: CourierDayEvent, t: ProfileT): { label: string; icon: AppIcon; tone: Tone | "brand" } {
   const key = [event.status ?? "", event.type].find(isEventKey);
   if (!key) return { label: t("events.fallback"), icon: Clock, tone: "neutral" };
   return { label: t(`events.${key}`), ...EVENT[key] };

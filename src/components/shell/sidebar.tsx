@@ -26,7 +26,7 @@ import {
   PackagePlus,
   PackageMinus,
   ScrollText,
-} from "lucide-react";
+} from "@/components/icons";
 import { type ReactNode } from "react";
 import type { UserRole } from "@/types";
 import { homePathFor } from "@/lib/auth/session-user";

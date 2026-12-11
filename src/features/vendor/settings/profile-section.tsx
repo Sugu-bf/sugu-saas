@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Check, Copy, ExternalLink, Facebook, Globe, Instagram, MessageCircle, Store } from "lucide-react";
+import { Check, Copy, ExternalLink, Facebook, Globe, Instagram, MessageCircle, Store } from "@/components/icons";
 import { Alert, Button, FormField, Input, Select, Switch, Textarea } from "@/design-system";
 import { env } from "@/lib/env";
 import { CountedTextarea, ImageField, PhoneInput, SettingsForm, SettingsGroup, describeSettingsFailure, useDraft } from "@/features/settings";

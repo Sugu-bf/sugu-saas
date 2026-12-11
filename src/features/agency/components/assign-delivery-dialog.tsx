@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Send } from "lucide-react";
+import { Send } from "@/components/icons";
 import { Button, Dialog, DialogClose, DialogContent, EmptyState, ErrorState, Money, Skeleton, cn } from "@/design-system";
 import { deliveryLabel } from "../deliveries/contract";
 import { isOutcomeUnknown } from "@/lib/http/failure";

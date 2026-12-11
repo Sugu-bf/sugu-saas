@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Ban, CheckCircle2, ShieldCheck } from "lucide-react";
+import { ArrowRight, Ban, CheckCircle2, ShieldCheck } from "@/components/icons";
 import { Badge, Button, Card, DescriptionList, EmptyState, ErrorState, PageHeader, Skeleton, StatusBadge } from "@/design-system";
 import { HistoryList } from "@/features/lanaya/components/application";
 import { LanayaPage, Panel, useLanayaDates } from "@/features/lanaya/components/frame";

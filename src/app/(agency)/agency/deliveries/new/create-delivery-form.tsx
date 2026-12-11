@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { MapPin, Package, Pencil, SlidersHorizontal, Store, User, UserPlus } from "lucide-react";
+import { MapPin, Package, Pencil, SlidersHorizontal, Store, User, UserPlus } from "@/components/icons";
 import {
   Button,
   DescriptionList,

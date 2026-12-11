@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Bell, CreditCard, Crown, Palette, Puzzle, Scale, Shield, Trash2, Truck, User, Users } from "lucide-react";
+import { Bell, CreditCard, Crown, Palette, Puzzle, Scale, Shield, Trash2, Truck, User, Users } from "@/components/icons";
 import { Card, ErrorState, Skeleton } from "@/design-system";
 import { SettingsFrame, describeSettingsLoadFailure, type SettingsSection } from "@/features/settings";
 import { GroupBuyingSection } from "./group-buying-section";

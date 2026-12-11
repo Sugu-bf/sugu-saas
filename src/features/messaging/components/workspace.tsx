@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { MessagesSquare } from "lucide-react";
+import { MessagesSquare } from "@/components/icons";
 import { Button, EmptyState, ErrorState, Skeleton, cn } from "@/design-system";
 import { ApiError } from "@/lib/http/api-error";
 import { routeOf, type MessagingScope } from "../api";

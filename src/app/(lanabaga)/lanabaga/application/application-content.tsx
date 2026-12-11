@@ -5,7 +5,7 @@ import { useIsMutating } from "@tanstack/react-query";
 import Link from "next/link";
 import { toast } from "sonner";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowRight, Clock, FileSignature, LayoutDashboard, Save, Send, Undo2 } from "lucide-react";
+import { ArrowRight, Clock, FileSignature, LayoutDashboard, Save, Send, Undo2 } from "@/components/icons";
 import { Alert, Badge, Button, Card, ConfirmDialog, ErrorState, FormActions, FormField, Input, PageHeader, Select, Skeleton, StatusBadge, Stepper, Textarea, type StepDefinition } from "@/design-system";
 import { useSession } from "@/features/auth";
 import { ConsentList, DocumentsPanel, HistoryList, ProvisionalNotice, TagInput, documentsProgress } from "@/features/lanaya/components/application";

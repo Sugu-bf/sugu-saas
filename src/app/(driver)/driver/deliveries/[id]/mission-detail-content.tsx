@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Banknote, CircleAlert, Clock, ListChecks, MessageCircle, MessageSquareMore, MessageSquareText, MoreHorizontal, Navigation, Phone, Store, ThumbsDown, TriangleAlert } from "lucide-react";
+import { Banknote, CircleAlert, Clock, ListChecks, MessageCircle, MessageSquareMore, MessageSquareText, MoreHorizontal, Navigation, Phone, Store, ThumbsDown, TriangleAlert } from "@/components/icons";
 import { Alert, Button, Card, DropdownMenu, DropdownMenuItem, ErrorState, IconButton, Skeleton, cn, formatMoneyFromCents, iconTileClass } from "@/design-system";
 import { CanonicalTimeline } from "@/components/ui/canonical-timeline";
 import { telHref, whatsappHref } from "@/features/agency/format";

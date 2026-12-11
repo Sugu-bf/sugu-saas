@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Boxes, Download, PackagePlus, Plus, SlidersHorizontal, X } from "lucide-react";
+import { Boxes, Download, PackagePlus, Plus, SlidersHorizontal, X } from "@/components/icons";
 import {
   Button,
   DataTable,

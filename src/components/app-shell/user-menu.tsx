@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowLeftRight, ChevronDown, LogOut } from "lucide-react";
+import { ArrowLeftRight, ChevronDown, LogOut } from "@/components/icons";
 import { Avatar, Button, DropdownMenu, DropdownMenuItem, DropdownMenuSeparator } from "@/design-system";
 import type { User } from "@/types";
 import type { NavItem, SpaceSwitch } from "./navigation";

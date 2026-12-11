@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Download, Eye, MoreHorizontal, PackageCheck, Plus, Printer, XCircle } from "lucide-react";
+import { Download, Eye, MoreHorizontal, PackageCheck, Plus, Printer, XCircle } from "@/components/icons";
 import {
   Button,
   ButtonGroup,

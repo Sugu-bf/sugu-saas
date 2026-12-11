@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, ChevronLeft, ChevronRight, CircleX, Headset, LifeBuoy, MoreHorizontal, Plus, Search } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, CircleX, Headset, LifeBuoy, MoreHorizontal, Plus, Search } from "@/components/icons";
 import { toast } from "sonner";
 import {
   Alert,

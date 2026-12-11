@@ -15,7 +15,7 @@ import {
   MessageCircle,
   Package,
   Phone,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   Alert,
   Badge,

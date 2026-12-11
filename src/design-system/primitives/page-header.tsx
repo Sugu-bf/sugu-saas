@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, MoreHorizontal, type LucideIcon } from "lucide-react";
+import { ArrowLeft, MoreHorizontal, type AppIcon } from "@/components/icons";
 import { cn } from "../cn";
 import { Breadcrumbs, type BreadcrumbItem } from "./breadcrumbs";
 import { Button, IconButton } from "./button";
@@ -11,7 +11,7 @@ import { DropdownMenu, DropdownMenuItem } from "./dropdown-menu";
 
 export interface PageAction {
   label: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   /** Either a handler or a destination. */
   onSelect?: () => void;
   href?: string;

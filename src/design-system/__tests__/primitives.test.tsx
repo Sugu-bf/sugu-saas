@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Download, Plus, Trash2 } from "lucide-react";
+import { Download, Plus, Trash2 } from "@/components/icons";
 import { describe, expect, it, vi } from "vitest";
 import { Alert } from "../primitives/alert";
 import { Avatar, initialsOf } from "../primitives/avatar";

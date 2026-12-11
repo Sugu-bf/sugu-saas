@@ -3,7 +3,7 @@
 import { use } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, SearchX, ShieldAlert } from "lucide-react";
+import { ArrowLeft, SearchX, ShieldAlert } from "@/components/icons";
 import { Button, EmptyState, ErrorState } from "@/design-system";
 import { useDescribeCatalogFailure } from "@/features/vendor/catalog/errors";
 import { useProduct } from "@/features/vendor/catalog/hooks";

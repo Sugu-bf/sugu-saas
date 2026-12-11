@@ -17,8 +17,8 @@ import {
   Truck,
   UserPlus,
   X,
-  type LucideIcon,
-} from "lucide-react";
+  type AppIcon,
+} from "@/components/icons";
 import {
   Alert,
   Button,
@@ -90,7 +90,7 @@ import {
 
 /** The groups counted above the list. Each figure is the size of the list its card filters. */
 /** Labels: `agency.deliveries.groups.<key>`. */
-const GROUPS: { scope: DeliveryScope; count: keyof DeliveryOverview; key: "toAssign" | "onTheWay" | "deliveredToday" | "failed" | "late"; icon: LucideIcon }[] = [
+const GROUPS: { scope: DeliveryScope; count: keyof DeliveryOverview; key: "toAssign" | "onTheWay" | "deliveredToday" | "failed" | "late"; icon: AppIcon }[] = [
   { scope: "to_assign", count: "toAssign", key: "toAssign", icon: Package },
   { scope: "on_the_way", count: "onTheWay", key: "onTheWay", icon: Truck },
   { scope: "delivered_today", count: "deliveredToday", key: "deliveredToday", icon: CircleCheck },

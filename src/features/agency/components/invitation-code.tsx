@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Copy, Eye, EyeOff, KeyRound, Link2, RefreshCw } from "lucide-react";
+import { Copy, Eye, EyeOff, KeyRound, Link2, RefreshCw } from "@/components/icons";
 import { Button, ConfirmDialog, IconButton, Skeleton } from "@/design-system";
 import { useAgencyInvitationCode, useRegenerateInvitationCode } from "@/features/agency/hooks";
 import { Panel } from "./panel";

@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
-import { BarChart3, Calculator, Crown, ExternalLink, Facebook, Languages, MapPin, MessageCircle, Package, PackageCheck, PackageX, Truck } from "lucide-react";
+import { BarChart3, Calculator, Crown, ExternalLink, Facebook, Languages, MapPin, MessageCircle, Package, PackageCheck, PackageX, Truck } from "@/components/icons";
 import { Alert, Badge, Button, DataTable, EmptyState, ErrorState, FormField, Input, Select, Skeleton, Switch, formatMoneyFromFrancs, asFrancs, type DataTableColumn } from "@/design-system";
 import { api } from "@/lib/http/client";
 import { env } from "@/lib/env";

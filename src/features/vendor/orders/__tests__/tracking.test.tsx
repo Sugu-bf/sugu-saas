@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { render, screen, within } from "@testing-library/react";
-import { CircleCheckBig, HandHelping, MapPinCheck, PackageX, Receipt, ShoppingBag } from "lucide-react";
+import { CircleCheckBig, HandHelping, MapPinCheck, PackageX, Receipt, ShoppingBag } from "@/components/icons";
 import { describe, expect, it } from "vitest";
 import laravel from "../../../../../e2e/orders/laravel-order-tracking.json";
 import { OrderTrackingBanner, OrderTrackingSteps } from "../components/order-tracking";

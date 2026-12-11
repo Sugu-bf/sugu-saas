@@ -1,6 +1,6 @@
 import type { HTMLAttributes } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import type { LucideIcon } from "lucide-react";
+import type { AppIcon } from "@/components/icons";
 import { cn } from "../cn";
 
 export type Tone = "success" | "warning" | "danger" | "info" | "neutral";
@@ -31,7 +31,7 @@ export const toneIconClass: Record<Tone, string> = {
 
 export interface BadgeProps
   extends HTMLAttributes<HTMLSpanElement>, VariantProps<typeof badgeVariants> {
-  icon?: LucideIcon;
+  icon?: AppIcon;
 }
 
 /** Compact label. Its shape is the token `--radius-badge`: a pill, like the buttons, in every workspace. */

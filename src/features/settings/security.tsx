@@ -4,7 +4,7 @@ import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronLeft, History, KeyRound, LogOut, Monitor, ShieldCheck, ShieldOff, Smartphone } from "lucide-react";
+import { ChevronLeft, History, KeyRound, LogOut, Monitor, ShieldCheck, ShieldOff, Smartphone } from "@/components/icons";
 import { Alert, Badge, Button, ConfirmDialog, Dialog, DialogContent, EmptyState, ErrorState, FormField, Input, PasswordInput, Skeleton, cn } from "@/design-system";
 import { api, apiRequest } from "@/lib/http/client";
 import { describeFailureWith } from "@/lib/http/failure";

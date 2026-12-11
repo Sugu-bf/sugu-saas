@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Package, Search } from "lucide-react";
+import { Package, Search } from "@/components/icons";
 import { toast } from "sonner";
 import { Button, ConfirmDialog, Dialog, DialogContent, EmptyState, ErrorState, FormField, Input, Select, Skeleton, Textarea, useFormatFrancs } from "@/design-system";
 import { REPORT_REASONS, type MessagingScope } from "../api";

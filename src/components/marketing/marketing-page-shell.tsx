@@ -3,7 +3,7 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/features/i18n/language-switcher";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Maximize2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, Maximize2 } from "@/components/icons";
 import {
   marketingPages,
   resolveMarketingPage,

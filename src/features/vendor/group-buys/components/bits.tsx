@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ExternalLink, Truck } from "lucide-react";
+import { ExternalLink, Truck } from "@/components/icons";
 import { Badge, Button, Skeleton, StatusBadge, cn, useFormatFrancs } from "@/design-system";
 import { ProductThumb } from "@/features/vendor/catalog/components/product-bits";
 import { formatDate, formatNumber } from "@/i18n/format";

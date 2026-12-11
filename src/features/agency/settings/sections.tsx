@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Bike, Car, Crown, MessageSquare, Package, Pencil, Plus, Star, Truck, Users } from "lucide-react";
+import { Bike, Car, Crown, MessageSquare, Package, Pencil, Plus, Star, Truck, Users } from "@/components/icons";
 import { Alert, Badge, Button, EmptyState, ErrorState, FormField, Input, Skeleton, StatusBadge, Textarea, formatMoneyFromCents } from "@/design-system";
 import { MethodIdentity } from "@/features/finance/components/bits";
 import { useFinanceScope, useMethods, useSummary } from "@/features/finance/hooks";

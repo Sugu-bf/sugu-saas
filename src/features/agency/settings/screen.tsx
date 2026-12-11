@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, Building2, Car, CreditCard, Crown, MapPinned, ShieldCheck, User } from "lucide-react";
+import { Bell, Building2, Car, CreditCard, Crown, MapPinned, ShieldCheck, User } from "@/components/icons";
 import { Card, ErrorState } from "@/design-system";
 import { useSession } from "@/features/auth/hooks";
 import { SettingsFrame, describeSettingsLoadFailure, type SettingsSection } from "@/features/settings";

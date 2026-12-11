@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { FileText, ImageIcon, MessagesSquare, Package, RefreshCw, Search } from "lucide-react";
+import { FileText, ImageIcon, MessagesSquare, Package, RefreshCw, Search } from "@/components/icons";
 import { Avatar, Button, EmptyState, ErrorState, IconButton, Input, Select, Skeleton, cn } from "@/design-system";
 import { routeOf, type ConversationFilters, type MessagingScope } from "../api";
 import type { Conversation, Profile } from "../contract";

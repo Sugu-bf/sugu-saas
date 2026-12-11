@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AlertTriangle, CheckCircle2, Info, X, XCircle, type LucideIcon } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Info, X, XCircle, type AppIcon } from "@/components/icons";
 import { cn } from "../cn";
 import { toneIconClass, type Tone } from "./badge";
 import { IconButton } from "./button";
@@ -14,7 +14,7 @@ const TONE_CLASS: Record<AlertTone, string> = {
   danger: "border-danger-border bg-danger-bg text-danger-fg",
 };
 
-const TONE_ICON: Record<AlertTone, LucideIcon> = {
+const TONE_ICON: Record<AlertTone, AppIcon> = {
   info: Info,
   success: CheckCircle2,
   warning: AlertTriangle,

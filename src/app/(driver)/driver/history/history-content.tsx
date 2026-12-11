@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { History } from "lucide-react";
+import { History } from "@/components/icons";
 import { Alert, Button, DataTable, Input, StatusBadge, Tabs, TabsContent, TabsList, TabsTrigger, Toolbar, ToolbarSearch, formatMoneyFromCents, type DataTableColumn } from "@/design-system";
 import { formatCount, formatDay, formatDayTime } from "@/features/driver/format";
 import type { DriverT } from "@/features/driver/i18n";

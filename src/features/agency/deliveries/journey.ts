@@ -11,8 +11,8 @@ import {
   Undo2,
   UserCheck,
   UserPlus,
-  type LucideIcon,
-} from "lucide-react";
+  type AppIcon,
+} from "@/components/icons";
 import type { Tone } from "@/design-system";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { formatDayTime } from "../format";
@@ -32,7 +32,7 @@ export interface JourneyStepView {
   title: string;
   /** One sentence about the step, for the timeline. */
   summary: string | null;
-  icon: LucideIcon;
+  icon: AppIcon;
   status: JourneyStep["status"];
   tone: Tone;
   /** ISO timestamp for `<time>`; null when nothing was recorded or nothing happened yet. */
@@ -45,7 +45,7 @@ export interface JourneyView {
   /** What the banner says of the delivery as a whole. */
   headline: string;
   summary: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   tone: Tone;
   steps: JourneyStepView[];
   /** The steps of the banner: the timeline without the agency's own decision. */
@@ -59,7 +59,7 @@ export const UNDATED_LABEL = undatedLabel();
 type Source = Pick<DeliveryDetail, "status" | "awaitingDecision" | "late" | "manual" | "courier" | "pickup" | "journey">;
 type T = ReturnType<typeof agencyText>;
 
-const HEADLINE: Record<string, { key: HeadlineKey; summary?: (delivery: Source, t: T) => string; icon: LucideIcon; tone: Tone }> = {
+const HEADLINE: Record<string, { key: HeadlineKey; summary?: (delivery: Source, t: T) => string; icon: AppIcon; tone: Tone }> = {
   to_accept: { key: "toAccept", icon: Inbox, tone: "warning" },
   pending: { key: "pending", icon: UserPlus, tone: "warning" },
   awaiting_fee_payment: { key: "awaitingFeePayment", icon: Hourglass, tone: "warning" },
@@ -89,7 +89,7 @@ const HEADLINE: Record<string, { key: HeadlineKey; summary?: (delivery: Source, 
 
 type HeadlineKey = "toAccept" | "pending" | "awaitingFeePayment" | "assigned" | "pickedUp" | "inTransit" | "arrived" | "delivered" | "deliveryFailed" | "returning" | "returned" | "canceled";
 
-function wording(step: JourneyStep, delivery: Source, t: T): { title: string; summary: string | null; icon: LucideIcon } {
+function wording(step: JourneyStep, delivery: Source, t: T): { title: string; summary: string | null; icon: AppIcon } {
   const upcoming = step.status === "upcoming";
   const shop = delivery.pickup?.name;
   switch (step.key) {

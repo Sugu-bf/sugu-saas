@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, KeyRound, Lock, LogIn, Mail, Send } from "lucide-react";
+import { ArrowLeft, KeyRound, Lock, LogIn, Mail, Send } from "@/components/icons";
 import { Alert, Button, FormField, Input, PasswordInput } from "@/design-system";
 import { useHydrated } from "@/lib/utils/use-hydrated";
 import { OTP_LENGTH, OtpInput } from "./components/otp-input";

@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Check, ImagePlus, Loader2, MoreHorizontal, RotateCcw, Sparkles, Star, Trash2, Undo2 } from "lucide-react";
+import { Check, ImagePlus, Loader2, MoreHorizontal, RotateCcw, Sparkles, Star, Trash2, Undo2 } from "@/components/icons";
 import { Button, DropdownMenu, DropdownMenuItem, DropdownMenuSeparator, IconButton, cn } from "@/design-system";
 import { queryKeys } from "@/lib/query";
 import {

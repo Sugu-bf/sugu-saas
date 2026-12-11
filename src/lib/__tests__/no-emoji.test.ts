@@ -3,7 +3,7 @@ import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 // ============================================================
-// No emoji in the interface: icons come from lucide-react. Characters that
+// No emoji in the interface: icons come from @/components/icons (Hugeicons). Characters that
 // look like plain text in an editor (↗ ↘ ↔ ✔ ⚠) are drawn as emoji by
 // phones, so they count too. © ® ™ stay text everywhere and are allowed.
 // One exception, by decision: the wave of the seller dashboard greeting.

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { CalendarDays, ChevronDown } from "lucide-react";
+import { CalendarDays, ChevronDown } from "@/components/icons";
 import { Button, FormField, Input, cn } from "@/design-system";
 import { PERIODS, type PeriodKey } from "@/features/insights/contract";
 import { periodLabel } from "@/features/insights/charts";

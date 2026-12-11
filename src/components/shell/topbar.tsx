@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Search, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Search, PanelLeftClose, PanelLeftOpen } from "@/components/icons";
 import { UserMenu } from "./user-menu";
 import { useSidebar } from "./sidebar-context";
 import { useSession } from "@/features/auth";

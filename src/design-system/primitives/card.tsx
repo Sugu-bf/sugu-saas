@@ -1,5 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
+import type { AppIcon } from "@/components/icons";
 import { cn } from "../cn";
 import type { Tone } from "./badge";
 
@@ -34,7 +34,7 @@ export interface SectionProps extends Omit<HTMLAttributes<HTMLElement>, "title">
   /** Actions aligned with the section title. */
   actions?: ReactNode;
   /** Icon shown in a tinted tile before the title (the cards of a detail page). */
-  icon?: LucideIcon;
+  icon?: AppIcon;
   /** Colour of that tile. Defaults to the brand. */
   tone?: Tone | "brand";
   /** Heading level, to keep the document outline correct. */

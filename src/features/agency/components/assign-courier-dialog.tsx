@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { UserPlus } from "lucide-react";
+import { UserPlus } from "@/components/icons";
 import { Button, Dialog, DialogClose, DialogContent } from "@/design-system";
 import type { Courier } from "../couriers/contract";
 import { CourierPicker } from "./courier-picker";

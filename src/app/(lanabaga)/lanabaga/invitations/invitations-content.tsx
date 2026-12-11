@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { Ban, Send, X } from "lucide-react";
+import { Ban, Send, X } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { Avatar, Button, ConfirmDialog, DataTable, PageHeader, StatusBadge, Toolbar, ToolbarFilter, lanayaInvitationStatus, useStatusTranslator, type DataTableColumn } from "@/design-system";
 import { LanayaPage, formatPhone, useLanayaDates } from "@/features/lanaya/components/frame";

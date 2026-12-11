@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { ArrowRight, ChartColumn, CircleAlert, CircleCheck, Download, HandCoins, MapPin, Package, Plus, Radio, Truck, UserPlus } from "lucide-react";
+import { ArrowRight, ChartColumn, CircleAlert, CircleCheck, Download, HandCoins, MapPin, Package, Plus, Radio, Truck, UserPlus } from "@/components/icons";
 import {
   Alert,
   Avatar,

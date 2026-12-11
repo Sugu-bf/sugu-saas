@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Search } from "lucide-react";
+import { Search } from "@/components/icons";
 import { Avatar, EmptyState, ErrorState, Input, Skeleton, StatusBadge, cn } from "@/design-system";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { agencyText } from "../i18n";

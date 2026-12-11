@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { MapPin, Navigation, Compass } from "lucide-react";
+import { MapPin, Navigation, Compass } from "@/components/icons";
 import { Field, PillInput, PillSelect, PillButton } from "@/components/shared/settings-ui";
 import type { CommercialFormData, CommercialCountry } from "../types/commercial.types";
 

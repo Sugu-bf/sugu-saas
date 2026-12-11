@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { FilePlus2 } from "lucide-react";
+import { FilePlus2 } from "@/components/icons";
 import { Button, Card, ErrorState, Skeleton } from "@/design-system";
 import { ActionBar, DriverPage, ScreenHeader } from "@/features/driver/components/frame";
 import { DocumentStatusBadge, DocumentThumbnail, VerificationBanner, documentLine } from "@/features/driver/components/kyc-bits";

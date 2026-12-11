@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowUpFromLine, ListChecks } from "lucide-react";
+import { ArrowUpFromLine, ListChecks } from "@/components/icons";
 import { Alert, Button, Card, DescriptionList, EmptyState, ErrorState, Money, Pagination, Sheet, SheetContent, Skeleton, StatusBadge, Tabs, TabsContent, TabsList, TabsTrigger } from "@/design-system";
 import { formatDayTime } from "@/features/agency/format";
 import type { FinanceProfile } from "../api";

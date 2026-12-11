@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { CircleAlert, CircleCheck, ClipboardCheck, ClipboardList, PackageCheck, PackageSearch, Truck } from "lucide-react";
+import { CircleAlert, CircleCheck, ClipboardCheck, ClipboardList, PackageCheck, PackageSearch, Truck } from "@/components/icons";
 import { Avatar, Badge, Card, EmptyState, ErrorState, Skeleton, cn } from "@/design-system";
 import { useSession } from "@/features/auth";
 import { DriverPage, KpiCard, KpiGrid } from "@/features/driver/components/frame";

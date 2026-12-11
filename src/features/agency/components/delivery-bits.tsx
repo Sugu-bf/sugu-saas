@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { Clock, MapPin } from "lucide-react";
+import { Clock, MapPin } from "@/components/icons";
 import { Avatar, Badge, StatusBadge, cn } from "@/design-system";
 import { deliveryLabel, displayStatusOf, type DeliveryCourier, type DeliveryRow } from "../deliveries/contract";
 import { shortName } from "../format";

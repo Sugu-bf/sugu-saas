@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { AlertCircle, Check, CheckCheck, Clock, Download, FileText, Package, WifiOff } from "lucide-react";
+import { AlertCircle, Check, CheckCheck, Clock, Download, FileText, Package, WifiOff } from "@/components/icons";
 import { Badge, cn, useFormatFrancs } from "@/design-system";
 import { attachmentHref } from "../api";
 import type { Attachment, ProductCard } from "../contract";

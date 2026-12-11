@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowDownToLine, ArrowUpFromLine, Box, Clock, ClipboardList, PackageOpen, Truck, TriangleAlert } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, Box, Clock, ClipboardList, PackageOpen, Truck, TriangleAlert } from "@/components/icons";
 import { Button, DataTable, PageHeader, StatusBadge, cn, iconTileClass, suguBoxMovementType, type DataTableColumn } from "@/design-system";
 import type { Expedition, Movement, Reception, StockItem } from "../contract";
 import { useSummary } from "../hooks";

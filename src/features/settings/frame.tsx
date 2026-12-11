@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ChevronLeft, ChevronRight, Languages, LogOut, type LucideIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, Languages, LogOut, type AppIcon } from "@/components/icons";
 import { ConfirmDialog, cn } from "@/design-system";
 import { PREFERENCES_SECTION, PreferencesPanel } from "./preferences";
 
@@ -24,7 +24,7 @@ import { PREFERENCES_SECTION, PreferencesPanel } from "./preferences";
 export interface SettingsSection<K extends string = string> {
   key: K;
   label: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   /** A section that cannot be taken back (closing the account). */
   danger?: boolean;
 }

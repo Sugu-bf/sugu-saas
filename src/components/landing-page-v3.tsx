@@ -21,7 +21,7 @@ import {
   Mail,
   Globe,
   Briefcase,
-} from "lucide-react";
+} from "@/components/icons";
 
 const FLOW_STEPS = [
   { id: "received", badge: "01", bar: "25%" },

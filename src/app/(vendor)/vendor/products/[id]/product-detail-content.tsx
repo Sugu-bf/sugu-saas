@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Boxes, ImagePlus, Languages, Pencil, Send, Trash2 } from "lucide-react";
+import { Boxes, ImagePlus, Languages, Pencil, Send, Trash2 } from "@/components/icons";
 import {
   Alert,
   Badge,

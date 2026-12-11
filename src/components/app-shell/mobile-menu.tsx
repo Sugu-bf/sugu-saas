@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowLeftRight, LogOut } from "lucide-react";
+import { ArrowLeftRight, LogOut } from "@/components/icons";
 import { Button, Sheet, SheetContent } from "@/design-system";
 import { NavList } from "./nav-list";
 import type { NavGroup, SpaceSwitch, WorkspaceNavigation } from "./navigation";

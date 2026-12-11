@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { FileText } from "lucide-react";
+import { FileText } from "@/components/icons";
 import { Alert, Button, Card, EmptyState, ErrorState, PageHeader, Skeleton } from "@/design-system";
 import { DocumentsPanel } from "@/features/lanaya/components/application";
 import { LanayaPage } from "@/features/lanaya/components/frame";

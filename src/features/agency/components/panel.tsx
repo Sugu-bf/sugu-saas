@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Copy, MessageCircle, type LucideIcon } from "lucide-react";
+import { Copy, MessageCircle, type AppIcon } from "@/components/icons";
 import { Card, IconButton, Tooltip, buttonVariants, cn, iconTileClass, type Tone } from "@/design-system";
 import { whatsappHref } from "../format";
 
@@ -19,7 +19,7 @@ export function Panel({
   flush = false,
 }: {
   title: string;
-  icon?: LucideIcon;
+  icon?: AppIcon;
   tone?: Tone | "brand";
   actions?: ReactNode;
   description?: ReactNode;

@@ -41,7 +41,7 @@ import {
   UserPlus,
   UserX,
   XCircle,
-} from "lucide-react";
+} from "@/components/icons";
 import { defineStatusRegistry } from "./registry";
 
 /* ============================================================

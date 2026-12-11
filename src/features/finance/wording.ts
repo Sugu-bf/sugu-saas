@@ -1,4 +1,4 @@
-import { ArrowUpFromLine, Bike, Building2, CircleHelp, Scale, ShoppingBag, SlidersHorizontal, Smartphone, Undo2, type LucideIcon } from "lucide-react";
+import { ArrowUpFromLine, Bike, Building2, CircleHelp, Scale, ShoppingBag, SlidersHorizontal, Smartphone, Undo2, type AppIcon } from "@/components/icons";
 import type { Tone } from "@/design-system";
 import { ApiError } from "@/lib/http/api-error";
 import { describeFailureWith, type Failure } from "@/lib/http/failure";
@@ -16,13 +16,13 @@ interface KindWording {
   label: string;
   /** Plural, as a filter. */
   filter: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   tone: Tone | "brand";
 }
 
 type KindKey = EntryKind | "mission" | "unknown";
 
-const KINDS: Record<EntryKind, { icon: LucideIcon; tone: Tone | "brand" }> = {
+const KINDS: Record<EntryKind, { icon: AppIcon; tone: Tone | "brand" }> = {
   sale: { icon: ShoppingBag, tone: "success" },
   delivery: { icon: Bike, tone: "success" },
   withdrawal: { icon: ArrowUpFromLine, tone: "brand" },
@@ -34,7 +34,7 @@ const KINDS: Record<EntryKind, { icon: LucideIcon; tone: Tone | "brand" }> = {
 const words = (key: KindKey, t: FinanceT) => ({ label: t(`kinds.${key}.label`), filter: t(`kinds.${key}.filter`) });
 
 export function kindWording(kind: string, profile: FinanceProfile, t: FinanceT): KindWording {
-  const known = (KINDS as Record<string, { icon: LucideIcon; tone: Tone | "brand" } | undefined>)[kind];
+  const known = (KINDS as Record<string, { icon: AppIcon; tone: Tone | "brand" } | undefined>)[kind];
   // A kind the server sent and this portal does not know: said as such, never passed off as another.
   if (!known) return { ...words("unknown", t), icon: CircleHelp, tone: "neutral" };
   // A courier is paid for missions: the word of their own screens.
@@ -89,7 +89,7 @@ export function payoutMethodLabel(method: string | null, t: FinanceT): string {
   return "—";
 }
 
-export const methodIcon = (method: Pick<PayoutMethod, "kind">): LucideIcon => (method.kind === "bank" ? Building2 : Smartphone);
+export const methodIcon = (method: Pick<PayoutMethod, "kind">): AppIcon => (method.kind === "bank" ? Building2 : Smartphone);
 
 /**
  * Colour of the tile of a method. A tint of the palette, picked from the

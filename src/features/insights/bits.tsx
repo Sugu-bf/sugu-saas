@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ArrowDownRight, ArrowUpRight, CalendarRange, Minus } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, CalendarRange, Minus } from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
 import { Button, ButtonGroup, Card, FormField, Input, cn } from "@/design-system";
 import { formatNumber } from "@/i18n/format";

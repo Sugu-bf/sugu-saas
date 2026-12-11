@@ -3,7 +3,7 @@
 import { Fragment, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Check, Coins } from "lucide-react";
+import { Check, Coins } from "@/components/icons";
 import { toast } from "sonner";
 import { Button, DropdownMenu, DropdownMenuItem, DropdownMenuSeparator } from "@/design-system";
 import { splitCurrencies } from "@/i18n/currency";

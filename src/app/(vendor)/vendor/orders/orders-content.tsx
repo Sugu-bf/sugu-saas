@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { CheckCircle2, Download, Eye, FileDown, MoreHorizontal, Plus, ShoppingBag, X } from "lucide-react";
+import { CheckCircle2, Download, Eye, FileDown, MoreHorizontal, Plus, ShoppingBag, X } from "@/components/icons";
 import {
   Button,
   ConfirmDialog,

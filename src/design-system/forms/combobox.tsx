@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent } from "react";
-import { Check, Search } from "lucide-react";
+import { Check, Search } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { cn } from "../cn";
 import { Input } from "./input";

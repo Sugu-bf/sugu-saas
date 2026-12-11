@@ -3,7 +3,7 @@
 import { useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, ChevronRight, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ChevronRight, type AppIcon } from "@/components/icons";
 import { DescriptionList, EmptyState, ErrorState, Money, Sheet, SheetContent, Skeleton, StatusBadge, cn, formatMoneyFromCents, iconTileClass, useFormatCents, useMoneyParts, type DescriptionItem, type MoneyCents, type Tone } from "@/design-system";
 import { formatDayTime, formatLongDateTime } from "@/features/agency/format";
 import type { FinanceProfile } from "../api";
@@ -65,7 +65,7 @@ export function FinanceHeader({ title, back, actions, children }: { title: strin
 }
 
 /** Tinted square behind an icon: what a row is about, told by its colour. */
-export function IconTile({ icon: Icon, tone, size = "md" }: { icon: LucideIcon; tone: Tone | "brand"; size?: "md" | "lg" }) {
+export function IconTile({ icon: Icon, tone, size = "md" }: { icon: AppIcon; tone: Tone | "brand"; size?: "md" | "lg" }) {
   return (
     <span className={cn("flex shrink-0 items-center justify-center rounded-control", size === "lg" ? "size-11" : "size-10", iconTileClass[tone])}>
       <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
@@ -148,7 +148,7 @@ export function OperationList({
   entries: WalletEntry[];
   profile: FinanceProfile;
   load: ListLoad;
-  empty: { icon: LucideIcon; title: string; description: string };
+  empty: { icon: AppIcon; title: string; description: string };
   onOpen: (entry: WalletEntry) => void;
   label: string;
   /** On a wide screen, a column says what each movement is: for the full history. */
@@ -316,7 +316,7 @@ export function MethodIdentity({ method, children }: { method: PayoutMethod; chi
 }
 
 /** A row that leads somewhere: a label, what it says, a chevron. */
-export function LinkRow({ href, icon, tone = "neutral", title, description }: { href: string; icon: LucideIcon; tone?: Tone | "brand"; title: string; description?: ReactNode }) {
+export function LinkRow({ href, icon, tone = "neutral", title, description }: { href: string; icon: AppIcon; tone?: Tone | "brand"; title: string; description?: ReactNode }) {
   return (
     <Link href={href} className="flex items-center gap-3 rounded-panel border border-border bg-surface p-3 transition-colors duration-100 hover:border-border-strong">
       <IconTile icon={icon} tone={tone} />

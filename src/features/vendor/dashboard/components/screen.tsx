@@ -21,8 +21,8 @@ import {
   ShoppingBag,
   Store,
   Truck,
-  type LucideIcon,
-} from "lucide-react";
+  type AppIcon,
+} from "@/components/icons";
 import { Badge, Button, Card, ErrorState, Skeleton, cn } from "@/design-system";
 import { ProductThumb } from "@/features/vendor/catalog/components/product-bits";
 import { DayChart } from "@/features/insights/charts";
@@ -196,7 +196,7 @@ function StorefrontButton({ href, className }: { href: string | null; className?
 
 // ── À faire maintenant ──────────────────────────────────────
 
-const PRIORITY_ICONS: Record<PriorityKind, LucideIcon> = { orders: ShoppingBag, stock: AlertTriangle, messages: MessageSquare, tickets: Headset };
+const PRIORITY_ICONS: Record<PriorityKind, AppIcon> = { orders: ShoppingBag, stock: AlertTriangle, messages: MessageSquare, tickets: Headset };
 
 function priorityIconClass(item: Priority): string {
   if (item.tone === "danger") return "text-danger-icon";
@@ -532,7 +532,7 @@ function StockAlerts({ items }: { items: DashboardBoard["stockWatch"] }) {
 
 // ── Actions ─────────────────────────────────────────────────
 
-function ActionRow({ href, icon: Icon, label, external = false }: { href: string | null; icon: LucideIcon; label: string; external?: boolean }) {
+function ActionRow({ href, icon: Icon, label, external = false }: { href: string | null; icon: AppIcon; label: string; external?: boolean }) {
   const t = useTranslations("vendor.dashboard.storefront");
   const content = (
     <>

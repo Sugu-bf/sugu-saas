@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import { AlertTriangle, Inbox, RefreshCw, type LucideIcon } from "lucide-react";
+import { AlertTriangle, Inbox, RefreshCw, type AppIcon } from "@/components/icons";
 import { cn } from "../cn";
 import { Button } from "./button";
 import { useTranslations } from "next-intl";
 
 interface StateShellProps {
-  icon: LucideIcon;
+  icon: AppIcon;
   iconClassName: string;
   title: string;
   description?: ReactNode;
@@ -28,7 +28,7 @@ function StateShell({ icon: Icon, iconClassName, title, description, action, rol
 export interface EmptyStateProps {
   title: string;
   description?: ReactNode;
-  icon?: LucideIcon;
+  icon?: AppIcon;
   /** Usually the button that creates the first item. */
   action?: ReactNode;
   className?: string;

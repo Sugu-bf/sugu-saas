@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Ban, Check, Eye, MoreHorizontal, Phone, RotateCw, UserPlus, type LucideIcon } from "lucide-react";
+import { Ban, Check, Eye, MoreHorizontal, Phone, RotateCw, UserPlus, type AppIcon } from "@/components/icons";
 import { Button, DropdownMenu, DropdownMenuItem, DropdownMenuSeparator, IconButton, cn } from "@/design-system";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { deliveryLabel, type DeliveryRow } from "../deliveries/contract";
@@ -12,7 +12,7 @@ import { agencyText } from "../i18n";
 import { assignLabelOf, statusActionsFor, type DeliveryIntent } from "./delivery-actions";
 
 /** What a row asks for first: a decision, a courier, a new attempt — or nothing but to be followed. */
-export function primaryActionOf(delivery: DeliveryRow, followLabel: string, locale: string = DEFAULT_LOCALE): { label: string; icon: LucideIcon; intent: DeliveryIntent | null } {
+export function primaryActionOf(delivery: DeliveryRow, followLabel: string, locale: string = DEFAULT_LOCALE): { label: string; icon: AppIcon; intent: DeliveryIntent | null } {
   const t = agencyText(locale);
   if (delivery.awaitingDecision) return { label: t("deliveryActions.row.accept"), icon: Check, intent: { kind: "accept", delivery } };
   if (delivery.status === "delivery_failed" && delivery.canAssign) return { label: t("deliveryActions.assign.retry"), icon: RotateCw, intent: { kind: "assign", delivery } };

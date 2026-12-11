@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Lock, LogIn, Mail, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Lock, LogIn, Mail, ShieldCheck } from "@/components/icons";
 import { Alert, Button, FormField, Input, PasswordInput } from "@/design-system";
 import { useLogin, useVerifyOtp } from "@/features/auth";
 import { loginSchema, type AuthValidationKey, type LoginPayload } from "@/features/auth/schema";

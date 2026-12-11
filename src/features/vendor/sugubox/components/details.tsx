@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Box, CalendarDays, Check, FileText, Link2, MapPin, Package, PackageSearch, Printer, ShoppingCart, Store, Truck, Warehouse } from "lucide-react";
+import { Box, CalendarDays, Check, FileText, Link2, MapPin, Package, PackageSearch, Printer, ShoppingCart, Store, Truck, Warehouse } from "@/components/icons";
 import { Alert, Badge, Button, Card, DataTable, DescriptionList, EmptyState, PageHeader, StatusBadge, cn, suguBoxOutboundStatus, type DataTableColumn } from "@/design-system";
 import type { ExpeditionDetail, ExpeditionLine, ReceptionDetail, ReceptionLine } from "../contract";
 import { useExpedition, useReception } from "../hooks";

@@ -4,7 +4,7 @@ import { forwardRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { useLocale, useTranslations } from "next-intl";
-import { Copy, MessageCircle, Package, Send, UserPlus, Users } from "lucide-react";
+import { Copy, MessageCircle, Package, Send, UserPlus, Users } from "@/components/icons";
 import { Button, Checkbox, Dialog, DialogContent, FormField, Input, Select, Skeleton, Textarea, cn, type InputProps } from "@/design-system";
 import { CapacityRing, PHONE_PREFIX, Panel, useLanayaOptions } from "./frame";
 import { invitationShareText, type LanayaCapacity, type LanayaInvitation, type LanayaLead } from "../contract";

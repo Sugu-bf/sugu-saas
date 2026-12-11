@@ -3,7 +3,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
-import { X, type LucideIcon } from "lucide-react";
+import { X, type AppIcon } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { cn } from "../cn";
 import { Button, IconButton } from "./button";
@@ -79,7 +79,7 @@ export interface ConfirmDialogProps {
   /** What will happen, in plain words. */
   description: ReactNode;
   confirmLabel: string;
-  confirmIcon?: LucideIcon;
+  confirmIcon?: AppIcon;
   cancelLabel?: string;
   /** `danger` for destructive or irreversible actions. */
   tone?: "default" | "danger";

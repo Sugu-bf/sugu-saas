@@ -21,7 +21,7 @@ import {
   Sparkles,
   History,
   Banknote,
-} from "lucide-react";
+} from "@/components/icons";
 import { useState, useEffect, useCallback, type ReactNode } from "react";
 import type { UserRole } from "@/types";
 

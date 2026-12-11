@@ -11,7 +11,7 @@ import StepReview from "./StepReview";
 import SuccessScreen from "./SuccessScreen";
 import { SectionCard, PillButton } from "@/components/shared/settings-ui";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, ArrowLeft, ArrowRight, Save, ClipboardCheck, Store, MapPin, UserCheck, UserPlus } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, Save, ClipboardCheck, Store, MapPin, UserCheck, UserPlus } from "@/components/icons";
 
 interface CommercialFormProps {
   categories: CommercialCategory[];

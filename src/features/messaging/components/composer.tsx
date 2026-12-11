@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { FileText, ImageIcon, Paperclip, SendHorizontal, ShieldCheck, X } from "lucide-react";
+import { FileText, ImageIcon, Paperclip, SendHorizontal, ShieldCheck, X } from "@/components/icons";
 import { IconButton, cn } from "@/design-system";
 import { MESSAGE_LIMITS, fileRefusal, type FileLimits } from "../contract";
 import { formatFileSize } from "../format";

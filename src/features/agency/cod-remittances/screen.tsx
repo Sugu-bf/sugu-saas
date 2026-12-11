@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Banknote, CheckCircle2, MessageSquareWarning, MoreHorizontal } from "lucide-react";
+import { Banknote, CheckCircle2, MessageSquareWarning, MoreHorizontal } from "@/components/icons";
 import {
   Alert,
   Button,

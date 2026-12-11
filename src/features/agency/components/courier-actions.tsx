@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Ban, CirclePause, CirclePlay, ShieldCheck, ShieldX, UserCheck } from "lucide-react";
+import { Ban, CirclePause, CirclePlay, ShieldCheck, ShieldX, UserCheck } from "@/components/icons";
 import { Button, ConfirmDialog, Dialog, DialogClose, DialogContent, FormField, Textarea } from "@/design-system";
 import type { Courier } from "../couriers/contract";
 import { useCourierAction, type CourierAction } from "../couriers/hooks";

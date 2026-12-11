@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Menu, type LucideIcon } from "lucide-react";
+import { Menu, type AppIcon } from "@/components/icons";
 import { cn } from "@/design-system";
 import type { NavItem } from "./navigation";
 
@@ -18,7 +18,7 @@ export interface MobileNavigationProps {
 // 11px: five destinations share a 360 to 390px bar, and "Commandes" must fit whole.
 const SLOT = "relative flex h-16 w-full flex-col items-center justify-center gap-1 text-[0.6875rem] leading-4";
 
-function TabContent({ icon: Icon, label, active }: { icon: LucideIcon; label: string; active: boolean }) {
+function TabContent({ icon: Icon, label, active }: { icon: AppIcon; label: string; active: boolean }) {
   return (
     <>
       {active && <span className="absolute inset-x-4 top-0 h-0.5 rounded-pill bg-brand" aria-hidden="true" />}

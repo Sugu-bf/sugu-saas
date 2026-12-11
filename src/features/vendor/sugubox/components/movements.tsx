@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, Download, Equal, ScrollText, SearchX } from "lucide-react";
+import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, Download, Equal, ScrollText, SearchX } from "@/components/icons";
 import { Alert, Button, Card, DataTable, PageHeader, StatusBadge, Toolbar, ToolbarFilter, ToolbarSearch, suguBoxMovementType, type DataTableColumn } from "@/design-system";
 import { DayFilter } from "@/features/finance/components/history";
 import { exportMovements } from "../api";

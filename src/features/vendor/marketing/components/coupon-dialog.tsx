@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { TicketPercent } from "lucide-react";
+import { TicketPercent } from "@/components/icons";
 import { toast } from "sonner";
 import { Alert, Button, Dialog, DialogContent, FormField, Input, Select } from "@/design-system";
 import { DISCOUNT_TYPES, checkCoupon, today, wholeNumber, type CouponDraft, type CouponErrors, type DiscountType } from "../contract";

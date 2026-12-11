@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { CircleCheckBig, CircleX, Clock, Hourglass, Truck } from "lucide-react";
+import { CircleCheckBig, CircleX, Clock, Hourglass, Truck } from "@/components/icons";
 import { Avatar, Card, EmptyState, ErrorState, PageHeader, Skeleton } from "@/design-system";
 import { useAgencyStats } from "@/features/agency/hooks";
 import { AgencyPage } from "@/features/agency/components/page";

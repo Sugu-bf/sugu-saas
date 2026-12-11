@@ -4,7 +4,7 @@ import { useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Boxes, Package, PowerOff, Share2, ShoppingBag, Store, Tags, TrendingDown, Users } from "lucide-react";
+import { Boxes, Package, PowerOff, Share2, ShoppingBag, Store, Tags, TrendingDown, Users } from "@/components/icons";
 import { Alert, Button, ConfirmDialog, EmptyState, ErrorState, Skeleton } from "@/design-system";
 import { SettingsGroup, SettingsPanel, ToggleRow, describeSettingsFailure, describeSettingsLoadFailure } from "@/features/settings";
 import { GROUP_BUYS, PRODUCTS } from "@/features/vendor/group-buys/components/bits";

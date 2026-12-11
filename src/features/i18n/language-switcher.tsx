@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Languages } from "lucide-react";
+import { Languages } from "@/components/icons";
 import { LOCALE_META, LOCALES, type Locale } from "@/i18n/locales";
 import { cn } from "@/lib/utils";
 

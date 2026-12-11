@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Ban, Eye, Package, PackageCheck, PackageSearch, Truck } from "lucide-react";
+import { Ban, Eye, Package, PackageCheck, PackageSearch, Truck } from "@/components/icons";
 import { Alert, Button, DataTable, PageHeader, StatusBadge, Toolbar, ToolbarFilter, ToolbarSearch, type DataTableColumn } from "@/design-system";
 import { ProductThumb } from "@/features/vendor/catalog/components/product-bits";
 import { DayFilter } from "@/features/finance/components/history";

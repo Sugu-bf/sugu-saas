@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { User, Phone } from "lucide-react";
+import { User, Phone } from "@/components/icons";
 import { Field, PillInput } from "@/components/shared/settings-ui";
 import type { CommercialFormData } from "../types/commercial.types";
 

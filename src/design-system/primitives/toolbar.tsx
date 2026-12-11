@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, type FormEvent, type ReactNode } from "react";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
 import { formatNumber } from "@/i18n/format";
 import type { Locale } from "@/i18n/locales";

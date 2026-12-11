@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ArrowDownRight, ArrowUpRight, Minus, type LucideIcon } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Minus, type AppIcon } from "@/components/icons";
 import { cn } from "../cn";
 import { Skeleton } from "./skeleton";
 import { useTranslations } from "next-intl";
@@ -16,7 +16,7 @@ export interface StatProps {
   label: string;
   /** Already formatted value (use the money formatters for amounts). */
   value: ReactNode;
-  icon?: LucideIcon;
+  icon?: AppIcon;
   /**
    * `figure`: the card of a row of key figures. The icon alone, dark,
    * neither tinted nor in a tile; the figure; its label under it. No colour

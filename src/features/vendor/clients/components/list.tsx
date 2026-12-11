@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Contact, Crown, Download, Eye, Heart, MoreHorizontal, Phone, ShoppingBag, Sparkles, UserPlus, UserSearch, Users } from "lucide-react";
+import { Contact, Crown, Download, Eye, Heart, MoreHorizontal, Phone, ShoppingBag, Sparkles, UserPlus, UserSearch, Users } from "@/components/icons";
 import { toast } from "sonner";
 import { Button, Card, DataTable, DropdownMenu, DropdownMenuItem, ErrorState, IconButton, PageHeader, StatusBadge, Toolbar, ToolbarFilter, ToolbarSearch, cn, customerSegment, type DataTableColumn, type SortState } from "@/design-system";
 import { useListAddress } from "@/features/vendor/sugubox/hooks";

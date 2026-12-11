@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, CircleAlert, ClipboardCheck, Clock, MapPinCheck, PackageCheck, ThumbsUp, Truck, type LucideIcon } from "lucide-react";
+import { Check, CircleAlert, ClipboardCheck, Clock, MapPinCheck, PackageCheck, ThumbsUp, Truck, type AppIcon } from "@/components/icons";
 import { Alert, Button, Card, ErrorState, Skeleton, cn, iconTileClass, type Tone } from "@/design-system";
 import { formatTime } from "@/features/driver/format";
 import { DriverPage, ScreenHeader } from "@/features/driver/components/frame";
@@ -20,7 +20,7 @@ import { actionLabel, blockedReason } from "@/features/driver/missions/wording";
 /** Its title, what is to do and what is done: `driver.missionSteps.steps.<action>` of the catalogue. */
 interface Step {
   action: StepAction;
-  icon: LucideIcon;
+  icon: AppIcon;
   tone: Tone | "brand";
 }
 

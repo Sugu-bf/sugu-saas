@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ChevronRight, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { ChevronRight, Menu, PanelLeftClose, PanelLeftOpen } from "@/components/icons";
 import { IconButton } from "@/design-system";
 import type { User } from "@/types";
 import { WorkspaceBrand } from "./brand";

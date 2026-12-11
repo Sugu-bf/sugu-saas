@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { AlertCircle, ArrowLeft, ArrowRight, Check, Circle, Pencil, Save, Send, X } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, Check, Circle, Pencil, Save, Send, X } from "@/components/icons";
 import {
   Alert,
   Button,

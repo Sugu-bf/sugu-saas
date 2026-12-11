@@ -2,7 +2,7 @@
 
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { useTranslations } from "next-intl";
-import { ChevronDown, Plus, Trash2, Users, X } from "lucide-react";
+import { ChevronDown, Plus, Trash2, Users, X } from "@/components/icons";
 import { Badge, Button, Checkbox, FormField, IconButton, Input, cn } from "@/design-system";
 import {
   MAX_VARIANTS,

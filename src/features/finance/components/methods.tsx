@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { CreditCard, MoreHorizontal, Pencil, Plus, ShieldCheck, Star, Trash2 } from "lucide-react";
+import { CreditCard, MoreHorizontal, Pencil, Plus, ShieldCheck, Star, Trash2 } from "@/components/icons";
 import { Alert, Badge, Button, Checkbox, ConfirmDialog, Dialog, DialogContent, DropdownMenu, DropdownMenuItem, EmptyState, ErrorState, FormField, IconButton, Input, Radio, RadioGroup, Select, Skeleton, StatusBadge } from "@/design-system";
 import { useOneAtATime } from "@/features/agency/single-flight";
 import { canEditMethods, type FinanceProfile } from "../api";

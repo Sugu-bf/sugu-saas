@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Boxes, Eye, LayoutGrid, List, MoreHorizontal, PackagePlus, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Boxes, Eye, LayoutGrid, List, MoreHorizontal, PackagePlus, Pencil, Plus, Trash2, X } from "@/components/icons";
 import {
   Button,
   ButtonGroup,

@@ -3,7 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Check, PackageCheck } from "lucide-react";
+import { Check, PackageCheck } from "@/components/icons";
 import { Alert, Button, ConfirmDialog, Dialog, DialogContent, FormField, Input, Select, Textarea, cn, formatMoneyFromCents } from "@/design-system";
 import { useOneAtATime } from "@/features/agency/single-flight";
 import { describeDriverFailure } from "../errors";

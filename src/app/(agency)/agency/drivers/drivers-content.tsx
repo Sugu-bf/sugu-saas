@@ -31,8 +31,8 @@ import {
   UserX,
   Users,
   X,
-  type LucideIcon,
-} from "lucide-react";
+  type AppIcon,
+} from "@/components/icons";
 import {
   Avatar,
   Badge,
@@ -76,7 +76,7 @@ import { CLEARED_FILTERS, filtersOf, isNarrowed, readListState, writeListState, 
 
 /** The groups counted above the list. Each figure is the size of the list its card filters. */
 /** Label and hint of each group are `couriers.groups.<count>.label|hint`. */
-const GROUPS: { activity: CourierActivity; count: "onDelivery" | "available" | "paused" | "toVerify"; icon: LucideIcon }[] = [
+const GROUPS: { activity: CourierActivity; count: "onDelivery" | "available" | "paused" | "toVerify"; icon: AppIcon }[] = [
   { activity: "on_delivery", count: "onDelivery", icon: Truck },
   { activity: "available", count: "available", icon: CircleCheck },
   { activity: "paused", count: "paused", icon: Coffee },
@@ -144,7 +144,7 @@ function columnsOf(t: AgencyT, locale: string): DataTableColumn<Courier>[] {
 const SHORT_DOCUMENT = ["id_card", "driver_license", "vehicle_registration", "insurance"] as const;
 const isShortDocument = (type: string): type is (typeof SHORT_DOCUMENT)[number] => (SHORT_DOCUMENT as readonly string[]).includes(type);
 
-function AlertGroup({ title, icon: Icon, total, shown, children }: { title: string; icon: LucideIcon; total: number; shown: number; children: React.ReactNode }) {
+function AlertGroup({ title, icon: Icon, total, shown, children }: { title: string; icon: AppIcon; total: number; shown: number; children: React.ReactNode }) {
   const t = useTranslations("agency.couriers.alerts");
   const locale = useLocale();
   return (

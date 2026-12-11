@@ -1,12 +1,12 @@
 "use client";
 
 import { forwardRef, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
-import { ChevronDown, type LucideIcon } from "lucide-react";
+import { ChevronDown, type AppIcon } from "@/components/icons";
 import { cn } from "../cn";
 import { controlClass, useFieldControl } from "./field";
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
-  leadingIcon?: LucideIcon;
+  leadingIcon?: AppIcon;
   /** Short unit or suffix shown inside the field, e.g. "FCFA". */
   suffix?: ReactNode;
 }

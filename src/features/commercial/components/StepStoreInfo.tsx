@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
-import { Store, Image as ImageIcon, Trash2, UploadCloud } from "lucide-react";
+import { Store, Image as ImageIcon, Trash2, UploadCloud } from "@/components/icons";
 import { Field, PillInput } from "@/components/shared/settings-ui";
 import type { CommercialFormData, CommercialCategory } from "../types/commercial.types";
 

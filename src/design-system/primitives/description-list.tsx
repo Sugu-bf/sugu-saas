@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
+import type { AppIcon } from "@/components/icons";
 import { cn } from "../cn";
 
 export interface DescriptionItem {
   label: string;
   value: ReactNode;
   /** Icon before the label, for a list that is scanned more than read (a profile). */
-  icon?: LucideIcon;
+  icon?: AppIcon;
 }
 
 export interface DescriptionListProps {

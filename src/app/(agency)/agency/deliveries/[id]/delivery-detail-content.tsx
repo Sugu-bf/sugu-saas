@@ -31,8 +31,8 @@ import {
   Undo2,
   User,
   UserPlus,
-  type LucideIcon,
-} from "lucide-react";
+  type AppIcon,
+} from "@/components/icons";
 import {
   Alert,
   Avatar,
@@ -93,7 +93,7 @@ const LIST = "/agency/deliveries";
 type DetailT = ReturnType<typeof useTranslations<"agency.deliveryDetail">>;
 
 /** The one thing the delivery asks of the agency now, if any. */
-function primaryIntentOf(delivery: DeliveryDetail, t: DetailT, locale: string): { label: string; icon: LucideIcon; intent: DeliveryIntent } | null {
+function primaryIntentOf(delivery: DeliveryDetail, t: DetailT, locale: string): { label: string; icon: AppIcon; intent: DeliveryIntent } | null {
   if (delivery.awaitingDecision) return { label: t("primary.accept"), icon: Check, intent: { kind: "accept", delivery } };
   if (delivery.status === "delivery_failed" && delivery.canAssign) return { label: t("primary.retry"), icon: RotateCw, intent: { kind: "assign", delivery } };
   if (delivery.canAssign && !delivery.courier) return { label: t("primary.assign"), icon: UserPlus, intent: { kind: "assign", delivery } };

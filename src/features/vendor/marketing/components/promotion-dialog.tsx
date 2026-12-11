@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BadgePercent, PackageSearch, Search } from "lucide-react";
+import { BadgePercent, PackageSearch, Search } from "@/components/icons";
 import { toast } from "sonner";
 import { Alert, Button, Dialog, DialogContent, FormField, Input, Select, Skeleton, cn } from "@/design-system";
 import { ProductThumb } from "@/features/vendor/catalog/components/product-bits";

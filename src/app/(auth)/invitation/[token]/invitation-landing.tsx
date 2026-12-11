@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { LogIn, MessageSquareQuote } from "lucide-react";
+import { LogIn, MessageSquareQuote } from "@/components/icons";
 import { Alert, Button, Skeleton } from "@/design-system";
 import { useSession } from "@/features/auth";
 import { AuthCard } from "@/features/auth/components/auth-frame";

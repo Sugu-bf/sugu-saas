@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { useLocale, useTranslations } from "next-intl";
 import { formatNumber } from "@/i18n/format";
 import type { Locale } from "@/i18n/locales";

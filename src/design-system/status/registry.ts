@@ -1,4 +1,4 @@
-import { CircleHelp, type LucideIcon } from "lucide-react";
+import { CircleHelp, type AppIcon } from "@/components/icons";
 import frStatusMessages from "../../../messages/fr/status.json";
 import type { Tone } from "../primitives/badge";
 
@@ -9,7 +9,7 @@ import type { Tone } from "../primitives/badge";
  */
 export interface StatusDefinition {
   tone: Tone;
-  icon: LucideIcon;
+  icon: AppIcon;
 }
 
 export interface ResolvedStatus extends StatusDefinition {

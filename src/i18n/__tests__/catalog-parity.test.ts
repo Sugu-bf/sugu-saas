@@ -88,7 +88,7 @@ describe("message catalogs", () => {
     });
   }
 
-  it("contains no emoji (règle du projet : icônes lucide uniquement)", () => {
+  it("contains no emoji (règle du projet : uniquement des icônes de la bibliothèque)", () => {
     for (const locale of LOCALES) {
       for (const ns of NAMESPACES) {
         for (const [key, text] of leaves(read(locale, ns))) {

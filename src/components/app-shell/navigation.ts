@@ -33,9 +33,9 @@ import {
   Users,
   Wallet,
   Warehouse,
-  type LucideIcon,
+  type AppIcon,
   LifeBuoy,
-} from "lucide-react";
+} from "@/components/icons";
 import { COURIER_FILE_PATH, LANABAGA_FILE_PATH, courierCanWork, lanabagaCanWork, sellerSeesLanaya, spaceHomePath } from "@/lib/auth/session-user";
 import type { User, UserRole } from "@/types";
 
@@ -58,7 +58,7 @@ export interface NavItem {
   /** Shorter label for the phone tab bar, when `label` does not fit. */
   shortLabel?: string;
   href: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   /**
    * Rank in the phone tab bar (1 = first). Items without a rank live in the
    * phone menu. At most `MOBILE_TAB_COUNT` items per role are ranked.
@@ -100,7 +100,7 @@ export interface WorkspaceNavigation {
    * of the sidebar and of the tablet drawer. A real destination, like every
    * entry: the page it opens carries its own button too.
    */
-  action?: { label: string; href: string; icon: LucideIcon };
+  action?: { label: string; href: string; icon: AppIcon };
   /** Full-screen routes on phones: the tab bar is hidden (chat composer). */
   immersiveRoutes: RegExp[];
 }
