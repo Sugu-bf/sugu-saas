@@ -102,7 +102,7 @@ function CouponForm({ onClose }: { onClose: () => void }) {
         {refusal && <Alert tone="danger" title={refusal} />}
 
         <FormField label={t("coupon.code")} required error={errors.code} hint={t("coupon.codeHint")}>
-          <Input value={draft.code} onChange={(event) => set("code", event.target.value.toUpperCase())} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={50} placeholder="SUGU10" autoFocus />
+          <Input value={draft.code} onChange={(event) => set("code", event.target.value.toUpperCase())} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={50} placeholder={t("coupon.codePlaceholder")} autoFocus />
         </FormField>
 
         <div className="grid gap-4 md:grid-cols-2">

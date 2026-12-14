@@ -767,6 +767,7 @@
       "created": "Le code {code} est créé.",
       "code": "Code",
       "codeHint": "Lettres et chiffres, sans espace. Il est enregistré en majuscules.",
+      "codePlaceholder": "BIENVENUE10",
       "valueHintPercent": "De 1 à 100.",
       "valueHintAmount": "En francs entiers.",
       "minimum": "Commande minimum",

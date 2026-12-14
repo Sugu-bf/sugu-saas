@@ -767,6 +767,7 @@
       "created": "Code {code} is created.",
       "code": "Code",
       "codeHint": "Letters and numbers, no spaces. It is saved in capitals.",
+      "codePlaceholder": "WELCOME10",
       "valueHintPercent": "From 1 to 100.",
       "valueHintAmount": "In whole francs.",
       "minimum": "Minimum order",
