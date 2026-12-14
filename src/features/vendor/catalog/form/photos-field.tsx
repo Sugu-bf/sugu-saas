@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useId, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import Image from "next/image";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -51,19 +51,9 @@ export function PhotosField({ photos, setForm, productId, error }: PhotosFieldPr
   const update = (key: string, patch: Partial<PhotoDraft>) =>
     setForm((form) => ({ ...form, photos: form.photos.map((photo) => (photo.key === key ? { ...photo, ...patch } : photo)) }));
 
-  // Local previews are released when the form goes away.
-  const latest = useRef(photos);
-  useEffect(() => {
-    latest.current = photos;
-  }, [photos]);
-  useEffect(
-    () => () => {
-      for (const photo of latest.current) {
-        if (photo.file) URL.revokeObjectURL(photo.originalUrl ?? photo.url);
-      }
-    },
-    [],
-  );
+  // The local previews are released by the form itself (`useLocalPreviews`),
+  // not here: this field unmounts as soon as the seller leaves the "Photos"
+  // step, and the summary still shows the very same previews.
 
   const kept = keptPhotos({ photos });
   const removed = photos.filter((photo) => photo.removed);

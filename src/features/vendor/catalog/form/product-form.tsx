@@ -48,6 +48,7 @@ import {
   SOURCE_LOCALES,
   validateForm,
   type FormErrors,
+  type PhotoDraft,
   type ProductForm as FormState,
   type SaveIntent,
 } from "./model";
@@ -216,6 +217,29 @@ export interface ProductFormProps {
   initialStep?: string;
 }
 
+/**
+ * Releases the addresses of the local previews, once the form is gone.
+ *
+ * It lived in `PhotosField`, which unmounts as soon as the seller leaves the
+ * "Photos" step: the summary then showed "Image indisponible" in place of the
+ * pictures just added, since their blob addresses had been revoked under it. A
+ * detoured picture escaped it, its `url` being served by the backend.
+ */
+function useLocalPreviews(photos: PhotoDraft[]) {
+  const latest = useRef(photos);
+  useEffect(() => {
+    latest.current = photos;
+  }, [photos]);
+  useEffect(
+    () => () => {
+      for (const photo of latest.current) {
+        if (photo.file) URL.revokeObjectURL(photo.originalUrl ?? photo.url);
+      }
+    },
+    [],
+  );
+}
+
 export function ProductForm({ product, initialStep }: ProductFormProps) {
   const tc = useTranslations("vendorCatalog");
   const t = useTranslations("vendorCatalog.form");
@@ -228,6 +252,7 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
   const [form, setForm] = useState<FormState>(() =>
     product ? formFromProduct(product) : { ...EMPTY_FORM, sourceLocale: SOURCE_LOCALES.includes(uiLocale) ? uiLocale : EMPTY_FORM.sourceLocale },
   );
+  useLocalPreviews(form.photos);
   const [step, setStep] = useState(() => Math.max(0, STEPS.findIndex((item) => item.id === initialStep)));
   const [errors, setErrors] = useState<FormErrors>({});
   const [failure, setFailure] = useState<string | null>(null);
