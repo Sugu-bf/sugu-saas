@@ -152,6 +152,26 @@ describe("Checkbox, RadioGroup, Switch", () => {
     expect((screen.getByRole("checkbox") as HTMLInputElement).indeterminate).toBe(true);
   });
 
+  // BUG-V13 #4 — the mixed state was styled on the class shared by the checkbox
+  // and the radio. A radio group with nothing chosen is `:indeterminate` for the
+  // browser — every radio of it at once — so all the options were drawn filled
+  // in orange, as if all were ticked, until one was picked.
+  it("Radio never wears the mixed state of the Checkbox", () => {
+    render(
+      <RadioGroup label="Véhicule" value={undefined} onValueChange={vi.fn()}>
+        <Radio value="moto" label="Moto" />
+        <Radio value="velo" label="Vélo" />
+      </RadioGroup>,
+    );
+    for (const radio of screen.getAllByRole("radio")) {
+      expect(radio).not.toBeChecked();
+      expect(radio.className).not.toMatch(/indeterminate:/);
+    }
+    // The checkbox keeps it: that is where the mixed state belongs.
+    render(<Checkbox aria-label="Tout sélectionner" indeterminate readOnly checked={false} />);
+    expect(screen.getByRole("checkbox").className).toMatch(/indeterminate:/);
+  });
+
   it("RadioGroup is a named group; one option at a time; disabled options stay off", async () => {
     function Harness() {
       const [value, setValue] = useState("cod");

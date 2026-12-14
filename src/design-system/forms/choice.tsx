@@ -17,11 +17,17 @@ import { useFieldControl } from "./field";
 
 const BOX = cn(
   "peer relative size-4 shrink-0 appearance-none border border-border-control bg-surface transition-colors duration-100",
-  "hover:border-foreground-muted checked:border-primary checked:bg-primary indeterminate:border-primary indeterminate:bg-primary",
+  "hover:border-foreground-muted checked:border-primary checked:bg-primary",
   "disabled:cursor-not-allowed disabled:border-border disabled:bg-disabled",
   // Enlarged hit area without changing the visual size.
   "after:absolute after:-inset-2.5 after:content-['']",
 );
+
+// The mixed state is the checkbox's alone. A radio group with nothing chosen is
+// `:indeterminate` for the browser — all of its radios at once — so sharing this
+// with `BOX` drew every option filled, as if all were ticked, until one was
+// picked.
+const MIXED = "indeterminate:border-primary indeterminate:bg-primary";
 
 interface ChoiceLabelProps {
   label?: ReactNode;
@@ -79,7 +85,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
             }}
             type="checkbox"
             disabled={disabled}
-            className={cn(BOX, "rounded-compact")}
+            className={cn(BOX, MIXED, "rounded-compact")}
             {...props}
           />
           <Check
