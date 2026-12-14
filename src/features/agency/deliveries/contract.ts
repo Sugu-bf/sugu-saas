@@ -37,6 +37,9 @@ export const DELIVERY_STATUS_CODES = [
  * whatever an older backend still answers in its flags.
  */
 const CLOSED_STATUSES: readonly string[] = ["canceled", "cancelled", "returned"];
+// Rien à confier à un coursier : le colis est fini, ou il repart chez le
+// vendeur. « Réassigner » restait proposé sur un retour (BUG-V13).
+const UNASSIGNABLE_STATUSES: readonly string[] = [...CLOSED_STATUSES, "returning"];
 /** Not a request to decide on: the parcel is already coming back, or the order is gone. */
 const UNDECIDABLE_STATUSES: readonly string[] = [...CLOSED_STATUSES, "returning"];
 
@@ -248,7 +251,7 @@ export function deliveryRowOf(row: RawRow): DeliveryRow {
     deliveredAt: row.delivered_at,
     nextStatuses: closed ? [] : (row.next_statuses ?? []),
     canAssign: Boolean(row.can_assign) && !closed,
-    canReassign: Boolean(row.can_reassign) && !closed,
+    canReassign: Boolean(row.can_reassign) && !UNASSIGNABLE_STATUSES.includes(row.status),
     priorityReason: row.priority_reason ?? null,
   };
 }
@@ -325,7 +328,7 @@ export function parseDeliveryListPage(raw: unknown, requested: { page: number; p
 export const JOURNEY_STEP_KEYS = ["received", "accepted", "assigned", "picked_up", "in_transit", "delivered", "delivery_failed", "returning", "returned", "canceled"] as const;
 export type JourneyStepKey = (typeof JOURNEY_STEP_KEYS)[number];
 
-const JOURNEY_STATES = ["in_progress", "completed", "failed"] as const;
+const JOURNEY_STATES = ["in_progress", "completed", "failed", "canceled"] as const;
 
 const rawJourneySchema = z.object({
   // A state added later (a return, a cancellation) must not break the page: it reads as « in progress ».
@@ -392,7 +395,7 @@ export interface JourneyStep {
 }
 
 export interface DeliveryJourney {
-  state: "in_progress" | "completed" | "failed";
+  state: "in_progress" | "completed" | "failed" | "canceled";
   steps: JourneyStep[];
 }
 

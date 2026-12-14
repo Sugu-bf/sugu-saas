@@ -72,7 +72,15 @@ export function MissionDetailContent({ id }: { id: string }) {
 function MissionPage({ mission }: { mission: MissionDetail }) {
   const t = useTranslations("driver");
   const locale = useLocale();
-  const actions = useMissionActions(mission);
+  const router = useRouter();
+  // A refused mission is no longer his: read again, it answers 404 and the page
+  // showed « Mission introuvable » under a warning triangle, as if refusing had
+  // gone wrong. The list is where he has something left to do.
+  const actions = useMissionActions(mission, {
+    onDone: (action) => {
+      if (action === "refuse") router.replace("/driver/deliveries");
+    },
+  });
   const primary = primaryActionOf(mission);
   const blocked = (Object.entries(mission.blocked) as [MissionAction, string][])[0];
   const collection = collectionOf(mission, t);
