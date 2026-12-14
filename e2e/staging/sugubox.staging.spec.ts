@@ -196,9 +196,9 @@ test("A4 an expedition shared with another store shows the seller's lines only, 
   await shot(page, "fiche-expedition-1440");
 
   // The order it serves is the seller's own: its page opens.
-  await page.locator("main").getByRole("link", { name: "SU-2099-000703" }).click();
+  await page.locator("main").getByRole("link", { name: "FD-2099-000703" }).click();
   await expect(page).toHaveURL(new RegExp(`/vendor/orders/${expedition.order.id}$`));
-  await expect(page.locator("main")).toContainText("SU-2099-000703", { timeout: 30_000 });
+  await expect(page.locator("main")).toContainText("FD-2099-000703", { timeout: 30_000 });
 });
 
 test("A5 the journal reads the quantity before and after, and exports what the server filters", async ({ as }) => {

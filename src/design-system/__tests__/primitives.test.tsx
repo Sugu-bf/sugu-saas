@@ -245,10 +245,10 @@ describe("Tabs", () => {
 
 describe("Breadcrumbs and PageHeader", () => {
   it("marks the current page and links the ancestors", () => {
-    render(<Breadcrumbs items={[{ label: "Commandes", href: "/vendor/orders" }, { label: "SU-2026-004100" }]} />);
+    render(<Breadcrumbs items={[{ label: "Commandes", href: "/vendor/orders" }, { label: "FD-2026-004100" }]} />);
     const nav = screen.getByRole("navigation", { name: "Fil d'Ariane" });
     expect(within(nav).getByRole("link", { name: "Commandes" })).toHaveAttribute("href", "/vendor/orders");
-    expect(within(nav).getByText("SU-2026-004100")).toHaveAttribute("aria-current", "page");
+    expect(within(nav).getByText("FD-2026-004100")).toHaveAttribute("aria-current", "page");
   });
 
   it("renders one h1, the primary action and both forms of the secondary actions", async () => {

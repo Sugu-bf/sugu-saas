@@ -12,10 +12,10 @@ import { detailPayload, listRow } from "./fixtures";
 
 describe("list row", () => {
   it("keeps the backend reference and never builds one from the id", () => {
-    expect(parseOrderListItem(listRow()).reference).toBe("SU-2026-000042");
+    expect(parseOrderListItem(listRow()).reference).toBe("FD-2026-000042");
     // Older backend: the number travels in displayId.
-    expect(parseOrderListItem(listRow({ reference: undefined, displayId: "SU-2026-000007" })).reference).toBe(
-      "SU-2026-000007",
+    expect(parseOrderListItem(listRow({ reference: undefined, displayId: "FD-2026-000007" })).reference).toBe(
+      "FD-2026-000007",
     );
     expect(parseOrderListItem(listRow({ reference: undefined, displayId: undefined })).reference).toBeNull();
   });

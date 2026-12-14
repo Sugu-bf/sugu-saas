@@ -15,7 +15,7 @@ import { join } from "node:path";
 //   STAGING_MARKET_URL=…                        the marketplace of the same backend
 //   STAGING_COURIER_PASSWORD=…                  the QA password (or STAGING_AGENCY_PASSWORD: it is the same one)
 //   STAGING_ALLOW_MUTATIONS=1                   required for the tests that write, tagged [write]
-//   STAGING_PRODUCT_PAID=1                      once the goods of SU-2099-000610 are recorded as paid (see D3)
+//   STAGING_PRODUCT_PAID=1                      once the goods of FD-2099-000610 are recorded as paid (see D3)
 //   STAGING_SHOTS=…                             where the captures go (default docs/captures/v4.1-recette/<staging|local>)
 //
 //   npx playwright test -c playwright.staging.config.ts delivery-code
@@ -23,7 +23,7 @@ import { join } from "node:path";
 // Accounts and orders are those of QaCourierSeeder: the customer
 // qa-acheteur-livraison@qa.sugu.test, the courier qa-coursier@qa.sugu.test,
 // the agency qa-agence-coursiers@qa.sugu.test (F), its free mission 608,
-// the orders SU-2099-000603 (on the way), 604 (at the door), 605 (not on the
+// the orders FD-2099-000603 (on the way), 604 (at the door), 605 (not on the
 // way) and 610 (COD Mixte at the door, goods not paid). The tests that write
 // deliver 604, and 610 once paid: run QaCourierSeeder again to put them back.
 // No payment is made here and nobody is notified: the payment of 610 is a
@@ -42,7 +42,7 @@ mkdirSync(SHOTS, { recursive: true });
 
 const WIDTHS = [375, 390, 768, 1280, 1440] as const;
 const HEADING = "Code de confirmation de livraison";
-const REF = (sequence: number) => `SU-2099-000${sequence}`;
+const REF = (sequence: number) => `FD-2099-000${sequence}`;
 const CODE = /^[A-Z0-9]{6,10}$/;
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -136,7 +136,7 @@ async function orderId(page: Page, sequence: number): Promise<string> {
       const row = value as Json;
       // The list names an order `displayId`; a raw order, `number`.
       const number = [row.displayId, row.number].find((value) => typeof value === "string") as string | undefined;
-      const match = number && typeof row.id === "string" ? /SU-2099-000(\d{3})$/.exec(number) : null;
+      const match = number && typeof row.id === "string" ? /FD-2099-000(\d{3})$/.exec(number) : null;
       if (match) orderIds.set(Number(match[1]), row.id);
       Object.values(row).forEach(walk);
     };
@@ -367,7 +367,7 @@ test.describe("E. the handover", () => {
   });
 
   test(write("E3 once the goods are paid, the customer reads the code and the COD Mixte is delivered with it"), async ({ browser, baseURL }) => {
-    test.skip(!productPaid, "record the goods of SU-2099-000610 as paid on the QA order, then set STAGING_PRODUCT_PAID=1");
+    test.skip(!productPaid, "record the goods of FD-2099-000610 as paid on the QA order, then set STAGING_PRODUCT_PAID=1");
     await handover(browser, baseURL, 610);
   });
 });

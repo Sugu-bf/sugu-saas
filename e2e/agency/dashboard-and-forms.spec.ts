@@ -56,7 +56,7 @@ test.describe("dashboard", () => {
 
     await priority.nth(3).getByRole("button", { name: "Accepter" }).click();
     await confirmation(page).getByRole("button", { name: "Accepter la livraison" }).click();
-    await expect(page.getByText(/Livraison SU-2026-\d+ acceptée\./)).toBeVisible();
+    await expect(page.getByText(/Livraison FD-2026-\d+ acceptée\./)).toBeVisible();
     // One request less to accept, one delivery more to assign.
     await expect(page.getByRole("region", { name: "Chiffres du jour" })).toContainText("À assigner6");
     await expect(page.getByRole("status").filter({ hasText: "2 demandes attendent votre décision" })).toBeVisible();

@@ -133,7 +133,7 @@ function reset() {
   };
 
   // 1. The conversation of the mock-up: a question, an answer, a product card, two unread.
-  const aminata = shop(0, { order: { id: "order-123", number: "SU-2099-00123" } });
+  const aminata = shop(0, { order: { id: "order-123", number: "FD-2099-00123" } });
   message(aminata, aminata.buyer, "Bonjour, est-ce que ce produit est toujours disponible ?", now - 5 * HOUR - 40 * MIN);
   const answer = message(aminata, seller, "Bonjour ! Oui, il est disponible.", now - 5 * HOUR - 39 * MIN);
   message(aminata, aminata.buyer, "Parfait. Pouvez-vous me dire dans combien de temps je peux le recevoir à Ouagadougou ?", now - 5 * HOUR - 38 * MIN);
@@ -201,7 +201,7 @@ function reset() {
     status: "open",
     store_id: "11",
     courier: { id: "103", type: "courier", name: "Moussa Kaboré" },
-    order: { id: "order-205", number: "SU-2026-000205" },
+    order: { id: "order-205", number: "FD-2026-000205" },
     shipment: { id: "mission-205", status: "in_transit" },
     messages: [],
     read: { seller: null, peer: null },
@@ -231,7 +231,7 @@ function reset() {
   };
 
   const client = (name) => ({ id: `client-${name.split(" ")[0].toLowerCase()}`, type: "customer", name });
-  const first = delivery("conv-delivery-01", "courier_customer", { id: "order-205", number: "SU-2026-000205" }, { id: "mission-205", status: "in_transit" }, client("Fatoumata Compaoré"), "ship-16");
+  const first = delivery("conv-delivery-01", "courier_customer", { id: "order-205", number: "FD-2026-000205" }, { id: "mission-205", status: "in_transit" }, client("Fatoumata Compaoré"), "ship-16");
   message(first, first.peer, "Bonjour, je suis devant votre immeuble ?", now - 7 * HOUR + 15 * MIN);
   const coming = message(first, courier, "Très bien, j'arrive dans 2 minutes.", now - 7 * HOUR + 16 * MIN);
   first.read.peer = coming.id;
@@ -241,18 +241,18 @@ function reset() {
   message(first, first.peer, "Rdv à 16 h ?", now - 20 * MIN);
   message(first, first.peer, "Je vous attends à l'accueil.", now - 18 * MIN);
 
-  const second = delivery("conv-delivery-02", "courier_store", { id: "order-206", number: "SU-2026-000206" }, { id: "mission-206", status: "assigned" }, { id: "store-awa", type: "store", name: "Boutique Awa" }, "ship-10");
+  const second = delivery("conv-delivery-02", "courier_store", { id: "order-206", number: "FD-2026-000206" }, { id: "mission-206", status: "assigned" }, { id: "store-awa", type: "store", name: "Boutique Awa" }, "ship-10");
   const ready = message(second, { id: "101", type: "seller", name: "Awa Traoré" }, "Le colis est prêt, vous pouvez passer.", now - 2 * HOUR);
   void ready;
 
-  const third = delivery("conv-delivery-03", "courier_customer", { id: "order-204", number: "SU-2026-000204" }, { id: "mission-204", status: "arrived" }, client("Mariama Traoré"), "ship-21");
+  const third = delivery("conv-delivery-03", "courier_customer", { id: "order-204", number: "FD-2026-000204" }, { id: "mission-204", status: "arrived" }, client("Mariama Traoré"), "ship-21");
   const here = message(third, courier, "Je suis arrivé, je vous attends en bas.", now - DAY - HOUR);
   third.read.courier = here.id;
 
   const done = [
-    ["conv-delivery-04", "SU-2026-000190", "mission-190", "Ousmane Zongo", "Merci pour la livraison !", 2],
-    ["conv-delivery-05", "SU-2026-000189", "mission-189", "Fatoumata Compaoré", "Bien reçu.", 3],
-    ["conv-delivery-06", "SU-2026-000188", "mission-188", "Ali Dembélé", "", 4],
+    ["conv-delivery-04", "FD-2026-000190", "mission-190", "Ousmane Zongo", "Merci pour la livraison !", 2],
+    ["conv-delivery-05", "FD-2026-000189", "mission-189", "Fatoumata Compaoré", "Bien reçu.", 3],
+    ["conv-delivery-06", "FD-2026-000188", "mission-188", "Ali Dembélé", "", 4],
   ];
   for (const [id, number, mission, name, body, days] of done) {
     const conversation = delivery(id, "courier_customer", { id: `order-${mission}`, number }, { id: mission, status: "delivered" }, client(name), `ship-${30 + days}`);
@@ -263,11 +263,11 @@ function reset() {
   // Another courier of the same agency, and a delivery of ANOTHER agency
   // held by the first courier: the agency reads the first, never the second.
   const fatou = { id: "user-2", type: "courier", name: "Fatou Sawadogo" };
-  const hers = delivery("conv-delivery-07", "courier_customer", { id: "order-439", number: "SU-2026-078439" }, { id: "ship-14", status: "picked_up" }, client("Ndèye Sokhna Ba"), "ship-14", fatou);
+  const hers = delivery("conv-delivery-07", "courier_customer", { id: "order-439", number: "FD-2026-078439" }, { id: "ship-14", status: "picked_up" }, client("Ndèye Sokhna Ba"), "ship-14", fatou);
   message(hers, fatou, "Bonjour, je viens de récupérer votre colis.", now - 3 * HOUR);
   message(hers, hers.peer, "Merci, je serai à la maison après 17 h.", now - 3 * HOUR + 4 * MIN);
 
-  const elsewhere = delivery("conv-delivery-99", "courier_customer", { id: "order-999", number: "SU-2026-099999" }, { id: "mission-999", status: "in_transit" }, client("Client d'une autre agence"), null);
+  const elsewhere = delivery("conv-delivery-99", "courier_customer", { id: "order-999", number: "FD-2026-099999" }, { id: "mission-999", status: "in_transit" }, client("Client d'une autre agence"), null);
   elsewhere.agency_id = "77";
   elsewhere.read.courier = message(elsewhere, elsewhere.peer, "Livraison portée par une autre agence.", now - 2 * DAY).id;
 
@@ -307,7 +307,7 @@ function reset() {
   reply(waiting, "customer", "Le client dit ne pas avoir reçu son colis.", now - 2 * DAY);
   reply(waiting, "admin", "Pouvez-vous nous donner le numéro de la commande ?", now - 2 * DAY + HOUR);
 
-  const stock = ticket("TKT-261009-0038", "Erreur de stock", "resolved", "product", 3 * DAY, { priority: "high", order: { id: "order-123", number: "SU-2099-00123" } });
+  const stock = ticket("TKT-261009-0038", "Erreur de stock", "resolved", "product", 3 * DAY, { priority: "high", order: { id: "order-123", number: "FD-2099-00123" } });
   reply(stock, "customer", "Le stock affiché ne correspond pas à mon inventaire.", now - 3 * DAY);
   reply(stock, "admin", "C'est corrigé : le stock a été recalculé.", now - 3 * DAY + 3 * HOUR);
 
@@ -403,8 +403,8 @@ const ACTIVE = (status) => !["delivered", "delivery_failed"].includes(status);
  */
 const AGENCY_RECIPIENTS = { "ship-16": "Cheick Barro", "ship-21": "Bineta Kané", "ship-14": "Fatoumata Sankara" };
 const peerName = (conversation, as) => (as === "agency" && conversation.peer.type === "customer" ? (AGENCY_RECIPIENTS[conversation.agencyShipment] ?? conversation.peer.name) : conversation.peer.name);
-/** `ship-16` is the sixteenth shipment of e2e/agency/mock-agency.mjs, numbered from SU-2026-078452 down. */
-const agencyNumber = (shipment) => (/^ship-\d+$/.test(shipment ?? "") ? `SU-2026-${String(78452 - (Number(shipment.slice(5)) - 1)).padStart(6, "0")}` : null);
+/** `ship-16` is the sixteenth shipment of e2e/agency/mock-agency.mjs, numbered from FD-2026-078452 down. */
+const agencyNumber = (shipment) => (/^ship-\d+$/.test(shipment ?? "") ? `FD-2026-${String(78452 - (Number(shipment.slice(5)) - 1)).padStart(6, "0")}` : null);
 
 function deliveryOut(conversation, as) {
   const writable = as === "courier" && !["closed", "blocked"].includes(conversation.status);

@@ -183,7 +183,7 @@ function seed() {
 
     return {
       id: `ship-${String(index + 1).padStart(2, "0")}`,
-      number: manual ? `AG-${(0x4f21 + index * 977).toString(16).toUpperCase().padStart(8, "K")}` : `SU-2026-${String(78452 - index).padStart(6, "0")}`,
+      number: manual ? `AG-${(0x4f21 + index * 977).toString(16).toUpperCase().padStart(8, "K")}` : `FD-2026-${String(78452 - index).padStart(6, "0")}`,
       status,
       manual,
       accepted_at: options.accepted === false ? null : createdAt + 4 * MIN,

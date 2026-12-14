@@ -7,13 +7,13 @@ import { TOUCH_TARGET, WIDTHS, blockingViolations, box, dialog, open, sidewaysOv
 // are made for.
 
 const SCREENS: { name: string; path: string; courier?: Courier; shows: (string | RegExp)[] }[] = [
-  { name: "home", path: "/driver/dashboard", shows: ["Bonjour, Moussa", "À accepter", "Total cette semaine", "Prochaine mission", "SU-2026-000206", "12 500 FCFA"] },
-  { name: "missions offered", path: "/driver/deliveries?liste=disponibles", shows: ["Disponibles", "En cours", "Terminées", "SU-2026-000209", "8 500 FCFA", "À encaisser (COD)"] },
-  { name: "missions in hand", path: "/driver/deliveries", shows: ["SU-2026-000206", "SU-2026-000204", "Collecte", "Livraison"] },
-  { name: "mission", path: "/driver/deliveries/mission-205", shows: ["Mission SU-2026-000205", "En transit", "Assignée", "Livrée", "Informations", "8 500 FCFA", "Contacter"] },
+  { name: "home", path: "/driver/dashboard", shows: ["Bonjour, Moussa", "À accepter", "Total cette semaine", "Prochaine mission", "FD-2026-000206", "12 500 FCFA"] },
+  { name: "missions offered", path: "/driver/deliveries?liste=disponibles", shows: ["Disponibles", "En cours", "Terminées", "FD-2026-000209", "8 500 FCFA", "À encaisser (COD)"] },
+  { name: "missions in hand", path: "/driver/deliveries", shows: ["FD-2026-000206", "FD-2026-000204", "Collecte", "Livraison"] },
+  { name: "mission", path: "/driver/deliveries/mission-205", shows: ["Mission FD-2026-000205", "En transit", "Assignée", "Livrée", "Informations", "8 500 FCFA", "Contacter"] },
   { name: "mission COD Mixte", path: "/driver/deliveries/mission-203", shows: ["Paiement COD Mixte", "Frais de livraison", "1 500 FCFA", "5 000 FCFA"] },
-  { name: "steps", path: "/driver/deliveries/mission-204/update", shows: ["Mettre à jour la mission", "SU-2026-000204", "Confirmer la collecte", "Remettre le colis", "Échec de livraison"] },
-  { name: "history", path: "/driver/history", shows: ["Historique des missions", "(14 missions)", "SU-2026-000190", "5 750 FCFA"] },
+  { name: "steps", path: "/driver/deliveries/mission-204/update", shows: ["Mettre à jour la mission", "FD-2026-000204", "Confirmer la collecte", "Remettre le colis", "Échec de livraison"] },
+  { name: "history", path: "/driver/history", shows: ["Historique des missions", "(14 missions)", "FD-2026-000190", "5 750 FCFA"] },
   { name: "profile", path: "/driver/profile", shows: ["Mon profil", "Moussa Kaboré", "Vérification de compte", "Informations personnelles", "Se déconnecter"] },
   { name: "documents", path: "/driver/documents", shows: ["Mes documents", "Pièce d'identité", "Permis de conduire", "Carte grise", "Ajouter un document"] },
   { name: "add a document", path: "/driver/documents/new", shows: ["Ajouter un document", "Type de document", "Cliquez pour sélectionner un fichier", "Envoyer le document"] },
@@ -41,7 +41,7 @@ for (const { name, path, courier, shows } of SCREENS) {
           .filter(Boolean),
       );
       // Addresses and names of a card are allowed their one line; a number or an amount never is.
-      expect(clipped.filter((text) => /\d{3}|FCFA|SU-/.test(text ?? "")), "no number, amount or reference is cut").toEqual([]);
+      expect(clipped.filter((text) => /\d{3}|FCFA|FD-/.test(text ?? "")), "no number, amount or reference is cut").toEqual([]);
     });
   }
 
@@ -64,7 +64,7 @@ test("on a phone, what a thumb presses is at least 44px tall", async ({ page, ba
           .filter((element) => element.offsetParent !== null)
           .map((element) => ({ text: (element.getAttribute("aria-label") ?? element.textContent ?? "").trim().slice(0, 40), height: Math.round(element.getBoundingClientRect().height) }))
           // A link inside a sentence or a heading is text, not a button.
-          .filter((entry) => entry.height < minimum && !["Voir tout", "© OpenStreetMap"].includes(entry.text) && !/^SU-/.test(entry.text)),
+          .filter((entry) => entry.height < minimum && !["Voir tout", "© OpenStreetMap"].includes(entry.text) && !/^FD-/.test(entry.text)),
       TOUCH_TARGET - 8,
     );
     expect(small, path).toEqual([]);

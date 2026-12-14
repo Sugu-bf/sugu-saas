@@ -152,14 +152,14 @@ describe("Clients", () => {
   });
 
   it("ouvre une fiche avec ses commandes, liées à leur détail, et de vrais moyens de contact", () => {
-    const sheet: Sheet = { ...client(), deliveredOrders: 20, recentOrders: [{ id: "o1", reference: "SU-2099-00123", amount: 42000, status: "delivered", date: "2026-10-12T10:00:00Z" }] };
+    const sheet: Sheet = { ...client(), deliveredOrders: 20, recentOrders: [{ id: "o1", reference: "FD-2099-00123", amount: 42000, status: "delivered", date: "2026-10-12T10:00:00Z" }] };
     server.sheet = ok(sheet);
     nav.params = new URLSearchParams("statut=vip&client=c1");
     render(<ClientSheet id="c1" />);
 
     expect(screen.getByRole("heading", { level: 1, name: "Awa Traoré" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Retour aux clients" })).toHaveAttribute("href", "/vendor/clients?statut=vip");
-    expect(screen.getAllByRole("link", { name: /SU-2099-00123/ })[0]).toHaveAttribute("href", "/vendor/orders/o1");
+    expect(screen.getAllByRole("link", { name: /FD-2099-00123/ })[0]).toHaveAttribute("href", "/vendor/orders/o1");
     expect(screen.getByRole("region", { name: "Chiffres du client" })).toHaveTextContent(/542.000.FCFA/);
     expect(screen.getAllByRole("link", { name: "+226 70 12 34 56" })[0]).toHaveAttribute("href", "tel:+22670123456");
     // No messaging of the portal's own, no WhatsApp or SMS button.

@@ -66,7 +66,7 @@ test.describe("V1 acceptance on staging", () => {
     await expect(page.getByRole("tab", { name: /^Toutes/ })).toContainText(/\d/);
     // References are order numbers, never an id-based fallback.
     for (const text of await rows(page).locator("td:nth-child(2) a").allTextContents()) {
-      expect(text, "reference").toMatch(/^SU-\d{4}-/);
+      expect(text, "reference").toMatch(/^FD-\d{4}-/);
     }
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     await shot(page, "staging-list-1440");
@@ -122,7 +122,7 @@ test.describe("V1 acceptance on staging", () => {
     const lines = readFileSync(await download.path(), "utf8").trim().split("\n");
     expect(lines[0]).toContain("Référence;Date;Client");
     expect(lines.length).toBeGreaterThan(1);
-    expect(lines[1]).toMatch(/^SU-\d{4}-/);
+    expect(lines[1]).toMatch(/^FD-\d{4}-/);
   });
 
   test("9. another seller's order answers « introuvable »", async ({ page }) => {
@@ -173,7 +173,7 @@ test.describe("V1 acceptance on staging", () => {
     const response = await request.response();
     expect(response!.status()).toBe(201);
     const created = (await response!.json()).data;
-    expect(created.reference).toMatch(/^SU-\d{4}-\d{6}$/);
+    expect(created.reference).toMatch(/^FD-\d{4}-\d{6}$/);
     await expect(page.getByRole("heading", { level: 1, name: `Commande ${created.reference}` })).toBeVisible({ timeout: 30_000 });
     // A counter sale is handed over and cashed: delivered AND paid.
     const header = page.locator("main header").first();

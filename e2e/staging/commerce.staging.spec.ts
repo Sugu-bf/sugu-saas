@@ -176,7 +176,7 @@ test("A3 the sheet of a customer shows its orders in this store only, linked to 
   const first = sheet.recentOrders[0];
   const link = page.locator("main").getByRole("link", { name: new RegExp(first.reference) }).first();
   await expect(link).toHaveAttribute("href", `/vendor/orders/${first.id}`);
-  for (const order of sheet.recentOrders as Json[]) expect(order.reference).toMatch(/^SU-2099-0008/);
+  for (const order of sheet.recentOrders as Json[]) expect(order.reference).toMatch(/^FD-2099-0008/);
   await expect(page.locator("main").getByText(/WhatsApp|SMS|Offrir un code/i)).toHaveCount(0);
   expect(await serious(page)).toEqual([]);
   await shot(page, "clients-fiche-1440");

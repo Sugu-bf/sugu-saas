@@ -6,8 +6,8 @@ import { ALL, PHONE, PROFILES, TOUCH_TARGET, WIDTHS, blockingViolations, box, di
 // at, and no serious accessibility violation.
 
 const SCREENS: { name: string; path: string; shows: (profile: Profile) => (string | RegExp)[] }[] = [
-  { name: "overview", path: "", shows: (profile) => [PROFILES[profile].balance, "Retraits en cours", "Demander un retrait", "Méthodes de paiement", "Demandes de retrait", "SU-2026-002087"] },
-  { name: "history", path: "/history", shows: () => ["Toutes", "Retraits", "SU-2026-002087", "PO-RT0012AA"] },
+  { name: "overview", path: "", shows: (profile) => [PROFILES[profile].balance, "Retraits en cours", "Demander un retrait", "Méthodes de paiement", "Demandes de retrait", "FD-2026-002087"] },
+  { name: "history", path: "/history", shows: () => ["Toutes", "Retraits", "FD-2026-002087", "PO-RT0012AA"] },
   { name: "requests", path: "/withdrawals", shows: () => ["Mes retraits", "En cours", "Payés", "PO-RT0012AA", "PO-RT0010CC"] },
   { name: "withdrawal", path: "/withdraw", shows: () => ["Demander un retrait", "Montant", "Méthode", "Validation", "Montant à retirer", "Montant net", "Continuer"] },
   { name: "methods", path: "/methods", shows: () => ["Mes méthodes", "Orange Money", "Moov Money", "Coris Bank", "En vérification", "Par défaut"] },
@@ -37,7 +37,7 @@ for (const profile of ALL) {
         }
         expect(await sidewaysOverflow(page), `nothing is dragged sideways at ${width}`).toBe(0);
         const cut = await clipped(page.locator("main"), "h1, h2, h3, span, p, dd, dt, button, a");
-        expect(cut.filter((text) => /\d{3}|FCFA|SU-|PO-/.test(text)), `no amount or reference is cut at ${width}`).toEqual([]);
+        expect(cut.filter((text) => /\d{3}|FCFA|FD-|PO-/.test(text)), `no amount or reference is cut at ${width}`).toEqual([]);
       }
     });
 

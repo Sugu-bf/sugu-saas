@@ -111,11 +111,11 @@ test.describe("couriers list", () => {
     await row(page, "Awa Ilboudo").getByRole("button", { name: "Confier une course à Awa Ilboudo" }).click();
     const choices = dialog(page).getByRole("radio");
     await expect(choices).toHaveCount(5);
-    await expect(dialog(page).locator("label").first()).toContainText("SU-2026-078445");
+    await expect(dialog(page).locator("label").first()).toContainText("FD-2026-078445");
     await expect(dialog(page).getByRole("button", { name: "Confier la course" })).toBeDisabled();
-    await choose(dialog(page), "SU-2026-078445");
+    await choose(dialog(page), "FD-2026-078445");
     await dialog(page).getByRole("button", { name: "Confier la course" }).click();
-    await expect(page.getByText("Livraison SU-2026-078445 confiée à Awa Ilboudo.")).toBeVisible();
+    await expect(page.getByText("Livraison FD-2026-078445 confiée à Awa Ilboudo.")).toBeVisible();
     await expect(row(page, "Awa Ilboudo")).toContainText("En livraison");
     expect((await received(page)).at(-1)).toEqual({ path: "/shipments/ship-08/assign", body: { courier_id: "user-7" } });
   });
@@ -197,7 +197,7 @@ test.describe("courier page", () => {
     await expect(figures).toContainText("Temps moyen");
 
     // Three deliveries in hand: the one that moved last is the mission shown.
-    await expect(panel(page, "Mission actuelle")).toContainText("SU-2026-078443");
+    await expect(panel(page, "Mission actuelle")).toContainText("FD-2026-078443");
     await expect(panel(page, "Mission actuelle").getByRole("link", { name: "Voir la course" })).toHaveAttribute("href", "/agency/deliveries/ship-10");
 
     // A real map of the last position his phone sent, and a way to a full one.
@@ -217,15 +217,15 @@ test.describe("courier page", () => {
 
   test("handles one of his last deliveries from its menu, without leaving his page", async ({ page, baseURL }) => {
     await open(page, baseURL, `${LIST}/courier-1`, { width: 1440 });
-    const delivery = rows(page, "Dernières livraisons").filter({ hasText: "SU-2026-078437" });
+    const delivery = rows(page, "Dernières livraisons").filter({ hasText: "FD-2026-078437" });
     await expect(delivery).toContainText("En livraison");
 
     // On the road: it can be remitted or fail, as on the list of deliveries.
-    await delivery.getByRole("button", { name: "Autres actions pour la livraison SU-2026-078437" }).click();
+    await delivery.getByRole("button", { name: "Autres actions pour la livraison FD-2026-078437" }).click();
     await expect(page.getByRole("menuitem")).toHaveText(["Ouvrir la livraison", "Appeler le client", "Marquer comme remise", "Déclarer un échec"]);
     await page.getByRole("menuitem", { name: "Marquer comme remise" }).click();
     await confirmation(page).getByRole("button", { name: "Marquer comme remise" }).click();
-    await expect(page.getByText("Livraison SU-2026-078437 remise au client.")).toBeVisible();
+    await expect(page.getByText("Livraison FD-2026-078437 remise au client.")).toBeVisible();
     // His page follows: the delivery is done, and counted.
     await expect(delivery).toContainText("Livrée");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Moussa Kaboré");

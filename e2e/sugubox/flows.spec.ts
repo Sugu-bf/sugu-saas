@@ -224,10 +224,10 @@ test.describe("expeditions", () => {
     }).toPass();
     await filter(page, "Destination").selectOption({ label: "Toutes les destinations" });
 
-    await searchFor(page, "outbound", "SU-2026-004585");
+    await searchFor(page, "outbound", "FD-2026-004585");
     await expect(list()).toHaveCount(1);
     await expect(list()).toContainText("EXP-2026-00085");
-    await expect(list().getByRole("link", { name: "SU-2026-004585" })).toHaveAttribute("href", "/vendor/orders/order-85");
+    await expect(list().getByRole("link", { name: "FD-2026-004585" })).toHaveAttribute("href", "/vendor/orders/order-85");
   });
 
   test("the page of an expedition follows it, and opens the order it serves", async ({ page, baseURL, context }) => {
@@ -246,7 +246,7 @@ test.describe("expeditions", () => {
     await expect(rows.first()).toContainText("2 / 2");
     await expect(rows.first()).toContainText("Préparé");
 
-    await expect(page.locator("main").getByRole("link", { name: "SU-2026-004585" })).toHaveAttribute("href", "/vendor/orders/order-85");
+    await expect(page.locator("main").getByRole("link", { name: "FD-2026-004585" })).toHaveAttribute("href", "/vendor/orders/order-85");
     await expect(page.locator("main")).toContainText("Mamadou Diop");
 
     await page.getByRole("button", { name: "Copier le lien" }).click();

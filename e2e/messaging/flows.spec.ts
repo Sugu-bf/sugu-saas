@@ -113,7 +113,7 @@ test.describe("seller: a conversation", () => {
     await expect(card).toContainText(/28.000.FCFA/);
     await expect(card.getByRole("link", { name: "Voir le produit" })).toHaveAttribute("href", "/vendor/products/prod-baskets");
 
-    await expect(thread(page).getByRole("link", { name: "Commande SU-2099-00123" })).toHaveAttribute("href", "/vendor/orders/order-123");
+    await expect(thread(page).getByRole("link", { name: "Commande FD-2099-00123" })).toHaveAttribute("href", "/vendor/orders/order-123");
     await expect(thread(page).getByRole("link", { name: "Appeler Aminata Traoré" })).toHaveAttribute("href", "tel:+22670123456");
   });
 
@@ -485,10 +485,10 @@ test.describe("courier", () => {
     await expect(page.getByRole("button", { name: "Toutes (8)" })).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByRole("button", { name: "Non lus (2)" })).toBeVisible();
 
-    await expect(conversations(page).first()).toContainText("Client – SU-2026-000205");
+    await expect(conversations(page).first()).toContainText("Client – FD-2026-000205");
     await expect(conversations(page).first()).toContainText("Je vous attends à l'accueil.");
     await expect(conversations(page).first()).toContainText("2 messages non lus");
-    await expect(conversation(page, "conv-delivery-02")).toContainText("Boutique – SU-2026-000206");
+    await expect(conversation(page, "conv-delivery-02")).toContainText("Boutique – FD-2026-000206");
 
     await page.getByRole("button", { name: "Non lus (2)" }).click();
     await expect(conversations(page)).toHaveCount(2);
@@ -501,9 +501,9 @@ test.describe("courier", () => {
     await conversations(page).first().click();
     await expect(page).toHaveURL(/\/driver\/messages\/conv-delivery-01$/);
 
-    await expect(thread(page).getByRole("heading", { level: 2, name: "Client – SU-2026-000205" })).toBeVisible();
+    await expect(thread(page).getByRole("heading", { level: 2, name: "Client – FD-2026-000205" })).toBeVisible();
     await expect(thread(page)).toContainText("Fatoumata Compaoré");
-    await expect(thread(page).getByRole("link", { name: "Mission SU-2026-000205" })).toHaveAttribute("href", "/driver/deliveries/mission-205");
+    await expect(thread(page).getByRole("link", { name: "Mission FD-2026-000205" })).toHaveAttribute("href", "/driver/deliveries/mission-205");
     await expect(thread(page).getByRole("link", { name: "Appeler Fatoumata Compaoré" })).toHaveAttribute("href", "tel:+22670123456");
     // One pane at a time: the list is not under the conversation.
     await expect(conversations(page).first()).toBeHidden();
@@ -561,14 +561,14 @@ test.describe("agency: supervision", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Conversations" })).toBeVisible();
     await expect(conversations(page)).toHaveCount(7);
     await expect(conversation(page, "conv-delivery-99")).toHaveCount(0);
-    await expect(conversations(page).first()).toContainText("SU-2026-078437");
+    await expect(conversations(page).first()).toContainText("FD-2026-078437");
     await expect(conversations(page).first()).toContainText("Client · Moussa Kaboré");
     // An agency is nobody's side: no unread, no filter on it.
     await expect(page.getByText("non lu")).toHaveCount(0);
     await expect(page.getByRole("combobox", { name: "Filtrer les conversations" })).toHaveCount(0);
 
     await conversations(page).first().click();
-    await expect(thread(page).getByRole("heading", { level: 2, name: "Client – SU-2026-078437" })).toBeVisible();
+    await expect(thread(page).getByRole("heading", { level: 2, name: "Client – FD-2026-078437" })).toBeVisible();
     await expect(thread(page)).toContainText("Moussa Kaboré · Mission en cours");
     await expect(thread(page).locator("[data-read-only]")).toContainText("Lecture seule");
     await expect(thread(page).locator("[data-read-only]")).toContainText("Vous ne pouvez pas envoyer de message.");
@@ -584,7 +584,7 @@ test.describe("agency: supervision", () => {
 
     // The mission, beside.
     const panel = page.locator("[data-mission-panel]");
-    await expect(panel).toContainText("SU-2026-078437");
+    await expect(panel).toContainText("FD-2026-078437");
     await expect(panel.getByRole("link", { name: "Voir la livraison" })).toHaveAttribute("href", "/agency/deliveries/ship-16");
 
     // Reading left nothing on the server: no message, no read mark, no typing signal, no refused write.

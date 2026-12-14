@@ -94,7 +94,7 @@ const ORDER_STATUSES = ["delivered", "delivered", "shipped", "delivered", "cance
 function ordersOf(row, now) {
   return Array.from({ length: Math.min(10, row.orders + (row.segment === "vip" ? 1 : 0)) }, (_, index) => ({
     id: `order-${row.id}-${index + 1}`,
-    reference: `SU-2099-${String(123 - index * 11 - Number(row.id.slice(-2))).padStart(5, "0")}`,
+    reference: `FD-2099-${String(123 - index * 11 - Number(row.id.slice(-2))).padStart(5, "0")}`,
     amount: 42000 - index * 3500,
     status: ORDER_STATUSES[index % ORDER_STATUSES.length],
     date: iso((row.lastOrderAt ?? now) - index * 14 * DAY),

@@ -53,7 +53,7 @@ function seedMissions(now) {
   const at = (minutesAgo) => now - minutesAgo * MIN;
   const mission = (number, store, recipient, state) => ({
     id: `mission-${number}`,
-    reference: `SU-2026-000${number}`,
+    reference: `FD-2026-000${number}`,
     store: STORES[store],
     recipient,
     status: "assigned",

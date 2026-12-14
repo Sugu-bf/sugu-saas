@@ -413,7 +413,7 @@ export function Gallery() {
             <Breadcrumbs
               items={[
                 { label: "Commandes", href: "/dev/ui#table" },
-                { label: "SU-2026-004100", href: "/dev/ui#table" },
+                { label: "FD-2026-004100", href: "/dev/ui#table" },
                 { label: "Bon de livraison" },
               ]}
             />
@@ -457,7 +457,7 @@ export function Gallery() {
                 <Button icon={Truck}>Ouvrir un panneau latéral</Button>
               </SheetTrigger>
               <SheetContent
-                title="Livraison SU-2026-004100"
+                title="Livraison FD-2026-004100"
                 description="Détail de démonstration"
                 footer={
                   <SheetClose asChild>

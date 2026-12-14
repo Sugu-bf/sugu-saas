@@ -34,8 +34,8 @@ const t = testTranslator("driver") as unknown as DriverT;
 function raw(overrides: Record<string, unknown> = {}) {
   return {
     id: "m1",
-    order_id: "#SU-2026-000206",
-    reference: "SU-2026-000206",
+    order_id: "#FD-2026-000206",
+    reference: "FD-2026-000206",
     status: "in_transit",
     stage: "arrived",
     next_actions: ["mark_delivered", "mark_failed"],

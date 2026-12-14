@@ -116,7 +116,7 @@ describe("summary", () => {
 
 describe("entries", () => {
   const page = (rows: unknown[]) => ({ success: true, data: rows, meta: { current_page: 2, last_page: 4, per_page: 20, total: 71, counts: { all: 71, sale: 60, withdrawal: 8, adjustment: 3 } } });
-  const sale = { id: "e1", direction: "credit", amount: 4_000_000, kind: "sale", booked_at: "2026-10-12T10:00:00+00:00", reference: { type: "order", id: "o1", number: "SU-2026-000123" }, detail: "Vente #SU-2026-000123 - net apres commission 10%", status: "booked", payout: null };
+  const sale = { id: "e1", direction: "credit", amount: 4_000_000, kind: "sale", booked_at: "2026-10-12T10:00:00+00:00", reference: { type: "order", id: "o1", number: "FD-2026-000123" }, detail: "Vente #FD-2026-000123 - net apres commission 10%", status: "booked", payout: null };
   const hold = { id: "e2", direction: "debit", amount: 1_000_000, kind: "withdrawal", booked_at: "2026-10-12T11:00:00+00:00", reference: { type: "payout", id: "01hpayout", number: "PO-AB12CD34" }, detail: null, status: "pending", payout: payout() };
 
   it("reads a page as the server paged it", () => {
@@ -135,10 +135,10 @@ describe("entries", () => {
 
   it("names an entry from what it refers to, and a kind it does not know as such", () => {
     const [credit, debit] = parseEntryPage(page([sale, hold])).rows;
-    expect(entryTitle(credit, "vendor", t)).toBe("Vente #SU-2026-000123");
+    expect(entryTitle(credit, "vendor", t)).toBe("Vente #FD-2026-000123");
     expect(entryTitle(debit, "vendor", t)).toBe("Retrait PO-AB12CD34");
-    expect(entryTitle({ kind: "delivery", reference: { type: "shipment", id: "s1", number: "SU-2026-000200" } }, "agency", t)).toBe("Livraison #SU-2026-000200");
-    expect(entryTitle({ kind: "delivery", reference: { type: "shipment", id: "s1", number: "SU-2026-000200" } }, "courier", t)).toBe("Mission #SU-2026-000200");
+    expect(entryTitle({ kind: "delivery", reference: { type: "shipment", id: "s1", number: "FD-2026-000200" } }, "agency", t)).toBe("Livraison #FD-2026-000200");
+    expect(entryTitle({ kind: "delivery", reference: { type: "shipment", id: "s1", number: "FD-2026-000200" } }, "courier", t)).toBe("Mission #FD-2026-000200");
     expect(entryTitle({ kind: "adjustment", reference: null }, "vendor", t)).toBe("Ajustement");
 
     // Never folded into a kind that exists.

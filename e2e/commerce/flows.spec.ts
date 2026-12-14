@@ -105,7 +105,7 @@ test.describe("clients", () => {
     const kpis = figures(page, "Chiffres du client");
     await expect(kpis).toContainText("Total dépensé");
     await expect(kpis).toContainText("Panier moyen");
-    const order = page.locator("main").getByRole("link", { name: /SU-2099-/ }).first();
+    const order = page.locator("main").getByRole("link", { name: /FD-2099-/ }).first();
     await expect(order).toHaveAttribute("href", /\/vendor\/orders\/order-cust-/);
     await expect(page.getByRole("link", { name: "Voir toutes" })).toHaveAttribute("href", /\/vendor\/orders\?q=/);
 

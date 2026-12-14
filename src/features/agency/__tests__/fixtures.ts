@@ -9,7 +9,7 @@ export function rawRow(overrides: Json = {}): Json {
     id: "01JSHIPMENT0001",
     order: {
       id: "01JORDER0001",
-      order_number: "SU-2026-000042",
+      order_number: "FD-2026-000042",
       items_count: 2,
       total: 1500000,
       payment_status: "paid",

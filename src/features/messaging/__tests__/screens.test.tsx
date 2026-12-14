@@ -326,7 +326,7 @@ describe("les coordonnées masquées", () => {
 describe("la supervision de l'agence", () => {
   const supervised = conversation({
     type: "courier_customer",
-    orderNumber: "SU-2026-000205",
+    orderNumber: "FD-2026-000205",
     courier: { id: "k1", name: "Moussa Kaboré" },
     can: { send: false, shareProduct: false, close: false, block: false, report: false },
   });

@@ -94,7 +94,7 @@ describe("courier page", () => {
     performance: { average_delivery_minutes: 36, revenue_total: 101880000, revenue_this_month: 750000, revenue_last_month: 500000, deliveries_this_month: 3, deliveries_last_month: 2 },
     earnings: { commission_rate: 75, rate_is_own: true, this_month: { revenue: 750000, courier_share: 562500, agency_share: 187500 }, last_month: { revenue: 500000, courier_share: 375000, agency_share: 125000 } },
     rhythm: { window_days: 30, deliveries_by_weekday: [0, 0, 0, 0, 0, 2, 1], first_hour: 14, last_hour: 15 },
-    today_events: [{ at: "2026-10-11T15:40:00+00:00", event_type: "status_updated", status: "delivered", memo: null, shipment_id: "s2", order_number: "SU-2026-000041" }],
+    today_events: [{ at: "2026-10-11T15:40:00+00:00", event_type: "status_updated", status: "delivered", memo: null, shipment_id: "s2", order_number: "FD-2026-000041" }],
   };
 
   it("reads the mission, the shares of the month in francs, the rhythm and the day", () => {
@@ -107,9 +107,9 @@ describe("courier page", () => {
       rhythm: { windowDays: 30, byWeekday: [0, 0, 0, 0, 0, 2, 1], firstHour: 14, lastHour: 15 },
       lastPosition: { lat: 12.3657, lng: -1.5339, recordedAt: "2026-10-11T15:57:00+00:00" },
     });
-    expect(detail.activity?.mission?.reference).toBe("SU-2026-000042");
+    expect(detail.activity?.mission?.reference).toBe("FD-2026-000042");
     expect(detail.activity?.recentDeliveries).toHaveLength(2);
-    expect(detail.activity?.todayEvents).toEqual([{ at: "2026-10-11T15:40:00+00:00", type: "status_updated", status: "delivered", memo: null, deliveryId: "s2", reference: "SU-2026-000041" }]);
+    expect(detail.activity?.todayEvents).toEqual([{ at: "2026-10-11T15:40:00+00:00", type: "status_updated", status: "delivered", memo: null, deliveryId: "s2", reference: "FD-2026-000041" }]);
   });
 
   it("shows the record alone on a backend that answers no activity", () => {
@@ -188,7 +188,7 @@ describe("dashboard", () => {
       activityByHour: Array.from({ length: 24 }, (_, hour) => ({ hour, delivered: hour === 15 ? 2 : 0, failed: 0 })),
       couriers: {
         overview: rawCourierOverview,
-        live: [{ courier_id: "c1", user_id: "u1", name: "Moussa Kaboré", phone: null, activity: "on_delivery", last_activity_at: "2026-10-11T15:57:00+00:00", shipment: { id: "s1", order_number: "SU-1", status: "in_transit", zone: null, address: "Rue 12, Ouagadougou" } }],
+        live: [{ courier_id: "c1", user_id: "u1", name: "Moussa Kaboré", phone: null, activity: "on_delivery", last_activity_at: "2026-10-11T15:57:00+00:00", shipment: { id: "s1", order_number: "FD-1", status: "in_transit", zone: null, address: "Rue 12, Ouagadougou" } }],
       },
     });
     expect(dashboard.today).toMatchObject({ delivered: 6, revenueFrancs: 15500, revenueYesterdayFrancs: 7500 });
@@ -196,7 +196,7 @@ describe("dashboard", () => {
     expect(dashboard.priority.rows[0]).toMatchObject({ priorityReason: "late", late: true });
     expect(dashboard.activityByHour).toHaveLength(24);
     // Without a zone, the address says where the courier is heading.
-    expect(dashboard.couriers.live[0].delivery).toEqual({ id: "s1", reference: "SU-1", status: "in_transit", place: "Rue 12, Ouagadougou" });
+    expect(dashboard.couriers.live[0].delivery).toEqual({ id: "s1", reference: "FD-1", status: "in_transit", place: "Rue 12, Ouagadougou" });
   });
 
   it("refuses the payload of a backend older than the portal contract instead of drawing zeros", () => {

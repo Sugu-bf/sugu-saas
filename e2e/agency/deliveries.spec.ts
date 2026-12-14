@@ -108,28 +108,28 @@ test.describe("deliveries list", () => {
     const row = (number: string) => rows(page, "Livraisons").filter({ hasText: number });
 
     // A request: accept it. Until then no courier can be chosen for it.
-    await row("SU-2026-078452").getByRole("button", { name: "Accepter" }).click();
-    await expect(confirmation(page)).toContainText("Accepter la livraison SU-2026-078452 ?");
+    await row("FD-2026-078452").getByRole("button", { name: "Accepter" }).click();
+    await expect(confirmation(page)).toContainText("Accepter la livraison FD-2026-078452 ?");
     await confirmation(page).getByRole("button", { name: "Accepter la livraison" }).click();
-    await expect(page.getByText("Livraison SU-2026-078452 acceptée.")).toBeVisible();
-    await expect(row("SU-2026-078452")).toContainText("À assigner");
+    await expect(page.getByText("Livraison FD-2026-078452 acceptée.")).toBeVisible();
+    await expect(row("FD-2026-078452")).toContainText("À assigner");
 
     // Accepted: give it to a courier. Who cannot take it is listed, and cannot be chosen.
-    await row("SU-2026-078452").getByRole("button", { name: "Assigner" }).click();
-    await expect(dialog(page)).toContainText("Assigner la livraison SU-2026-078452");
+    await row("FD-2026-078452").getByRole("button", { name: "Assigner" }).click();
+    await expect(dialog(page)).toContainText("Assigner la livraison FD-2026-078452");
     await expect(dialog(page).getByRole("radio", { name: /Mamadou Sanou/ })).toBeDisabled();
     await expect(dialog(page).getByRole("radio", { name: /Cheick Zongo/ })).toBeDisabled();
     await expect(dialog(page).getByRole("button", { name: "Assigner" })).toBeDisabled();
     await choose(dialog(page), /Awa Ilboudo/);
     await dialog(page).getByRole("button", { name: "Assigner" }).click();
-    await expect(page.getByText("Livraison SU-2026-078452 confiée à Awa Ilboudo.")).toBeVisible();
-    await expect(row("SU-2026-078452")).toContainText("À ramasser");
-    await expect(row("SU-2026-078452")).toContainText("Awa Ilboudo");
+    await expect(page.getByText("Livraison FD-2026-078452 confiée à Awa Ilboudo.")).toBeVisible();
+    await expect(row("FD-2026-078452")).toContainText("À ramasser");
+    await expect(row("FD-2026-078452")).toContainText("Awa Ilboudo");
     // In this column a courier is written « Awa I. »; the link still carries the whole name, to his page.
-    await expect(row("SU-2026-078452").getByRole("link", { name: "Awa Ilboudo" })).toHaveText(/Awa I\./);
-    await expect(row("SU-2026-078452").getByRole("link", { name: "Awa Ilboudo" })).toHaveAttribute("href", /\/agency\/drivers\//);
+    await expect(row("FD-2026-078452").getByRole("link", { name: "Awa Ilboudo" })).toHaveText(/Awa I\./);
+    await expect(row("FD-2026-078452").getByRole("link", { name: "Awa Ilboudo" })).toHaveAttribute("href", /\/agency\/drivers\//);
     // With a courier, the row is followed.
-    await expect(row("SU-2026-078452").getByRole("link", { name: "Suivi" })).toHaveAttribute("href", /\/agency\/deliveries\/ship-01$/);
+    await expect(row("FD-2026-078452").getByRole("link", { name: "Suivi" })).toHaveAttribute("href", /\/agency\/deliveries\/ship-01$/);
 
     expect((await received(page)).filter((entry) => entry.path.includes("ship-01"))).toEqual([
       { path: "/shipments/ship-01/accept", body: {} },
@@ -142,35 +142,35 @@ test.describe("deliveries list", () => {
     const row = (number: string) => rows(page, "Livraisons").filter({ hasText: number });
 
     // Delivered: confirmed first, then done.
-    await row("SU-2026-078437").getByRole("button", { name: /Autres actions/ }).click();
+    await row("FD-2026-078437").getByRole("button", { name: /Autres actions/ }).click();
     await page.getByRole("menuitem", { name: "Marquer comme remise" }).click();
     await expect(confirmation(page)).toContainText("Vous confirmez que le colis a été remis au client.");
     await confirmation(page).getByRole("button", { name: "Marquer comme remise" }).click();
-    await expect(page.getByText("Livraison SU-2026-078437 remise au client.")).toBeVisible();
-    await expect(row("SU-2026-078437")).toHaveCount(0);
+    await expect(page.getByText("Livraison FD-2026-078437 remise au client.")).toBeVisible();
+    await expect(row("FD-2026-078437")).toHaveCount(0);
 
     // The customer never confirmed with the delivery code: the refusal is a sentence, not a code.
-    await row("SU-2026-078434").getByRole("button", { name: /Autres actions/ }).click();
+    await row("FD-2026-078434").getByRole("button", { name: /Autres actions/ }).click();
     await page.getByRole("menuitem", { name: "Marquer comme remise" }).click();
     await confirmation(page).getByRole("button", { name: "Marquer comme remise" }).click();
     await expect(page.getByText("le client n'a pas encore confirmé la réception avec son code de livraison")).toBeVisible();
     await expect(page.getByText(/SUGU-/)).toHaveCount(0);
     // The dialog stays open for a retry, and the row has not moved.
     await confirmation(page).getByRole("button", { name: "Annuler" }).click();
-    await expect(row("SU-2026-078434")).toContainText("En livraison");
+    await expect(row("FD-2026-078434")).toContainText("En livraison");
 
     // A failure asks why; the reason goes to the notes.
-    await row("SU-2026-078434").getByRole("button", { name: /Autres actions/ }).click();
+    await row("FD-2026-078434").getByRole("button", { name: /Autres actions/ }).click();
     await page.getByRole("menuitem", { name: "Déclarer un échec" }).click();
     await dialog(page).getByLabel("Motif de l'échec").fill("Client absent");
     await dialog(page).getByRole("button", { name: "Déclarer un échec" }).click();
-    await expect(page.getByText("Livraison SU-2026-078434 déclarée en échec.")).toBeVisible();
+    await expect(page.getByText("Livraison FD-2026-078434 déclarée en échec.")).toBeVisible();
     expect((await received(page)).at(-1)).toEqual({ path: "/shipments/ship-19/status", body: { status: "delivery_failed", memo: "Client absent" } });
   });
 
   test("refuses a request with a reason, and removes it from the list", async ({ page, baseURL }) => {
     await open(page, baseURL, `${LIST}?scope=awaiting_decision`, { width: 1440 });
-    await rows(page, "Livraisons").filter({ hasText: "SU-2026-078451" }).getByRole("button", { name: /Autres actions/ }).click();
+    await rows(page, "Livraisons").filter({ hasText: "FD-2026-078451" }).getByRole("button", { name: /Autres actions/ }).click();
     await page.getByRole("menuitem", { name: "Refuser la livraison" }).click();
 
     // No reason, no refusal.
@@ -178,7 +178,7 @@ test.describe("deliveries list", () => {
     await expect(dialog(page)).toContainText("Indiquez le motif du refus");
     await dialog(page).getByLabel(/Motif du refus/).fill("Zone non desservie");
     await dialog(page).getByRole("button", { name: "Refuser la livraison" }).click();
-    await expect(page.getByText("Livraison SU-2026-078451 refusée.")).toBeVisible();
+    await expect(page.getByText("Livraison FD-2026-078451 refusée.")).toBeVisible();
     await expect(heading(page)).toHaveText("2 livraisons");
     expect((await received(page)).at(-1)).toEqual({ path: "/shipments/ship-02/refuse", body: { reason: "Zone non desservie" } });
   });
@@ -186,7 +186,7 @@ test.describe("deliveries list", () => {
   test("assigns a selection, and reports one by one what the server refused", async ({ page, baseURL }) => {
     await open(page, baseURL, LIST, { width: 1440 });
     // On the first page: a request not accepted yet, one to assign, one already with a courier.
-    for (const number of ["SU-2026-078452", "SU-2026-078449", "SU-2026-078443"]) {
+    for (const number of ["FD-2026-078452", "FD-2026-078449", "FD-2026-078443"]) {
       await rows(page, "Livraisons").filter({ hasText: number }).getByRole("checkbox").check();
     }
     await expect(page.getByText("3 sélectionnés")).toBeVisible();
@@ -198,12 +198,12 @@ test.describe("deliveries list", () => {
     const report = dialog(page).filter({ hasText: "Certaines livraisons n'ont pas été modifiées" });
     await expect(report).toContainText("2 livraisons confiées à Awa Ilboudo.");
     await expect(report.getByRole("listitem")).toHaveCount(1);
-    await expect(report.getByRole("listitem")).toContainText("SU-2026-078452");
+    await expect(report.getByRole("listitem")).toContainText("FD-2026-078452");
     await expect(report.getByRole("listitem")).toContainText("Acceptez d'abord cette livraison");
     await report.getByRole("button", { name: "Compris" }).click();
     // What was refused stays selected, to be handled otherwise.
     await expect(page.getByText("1 sélectionné", { exact: true })).toBeVisible();
-    await expect(rows(page, "Livraisons").filter({ hasText: "SU-2026-078449" })).toContainText("Awa Ilboudo");
+    await expect(rows(page, "Livraisons").filter({ hasText: "FD-2026-078449" })).toContainText("Awa Ilboudo");
   });
 
   test("changes the status of a selection only where a single change would be allowed", async ({ page, baseURL }) => {
@@ -245,7 +245,7 @@ test.describe("deliveries list", () => {
     await open(page, baseURL, LIST, { width: 390, height: 844 });
     await expect(table(page, "Livraisons")).toBeHidden();
     const first = cards(page, "Livraisons").first();
-    await expect(first).toContainText("SU-2026-078452");
+    await expect(first).toContainText("FD-2026-078452");
     await expect(first).toContainText("Amadou Diallo");
     await expect(first).toContainText("À accepter");
     await expect(first.getByRole("button", { name: "Accepter" })).toBeVisible();
@@ -262,7 +262,7 @@ test.describe("deliveries list", () => {
 test.describe("delivery page", () => {
   test("shows where the delivery stands, dated from what was recorded", async ({ page, baseURL }) => {
     await open(page, baseURL, `${LIST}/ship-16`, { width: 1440 });
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Livraison SU-2026-078437");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Livraison FD-2026-078437");
 
     const progress = page.getByRole("region", { name: "Avancement de la livraison" });
     await expect(progress).toContainText("Colis en route");
@@ -289,7 +289,7 @@ test.describe("delivery page", () => {
     await choose(dialog(page), /Awa Ilboudo/);
     await dialog(page).getByRole("button", { name: "Assigner" }).click();
     // The exact sentence of the toast: the timeline of the page says "Course confiée à Awa Ilboudo." too.
-    await expect(page.getByText("Livraison SU-2026-078449 confiée à Awa Ilboudo.")).toBeVisible();
+    await expect(page.getByText("Livraison FD-2026-078449 confiée à Awa Ilboudo.")).toBeVisible();
 
     // Assigned: the main action is the departure; the courier can still be changed.
     await expect(page.getByRole("button", { name: "Marquer en livraison" })).toBeVisible();

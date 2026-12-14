@@ -19,7 +19,7 @@ const sellerRow = {
   customer: { id: "u1", name: "Aminata Traoré", is_online: true, avatar_url: null, store_customer_id: "c1", phone: "+22670123456" },
   peer: { type: "customer", id: "u1", name: "Aminata Traoré", avatar_url: null, is_online: true },
   order_id: "o1",
-  order_number: "SU-2099-00123",
+  order_number: "FD-2099-00123",
   shipment_id: null,
   last_message: { id: "m9", body: "Est-ce disponible ?", sender_type: "customer", sender_id: "u1", message_type: "text", attachment_kind: null, is_hidden: false, created_at: "2026-10-12T10:24:00.000000Z" },
   unread_count: 2,
@@ -37,7 +37,7 @@ describe("la liste des conversations", () => {
     const page = parseConversationPage({ data: [sellerRow], meta: { has_more: true, next_cursor: "eyJpZCI6MX0", counts: { all: 25, unread: 3 } } });
     expect(page.next).toBe("eyJpZCI6MX0");
     expect(page.counts).toEqual({ all: 25, unread: 3 });
-    expect(page.rows[0]).toMatchObject({ unread: 2, orderNumber: "SU-2099-00123", peerLastReadId: "m7" });
+    expect(page.rows[0]).toMatchObject({ unread: 2, orderNumber: "FD-2099-00123", peerLastReadId: "m7" });
     expect(page.rows[0].peer).toMatchObject({ type: "customer", name: "Aminata Traoré", online: true });
     expect(page.rows[0].customerRecord).toEqual({ id: "c1", phone: "+22670123456" });
   });
@@ -65,15 +65,15 @@ describe("la liste des conversations", () => {
 });
 
 describe("les titres et les aperçus", () => {
-  const delivery = conversation({ type: "courier_customer", peer: { type: "customer", id: "u1", name: "Fatoumata Compaoré" }, courier: { id: "k1", name: "Moussa Kaboré" }, order_number: "SU-2026-000205", shipment: { id: "sh1", status: "in_transit", is_active: true } });
+  const delivery = conversation({ type: "courier_customer", peer: { type: "customer", id: "u1", name: "Fatoumata Compaoré" }, courier: { id: "k1", name: "Moussa Kaboré" }, order_number: "FD-2026-000205", shipment: { id: "sh1", status: "in_transit", is_active: true } });
 
   it("nomme la conversation selon qui la lit", () => {
     expect(titleOf(conversation(), "vendor")).toBe("Aminata Traoré");
     expect(titleOf(conversation({ peer: { type: "courier", id: "k1", name: "Moussa Kaboré" } }), "vendor")).toBe("Coursier · Moussa Kaboré");
-    expect(titleOf(delivery, "courier")).toBe("Client – SU-2026-000205");
-    expect(titleOf(conversation({ peer: { type: "store", id: "s1", name: "Boutique Awa" }, order_number: "SU-1" }), "courier")).toBe("Boutique – SU-1");
-    expect(titleOf(delivery, "agency")).toBe("SU-2026-000205");
-    expect(threadTitleOf(delivery, "agency")).toBe("Client – SU-2026-000205");
+    expect(titleOf(delivery, "courier")).toBe("Client – FD-2026-000205");
+    expect(titleOf(conversation({ peer: { type: "store", id: "s1", name: "Boutique Awa" }, order_number: "FD-1" }), "courier")).toBe("Boutique – FD-1");
+    expect(titleOf(delivery, "agency")).toBe("FD-2026-000205");
+    expect(threadTitleOf(delivery, "agency")).toBe("Client – FD-2026-000205");
     expect(agencyRowDetail(delivery)).toBe("Client · Moussa Kaboré");
     // Without an order number, the name of the other side.
     expect(titleOf(conversation({ peer: { type: "customer", id: "u1", name: "Awa" }, order_number: null }), "courier")).toBe("Awa");

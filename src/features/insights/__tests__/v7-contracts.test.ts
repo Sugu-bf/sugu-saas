@@ -34,9 +34,9 @@ describe("clients", () => {
   });
 
   it("lit la fiche et ses commandes", () => {
-    const sheet = parseClientSheet({ data: { ...client, stats: { totalOrders: 24, deliveredOrders: 20, totalSpent: 542000, averageBasket: 27100, lastOrderDate: null }, recentOrders: [{ id: "o1", reference: "SU-2099-00123", amount: 42000, status: "delivered", date: "2026-10-12T10:00:00Z" }] } });
+    const sheet = parseClientSheet({ data: { ...client, stats: { totalOrders: 24, deliveredOrders: 20, totalSpent: 542000, averageBasket: 27100, lastOrderDate: null }, recentOrders: [{ id: "o1", reference: "FD-2099-00123", amount: 42000, status: "delivered", date: "2026-10-12T10:00:00Z" }] } });
     expect(sheet.deliveredOrders).toBe(20);
-    expect(sheet.recentOrders[0]).toMatchObject({ reference: "SU-2099-00123", amount: 42000, status: "delivered" });
+    expect(sheet.recentOrders[0]).toMatchObject({ reference: "FD-2099-00123", amount: 42000, status: "delivered" });
   });
 
   it("demande un nom, et un téléphone ou un e-mail valides", () => {

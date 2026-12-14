@@ -18,7 +18,7 @@ test.describe("home", () => {
       await expect(figures.locator("a, div").filter({ hasText: label }).last()).toContainText(value);
     }
 
-    const next = mission(page, "SU-2026-000206");
+    const next = mission(page, "FD-2026-000206");
     await expect(next).toContainText("À collecter");
     await expect(next).toContainText("Boutique Awa");
     await expect(next).toContainText("Ousmane Zongo");
@@ -47,7 +47,7 @@ test.describe("home", () => {
 
     await outage(page, baseURL, false);
     await page.getByRole("button", { name: "Réessayer" }).click();
-    await expect(mission(page, "SU-2026-000206")).toBeVisible();
+    await expect(mission(page, "FD-2026-000206")).toBeVisible();
   });
 });
 
@@ -63,8 +63,8 @@ test.describe("lists", () => {
     await page.getByRole("tab", { name: /Disponibles/ }).click();
     await expect(page).toHaveURL(/liste=disponibles/);
     await expect(page.locator("[data-mission]")).toHaveCount(4);
-    await expect(mission(page, "SU-2026-000209")).toContainText("Disponible");
-    await expect(mission(page, "SU-2026-000208")).toContainText("À accepter");
+    await expect(mission(page, "FD-2026-000209")).toContainText("Disponible");
+    await expect(mission(page, "FD-2026-000208")).toContainText("À accepter");
 
     await page.getByRole("tab", { name: /Terminées/ }).click();
     await expect(page.locator("[data-mission]")).toHaveCount(10);
@@ -79,11 +79,11 @@ test.describe("lists", () => {
     await open(page, baseURL, "/driver/deliveries");
     await page.getByRole("button", { name: "Collecte", exact: true }).click();
     await expect(page.locator("[data-mission]")).toHaveCount(1);
-    await expect(mission(page, "SU-2026-000206")).toBeVisible();
+    await expect(mission(page, "FD-2026-000206")).toBeVisible();
 
     await page.getByRole("button", { name: "Livraison", exact: true }).click();
     await expect(page.locator("[data-mission]")).toHaveCount(3);
-    await expect(mission(page, "SU-2026-000206")).toHaveCount(0);
+    await expect(mission(page, "FD-2026-000206")).toHaveCount(0);
   });
 
   test("searches on the server, says when nothing matches, and gives the list back", async ({ page, baseURL }) => {
@@ -102,24 +102,24 @@ test.describe("lists", () => {
     await open(page, baseURL, "/driver/deliveries?liste=disponibles");
 
     // Measured by the server: written.
-    await expect(mission(page, "SU-2026-000209")).toContainText("3,2 km");
-    await expect(mission(page, "SU-2026-000209")).toContainText("8 500 FCFA");
+    await expect(mission(page, "FD-2026-000209")).toContainText("3,2 km");
+    await expect(mission(page, "FD-2026-000209")).toContainText("8 500 FCFA");
     // Not measured: nothing, not « 0 km ».
-    await expect(mission(page, "SU-2026-000210")).not.toContainText("km");
+    await expect(mission(page, "FD-2026-000210")).not.toContainText("km");
     // Paid online: nothing to take at the door, and no amount that would look like one.
-    await expect(mission(page, "SU-2026-000208")).toContainText("Payée en ligne : rien à encaisser");
-    await expect(mission(page, "SU-2026-000208")).not.toContainText("FCFA");
+    await expect(mission(page, "FD-2026-000208")).toContainText("Payée en ligne : rien à encaisser");
+    await expect(mission(page, "FD-2026-000208")).not.toContainText("FCFA");
     // A COD Mixte is never « à encaisser »: the customer pays by mobile money.
-    await expect(mission(page, "SU-2026-000207")).toContainText("COD Mixte");
-    await expect(mission(page, "SU-2026-000207")).not.toContainText("À encaisser");
+    await expect(mission(page, "FD-2026-000207")).toContainText("COD Mixte");
+    await expect(mission(page, "FD-2026-000207")).not.toContainText("À encaisser");
   });
 
   test("accepts a mission once, even on a double tap, then opens it", async ({ page, baseURL }) => {
     await open(page, baseURL, "/driver/deliveries?liste=disponibles");
-    await mission(page, "SU-2026-000209").getByRole("button", { name: "Accepter" }).dblclick();
+    await mission(page, "FD-2026-000209").getByRole("button", { name: "Accepter" }).dblclick();
 
     await expect(page).toHaveURL(/\/driver\/deliveries\/mission-209$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mission SU-2026-000209");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mission FD-2026-000209");
     await expect(page.locator("main").getByText("À collecter").first()).toBeVisible();
 
     expect((await received(page)).filter((request) => request.path.endsWith("/accept"))).toHaveLength(1);
@@ -138,7 +138,7 @@ test.describe("page of a mission", () => {
   test("shows where it stands, the two places, the amount, and the one thing to do now", async ({ page, baseURL }) => {
     await open(page, baseURL, "/driver/deliveries/mission-205");
 
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mission SU-2026-000205");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mission FD-2026-000205");
     await expect(page.locator("header").getByText("En transit")).toBeVisible();
     await expect(page.getByText("Acceptée à 10:15")).toBeVisible();
 
@@ -161,7 +161,7 @@ test.describe("page of a mission", () => {
 
   test("draws no map when the server has no coordinates, and keeps the way to the address", async ({ page, baseURL }) => {
     await open(page, baseURL, "/driver/deliveries/mission-204");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mission SU-2026-000204");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mission FD-2026-000204");
     await expect(page.locator("main").getByRole("img", { name: /^Carte/ })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Itinéraire vers le client" })).toHaveAttribute("href", /destination=Secteur%2023/);
   });
@@ -351,7 +351,7 @@ test.describe("history", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("(14 missions)");
     const rows = page.getByRole("region", { name: "Missions terminées" }).locator("tbody tr");
     await expect(rows).toHaveCount(10);
-    await expect(rows.first()).toContainText("SU-2026-000190");
+    await expect(rows.first()).toContainText("FD-2026-000190");
     // Paid online: no cash was taken, and no « 0 FCFA » says otherwise.
     await expect(rows.first()).toContainText("Rien à encaisser");
     await expect(rows.nth(1)).toContainText("5 750 FCFA");
@@ -385,7 +385,7 @@ test.describe("history", () => {
     await open(page, baseURL, "/driver/history");
     const cards = page.getByRole("list", { name: "Missions terminées" }).locator("> li");
     await expect(cards).toHaveCount(10);
-    await expect(cards.first()).toContainText("SU-2026-000190");
+    await expect(cards.first()).toContainText("FD-2026-000190");
     await expect(cards.first().getByRole("link", { name: /Voir la mission/ })).toBeVisible();
   });
 });

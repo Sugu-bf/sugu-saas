@@ -63,7 +63,7 @@ function seed(kind, now) {
   // Sales or deliveries, spread over six months: 26 of them in October, so that the history has a second page.
   const amounts = [12_500_00, 18_000_00, 25_000_00, 8_900_00, 15_000_00, 32_000_00, 6_500_00, 21_000_00];
   for (let index = 0; index < 26; index += 1) {
-    const number = `SU-2026-00${String(2087 - index).padStart(4, "0")}`;
+    const number = `FD-2026-00${String(2087 - index).padStart(4, "0")}`;
     const amount = Math.round((amounts[index % amounts.length] * unit) / 100) * 100;
     entry({
       amount,
@@ -75,7 +75,7 @@ function seed(kind, now) {
   }
   for (let month = 1; month <= 5; month += 1) {
     for (let index = 0; index < 6; index += 1) {
-      const number = `SU-2026-00${String(1900 - month * 40 - index).padStart(4, "0")}`;
+      const number = `FD-2026-00${String(1900 - month * 40 - index).padStart(4, "0")}`;
       entry({ amount: Math.round((amounts[(month + index) % amounts.length] * unit * (1 - month * 0.1)) / 100) * 100, booked_at: at(month * 30 + index * 3), reference: { type: refType, id: `${refType}-old-${month}-${index}`, number }, detail: null, mode: "online" });
     }
   }

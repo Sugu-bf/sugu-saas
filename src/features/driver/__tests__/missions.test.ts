@@ -38,8 +38,8 @@ const money = (cents: number) => formatMoneyFromCents(cents).replace(/\s/g, " ")
 function row(overrides: Record<string, unknown> = {}) {
   return {
     id: "01hmission206",
-    order_id: "#SU-2026-000206",
-    reference: "SU-2026-000206",
+    order_id: "#FD-2026-000206",
+    reference: "FD-2026-000206",
     status: "assigned",
     stage: "to_collect",
     next_actions: ["refuse", "confirm_collection", "signal_delay", "mark_failed"],
@@ -115,9 +115,9 @@ describe("a mission, as the server answers it", () => {
   });
 
   it("reads the reference with or without the number sign, and says so when there is none", () => {
-    expect(parseMission(row({ reference: null })).reference).toBe("SU-2026-000206");
+    expect(parseMission(row({ reference: null })).reference).toBe("FD-2026-000206");
     expect(parseMission(row({ reference: null, order_id: null })).reference).toBeNull();
-    expect(missionLabel("SU-2026-000206", t)).toBe("Mission SU-2026-000206");
+    expect(missionLabel("FD-2026-000206", t)).toBe("Mission FD-2026-000206");
     expect(missionLabel(null, t)).toBe("Mission");
   });
 
@@ -283,10 +283,10 @@ describe("lists, home and history", () => {
   });
 
   it("reads the figures of the home from the server, and no mission when there is none", () => {
-    const home = parseOverview({ driver_name: "Moussa Kaboré", agency_name: "Faso Express", is_online: true, counts: { to_accept: 3, in_progress: 2, delivered: 12, failed: 1, week_total: 8 }, next_mission: row(), recent_activity: [{ id: "act-1", type: "delivery_completed", title: "Livraison #SU-1 réussie", subtitle: "O. Zongo · Ouagadougou", time: "il y a 2 heures" }] });
+    const home = parseOverview({ driver_name: "Moussa Kaboré", agency_name: "Faso Express", is_online: true, counts: { to_accept: 3, in_progress: 2, delivered: 12, failed: 1, week_total: 8 }, next_mission: row(), recent_activity: [{ id: "act-1", type: "delivery_completed", title: "Livraison #FD-1 réussie", subtitle: "O. Zongo · Ouagadougou", time: "il y a 2 heures" }] });
     expect(home.counts).toEqual({ toAccept: 3, inProgress: 2, delivered: 12, failed: 1, weekTotal: 8 });
-    expect(home.nextMission?.reference).toBe("SU-2026-000206");
-    expect(home.activity).toEqual([{ id: "act-1", type: "delivery_completed", title: "Livraison #SU-1 réussie", detail: "O. Zongo · Ouagadougou", when: "il y a 2 heures" }]);
+    expect(home.nextMission?.reference).toBe("FD-2026-000206");
+    expect(home.activity).toEqual([{ id: "act-1", type: "delivery_completed", title: "Livraison #FD-1 réussie", detail: "O. Zongo · Ouagadougou", when: "il y a 2 heures" }]);
 
     const quiet = parseOverview({ driver_name: null, is_online: false, counts: { to_accept: 0, in_progress: 0, delivered: 0, failed: 0, week_total: 0 }, next_mission: null });
     expect(quiet).toMatchObject({ nextMission: null, active: false, activity: [] });
@@ -296,8 +296,8 @@ describe("lists, home and history", () => {
     const history = parseHistory({
       status_counts: { all: 2, delivered: 1, failed: 1 },
       rows: [
-        { id: "a", reference: "SU-2026-000190", order_id: "#SU-2026-000190", status: "delivered", finished_at: "2026-10-12T14:20:00+00:00", client_name: "Ousmane Zongo", pickup_name: "Boutique Awa", delivery_name: "Ouagadougou", amount: 150000, cash_collected: 575000, fail_reason: null },
-        { id: "b", reference: "SU-2026-000188", status: "delivery_failed", finished_at: "2026-10-11T16:40:00+00:00", client_name: "Ali Dembélé", amount: 150000, cash_collected: 0, fail_reason: "Le client ne répond pas" },
+        { id: "a", reference: "FD-2026-000190", order_id: "#FD-2026-000190", status: "delivered", finished_at: "2026-10-12T14:20:00+00:00", client_name: "Ousmane Zongo", pickup_name: "Boutique Awa", delivery_name: "Ouagadougou", amount: 150000, cash_collected: 575000, fail_reason: null },
+        { id: "b", reference: "FD-2026-000188", status: "delivery_failed", finished_at: "2026-10-11T16:40:00+00:00", client_name: "Ali Dembélé", amount: 150000, cash_collected: 0, fail_reason: "Le client ne répond pas" },
       ],
       pagination: { current_page: 1, per_page: 10, total_items: 2 },
     });

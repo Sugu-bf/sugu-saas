@@ -104,7 +104,7 @@ function toMission(raw: z.infer<typeof rowSchema>) {
   const reference = raw.reference ?? raw.order_id?.replace(/^#/, "") ?? null;
   return {
     id: raw.id,
-    /** Number of the order, e.g. `SU-2026-000206`; null for a shipment without one. */
+    /** Number of the order, e.g. `FD-2026-000206`; null for a shipment without one. */
     reference,
     /** Raw `ShipmentStatus`. */
     status: raw.status,
@@ -354,7 +354,7 @@ export function parseMissionDetail(raw: unknown): MissionDetail {
 
 export const can = (mission: Pick<Mission, "actions">, action: MissionAction) => mission.actions.includes(action);
 
-/** « Mission SU-2026-000206 », or « Mission » for a shipment without a number. */
+/** « Mission FD-2026-000206 », or « Mission » for a shipment without a number. */
 export function missionLabel(reference: string | null, t: DriverT): string {
   return reference ? t("missions.label", { reference }) : t("missions.labelNone");
 }

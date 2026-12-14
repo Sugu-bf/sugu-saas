@@ -107,7 +107,7 @@ export function titleOf(conversation: Conversation, profile: Profile, locale: st
   return conversation.peer.name;
 }
 
-/** Title of an open thread: the agency reads « Client – SU-… » too. */
+/** Title of an open thread: the agency reads « Client – FD-… » too. */
 export function threadTitleOf(conversation: Conversation, profile: Profile, locale: string = DEFAULT_LOCALE): string {
   if (profile === "agency" && conversation.orderNumber) return `${peerWord(conversation.peer.type, locale)} – ${conversation.orderNumber}`;
   return titleOf(conversation, profile, locale);

@@ -171,7 +171,7 @@ describe("request sent to POST sellers/sales", () => {
   });
 
   it("carries the idempotency key it is given, unchanged across attempts", async () => {
-    postMock.mockResolvedValue({ data: { id: "o1", reference: "SU-2026-000050", status: "delivered" } });
+    postMock.mockResolvedValue({ data: { id: "o1", reference: "FD-2026-000050", status: "delivered" } });
     const request = buildSaleRequest(draft());
 
     await createSale(request, "key-1");
@@ -185,10 +185,10 @@ describe("request sent to POST sellers/sales", () => {
   });
 
   it("returns the reference and status the server gave to the sale", async () => {
-    postMock.mockResolvedValue({ data: { id: "o1", reference: "SU-2026-000050", status: "confirmed" } });
+    postMock.mockResolvedValue({ data: { id: "o1", reference: "FD-2026-000050", status: "confirmed" } });
     await expect(createSale(buildSaleRequest(draft()), "k")).resolves.toEqual({
       id: "o1",
-      reference: "SU-2026-000050",
+      reference: "FD-2026-000050",
       status: "confirmed",
     });
   });

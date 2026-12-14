@@ -74,7 +74,7 @@ const rawListItemSchema = z.object({
 
 export interface OrderListItem {
   id: string;
-  /** The order number (`SU-2026-…`) as the backend gives it; null when it gives none. */
+  /** The order number (`FD-2026-…`) as the backend gives it; null when it gives none. */
   reference: string | null;
   placedAt: string | null;
   customerName: string | null;

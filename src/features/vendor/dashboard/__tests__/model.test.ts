@@ -38,7 +38,7 @@ export function boardPayload(overrides: Record<string, unknown> = {}) {
       },
       series: [{ date: "2026-10-12", orders: 3, revenue: 60000 }],
       tasks: { ...NO_TASKS, toPrepare: 5, lowStock: 3, unreadMessages: 2, unreadConversations: 1, ticketsAwaiting: 1, ticketId: "tk_1" },
-      recentOrders: [{ id: 41, number: "SU-2026-000123", customer: "Aminata Traoré", amount: 25000, status: "confirmed", createdAt: "2026-10-12T14:00:00Z" }],
+      recentOrders: [{ id: 41, number: "FD-2026-000123", customer: "Aminata Traoré", amount: 25000, status: "confirmed", createdAt: "2026-10-12T14:00:00Z" }],
       topProducts: [{ productId: "p1", name: "Sac à main", sku: null, image: null, quantity: 24, revenue: 240000 }],
       stockWatch: [{ productId: "p2", name: "Robe fleurie", sku: "RB-1", image: null, stock: 0, level: "out_of_stock" }],
       onboarding: { steps: [{ key: "profile", done: true }, { key: "product", done: true }, { key: "delivery", done: false }, { key: "publish", done: true }], completed: 3, total: 4 },
@@ -53,7 +53,7 @@ describe("parseDashboardBoard", () => {
   it("reads the board as the server answers it, amounts in francs untouched", () => {
     const board = parseDashboardBoard(boardPayload());
     expect(board.kpis.revenue.value).toBe(245000);
-    expect(board.recentOrders[0]).toMatchObject({ id: "41", number: "SU-2026-000123", amount: 25000 });
+    expect(board.recentOrders[0]).toMatchObject({ id: "41", number: "FD-2026-000123", amount: 25000 });
     expect(board.store?.slug).toBe("boutique-tech");
   });
 

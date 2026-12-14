@@ -157,7 +157,7 @@ describe("Pagination", () => {
 
 describe("PageHeader", () => {
   it("links back to the list a page was opened from", () => {
-    render(<PageHeader title="Livraison SU-1" back={{ label: "Retour aux livraisons", href: "/agency/deliveries" }} />);
+    render(<PageHeader title="Livraison FD-1" back={{ label: "Retour aux livraisons", href: "/agency/deliveries" }} />);
     expect(screen.getByRole("link", { name: "Retour aux livraisons" })).toHaveAttribute("href", "/agency/deliveries");
   });
 
@@ -171,7 +171,7 @@ describe("PageHeader", () => {
     const refuse = vi.fn();
     render(
       <PageHeader
-        title="Livraison SU-1"
+        title="Livraison FD-1"
         primaryAction={{ label: "Accepter", icon: Plus, onSelect: () => {} }}
         secondaryActions={[{ label: "Appeler le client", icon: Phone, href: "tel:+22670123456" }]}
         moreActions={[
@@ -258,7 +258,7 @@ describe("DataTable", () => {
     name: string;
   }
   const columns: DataTableColumn<Row>[] = [{ id: "name", header: "Nom", cell: (row) => row.name }];
-  const rows: Row[] = [{ id: "1", name: "SU-1" }];
+  const rows: Row[] = [{ id: "1", name: "FD-1" }];
   const base = { caption: "Livraisons", columns, getRowId: (row: Row) => row.id, empty: { title: "Aucune livraison" } };
 
   it("carries the heading of its card, also when the list is empty or failed", () => {
@@ -289,7 +289,7 @@ describe("DataTable", () => {
 
   it("has a compact density for a list of many columns", () => {
     const { rerender } = render(<DataTable {...base} rows={rows} />);
-    const cell = () => within(screen.getByRole("table")).getByRole("cell", { name: "SU-1" });
+    const cell = () => within(screen.getByRole("table")).getByRole("cell", { name: "FD-1" });
     expect(cell()).toHaveClass("px-3", "text-body");
     rerender(<DataTable {...base} rows={rows} density="compact" />);
     expect(cell()).toHaveClass("px-2", "text-label");

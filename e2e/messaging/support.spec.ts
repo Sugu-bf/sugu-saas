@@ -97,12 +97,12 @@ test("replies with a file; the reply is written once and the status follows the 
   await ticket(page).locator("[data-composer] input[type='file']").setInputFiles({ name: "bon.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n%%EOF\n") });
   await expect(sendButton(page)).toBeDisabled();
 
-  await field(page).fill("C'est la commande SU-2099-00123.");
+  await field(page).fill("C'est la commande FD-2099-00123.");
   await sendButton(page).click();
   await sendButton(page).click({ force: true }).catch(() => undefined);
 
   await expect(replies(page)).toHaveCount(3);
-  await expect(replies(page).last()).toContainText("C'est la commande SU-2099-00123.");
+  await expect(replies(page).last()).toContainText("C'est la commande FD-2099-00123.");
   await expect(replies(page).last()).toContainText("bon.pdf");
   // The author's reply brought the ticket back from waiting.
   await expect(ticket(page).locator("[data-status='open']")).toBeVisible();

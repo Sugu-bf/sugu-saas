@@ -9,7 +9,7 @@ import { PHONE, TOUCH_TARGET, WIDTHS, blockingViolations, box, open, sidewaysOve
 const PAGES = [
   { name: "dashboard", path: "/agency/dashboard", title: "Bonjour, Faso Express !" },
   { name: "deliveries", path: "/agency/deliveries", title: "Livraisons" },
-  { name: "delivery", path: "/agency/deliveries/ship-16", title: "Livraison SU-2026-078437" },
+  { name: "delivery", path: "/agency/deliveries/ship-16", title: "Livraison FD-2026-078437" },
   { name: "new delivery", path: "/agency/deliveries/new", title: "Nouvelle course" },
   { name: "couriers", path: "/agency/drivers", title: "Livreurs" },
   { name: "courier", path: "/agency/drivers/courier-1", title: "Moussa Kaboré" },

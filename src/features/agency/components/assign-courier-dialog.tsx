@@ -10,7 +10,7 @@ import { CourierPicker } from "./courier-picker";
 export interface AssignCourierDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** What is being given to a courier, e.g. « Assigner la livraison SU-2026-0042 ». */
+  /** What is being given to a courier, e.g. « Assigner la livraison FD-2026-0042 ». */
   title: string;
   description?: ReactNode;
   /** User id of the courier who already carries it: shown as such, and not offered again. */

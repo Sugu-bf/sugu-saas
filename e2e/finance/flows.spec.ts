@@ -117,7 +117,7 @@ test("the history is paged, filtered and searched by the server", async ({ page,
   const [searched] = await Promise.all([page.waitForResponse((response) => response.url().includes("search=002080")), page.getByRole("searchbox").fill("002080")]);
   expect((await searched.json()).meta.total).toBe(1);
   await expect(list).toHaveCount(1);
-  await expect(list.first()).toContainText("SU-2026-002080");
+  await expect(list.first()).toContainText("FD-2026-002080");
 
   // Nothing found is said as such, with the way out.
   await page.getByRole("searchbox").fill("introuvable-xyz");
@@ -139,7 +139,7 @@ test("a row of the history opens what the server knows of it", async ({ page, ba
   // A courier reads "Mission", an agency "Livraison": the same entry, the word of each.
   await page.keyboard.press("Escape");
   await page.goto("/driver/earnings/history");
-  await expect(list.first()).toContainText("Mission #SU-2026-002087");
+  await expect(list.first()).toContainText("Mission #FD-2026-002087");
 });
 
 test("a range of days whose end is before its start is not sent", async ({ page, baseURL }) => {

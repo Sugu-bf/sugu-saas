@@ -63,7 +63,7 @@ test.describe("orders list", () => {
 
     await expect(page.getByRole("heading", { level: 1, name: "Commandes" })).toBeVisible();
     await expect(rows(page)).toHaveCount(25);
-    await expect(rows(page).first()).toContainText("SU-2026-000068");
+    await expect(rows(page).first()).toContainText("FD-2026-000068");
     await expect(page.getByText("68 commandes", { exact: true })).toBeVisible();
 
     // Counters come from the backend, one per status: canceled is not "the rest".
@@ -79,13 +79,13 @@ test.describe("orders list", () => {
     await page.getByRole("button", { name: "Page suivante" }).click();
     await expect(page.getByText("26–50 sur 68 commandes")).toBeVisible();
     await expect(page).toHaveURL(/page=2/);
-    await expect(rows(page).first()).not.toContainText("SU-2026-000068");
+    await expect(rows(page).first()).not.toContainText("FD-2026-000068");
   });
 
   test("searches on the server: finds an order that is on the last page", async ({ page, baseURL }) => {
     await open(page, baseURL, "/vendor/orders");
     await expect(rows(page)).toHaveCount(25);
-    await expect(table(page)).not.toContainText("SU-2026-000001");
+    await expect(table(page)).not.toContainText("FD-2026-000001");
 
     const request = page.waitForRequest((candidate) => candidate.url().includes("sellers/orders?") && candidate.url().includes("search=Salimata"));
     await search(page).fill("Salimata");
@@ -93,7 +93,7 @@ test.describe("orders list", () => {
     await request;
 
     await expect(rows(page)).toHaveCount(1);
-    await expect(rows(page).first()).toContainText("SU-2026-000001");
+    await expect(rows(page).first()).toContainText("FD-2026-000001");
     await expect(rows(page).first()).toContainText("Salimata Kaboré");
     await expect(page.getByText("1 commande", { exact: true })).toBeVisible();
     await expect(page).toHaveURL(/q=Salimata/);
@@ -128,7 +128,7 @@ test.describe("orders list", () => {
 
     // Back from a detail page: same filter.
     await rows(page).first().getByRole("link").click();
-    await expect(page.getByRole("heading", { level: 1, name: /^Commande SU-/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /^Commande FD-/ })).toBeVisible();
     await page.goBack();
     await expect(page.getByText("3 commandes", { exact: true })).toBeVisible();
     await expect(page.getByLabel("Origine")).toHaveValue("direct");
@@ -176,12 +176,12 @@ test.describe("orders list", () => {
     await tab(page, /^En attente/).click();
     await expect(rows(page)).toHaveCount(1);
 
-    await page.getByRole("button", { name: "Actions pour la commande SU-2026-000061" }).click();
+    await page.getByRole("button", { name: "Actions pour la commande FD-2026-000061" }).click();
     await page.getByRole("menuitem", { name: "Confirmer la commande" }).click();
     await expect(dialog(page)).toContainText("Confirmée");
     await dialog(page).getByRole("button", { name: "Confirmer la commande" }).click();
 
-    await expect(page.getByText("Commande SU-2026-000061 confirmée.")).toBeVisible();
+    await expect(page.getByText("Commande FD-2026-000061 confirmée.")).toBeVisible();
     await expect(page.getByText("Aucune commande ne correspond")).toBeVisible();
     await expect(tab(page, /^En attente/)).toContainText("0");
     await expect(tab(page, /^Confirmée/)).toContainText("2");
@@ -189,7 +189,7 @@ test.describe("orders list", () => {
 
   test("offers no quick confirmation on an order that is not pending, and downloads its slip", async ({ page, baseURL }) => {
     await open(page, baseURL, "/vendor/orders");
-    await page.getByRole("button", { name: "Actions pour la commande SU-2026-000068" }).click();
+    await page.getByRole("button", { name: "Actions pour la commande FD-2026-000068" }).click();
     await expect(page.getByRole("menuitem", { name: "Ouvrir la commande" })).toBeVisible();
     await expect(page.getByRole("menuitem", { name: "Confirmer la commande" })).toHaveCount(0);
 
@@ -197,7 +197,7 @@ test.describe("orders list", () => {
       page.waitForEvent("download"),
       page.getByRole("menuitem", { name: "Bon de livraison (PDF)" }).click(),
     ]);
-    expect(download.suggestedFilename()).toBe("bon-livraison-SU-2026-000068.pdf");
+    expect(download.suggestedFilename()).toBe("bon-livraison-FD-2026-000068.pdf");
   });
 
   test("shows an outage as an outage, never as an empty list, and recovers", async ({ page, baseURL }) => {
@@ -225,7 +225,7 @@ test.describe("orders list", () => {
         await expect(cards(page)).toHaveCount(25);
         const first = cards(page).first();
         // Reference, customer, amount, date, status and payment on the card.
-        await expect(first).toContainText("SU-2026-000068");
+        await expect(first).toContainText("FD-2026-000068");
         await expect(first).toContainText("FCFA");
         await expect(first).toContainText("Livrée");
         await expect(first).toContainText("Payée");
@@ -276,7 +276,7 @@ async function confirmTransition(page: Page, label: string) {
 test.describe("order detail", () => {
   test("walks a marketplace order through its workflow, one allowed step at a time", async ({ page, baseURL }) => {
     await open(page, baseURL, "/vendor/orders/order-pending");
-    await expect(title(page, "SU-2026-000061")).toBeVisible();
+    await expect(title(page, "FD-2026-000061")).toBeVisible();
     await expect(header(page)).toContainText("En attente");
     await expect(header(page)).toContainText("Payée");
     await expect(page.getByText("Cette commande attend votre confirmation")).toBeVisible();
@@ -399,7 +399,7 @@ test.describe("order detail", () => {
       page.waitForEvent("download"),
       page.getByRole("button", { name: "Bon de livraison (PDF)" }).click(),
     ]);
-    expect(download.suggestedFilename()).toBe("bon-livraison-SU-2026-000061.pdf");
+    expect(download.suggestedFilename()).toBe("bon-livraison-FD-2026-000061.pdf");
     expect(readFileSync(await download.path()).subarray(0, 5).toString()).toBe("%PDF-");
 
     await page.getByRole("button", { name: "Copier le lien de la facture" }).click();
@@ -430,7 +430,7 @@ test.describe("order detail", () => {
   test("answers « introuvable » for an unknown order and for another seller's order alike", async ({ page, baseURL }) => {
     await open(page, baseURL, "/vendor/orders/order-foreign");
     await expect(page.getByText("Commande introuvable")).toBeVisible();
-    await expect(page.locator("main")).not.toContainText("SU-2026-009999");
+    await expect(page.locator("main")).not.toContainText("FD-2026-009999");
 
     await page.goto("/vendor/orders/does-not-exist");
     await expect(page.getByText("Commande introuvable")).toBeVisible();
@@ -456,13 +456,13 @@ test.describe("order detail", () => {
 
     await page.unroute("**/api/proxy/sellers/orders/order-confirmed");
     await page.getByRole("button", { name: "Réessayer" }).click();
-    await expect(title(page, "SU-2026-000062")).toBeVisible();
+    await expect(title(page, "FD-2026-000062")).toBeVisible();
   });
 
   for (const width of WIDTHS) {
     test(`is usable and accessible at ${width}px`, async ({ page, baseURL }) => {
       await open(page, baseURL, "/vendor/orders/order-processing", width);
-      await expect(title(page, "SU-2026-000063")).toBeVisible();
+      await expect(title(page, "FD-2026-000063")).toBeVisible();
 
       const primary = page.getByRole("button", { name: "Marquer comme expédiée" }).first();
       await expect(primary).toBeVisible();
@@ -563,8 +563,8 @@ test.describe("manual sale", () => {
 
     // Redirected to the new order, which carries the same figures.
     await expect(page).toHaveURL(/\/vendor\/orders\/order-sale-100$/);
-    await expect(page.getByText("Vente SU-2026-000100 enregistrée.")).toBeVisible();
-    await expect(title(page, "SU-2026-000100")).toBeVisible();
+    await expect(page.getByText("Vente FD-2026-000100 enregistrée.")).toBeVisible();
+    await expect(title(page, "FD-2026-000100")).toBeVisible();
     await expect(header(page)).toContainText("Livrée");
     await expect(header(page)).toContainText("Payée");
     await expect(header(page)).toContainText("Vente directe");

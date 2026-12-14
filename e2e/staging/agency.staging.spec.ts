@@ -348,7 +348,7 @@ base.describe(`V3.1 agency, without an account — ${TARGET}`, () => {
     for (const path of [`agencies/${id}/dashboard`, `agencies/${id}/shipments`, `agencies/${id}/shipments/export`, `agencies/${id}/couriers`, `agencies/${id}/couriers/export`, "partners/drivers/referral-code"]) {
       const answer = await request.get(`/api/proxy/${path}`, { headers: { Accept: "application/json" } });
       expect(answer.status(), `GET ${path}`).toBe(401);
-      expect(await answer.text(), path).not.toMatch(/QA Livreur|SU-2099/);
+      expect(await answer.text(), path).not.toMatch(/QA Livreur|FD-2099/);
     }
     // A write without a session: stopped by Laravel (401) when it comes from the portal, by the portal (403) from anywhere else.
     const own = await request.post(`/api/proxy/agencies/${id}/shipments`, { headers: { Origin: baseURL ?? "", Accept: "application/json" }, data: {} });

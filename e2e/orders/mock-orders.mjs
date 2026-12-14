@@ -51,7 +51,7 @@ function order(sequence, overrides) {
   const subtotal = unit * quantity;
   return {
     id: `order-${String(sequence).padStart(3, "0")}`,
-    number: `SU-2026-${String(sequence).padStart(6, "0")}`,
+    number: `FD-2026-${String(sequence).padStart(6, "0")}`,
     storeId: STORE_ID,
     createdAt: new Date(Date.now() - (80 - sequence) * 9 * HOUR).toISOString(),
     customer,
@@ -92,7 +92,7 @@ function seed() {
 
   // The oldest order: only a server-side search can find it from page 1.
   orders[0] = order(1, {
-    number: "SU-2026-000001",
+    number: "FD-2026-000001",
     status: "delivered",
     customer: { name: "Salimata Kaboré", phone: "+22601020304", email: null },
   });
@@ -166,7 +166,7 @@ function seed() {
   }
 
   // An order of another store: must never be listed nor opened.
-  orders.push(order(99, { id: "order-foreign", number: "SU-2026-009999", storeId: "store-other", status: "pending" }));
+  orders.push(order(99, { id: "order-foreign", number: "FD-2026-009999", storeId: "store-other", status: "pending" }));
   return orders;
 }
 

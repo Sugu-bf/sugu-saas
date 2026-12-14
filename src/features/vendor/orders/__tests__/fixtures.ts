@@ -6,8 +6,8 @@ type Overrides = Record<string, unknown>;
 export function listRow(overrides: Overrides = {}): Record<string, unknown> {
   return {
     id: "01JORDER0000000000000000A1",
-    reference: "SU-2026-000042",
-    displayId: "SU-2026-000042",
+    reference: "FD-2026-000042",
+    displayId: "FD-2026-000042",
     date: "2026-10-08T09:30:00.000000Z",
     customer: { name: "Awa Traoré", email: "awa@example.test", phone: "+22670112233", avatar: null },
     channel: null,
@@ -34,7 +34,7 @@ export function listRow(overrides: Overrides = {}): Record<string, unknown> {
 export function detailPayload(overrides: Overrides = {}): Record<string, unknown> {
   return {
     id: "01JORDER0000000000000000A1",
-    reference: "SU-2026-000042",
+    reference: "FD-2026-000042",
     createdAt: "2026-10-08T09:30:00.000000Z",
     channel: null,
     isDirect: false,

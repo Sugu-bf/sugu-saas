@@ -268,7 +268,7 @@ describe("the page of a reception", () => {
 describe("the page of an expedition", () => {
   const detail = (fields: Partial<ExpeditionDetail> = {}): ExpeditionDetail => ({
     id: "o1", reference: "EXP-2026-00085", status: "packed", warehouse: { id: "w1", name: "Feredia Ouaga Centre", code: "OUA" },
-    order: { id: "ord85", number: "SU-2026-004585", placedAt: "2026-10-11T10:54:00Z", customer: "Mamadou Diop" }, destination: { city: "Ouagadougou", zone: "Ouaga 2000" },
+    order: { id: "ord85", number: "FD-2026-004585", placedAt: "2026-10-11T10:54:00Z", customer: "Mamadou Diop" }, destination: { city: "Ouagadougou", zone: "Ouaga 2000" },
     lines: 1, unitsRequested: 2, unitsPicked: 2, thumbnails: [], packedAt: "2026-10-11T17:00:00Z", shippedAt: null, createdAt: "2026-10-11T11:00:00Z",
     recipient: { name: "Mamadou Diop", city: "Ouagadougou", zone: "Ouaga 2000" },
     timeline: { createdAt: "2026-10-11T11:00:00Z", pickingStartedAt: "2026-10-11T15:00:00Z", packedAt: "2026-10-11T17:00:00Z", shippedAt: null, cancelledAt: null },
@@ -281,7 +281,7 @@ describe("the page of an expedition", () => {
     render(<SuguBoxExpeditionDetail id="o1" />);
     const steps = within(screen.getByRole("list", { name: "Étapes de l'expédition" })).getAllByRole("listitem");
     expect(steps.map((step) => step.textContent)).toEqual([expect.stringContaining("fait"), expect.stringContaining("fait"), expect.stringContaining("en cours"), expect.stringContaining("à venir")]);
-    expect(screen.getByRole("link", { name: "SU-2026-004585" })).toHaveAttribute("href", "/vendor/orders/ord85");
+    expect(screen.getByRole("link", { name: "FD-2026-004585" })).toHaveAttribute("href", "/vendor/orders/ord85");
     expect(screen.queryByRole("button", { name: /Marquer comme expédiée/ })).not.toBeInTheDocument();
   });
 

@@ -49,7 +49,7 @@ test.describe("captures", () => {
 
   test("dialogs and menus at 1440", async ({ page, baseURL }) => {
     await open(page, baseURL, "/agency/deliveries", { width: 1440 });
-    await page.getByRole("region", { name: "Livraisons", exact: true }).locator("tbody tr").filter({ hasText: "SU-2026-078449" }).getByRole("button", { name: "Assigner" }).click();
+    await page.getByRole("region", { name: "Livraisons", exact: true }).locator("tbody tr").filter({ hasText: "FD-2026-078449" }).getByRole("button", { name: "Assigner" }).click();
     await expect(dialog(page).getByRole("radio").first()).toBeVisible();
     await page.screenshot({ path: `${DIR}/livraisons-assigner-1440.png` });
     await page.keyboard.press("Escape");
@@ -58,7 +58,7 @@ test.describe("captures", () => {
     await page.screenshot({ path: `${DIR}/livraisons-menu-1440.png` });
     await page.keyboard.press("Escape");
 
-    for (const number of ["SU-2026-078452", "SU-2026-078449"]) await page.getByRole("region", { name: "Livraisons", exact: true }).locator("tbody tr").filter({ hasText: number }).getByRole("checkbox").check();
+    for (const number of ["FD-2026-078452", "FD-2026-078449"]) await page.getByRole("region", { name: "Livraisons", exact: true }).locator("tbody tr").filter({ hasText: number }).getByRole("checkbox").check();
     await page.screenshot({ path: `${DIR}/livraisons-selection-1440.png` });
   });
 

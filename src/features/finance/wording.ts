@@ -42,7 +42,7 @@ export function kindWording(kind: string, profile: FinanceProfile, t: FinanceT):
   return { ...known, ...words(kind as EntryKind, t) };
 }
 
-/** What an entry is called, and the number of what it refers to: "Vente" and "#SU-2026-000123". */
+/** What an entry is called, and the number of what it refers to: "Vente" and "#FD-2026-000123". */
 export function entryTitleParts(entry: Pick<WalletEntry, "kind" | "reference">, profile: FinanceProfile, t: FinanceT): { label: string; number: string | null } {
   const { label } = kindWording(entry.kind, profile, t);
   const number = entry.reference?.number;
@@ -50,7 +50,7 @@ export function entryTitleParts(entry: Pick<WalletEntry, "kind" | "reference">, 
   return { label, number: entry.reference?.type === "order" || entry.reference?.type === "shipment" ? `#${number.replace(/^#/, "")}` : number };
 }
 
-/** "Vente #SU-2026-000123", "Retrait PO-AB12CD34", "Ajustement". */
+/** "Vente #FD-2026-000123", "Retrait PO-AB12CD34", "Ajustement". */
 export function entryTitle(entry: Pick<WalletEntry, "kind" | "reference">, profile: FinanceProfile, t: FinanceT): string {
   const { label, number } = entryTitleParts(entry, profile, t);
   return number ? `${label} ${number}` : label;

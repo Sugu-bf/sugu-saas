@@ -94,7 +94,7 @@ function build(now) {
     const reached = { pending: 0, picking: 1, packed: 2, shipped: 3, cancelled: 1 }[status];
     expeditions.push({
       id, reference, status, warehouse: "ouaga", created,
-      order: { id: `order-${number}`, number: `SU-2026-${String(4500 + number).padStart(6, "0")}`, placed_at: iso(created - 6 * 60_000), customer_name: customer },
+      order: { id: `order-${number}`, number: `FD-2026-${String(4500 + number).padStart(6, "0")}`, placed_at: iso(created - 6 * 60_000), customer_name: customer },
       recipient: { name: customer, city, zone },
       pickingStarted: lines.some(([, , got]) => got > 0) ? picked : null,
       packed: reached >= 2 ? picked + 2 * HOUR : null,

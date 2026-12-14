@@ -14,9 +14,9 @@ interface Row {
 
 // Deliberately NOT sorted by any column: the table must keep this order.
 const ROWS: Row[] = [
-  { id: "b", reference: "SU-2", customer: "Mariam Test", total: 300 },
-  { id: "c", reference: "SU-3", customer: "Awa Démo", total: 100 },
-  { id: "a", reference: "SU-1", customer: "Issouf Exemple", total: 200 },
+  { id: "b", reference: "FD-2", customer: "Mariam Test", total: 300 },
+  { id: "c", reference: "FD-3", customer: "Awa Démo", total: 100 },
+  { id: "a", reference: "FD-1", customer: "Issouf Exemple", total: 200 },
 ];
 
 const COLUMNS: DataTableColumn<Row>[] = [
@@ -48,7 +48,7 @@ describe("DataTable — structure", () => {
   it("renders a real table with column headers and the rows in the given order", () => {
     render(<DataTable {...BASE} />);
     expect(within(table()).getAllByRole("columnheader").map((th) => th.textContent)).toEqual(["Référence", "Client", "Total"]);
-    expect(referencesInTable()).toEqual(["SU-2", "SU-3", "SU-1"]);
+    expect(referencesInTable()).toEqual(["FD-2", "FD-3", "FD-1"]);
   });
 
   it("right-aligns numeric columns with tabular figures", () => {
@@ -60,12 +60,12 @@ describe("DataTable — structure", () => {
     render(<DataTable {...BASE} rowActions={(row) => <Button>Voir {row.reference}</Button>} />);
     const list = screen.getByRole("list", { name: "Commandes" });
     const first = within(list).getAllByRole("listitem")[0];
-    expect(first).toHaveTextContent("SU-2");
+    expect(first).toHaveTextContent("FD-2");
     expect(first).toHaveTextContent("Mariam Test");
     // A column without a mobile role becomes a labelled field: nothing is dropped.
     expect(within(first).getByText("Total")).toBeInTheDocument();
     expect(first).toHaveTextContent("300");
-    expect(within(first).getByRole("button", { name: "Voir SU-2" })).toBeInTheDocument();
+    expect(within(first).getByRole("button", { name: "Voir FD-2" })).toBeInTheDocument();
   });
 
   it("leaves a column out of the phone card only when asked explicitly", () => {
@@ -105,13 +105,13 @@ describe("DataTable — controlled sort", () => {
     await userEvent.click(within(table()).getByRole("button", { name: "Total" }));
     expect(onSortChange).toHaveBeenLastCalledWith({ columnId: "total", direction: "asc" });
     // The parent has not supplied new rows: the order must not change.
-    expect(referencesInTable()).toEqual(["SU-2", "SU-3", "SU-1"]);
+    expect(referencesInTable()).toEqual(["FD-2", "FD-3", "FD-1"]);
 
     rerender(<DataTable {...BASE} sort={{ columnId: "total", direction: "asc" }} onSortChange={onSortChange} />);
     expect(within(table()).getByRole("columnheader", { name: "Total" })).toHaveAttribute("aria-sort", "ascending");
     expect(within(table()).getByRole("columnheader", { name: "Référence" })).toHaveAttribute("aria-sort", "none");
     // Even with an active sort state, the rows shown are the rows given.
-    expect(referencesInTable()).toEqual(["SU-2", "SU-3", "SU-1"]);
+    expect(referencesInTable()).toEqual(["FD-2", "FD-3", "FD-1"]);
 
     await userEvent.click(within(table()).getByRole("button", { name: "Total" }));
     expect(onSortChange).toHaveBeenLastCalledWith({ columnId: "total", direction: "desc" });
@@ -157,7 +157,7 @@ describe("DataTable — controlled selection", () => {
     const onBulk = vi.fn();
     render(<Harness onBulk={onBulk} />);
     expect(screen.queryByRole("button", { name: "Préparer" })).toBeNull();
-    await userEvent.click(screen.getByRole("checkbox", { name: "Sélectionner SU-2" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Sélectionner FD-2" }));
     expect(screen.getByText("1 sélectionné")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Préparer" }));
     expect(onBulk).toHaveBeenCalledWith(["b"]);
@@ -168,8 +168,8 @@ describe("DataTable — controlled selection", () => {
     const all = screen.getByRole("checkbox", { name: "Sélectionner toutes les lignes de cette page" });
     await userEvent.click(all);
     expect(screen.getByText("2 sélectionnés")).toBeInTheDocument();
-    expect(screen.getByRole("checkbox", { name: "Sélectionner SU-3" })).toBeDisabled();
-    expect(screen.getByRole("checkbox", { name: "Sélectionner SU-3" })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Sélectionner FD-3" })).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: "Sélectionner FD-3" })).not.toBeChecked();
     expect(all).toBeChecked();
   });
 
@@ -190,9 +190,9 @@ describe("DataTable — controlled selection", () => {
 
   it("toggles a checkbox with the Space key", async () => {
     render(<Harness />);
-    screen.getByRole("checkbox", { name: "Sélectionner SU-2" }).focus();
+    screen.getByRole("checkbox", { name: "Sélectionner FD-2" }).focus();
     await userEvent.keyboard(" ");
-    expect(screen.getByRole("checkbox", { name: "Sélectionner SU-2" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Sélectionner FD-2" })).toBeChecked();
   });
 });
 
@@ -272,13 +272,13 @@ describe("DataTable — phone card", () => {
 
   it("puts the row actions next to the title, or in a row of their own when asked", () => {
     const actions = (row: Row) => <Button>Ajuster {row.reference}</Button>;
-    const header = () => within(cards()[0]).getByText("SU-2").closest(".items-start") as HTMLElement;
+    const header = () => within(cards()[0]).getByText("FD-2").closest(".items-start") as HTMLElement;
 
     const { rerender } = render(<DataTable {...BASE} rowActions={actions} />);
-    expect(within(header()).getByRole("button", { name: "Ajuster SU-2" })).toBeInTheDocument();
+    expect(within(header()).getByRole("button", { name: "Ajuster FD-2" })).toBeInTheDocument();
 
     rerender(<DataTable {...BASE} rowActions={actions} mobileRowActions="footer" />);
-    expect(within(header()).queryByRole("button", { name: "Ajuster SU-2" })).toBeNull();
-    expect(within(cards()[0]).getByRole("button", { name: "Ajuster SU-2" })).toBeInTheDocument();
+    expect(within(header()).queryByRole("button", { name: "Ajuster FD-2" })).toBeNull();
+    expect(within(cards()[0]).getByRole("button", { name: "Ajuster FD-2" })).toBeInTheDocument();
   });
 });

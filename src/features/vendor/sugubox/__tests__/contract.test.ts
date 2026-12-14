@@ -20,7 +20,7 @@ const receptionRow = {
 
 const expeditionRow = {
   id: "o1", reference: "OUT-QA-0003", status: "picking", status_label: "En picking", warehouse: null,
-  order: { id: "ord1", number: "SU-2099-000703", placed_at: "2026-10-11T08:00:00+00:00", customer_name: "QA Awa Traoré" },
+  order: { id: "ord1", number: "FD-2099-000703", placed_at: "2026-10-11T08:00:00+00:00", customer_name: "QA Awa Traoré" },
   destination: { city: "Ouagadougou", zone: "Gounghin" }, lines_count: 2, units_requested: 6, units_picked: 2, thumbnails: [],
   expected_ship_at: null, packed_at: null, shipped_at: null, created_at: "2026-10-11T08:06:00+00:00",
 };
@@ -83,7 +83,7 @@ describe("expeditions", () => {
   it("reads the order an expedition serves, and an expedition that serves none", () => {
     const parsed = parseExpeditionPage(page([expeditionRow, { ...expeditionRow, id: "o2", order: null, destination: null }], { counts: { to_prepare: 2, packed: 1, shipped: 1, cancelled: 1 } }));
     expect(parsed.counts).toEqual({ toPrepare: 2, packed: 1, shipped: 1, cancelled: 1 });
-    expect(parsed.rows[0].order).toEqual({ id: "ord1", number: "SU-2099-000703", placedAt: "2026-10-11T08:00:00+00:00", customer: "QA Awa Traoré" });
+    expect(parsed.rows[0].order).toEqual({ id: "ord1", number: "FD-2099-000703", placedAt: "2026-10-11T08:00:00+00:00", customer: "QA Awa Traoré" });
     expect(parsed.rows[1]).toMatchObject({ order: null, destination: null });
   });
 

@@ -36,7 +36,7 @@ export const DEMO_ORDERS: DemoOrder[] = Array.from({ length: 57 }, (_, index) =>
   const day = 1 + (index % 28);
   return {
     id: `demo-${index + 1}`,
-    reference: `SU-2026-${String(4100 + index).padStart(6, "0")}`,
+    reference: `FD-2026-${String(4100 + index).padStart(6, "0")}`,
     customer: CUSTOMERS[index % CUSTOMERS.length],
     city: CITIES[index % CITIES.length],
     placedAt: `2026-09-${String(day).padStart(2, "0")}T${String(8 + (index % 10)).padStart(2, "0")}:30:00Z`,

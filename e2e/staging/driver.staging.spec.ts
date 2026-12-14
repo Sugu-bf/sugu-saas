@@ -22,7 +22,7 @@ import { join } from "node:path";
 //   npx playwright test -c playwright.staging.config.ts driver
 //
 // Only accounts of the QA seeder (@qa.sugu.test) are used. The tests that
-// write progress the SEEDED missions of the QA courier (SU-2099-000601…) and
+// write progress the SEEDED missions of the QA courier (FD-2099-000601…) and
 // send a synthetic document: run QaCourierSeeder again to put them back.
 // The codes a boutique and a customer tell are those the seeder fixes; the
 // run plays both. Nothing prints the credentials; the config records no trace.
@@ -49,7 +49,7 @@ mkdirSync(SHOTS, { recursive: true });
 const WIDTHS = [375, 390, 768, 1024, 1280, 1440] as const;
 
 /** The missions of the seeder, by the stage it leaves them in. */
-const REF = (sequence: number) => `SU-2099-000${sequence}`;
+const REF = (sequence: number) => `FD-2099-000${sequence}`;
 const pickupCode = (sequence: number) => `QAP00${sequence}`;
 const deliveryCode = (sequence: number) => `QAD00${sequence}`;
 
@@ -341,7 +341,7 @@ test.describe("B. file and access", () => {
     const page = await as("active");
     await page.goto("/driver/dashboard");
 
-    // The mission of the suspended colleague of the same agency (SU-2099-000609) is in none of their lists.
+    // The mission of the suspended colleague of the same agency (FD-2099-000609) is in none of their lists.
     for (const scope of ["offered", "in_progress", "done"]) {
       const { body } = await api(page, `courier/deliveries?scope=${scope}&per_page=50`);
       expect((body.data.rows as Json[]).map((row) => row.reference), scope).not.toContain(REF(609));
