@@ -65,7 +65,7 @@ export async function MarketingPageShell({ pageKey }: { pageKey: MarketingPageKe
 
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#07111f]/95 text-white backdrop-blur-xl">
         <nav
-          className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"
+          className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-x-8 px-4 sm:px-6 lg:px-8"
           aria-label={t("nav.shellAria")}
         >
           <Link
