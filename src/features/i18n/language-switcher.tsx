@@ -73,9 +73,12 @@ export function LanguageSwitcher({ className, variant = "compact" }: LanguageSwi
                   ? t("current", { language: meta.label })
                   : t("switchTo", { language: meta.label })
               }
+              // The language not in use keeps the full text color: dimmed to 60 %, it fell to
+              // 2.8:1 on the sign-in page and 2.4:1 in the top bar, under the 4.5:1 of WCAG AA.
+              // The weight tells the two apart instead, and aria-pressed says it to screen readers.
               className={cn(
-                "rounded px-1 font-semibold transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                active ? "opacity-100" : "opacity-60 hover:opacity-100",
+                "rounded px-1 underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                active ? "font-semibold" : "font-normal hover:underline",
               )}
             >
               {variant === "full" ? meta.label : meta.short}
