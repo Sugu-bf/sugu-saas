@@ -28,7 +28,19 @@ for (const width of [375, 1440]) {
 
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/login");
-    await expect(page.getByRole("button", { name: /Se connecter/ })).toBeVisible();
+    const signIn = page.getByRole("button", { name: /Se connecter/ });
+    await expect(signIn).toBeVisible();
+    // Once the page is live the button turns from its disabled grey to its colors in 100 ms:
+    // the checks read the page as it stays, after that fade, not a frame inside it.
+    await expect(signIn).toBeEnabled();
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
+          .map((animation) => animation.finished),
+      ),
+    );
 
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();

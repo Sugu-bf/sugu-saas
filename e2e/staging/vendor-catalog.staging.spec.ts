@@ -177,6 +177,10 @@ test.describe("V2.1 catalogue acceptance on staging", () => {
     await page.keyboard.type("Guide des tailles");
     await page.keyboard.press("Enter");
     await page.getByRole("toolbar", { name: "Mise en forme de la description" }).getByRole("button", { name: "Liste à puces", exact: true }).click();
+    // A person types once the bullet is drawn and the caret is back in the text: typed in the
+    // same millisecond as the click, the first letters went to the button and were lost.
+    await expect(description(page).locator("ul > li")).toHaveCount(1);
+    await expect(description(page)).toBeFocused();
     await page.keyboard.type("Brodé à la main");
     await page.keyboard.press("Enter");
     await page.keyboard.type("Lavage à la main");

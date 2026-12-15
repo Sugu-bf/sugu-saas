@@ -143,7 +143,8 @@ test("R2 a phone lists the sections, then opens one with a way back", async ({ a
   const { page } = await as("vendor", 390);
   await page.goto("/vendor/settings");
   const nav = page.getByRole("navigation", { name: "Sections des paramètres" });
-  await expect(nav.getByRole("link")).toHaveCount(10);
+  // Eleven sections since group buying, display and subscription arrived (VENDOR_SECTIONS), and the way back.
+  await expect(nav.getByRole("link")).toHaveCount(12);
   await nav.getByRole("link", { name: "Paiements & Facturation" }).click();
   await expect(page).toHaveURL(/section=payments/);
   await expect(page.getByRole("heading", { level: 1, name: "Paiements & Facturation" })).toBeVisible();

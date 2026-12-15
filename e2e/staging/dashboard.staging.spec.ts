@@ -133,7 +133,7 @@ for (const seller of Object.keys(SELLERS) as Seller[]) {
     await expect(figures.getByRole("link", { name: /À préparer/ })).toContainText(String(data.kpis.toPrepare));
 
     if (seller === "new") {
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bienvenue sur SUGU PRO !");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bienvenue sur Feredia Partenaires !");
       await expect(page.getByText(`${data.onboarding.completed} sur ${data.onboarding.total} étapes complétées`)).toBeVisible();
       await expect(page.getByText("Aucune vente pour le moment")).toBeVisible();
       await expect(page.getByRole("heading", { name: "Actions recommandées" })).toBeVisible();

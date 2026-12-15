@@ -251,7 +251,7 @@ test("R4 admitted Lanabaga: application, documents and compliance read the file;
   await page.goto("/lanabaga/compliance");
   await settle(page);
   await expect(page.getByText(me.profile.agreement.reference)).toBeVisible();
-  await expect(page.getByText("Encaisser de l'argent, en espèces ou autrement, au nom de SUGU ou d'un vendeur.")).toBeVisible();
+  await expect(page.getByText("Encaisser de l'argent, en espèces ou autrement, au nom de Feredia ou d'un vendeur.")).toBeVisible();
   await widths(page, "lanabaga-conformite");
 });
 
@@ -289,13 +289,13 @@ test("R6 in review and complement asked: what the candidate sees of SUGU's work"
   await page.goto("/lanabaga/application");
   await settle(page);
   await expect(page.getByText("Votre candidature est en cours d'examen")).toBeVisible();
-  await expect(page.getByText("Examen commencé par SUGU")).toBeVisible();
+  await expect(page.getByText("Examen commencé par Feredia")).toBeVisible();
   await widths(page, "candidat-en-revue");
 
   const second = await as("complement");
   await second.goto("/lanabaga/application");
   await settle(second);
-  await expect(second.getByText("SUGU vous demande un complément")).toBeVisible();
+  await expect(second.getByText("Feredia vous demande un complément")).toBeVisible();
   await expect(second.getByText(/photo professionnelle est floue/)).toBeVisible();
   await second.getByRole("navigation", { name: "Étapes de la candidature" }).getByRole("button", { name: /Identité/ }).click();
   await expect(second.getByText("Refusée : Photo floue")).toBeVisible();
@@ -323,7 +323,7 @@ test("R7 the seller's side: who introduced store B, an honest empty state for A"
   await settle(other);
   const a = await api(other, "sellers/lanaya");
   if ((a.stores as Json[]).every((store) => !store.introduced_by)) {
-    await expect(other.getByText(/Aucun Lanabaga ne vous a présenté SUGU/)).toBeVisible();
+    await expect(other.getByText(/Aucun Lanabaga ne vous a présenté Feredia/)).toBeVisible();
     await widths(other, "vendeur-programme-lanaya-vide");
   }
 });
@@ -405,7 +405,7 @@ test("R11 the Lanabaga's messages: the conversation of store B, the store as the
   await expect(page).toHaveURL(new RegExp(`/lanabaga/messages/${rows[0].id}$`));
   const messages = await api(page, `lanaya/me/conversations/${rows[0].id}/messages`);
   for (const message of (messages.messages as Json[]).slice(-2)) await expect(page.getByText(message.body).first()).toBeVisible();
-  await expect(page.getByText(/ne sont pas transmis : l'échange reste sur SUGU/)).toBeVisible();
+  await expect(page.getByText(/ne sont pas transmis : l'échange reste sur Feredia/)).toBeVisible();
   await widths(page, "lanabaga-conversation");
 });
 
@@ -422,7 +422,7 @@ test("R12 the Lanabaga's requests to the programme: the team's answer, signed as
   await widths(page, "lanabaga-demandes");
   await page.getByRole("link", { name: new RegExp(answered!.subject) }).first().click();
   await expect(page.getByText("Équipe Lanaya").first()).toBeVisible();
-  await expect(page.locator(":text(\"Programme Lanaya – Convention\"):visible").first()).toBeVisible();
+  await expect(page.locator(":text(\"Programme LanayaFere – Convention\"):visible").first()).toBeVisible();
   await widths(page, "lanabaga-demande");
 });
 
@@ -516,7 +516,7 @@ test.describe("writes", () => {
     await sellerA.goto(`/invitation/${token}`);
     await expect(sellerA).toHaveURL(new RegExp(`/vendor/lanaya\\?invitation=${token}`), { timeout: 60_000 });
     await settle(sellerA);
-    const consent = sellerA.getByRole("checkbox", { name: /présenté SUGU/ });
+    const consent = sellerA.getByRole("checkbox", { name: /présenté Feredia/ });
     await expect(consent).not.toBeChecked();
     await widths(sellerA, "vendeur-decision-invitation");
     if (alreadyIntroduced) {
@@ -567,7 +567,8 @@ test.describe("writes", () => {
     let code = "";
     await expect(async () => {
       const tail = readFileSync(log).subarray(offset).toString("utf8");
-      const match = /<div class=['"]code['"][^>]*>\s*(\d{6})\s*</.exec(tail);
+      // <div class='code'>, or the monospace <div> of the envelope the mails share now.
+      const match = /<div[^>]*(?:class=['"]code['"]|monospace)[^>]*>\s*(\d{6})\s*</.exec(tail);
       code = match?.[1] ?? "";
       expect(code).toMatch(/^\d{6}$/);
     }).toPass({ timeout: 60_000 });

@@ -575,6 +575,10 @@ test.describe(`V3.1 agency acceptance — ${TARGET}`, () => {
       arrived: "Chez le client",
       delivery_failed: "Échec",
       delivered: "Livrée",
+      // Since UAT-new (backend ec092643) Laravel also counts the parcels going back and the cancelled ones.
+      returning: "Retour vers le vendeur",
+      returned: "Retourné au vendeur",
+      canceled: "Annulée",
     };
     expect(Object.keys(first.statusCounts).filter((key) => key !== "all").sort(), "the statuses Laravel declares are the ones this run knows").toEqual(Object.keys(LABELS).sort());
     for (const [status, label] of Object.entries(LABELS)) {
@@ -745,7 +749,7 @@ test.describe(`V3.1 agency acceptance — ${TARGET}`, () => {
 
     const parcel = panel(agency, "Informations du colis");
     await expect(parcel).toContainText(numberOf(detail));
-    await expect(parcel).toContainText(detail.source === "agency_manual" ? "Saisie par votre agence" : "Marketplace SUGU");
+    await expect(parcel).toContainText(detail.source === "agency_manual" ? "Saisie par votre agence" : "Marketplace Feredia");
     if (detail.pickup?.name) await expect(parcel).toContainText(detail.pickup.name);
     for (const item of detail.order.items ?? []) await expect(parcel).toContainText(item.name);
     // The goods are worth what the lines of the order say; its total, when it differs, is said apart.
@@ -1286,9 +1290,10 @@ test.describe(`V3.1 agency acceptance — ${TARGET}`, () => {
       await expect(panel(agency, "Livreur et options")).toContainText("À assigner plus tard");
 
       // A request that does not reach the server (injected in the browser): said, the form kept, nothing created.
+      // A change without an answer may have reached the server: the portal says so (failure.uncertain).
       await agency.route("**/api/proxy/agencies/*/shipments", (route) => (route.request().method() === "POST" ? route.abort("connectionrefused") : route.continue()));
       await agency.getByRole("button", { name: "Créer la course" }).click();
-      await expect(agency.locator("[data-sonner-toast], [role='alert']").filter({ hasText: /Connexion impossible|n'a pas pu être/ }).first()).toBeVisible({ timeout: 20_000 });
+      await expect(agency.locator("[data-sonner-toast], [role='alert']").filter({ hasText: /Connexion impossible|n'a pas pu être|L'opération a peut-être abouti/ }).first()).toBeVisible({ timeout: 20_000 });
       await expect(panel(agency, "Adresses et destinataire")).toContainText(RECIPIENT);
       await agency.unroute("**/api/proxy/agencies/*/shipments");
       expect((await deliveriesOf(agency, baseURL)).first.pagination.total, "nothing was created by the request that failed").toBe(before);

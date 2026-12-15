@@ -112,11 +112,11 @@ async function seeded(page: Page) {
 test("A1 the overview shows the figures of the server, bin by bin", async ({ as }) => {
   const page = await as("seller");
   await seeded(page);
-  await open(page, "", "Vue d'ensemble Sugu Box");
+  await open(page, "", "Vue d'ensemble Feredia Box");
   const { status, body } = await get(page, `${BOARD}/summary`);
   expect(status).toBe(200);
 
-  const figures = plain(await page.getByRole("region", { name: "Chiffres clés de Sugu Box" }).innerText());
+  const figures = plain(await page.getByRole("region", { name: "Chiffres clés de Feredia Box" }).innerText());
   for (const key of ["stock_units", "received_today_units", "outbound_to_prepare", "orders_this_month", "alerts"]) expect(figures, key).toContain(units(body.data[key]));
   // What the bins hold, not what the store sells: the legacy route counts the whole catalogue.
   expect(body.data.stock_units).toBe(398);
@@ -133,7 +133,7 @@ test("A2 the stock is searched and filtered by the server, with what is reserved
   const page = await as("seller");
   await seeded(page);
   await open(page, "/stock", "Mon stock");
-  const list = () => lines(page, "Stock en entrepôt Sugu Box");
+  const list = () => lines(page, "Stock en entrepôt Feredia Box");
   await expect(list()).toHaveCount(8);
   await shot(page, "mon-stock-1440");
 
@@ -276,7 +276,7 @@ test("C1 the seven screens fit the six widths, and are cards on a phone", async 
   const page = await as("seller", 375);
   const { reception, expedition } = await seeded(page);
   const screens: Array<[string, string, string | RegExp]> = [
-    ["vue-ensemble", "", "Vue d'ensemble Sugu Box"],
+    ["vue-ensemble", "", "Vue d'ensemble Feredia Box"],
     ["mon-stock", "/stock", "Mon stock"],
     ["receptions", "/inbound", "Réceptions"],
     ["fiche-reception", `/inbound/${reception.id}`, /^Réception /],

@@ -57,8 +57,9 @@ function lastMailedCode(): string {
     if (headers.length === 0) continue;
     const last = headers[headers.length - 1].index ?? 0;
     const mail = text.slice(last, last + 20_000);
-    // The code sits in <div class='code'>: the mail also holds CSS colours of six digits.
-    const code = /class=(?:3D)?['"]code['"]>\s*(\d{4,8})\s*</.exec(mail.replace(/=\r?\n/g, ""));
+    // The code sits alone in its block, <div class='code'> or, since the mails share one
+    // envelope, a monospace <div>: the mail also holds CSS colours of six digits.
+    const code = /<div[^>]*(?:class=(?:3D)?['"]code['"]|monospace)[^>]*>\s*(\d{4,8})\s*</.exec(mail.replace(/=\r?\n/g, ""));
     if (code) found = code[1];
   }
   return found;

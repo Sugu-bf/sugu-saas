@@ -411,7 +411,7 @@ test.describe("C. writes", () => {
     await page.getByRole("button", { name: "J'ai livré le colis" }).click();
     await dialog.getByLabel("Code de livraison").fill("FAUX0000");
     await dialog.getByRole("button", { name: "Valider la livraison" }).click();
-    await expect(dialog.getByRole("alert")).toContainText("Le code de sécurité est invalide");
+    await expect(dialog.getByRole("alert")).toContainText("Code de livraison invalide");
     expect((await api(page, `courier/deliveries/${id}`)).body.data.status).toBe("arrived");
 
     await dialog.getByLabel("Code de livraison").fill(deliveryCode(602));
