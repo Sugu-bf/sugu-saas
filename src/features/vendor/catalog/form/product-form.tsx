@@ -365,8 +365,9 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
     setUnsure(false);
 
     let id: string;
+    let publication: { code: string; message: string } | undefined;
     try {
-      id = await save.mutateAsync({ body: buildProductBody(form, editing ? "update" : "create"), id: product?.id });
+      ({ id, publication } = await save.mutateAsync({ body: buildProductBody(form, editing ? "update" : "create"), id: product?.id }));
     } catch (error) {
       setRunning(null);
       if (isOutcomeUnknown(error)) {
@@ -383,7 +384,9 @@ export function ProductForm({ product, initialStep }: ProductFormProps) {
     }
 
     if (intent === "draft") {
-      toast.success(editing ? t("feedback.changesSaved") : t("feedback.draftSaved"));
+      // A product online whose content changed went back to review: the server says so.
+      if (publication) toast.warning(publication.message);
+      else toast.success(editing ? t("feedback.changesSaved") : t("feedback.draftSaved"));
       router.push(`/vendor/products/${id}`);
       return;
     }

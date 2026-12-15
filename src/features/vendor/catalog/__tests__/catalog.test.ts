@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { formatMoneyFromFrancs } from "@/design-system";
 import { ApiError } from "@/lib/http/api-error";
 import { api } from "@/lib/http/client";
-import { adjustStock, fetchInventory, fetchProducts } from "../api";
+import { adjustStock, fetchInventory, fetchProducts, saveProduct } from "../api";
 import {
   parseInventoryPage,
   parseInventoryRow,
@@ -260,6 +260,29 @@ describe("requests", () => {
     vi.mocked(api.post).mockResolvedValue({ success: true, message: "Stock ajouté avec succès" });
     expect(await adjustStock({ productId: "p1", quantity: 5 })).toBeNull();
     expect(api.post).toHaveBeenCalledWith("sellers/inventory/p1/add-stock", { quantity: 5 });
+  });
+});
+
+describe("saving a product", () => {
+  it("passes on what the server says when an edit sends the product back to review", async () => {
+    // A product online whose name, photos or description changed goes offline until approved.
+    vi.mocked(api.post).mockResolvedValue({
+      success: true,
+      message: "Le produit repasse en validation.",
+      data: { id: 42 },
+      publication: { code: "SUGU-PRODUCT-CONTENT-REVIEW", message: "Le produit repasse en validation." },
+    });
+    expect(await saveProduct(new FormData(), "42")).toEqual({
+      id: "42",
+      publication: { code: "SUGU-PRODUCT-CONTENT-REVIEW", message: "Le produit repasse en validation." },
+    });
+    expect(api.post).toHaveBeenCalledWith("sellers/products/42", expect.any(FormData));
+  });
+
+  it("answers the id alone when the server says nothing about the publication", async () => {
+    vi.mocked(api.post).mockResolvedValue({ success: true, data: { id: "01hzx0prod" } });
+    expect(await saveProduct(new FormData())).toEqual({ id: "01hzx0prod" });
+    expect(api.post).toHaveBeenCalledWith("sellers/products", expect.any(FormData));
   });
 });
 

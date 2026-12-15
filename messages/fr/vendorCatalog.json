@@ -375,7 +375,7 @@
     "statusNote": {
       "active": {
         "title": "Ce produit est en ligne",
-        "body": "Vos modifications sont visibles par les acheteurs dès l'enregistrement."
+        "body": "Le prix et le stock changent dès l'enregistrement. Modifier le nom, la description, les photos, la catégorie ou les variantes renvoie le produit en validation : il reste hors ligne jusqu'à l'approbation."
       },
       "submitted": {
         "title": "En cours de validation",

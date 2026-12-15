@@ -186,10 +186,26 @@ export async function fetchProductCategories(): Promise<ProductCategoryOption[]>
  * Stores the product and answers its id. Creation always saves a draft; an
  * update never changes the status. `body` comes from `buildProductBody`.
  */
-export async function saveProduct(body: FormData, id?: string): Promise<string> {
+/**
+ * What the server did with the publication of a saved product: a product online
+ * whose name, description, photos, category or variants changed goes back to
+ * review and stays offline until it is approved (`publication.message` says so).
+ */
+export interface SavedProduct {
+  id: string;
+  publication?: { code: string; message: string };
+}
+
+export async function saveProduct(body: FormData, id?: string): Promise<SavedProduct> {
   const path = id ? `sellers/products/${encodeURIComponent(id)}` : "sellers/products";
-  const response = await api.post<{ data: { id: string | number } }>(path, body);
-  return String(response.data.id);
+  const response = await api.post<{ data: { id: string | number }; publication?: { code?: unknown; message?: unknown } }>(path, body);
+  const publication = response.publication;
+  return {
+    id: String(response.data.id),
+    ...(publication && typeof publication.code === "string" && typeof publication.message === "string" && publication.message !== ""
+      ? { publication: { code: publication.code, message: publication.message } }
+      : {}),
+  };
 }
 
 /**
