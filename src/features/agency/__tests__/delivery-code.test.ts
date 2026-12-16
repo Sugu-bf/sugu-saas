@@ -15,7 +15,7 @@ vi.mock("@/lib/env", () => ({
   },
 }));
 
-import { statusActionOf, statusActionsFor } from "../components/delivery-actions";
+import { deliveryCodeOf, statusActionOf, statusActionsFor } from "../components/delivery-actions";
 
 describe("« Marquer comme remise » sur le code du client", () => {
   it("asks the code the customer received, and only for that change", () => {
@@ -27,5 +27,11 @@ describe("« Marquer comme remise » sur le code du client", () => {
 
   it("still offers it when the server allows it", () => {
     expect(statusActionsFor({ nextStatuses: ["delivered", "delivery_failed"] }, "fr").map((entry) => entry.status)).toEqual(["delivered", "delivery_failed"]);
+  });
+
+  it("sends the code as the server compares it: capitals, no spaces", () => {
+    expect(deliveryCodeOf(" abcd 1234 ")).toBe("ABCD1234");
+    expect(deliveryCodeOf("K7QZ0042")).toBe("K7QZ0042");
+    expect(deliveryCodeOf("   ")).toBe("");
   });
 });

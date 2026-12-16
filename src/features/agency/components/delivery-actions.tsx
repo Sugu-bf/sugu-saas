@@ -156,6 +156,11 @@ function PriceForm({ francs, onSubmit }: { francs: number; onSubmit: (francs: nu
   );
 }
 
+/** The delivery code as the server compares it: eight letters and digits in capitals (ABCD1234), without the spaces typed between them. */
+export function deliveryCodeOf(typed: string): string {
+  return typed.replace(/\s+/g, "").toUpperCase();
+}
+
 /** The code the customer received, as the customer reads it out. Required: the server confirms the delivery on it. */
 function CodeForm({ onSubmit }: { onSubmit: (code: string) => void }) {
   const t = useTranslations("agency.deliveryActions.deliveredCode");
@@ -167,7 +172,7 @@ function CodeForm({ onSubmit }: { onSubmit: (code: string) => void }) {
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        const text = code.trim();
+        const text = deliveryCodeOf(code);
         if (text === "") setError(t("required"));
         else onSubmit(text);
       }}
@@ -176,13 +181,14 @@ function CodeForm({ onSubmit }: { onSubmit: (code: string) => void }) {
         <Input
           value={code}
           onChange={(event) => {
-            setCode(event.target.value);
+            setCode(event.target.value.toUpperCase());
             setError(null);
           }}
-          inputMode="numeric"
           autoComplete="one-time-code"
-          maxLength={12}
-          placeholder={t("placeholder")}
+          autoCapitalize="characters"
+          spellCheck={false}
+          maxLength={10}
+          className="font-mono tracking-widest"
         />
       </FormField>
     </form>
