@@ -902,6 +902,12 @@
       "open": "Ouvrir la livraison",
       "callCustomer": "Appeler le client",
       "refuse": "Refuser la livraison"
+    },
+    "deliveredCode": {
+      "label": "Code reçu par le client",
+      "hint": "Le client le trouve dans le suivi de sa commande, sur l'app ou le site Feredia. Après plusieurs erreurs, le code est bloqué.",
+      "placeholder": "6 chiffres",
+      "required": "Saisissez le code que le client a reçu."
     }
   },
   "cod": {

@@ -42,14 +42,16 @@ interface StatusAction {
   tone?: "danger";
   /** Asks why: the reason is kept in the notes of the delivery. */
   withReason?: boolean;
+  /** Asks the code the customer received: « delivered » is confirmed on it. */
+  withCode?: boolean;
 }
 
 type StatusKey = "inTransit" | "delivered" | "deliveryFailed" | "pending";
 
 /** The status changes an agency makes by hand. `assigned` is not one: it comes with the choice of a courier. */
-const STATUS_ACTIONS: Record<string, { key: StatusKey; icon: AppIcon; tone?: "danger"; withReason?: boolean }> = {
+const STATUS_ACTIONS: Record<string, { key: StatusKey; icon: AppIcon; tone?: "danger"; withReason?: boolean; withCode?: boolean }> = {
   in_transit: { key: "inTransit", icon: Truck },
-  delivered: { key: "delivered", icon: PackageCheck },
+  delivered: { key: "delivered", icon: PackageCheck, withCode: true },
   delivery_failed: { key: "deliveryFailed", icon: CircleAlert, tone: "danger", withReason: true },
   pending: { key: "pending", icon: Undo2 },
 };
@@ -66,6 +68,7 @@ export function statusActionOf(status: string, locale: string = DEFAULT_LOCALE):
     doneMany: (count) => t(`deliveryActions.status.${entry.key}.doneMany`, { count }),
     tone: entry.tone,
     withReason: entry.withReason,
+    withCode: entry.withCode,
   };
 }
 
@@ -85,6 +88,7 @@ export function assignLabelOf(delivery: Pick<DeliveryRow, "status" | "courier">,
 }
 
 const REASON_FORM = "delivery-reason-form";
+const CODE_FORM = "delivery-code-form";
 const PRICE_FORM = "delivery-price-form";
 
 /**
@@ -152,6 +156,39 @@ function PriceForm({ francs, onSubmit }: { francs: number; onSubmit: (francs: nu
   );
 }
 
+/** The code the customer received, as the customer reads it out. Required: the server confirms the delivery on it. */
+function CodeForm({ onSubmit }: { onSubmit: (code: string) => void }) {
+  const t = useTranslations("agency.deliveryActions.deliveredCode");
+  const [code, setCode] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <form
+      id={CODE_FORM}
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        const text = code.trim();
+        if (text === "") setError(t("required"));
+        else onSubmit(text);
+      }}
+    >
+      <FormField label={t("label")} required hint={t("hint")} error={error}>
+        <Input
+          value={code}
+          onChange={(event) => {
+            setCode(event.target.value);
+            setError(null);
+          }}
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          maxLength={12}
+          placeholder={t("placeholder")}
+        />
+      </FormField>
+    </form>
+  );
+}
+
 export interface DeliveryActionDialogsProps {
   /** What the user asked for; null when nothing is open. */
   intent: DeliveryIntent | null;
@@ -208,7 +245,7 @@ export function DeliveryActionDialogs({ intent, onClose, onDone }: DeliveryActio
       />
 
       <ConfirmDialog
-        open={intent?.kind === "status" && statusAction !== null && !statusAction.withReason}
+        open={intent?.kind === "status" && statusAction !== null && !statusAction.withReason && !statusAction.withCode}
         onOpenChange={(open) => !open && onClose()}
         title={t("statusConfirmTitle", { action: statusAction?.label ?? t("changeStatus"), name })}
         description={statusAction?.consequence ?? ""}
@@ -250,6 +287,33 @@ export function DeliveryActionDialogs({ intent, onClose, onDone }: DeliveryActio
                 submit({ type: "status", id: delivery.id, status: intent.status, memo: reason || undefined }, statusDone);
               }
             }}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={intent?.kind === "status" && Boolean(statusAction?.withCode)}
+        onOpenChange={(open) => !open && !action.isPending && onClose()}
+      >
+        <DialogContent
+          size="sm"
+          title={t("statusConfirmTitle", { action: statusAction?.label ?? t("changeStatus"), name })}
+          description={statusAction?.consequence}
+          footer={
+            <>
+              <DialogClose asChild>
+                <Button disabled={action.isPending}>{t("cancel")}</Button>
+              </DialogClose>
+              <Button type="submit" form={CODE_FORM} variant="primary" icon={statusAction?.icon} loading={action.isPending}>
+                {statusAction?.label}
+              </Button>
+            </>
+          }
+        >
+          <CodeForm
+            onSubmit={(code) =>
+              delivery && intent?.kind === "status" ? submit({ type: "status", id: delivery.id, status: intent.status, code }, statusDone) : undefined
+            }
           />
         </DialogContent>
       </Dialog>

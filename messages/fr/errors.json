@@ -3,6 +3,7 @@
   "sugu": {
     "SUGU-COD-MIXTE-FEES-UNPAID": "Les frais de livraison et les frais produit doivent être réglés avant de marquer la commande comme livrée.",
     "SUGU-DELIVERY-CODE-NOT-VERIFIED": "La livraison ne peut pas être finalisée : le client n'a pas encore confirmé la réception avec son code de livraison.",
+    "SUGU-DELIVERY-CODE-REQUIRED": "Le code que le client a reçu est nécessaire pour marquer la course livrée. Marquez-les livrées une par une, avec leur code.",
     "SUGU-AGENCY-NOT-ACCEPTED": "Acceptez d'abord cette livraison : elle ne peut être ni assignée ni modifiée avant.",
     "SUGU-AGENCY-ALREADY-PROCESSED": "Cette livraison a déjà été acceptée ou refusée.",
     "SUGU-ASSIGN-INVALID-STATUS": "Cette livraison est déjà collectée, en route ou terminée : son livreur ne peut plus être choisi.",

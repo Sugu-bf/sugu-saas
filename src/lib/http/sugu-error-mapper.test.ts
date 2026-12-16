@@ -26,6 +26,12 @@ describe("mapSuguErrorMessage", () => {
     );
   });
 
+  it("maps SUGU-DELIVERY-CODE-REQUIRED to its curated FR message", () => {
+    const err = apiError("SUGU-DELIVERY-CODE-REQUIRED: Le code que le client a reçu est nécessaire", 422);
+    expect(mapSuguErrorMessage(err)).toBe(SUGU_MESSAGES["SUGU-DELIVERY-CODE-REQUIRED"]);
+    expect(mapSuguErrorMessage(err)).not.toContain("SUGU-");
+  });
+
   it("tolerates missing space after the colon", () => {
     const err = apiError("SUGU-COD-MIXTE-FEES-UNPAID:Les frais...");
     expect(mapSuguErrorMessage(err)).toBe(

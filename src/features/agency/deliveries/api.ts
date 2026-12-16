@@ -91,8 +91,9 @@ export const refuseDelivery = (agencyId: string, id: string, reason: string) =>
 export const assignDelivery = (agencyId: string, id: string, courierUserId: string) =>
   rowOf(api.post<{ data: unknown }>(`${shipment(agencyId, id)}/assign`, { courier_id: courierUserId }));
 
-export const changeDeliveryStatus = (agencyId: string, id: string, status: string, memo?: string) =>
-  rowOf(api.post<{ data: unknown }>(`${shipment(agencyId, id)}/status`, { status, memo: memo?.trim() || undefined }));
+/** A delivery is marked « delivered » on the code its customer received (`code`): the server refuses it without. */
+export const changeDeliveryStatus = (agencyId: string, id: string, status: string, memo?: string, code?: string) =>
+  rowOf(api.post<{ data: unknown }>(`${shipment(agencyId, id)}/status`, { status, memo: memo?.trim() || undefined, code: code?.trim() || undefined }));
 
 export async function addDeliveryNote(agencyId: string, id: string, memo: string): Promise<void> {
   await api.post(`${shipment(agencyId, id)}/notes`, { memo: memo.trim() });

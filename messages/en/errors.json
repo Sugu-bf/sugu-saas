@@ -3,6 +3,7 @@
   "sugu": {
     "SUGU-COD-MIXTE-FEES-UNPAID": "Both the delivery fee and the product amount must be paid before the order can be marked as delivered.",
     "SUGU-DELIVERY-CODE-NOT-VERIFIED": "The delivery cannot be completed: the customer has not yet confirmed receipt with their delivery code.",
+    "SUGU-DELIVERY-CODE-REQUIRED": "The code the customer received is needed to mark the delivery as done. Mark them delivered one by one, with their code.",
     "SUGU-AGENCY-NOT-ACCEPTED": "Accept this delivery first: it cannot be assigned or changed before then.",
     "SUGU-AGENCY-ALREADY-PROCESSED": "This delivery has already been accepted or declined.",
     "SUGU-ASSIGN-INVALID-STATUS": "This delivery has already been collected, is on its way or is complete: its courier can no longer be chosen.",

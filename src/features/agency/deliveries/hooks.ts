@@ -85,7 +85,7 @@ export type DeliveryAction =
   | { type: "accept"; id: string }
   | { type: "refuse"; id: string; reason: string }
   | { type: "assign"; id: string; courierUserId: string }
-  | { type: "status"; id: string; status: string; memo?: string }
+  | { type: "status"; id: string; status: string; memo?: string; code?: string }
   | { type: "price"; id: string; francs: number }
   | { type: "note"; id: string; memo: string }
   | { type: "reset_code"; id: string }
@@ -100,7 +100,7 @@ function run(agencyId: string, action: DeliveryAction): Promise<unknown> {
     case "assign":
       return assignDelivery(agencyId, action.id, action.courierUserId);
     case "status":
-      return changeDeliveryStatus(agencyId, action.id, action.status, action.memo);
+      return changeDeliveryStatus(agencyId, action.id, action.status, action.memo, action.code);
     case "price":
       return changeDeliveryPrice(agencyId, action.id, action.francs);
     case "note":
