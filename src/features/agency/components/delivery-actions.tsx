@@ -21,7 +21,7 @@ import { AssignCourierDialog } from "./assign-courier-dialog";
 // `awaitingDecision`); this file words it and asks before acting.
 // ============================================================
 
-export type DeliveryTarget = Pick<DeliveryRow, "id" | "reference" | "status" | "courier" | "feeFrancs" | "nextStatuses" | "canAssign" | "canReassign" | "awaitingDecision">;
+export type DeliveryTarget = Pick<DeliveryRow, "id" | "reference" | "status" | "courier" | "feeFrancs" | "nextStatuses" | "canAssign" | "canReassign" | "awaitingDecision" | "manual">;
 
 export type DeliveryIntent =
   | { kind: "accept"; delivery: DeliveryTarget }
@@ -56,7 +56,11 @@ const STATUS_ACTIONS: Record<string, { key: StatusKey; icon: AppIcon; tone?: "da
   pending: { key: "pending", icon: Undo2 },
 };
 
-export function statusActionOf(status: string, locale: string = DEFAULT_LOCALE): StatusAction | null {
+/**
+ * `manual`: a delivery the agency entered itself. It has no customer of Feredia to give a code: the agency confirms
+ * the hand-over on its own word, as its seller (server, D30).
+ */
+export function statusActionOf(status: string, locale: string = DEFAULT_LOCALE, manual = false): StatusAction | null {
   const entry = STATUS_ACTIONS[status];
   if (!entry) return null;
   const t = agencyText(locale);
@@ -68,7 +72,7 @@ export function statusActionOf(status: string, locale: string = DEFAULT_LOCALE):
     doneMany: (count) => t(`deliveryActions.status.${entry.key}.doneMany`, { count }),
     tone: entry.tone,
     withReason: entry.withReason,
-    withCode: entry.withCode,
+    withCode: entry.withCode && !manual,
   };
 }
 
@@ -211,7 +215,7 @@ export function DeliveryActionDialogs({ intent, onClose, onDone }: DeliveryActio
 
   const delivery = intent?.delivery ?? null;
   const name = deliveryLabel(delivery?.reference ?? null, locale);
-  const statusAction = intent?.kind === "status" ? statusActionOf(intent.status, locale) : null;
+  const statusAction = intent?.kind === "status" ? statusActionOf(intent.status, locale, intent.delivery.manual) : null;
   const statusDone = statusAction ? statusAction.doneOne(name) : t("updatedOne", { name });
   const refusing = intent?.kind === "refuse";
   const reasoned = refusing || (intent?.kind === "status" && Boolean(statusAction?.withReason));

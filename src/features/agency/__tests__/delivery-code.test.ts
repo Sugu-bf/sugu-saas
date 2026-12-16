@@ -25,6 +25,11 @@ describe("« Marquer comme remise » sur le code du client", () => {
     expect(statusActionOf("delivery_failed", "fr")?.withReason).toBe(true);
   });
 
+  it("asks no code for a delivery the agency entered itself: it confirms on its own word (D30)", () => {
+    expect(statusActionOf("delivered", "fr", true)?.withCode).toBeFalsy();
+    expect(statusActionOf("delivered", "fr", false)?.withCode).toBe(true);
+  });
+
   it("still offers it when the server allows it", () => {
     expect(statusActionsFor({ nextStatuses: ["delivered", "delivery_failed"] }, "fr").map((entry) => entry.status)).toEqual(["delivered", "delivery_failed"]);
   });
