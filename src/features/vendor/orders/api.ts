@@ -133,24 +133,32 @@ export async function downloadDeliverySlip(orderId: string, reference: string | 
 }
 
 /**
- * Public link of the order's invoice (created on first request).
+ * Public link of the order's invoice, to send to the customer. Two writes, each done once however often it is
+ * sent: the invoice of the order (created and issued the first time, the same one after), then its public link
+ * (the one still open, else a new one that expires). Reading an invoice never opens a link.
  * `marketplaceBase` is the buyer-facing site that serves `/invoices/{token}`.
  */
 export async function fetchInvoiceLink(
   orderId: string,
   marketplaceBase: string,
-): Promise<{ url: string; invoiceNumber: string | null }> {
-  const response = await api.get<{
-    url?: string;
-    public_url?: string;
-    access_token?: string;
-    invoice_number?: string;
-  }>(`sellers/orders/${encodeURIComponent(orderId)}/invoice`);
+): Promise<{ url: string; invoiceNumber: string | null; expiresAt: string | null }> {
+  const invoice = await api.post<{ data?: { id?: string; invoice_number?: string } }>(
+    `sellers/orders/${encodeURIComponent(orderId)}/invoice`,
+  );
+  const invoiceId = invoice.data?.id;
+  if (!invoiceId) throw new ApiError({ message: "Invoice missing", status: 502 });
 
-  const url = response.access_token
-    ? `${marketplaceBase.replace(/\/+$/, "")}/invoices/${response.access_token}`
-    : (response.public_url ?? response.url);
+  const link = await api.post<{ data?: { url?: string | null; token?: string | null; expires_at?: string | null } }>(
+    `sellers/invoices/${encodeURIComponent(invoiceId)}/share-link`,
+  );
+  const token = link.data?.token;
+  const url = token ? `${marketplaceBase.replace(/\/+$/, "")}/invoices/${encodeURIComponent(token)}` : link.data?.url;
   if (!url) throw new ApiError({ message: "Invoice link missing", status: 502 });
 
-  return { url, invoiceNumber: response.invoice_number ?? null };
+  const invoiceNumber = invoice.data?.invoice_number;
+  return {
+    url,
+    invoiceNumber: invoiceNumber && invoiceNumber !== "—" ? invoiceNumber : null,
+    expiresAt: link.data?.expires_at ?? null,
+  };
 }
