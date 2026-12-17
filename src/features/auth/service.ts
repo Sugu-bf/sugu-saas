@@ -163,33 +163,44 @@ export async function registerCourier(payload: Record<string, unknown>): Promise
   return validated.data;
 }
 
+/** A failed call of the Lanabaga sign-up, with the server's words and field errors. */
+async function lanabagaFailure(res: Response, fallback: string): Promise<never> {
+  const json = await res.json().catch(() => ({}));
+  const err = new Error(json.message ?? fallback) as Error & { status: number; errors?: Record<string, string[]>; code?: string };
+  err.status = res.status;
+  err.errors = json.errors;
+  err.code = json.code;
+  throw err;
+}
+
 /**
- * Lanabaga candidate sign-up via BFF route handler: an ordinary SUGU account
- * and a draft application, signed in through the httpOnly cookie.
+ * Lanabaga candidate sign-up via BFF route handler: an ordinary SUGU account and a draft application. The answer
+ * is the same whether the account exists or not, and opens no session: `verifyLanabaga` does, with the code sent
+ * to the address.
  */
-export async function registerLanabaga(payload: Record<string, unknown>): Promise<{ user: User; email_verification_required: boolean }> {
+export async function registerLanabaga(payload: Record<string, unknown>): Promise<{ message: string | null }> {
   const res = await fetch("/api/auth/lanabaga-register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
+  if (!res.ok) return lanabagaFailure(res, "Erreur d'inscription");
 
   const json = await res.json();
+  return { message: typeof json.message === "string" ? json.message : null };
+}
 
-  if (!res.ok) {
-    const err = new Error(json.message ?? "Erreur d'inscription") as Error & {
-      status: number;
-      errors?: Record<string, string[]>;
-      code?: string;
-    };
-    err.status = res.status;
-    err.errors = json.errors;
-    err.code = json.code;
-    throw err;
-  }
+/** The code sent to the address at sign-up: it opens the candidate's session (httpOnly cookie). */
+export async function verifyLanabaga(payload: { identifier: string; code: string }): Promise<{ user: User }> {
+  const res = await fetch("/api/auth/lanabaga-verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) return lanabagaFailure(res, "Erreur de vérification");
 
-  const user = userSchema.parse(json.data?.user);
-  return { user, email_verification_required: json.data?.email_verification_required === true };
+  const json = await res.json();
+  return { user: userSchema.parse(json.data?.user) };
 }
 
 /**

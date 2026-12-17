@@ -184,6 +184,65 @@ describe("forgot-password", () => {
 });
 
 // ───────────────────────────────────────────────────────────
+describe("Lanabaga sign-up — no session before the code", () => {
+  const post = async (route: "lanabaga-register" | "lanabaga-verify", body: Record<string, unknown>) => {
+    const { POST } =
+      route === "lanabaga-register" ? await import("./auth/lanabaga-register/route") : await import("./auth/lanabaga-verify/route");
+    return POST(
+      req(`/api/auth/${route}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
+    );
+  };
+  const candidate = () => backendUser({ user_type: "buyer", store: null, lanaya: { profile_id: "lp1", application_status: "draft" } });
+
+  it("opens no session at sign-up and passes on nothing of an account, whatever the server sends", async () => {
+    respond = () =>
+      Response.json(
+        { success: true, message: "Si cette inscription peut aboutir…", data: { email_verification_required: true, expires_in: 600, token: "LEAK", user: candidate() } },
+        { status: 202 },
+      );
+    const res = await post("lanabaga-register", { email: "awa@example.test", password: "Secret2026Pass" });
+
+    expect(res.status).toBe(202);
+    expect(res.headers.getSetCookie()).toEqual([]);
+    const text = await res.text();
+    expect(text).not.toContain("LEAK");
+    expect(JSON.parse(text)).toEqual({ data: { email_verification_required: true, expires_in: 600 }, message: "Si cette inscription peut aboutir…" });
+    expect(calls[0].url).toBe(`${API}/web-auth/lanabaga/register`);
+  });
+
+  it("does not repeat the cause of a network failure", async () => {
+    respond = () => {
+      throw new TypeError("connect ECONNREFUSED 10.0.0.12:8000");
+    };
+    const res = await post("lanabaga-register", { email: "awa@example.test" });
+    expect(res.status).toBe(502);
+    expect(await res.text()).not.toContain("10.0.0.12");
+  });
+
+  it("opens the session with the proved code, the token in the httpOnly cookie only", async () => {
+    respond = () => Response.json({ success: true, message: "Compte créé.", data: { user: candidate(), token: "SECRET-TOKEN", expires_at: "2099-01-01T00:00:00Z" } });
+    const res = await post("lanabaga-verify", { identifier: "awa@example.test", code: "123456", extra: "dropped" });
+
+    expect(res.status).toBe(200);
+    const text = await res.text();
+    expect(text).not.toContain("SECRET-TOKEN");
+    expect(JSON.parse(text).data.user.spaces).toContain("lanabaga");
+    const session = res.headers.getSetCookie().find((c) => c.startsWith("sugu_session="))!;
+    expect(session).toContain("SECRET-TOKEN");
+    expect(session.toLowerCase()).toContain("httponly");
+    expect(calls[0].url).toBe(`${API}/web-auth/lanabaga/register/verify`);
+    expect(JSON.parse(calls[0].body!)).toEqual({ identifier: "awa@example.test", code: "123456" });
+  });
+
+  it("relays a wrong code without a session", async () => {
+    respond = () => Response.json({ success: false, message: "Code de vérification invalide ou expiré." }, { status: 422 });
+    const res = await post("lanabaga-verify", { identifier: "awa@example.test", code: "000000" });
+    expect(res.status).toBe(422);
+    expect(res.headers.getSetCookie()).toEqual([]);
+  });
+});
+
+// ───────────────────────────────────────────────────────────
 describe("/me and logout", () => {
   it("answers 401 without calling the API when there is no cookie", async () => {
     const { GET } = await import("./auth/me/route");

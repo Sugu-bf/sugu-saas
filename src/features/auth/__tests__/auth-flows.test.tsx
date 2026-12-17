@@ -24,12 +24,27 @@ vi.mock("next/image", () => ({
   default: ({ alt, src }: { alt: string; src: string }) => <img alt={alt} src={src} />,
 }));
 vi.mock("@/lib/echo", () => ({ disconnectEcho: vi.fn() }));
+// The Lanabaga sign-up reaches the HTTP client through its phone field: a complete, local configuration.
+vi.mock("@/lib/env", () => ({
+  env: {
+    NEXT_PUBLIC_API_BASE_URL: "https://api.test/api/v1",
+    NEXT_PUBLIC_APP_NAME: "Feredia",
+    NEXT_PUBLIC_APP_URL: "http://localhost:3000",
+    NEXT_PUBLIC_MARKETPLACE_URL: "https://sugu.pro",
+    NEXT_PUBLIC_ENABLE_MSW: false,
+    NEXT_PUBLIC_REVERB_APP_KEY: "k",
+    NEXT_PUBLIC_REVERB_HOST: "localhost",
+    NEXT_PUBLIC_REVERB_PORT: 8080,
+    NEXT_PUBLIC_REVERB_SCHEME: "https",
+  },
+}));
 
 const { LoginForm } = await import("../login-form");
 const { ForgotPasswordForm } = await import("../forgot-password-form");
 const { SetPasswordForm } = await import("../set-password-form");
 const { useLogout } = await import("../hooks");
 const { DriverSignupWizard } = await import("@/app/(auth)/signup/driver/_components/driver-signup-wizard");
+const { LanabagaSignup } = await import("@/app/(auth)/signup/lanabaga/lanabaga-signup");
 
 type Reply = { status?: number; json: unknown };
 type Handler = (body: Record<string, unknown>) => Reply;
@@ -523,5 +538,55 @@ describe("courier signup", () => {
       expect(await screen.findByText(/Impossible de vérifier votre statut/)).toBeInTheDocument();
       expect(nav.push).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe("Lanabaga signup", () => {
+  const sent = { status: 202, json: { data: { email_verification_required: true, expires_in: 600 }, message: "Si cette inscription peut aboutir…" } };
+
+  async function fillLanabaga() {
+    renderWithClient(<LanabagaSignup />);
+    await userEvent.type(screen.getByLabelText(/^Prénom/), "Awa", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Nom/), "Traoré", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Téléphone/), "70998877", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^E-mail/), "awa@example.com", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Ville/), "Ouagadougou", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Mot de passe/), "Secret2026Pass", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Confirmer le mot de passe/), "Secret2026Pass", { delay: null });
+    await userEvent.click(screen.getByRole("button", { name: /Créer mon compte/ }));
+  }
+
+  it("asks every sign-up for the code, which alone opens the session", async () => {
+    mockBff({
+      "/api/auth/lanabaga-register": () => sent,
+      "/api/auth/lanabaga-verify": () => ({ json: { data: { user: sessionUser("lanabaga") } } }),
+    });
+    await fillLanabaga();
+
+    expect(await screen.findByText("Vérifier votre e-mail")).toBeInTheDocument();
+    expect(screen.getByText(/Si cette inscription peut aboutir/)).toBeInTheDocument();
+    expect(nav.replace).not.toHaveBeenCalled();
+
+    await userEvent.type(screen.getByLabelText(/Code de confirmation/), "123456", { delay: null });
+    await userEvent.click(screen.getByRole("button", { name: "Vérifier l'e-mail" }));
+
+    await waitFor(() => expect(nav.replace).toHaveBeenCalledWith("/lanabaga/application"));
+    expect(callsTo("/api/auth/lanabaga-verify")[0].body).toEqual({ identifier: "awa@example.com", code: "123456" });
+  });
+
+  it("shows a wrong code and stays on the code, without a session", async () => {
+    mockBff({
+      "/api/auth/lanabaga-register": () => sent,
+      "/api/auth/lanabaga-verify": () => ({ status: 422, json: { message: "Code de vérification invalide ou expiré." } }),
+    });
+    await fillLanabaga();
+    await userEvent.type(await screen.findByLabelText(/Code de confirmation/), "000000", { delay: null });
+    await userEvent.click(screen.getByRole("button", { name: "Vérifier l'e-mail" }));
+
+    expect(await screen.findByText("Code de vérification invalide ou expiré.")).toBeInTheDocument();
+    expect(nav.replace).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole("button", { name: "Vérifier plus tard et me connecter" }));
+    expect(nav.replace).toHaveBeenCalledWith("/login");
   });
 });
