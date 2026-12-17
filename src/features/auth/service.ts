@@ -137,34 +137,32 @@ export async function validateCourierCode(code: string): Promise<{ agency_name: 
   return json.data;
 }
 
-/**
- * Register Courier via BFF route handler
- */
-export async function registerCourier(payload: Record<string, unknown>): Promise<LoginResultData> {
+/** No login and no account data until the address has been proved. */
+export async function registerCourier(payload: Record<string, unknown>): Promise<void> {
   const res = await fetch("/api/auth/courier-register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-
-  const json = await res.json();
-
-  if (!res.ok) {
-    const err = new Error(json.message ?? "Erreur d'inscription") as Error & {
-      status: number;
-      errors?: Record<string, string[]>;
-    };
-    err.status = res.status;
-    err.errors = json.errors;
-    throw err;
-  }
-
-  const validated = loginResponseSchema.parse(json);
-  return validated.data;
+  if (!res.ok) return signupFailure(res, "");
+  if (res.status !== 202 || (await res.json()).data?.email_verification_required !== true) throw new Error();
 }
 
-/** A failed call of the Lanabaga sign-up, with the server's words and field errors. */
-async function lanabagaFailure(res: Response, fallback: string): Promise<never> {
+/** Only a courier proof sets the httpOnly session cookie. */
+export async function verifyCourier(payload: { identifier: string; code: string }) {
+  const res = await fetch("/api/auth/courier-verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) return signupFailure(res, "");
+  const { data } = loginResponseSchema.parse(await res.json());
+  if (!("user" in data) || !data.courier_id || data.user.role !== "courier") throw new Error();
+  return { user: data.user, courierId: data.courier_id };
+}
+
+/** A failed call of sign-up, with the server's words and field errors. */
+async function signupFailure(res: Response, fallback: string): Promise<never> {
   const json = await res.json().catch(() => ({}));
   const err = new Error(json.message ?? fallback) as Error & { status: number; errors?: Record<string, string[]>; code?: string };
   err.status = res.status;
@@ -184,7 +182,7 @@ export async function registerLanabaga(payload: Record<string, unknown>): Promis
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  if (!res.ok) return lanabagaFailure(res, "Erreur d'inscription");
+  if (!res.ok) return signupFailure(res, "Erreur d'inscription");
 
   const json = await res.json();
   return { message: typeof json.message === "string" ? json.message : null };
@@ -197,7 +195,7 @@ export async function verifyLanabaga(payload: { identifier: string; code: string
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  if (!res.ok) return lanabagaFailure(res, "Erreur de vérification");
+  if (!res.ok) return signupFailure(res, "Erreur de vérification");
 
   const json = await res.json();
   return { user: userSchema.parse(json.data?.user) };

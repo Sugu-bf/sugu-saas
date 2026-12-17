@@ -184,6 +184,73 @@ describe("forgot-password", () => {
 });
 
 // ───────────────────────────────────────────────────────────
+describe("Courier sign-up — only the proof opens a session", () => {
+  const post = async (route: "register" | "verify", origin = "same-origin") => {
+    const { POST } = route === "register" ? await import("./auth/courier-register/route") : await import("./auth/courier-verify/route");
+    return POST(req(`/api/auth/courier-${route}`, {
+      method: "POST",
+      headers: { "sec-fetch-site": origin, "content-type": "application/json" },
+      body: JSON.stringify(route === "register" ? { email: "awa@example.test" } : { identifier: "awa@example.test", code: "123456", extra: true }),
+    }));
+  };
+  const courier = { id: "c1", status: 4, delivery_partner: { id: "a1" } };
+  const user = backendUser({ user_type: "courier", store: null, courier });
+  const data = { user, token: "COOKIE-ONLY", courier_id: "c1" };
+
+  it("exposes only the verification step at registration, even with surplus fields", async () => {
+    const step = { email_verification_required: true, expires_in: 600 };
+    respond = () => Response.json({ success: true, data: { ...data, ...step } }, { status: 202 });
+    const res = await post("register");
+    expect(res.status).toBe(202);
+    expect(res.headers.getSetCookie()).toEqual([]);
+    expect(await res.json()).toEqual({ data: step });
+    expect(calls[0].url).toBe(`${API}/web-auth/courier/register`);
+  });
+
+  it("sets the httpOnly session on proof without returning the token", async () => {
+    respond = () => Response.json({ success: true, data });
+    const res = await post("verify");
+    expect(res.status).toBe(200);
+    const text = await res.text();
+    expect(text).not.toContain(data.token);
+    expect(JSON.parse(text).data).toMatchObject({ user: { role: "courier", delivery_partner_id: "a1" }, courier_id: "c1" });
+    const cookie = res.headers.getSetCookie().find((c) => c.startsWith("sugu_session="));
+    expect(cookie).toContain(data.token);
+    expect(cookie).toMatch(/httponly/i);
+    expect(calls[0].url).toBe(`${API}/web-auth/courier/register/verify`);
+    expect(JSON.parse(calls[0].body!)).toEqual({ identifier: "awa@example.test", code: "123456" });
+  });
+
+  it.each(["register", "verify"] as const)("refuses cross-site %s and keeps network details private", async (route) => {
+    expect((await post(route, "cross-site")).status).toBe(403);
+    expect(calls).toHaveLength(0);
+    respond = () => { throw new Error("private upstream"); };
+    const res = await post(route);
+    expect(res.status).toBe(502);
+    expect(await res.text()).not.toContain("private upstream");
+    expect(res.headers.getSetCookie()).toEqual([]);
+  });
+
+  it.each([422, 429])("passes on proof refusal %i without a cookie", async (status) => {
+    respond = () => Response.json({ data }, { status });
+    const res = await post("verify");
+    expect(res.status).toBe(status);
+    expect(res.headers.getSetCookie()).toEqual([]);
+    expect(await res.text()).not.toContain(data.token);
+  });
+
+  it.each([
+    { token: null }, { user: backendUser() }, { courier_id: "other" },
+    { user: { ...user, email_verified: false } }, { user: { ...user, email: "other@example.test" } },
+    { user: { ...user, courier: { ...courier, status: 1 } } },
+  ])("rejects a malformed or mismatched session (%#)", async (change) => {
+    respond = () => Response.json({ success: true, data: { ...data, ...change } });
+    const res = await post("verify");
+    expect(res.status).toBe(502);
+    expect(res.headers.getSetCookie()).toEqual([]);
+  });
+});
+
 describe("Lanabaga sign-up — no session before the code", () => {
   const post = async (route: "lanabaga-register" | "lanabaga-verify", body: Record<string, unknown>) => {
     const { POST } =

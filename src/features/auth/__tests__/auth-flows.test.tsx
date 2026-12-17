@@ -493,6 +493,81 @@ describe("courier signup", () => {
     expect(screen.getByRole("button", { name: "Créer mon compte" })).toBeInTheDocument();
   });
 
+  const pendingUser = sessionUser("courier", { email_verified_at: "2026-01-01T00:00:00Z", courier_status: 4, delivery_partner_id: "9" });
+  const signup = {
+    "/api/auth/courier-validate-code": () => ({ json: { data: { agency_name: "Agence", partner_id: 9 } } }),
+    "/api/auth/courier-register": () => ({ status: 202, json: { data: { email_verification_required: true, expires_in: 600 } } }),
+    "/api/auth/courier-verify": () => ({ json: { data: { user: pendingUser, courier_id: "c1" } } }),
+    "/api/auth/me": () => ({ json: { data: pendingUser } }),
+  };
+
+  async function enterCourier() {
+    renderWithClient(<DriverSignupWizard />);
+    await userEvent.type(screen.getByLabelText(/Code de recrutement/), "faso2026", { delay: null });
+    await userEvent.click(screen.getByRole("button", { name: "Vérifier le code" }));
+    await userEvent.type(await screen.findByLabelText(/^Prénom/), "Awa", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Nom/), "Traoré", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Téléphone/), "70998877", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Adresse e-mail/), "awa@example.com", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Mot de passe/), "CourierPass1", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Confirmer le mot de passe/), "CourierPass1", { delay: null });
+    await userEvent.click(screen.getByRole("button", { name: "Créer mon compte" }));
+    expect(await screen.findByText(/Si cette inscription peut aboutir/)).toBeInTheDocument();
+    expect(screen.queryByText("Votre véhicule")).toBeNull();
+    expect(callsTo("/api/auth/me")).toHaveLength(0);
+    expect(callsTo("/api/auth/courier-register")[0].body).toMatchObject({ phone: "+22670998877", code: "FASO2026" });
+    await userEvent.type(screen.getByLabelText(/Code de confirmation/), "123456", { delay: null });
+    await userEvent.click(screen.getByRole("button", { name: "Vérifier l'e-mail" }));
+  }
+
+  it("reaches the vehicle and documents only with the confirmed courier session", async () => {
+    const uploadPath = "/api/proxy/agencies/9/couriers/c1/kyc-documents";
+    let accepted = false;
+    mockBff({
+      ...signup,
+      "/api/auth/courier-update-vehicle": () => ({ json: { data: { courier_id: "c1" } } }),
+      [uploadPath]: () => ({ status: accepted ? 201 : 403, json: {} }),
+    });
+    await enterCourier();
+    expect(await screen.findByText("Votre véhicule")).toBeInTheDocument();
+    expect(callsTo("/api/auth/courier-verify")[0].body).toEqual({ identifier: "awa@example.com", code: "123456" });
+    expect(callsTo("/api/auth/me")).toHaveLength(1);
+    await userEvent.type(screen.getByLabelText(/^Quartier principal/), "Centre", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Marque et modèle/), "Moto", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Plaque/), "ABC", { delay: null });
+    await userEvent.click(screen.getByRole("button", { name: "Continuer" }));
+    expect(await screen.findByText("Pièces justificatives")).toBeInTheDocument();
+    expect(callsTo("/api/auth/courier-update-vehicle")).toHaveLength(1);
+    const file = new File(["document"], "test.pdf", { type: "application/pdf" });
+    await userEvent.upload(screen.getByLabelText(/^Pièce d'identité/), file);
+    await userEvent.upload(screen.getByLabelText(/^Permis de conduire/), file);
+    await userEvent.click(screen.getByRole("button", { name: "Envoyer mes pièces" }));
+    expect(await screen.findByText(/Certains documents/)).toBeInTheDocument();
+    expect(callsTo(uploadPath)).toHaveLength(1);
+    accepted = true;
+    await userEvent.click(screen.getByRole("button", { name: "Envoyer mes pièces" }));
+    expect(await screen.findByText("Compte en attente de validation")).toBeInTheDocument();
+    expect(callsTo(uploadPath)).toHaveLength(3);
+  });
+
+  it("keeps a refused code on the proof screen without looking for a session", async () => {
+    mockBff({ ...signup, "/api/auth/courier-verify": () => ({ status: 422, json: {} }) });
+    await enterCourier();
+    expect(await screen.findByText("Code invalide ou expiré.")).toBeInTheDocument();
+    expect(screen.queryByText("Votre véhicule")).toBeNull();
+    expect(callsTo("/api/auth/me")).toHaveLength(0);
+    await userEvent.click(screen.getByRole("button", { name: /Modifier mes informations/ }));
+    expect(screen.getByLabelText(/^Mot de passe/)).toHaveValue("");
+  });
+
+  it.each([null, { ...pendingUser, id: 2 }, { ...pendingUser, delivery_partner_id: "other" }])("requires a matching cookie session (%#)", async (user) => {
+    mockBff({ ...signup, "/api/auth/me": () => ({ status: user ? 200 : 401, json: { data: user } }) });
+    await enterCourier();
+    expect(await screen.findByText(/Impossible de confirmer la session/)).toBeInTheDocument();
+    expect(screen.queryByText("Votre véhicule")).toBeNull();
+    expect(screen.queryByText("Pièces justificatives")).toBeNull();
+  });
+
   describe("pending approval", () => {
     beforeEach(() => {
       nav.search = "step=pending";
