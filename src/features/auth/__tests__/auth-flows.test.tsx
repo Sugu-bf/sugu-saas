@@ -24,12 +24,27 @@ vi.mock("next/image", () => ({
   default: ({ alt, src }: { alt: string; src: string }) => <img alt={alt} src={src} />,
 }));
 vi.mock("@/lib/echo", () => ({ disconnectEcho: vi.fn() }));
+// The Lanabaga sign-up reaches the HTTP client through its phone field: a complete, local configuration.
+vi.mock("@/lib/env", () => ({
+  env: {
+    NEXT_PUBLIC_API_BASE_URL: "https://api.test/api/v1",
+    NEXT_PUBLIC_APP_NAME: "Feredia",
+    NEXT_PUBLIC_APP_URL: "http://localhost:3000",
+    NEXT_PUBLIC_MARKETPLACE_URL: "https://sugu.pro",
+    NEXT_PUBLIC_ENABLE_MSW: false,
+    NEXT_PUBLIC_REVERB_APP_KEY: "k",
+    NEXT_PUBLIC_REVERB_HOST: "localhost",
+    NEXT_PUBLIC_REVERB_PORT: 8080,
+    NEXT_PUBLIC_REVERB_SCHEME: "https",
+  },
+}));
 
 const { LoginForm } = await import("../login-form");
 const { ForgotPasswordForm } = await import("../forgot-password-form");
 const { SetPasswordForm } = await import("../set-password-form");
 const { useLogout } = await import("../hooks");
 const { DriverSignupWizard } = await import("@/app/(auth)/signup/driver/_components/driver-signup-wizard");
+const { LanabagaSignup } = await import("@/app/(auth)/signup/lanabaga/lanabaga-signup");
 
 type Reply = { status?: number; json: unknown };
 type Handler = (body: Record<string, unknown>) => Reply;
@@ -478,6 +493,81 @@ describe("courier signup", () => {
     expect(screen.getByRole("button", { name: "Créer mon compte" })).toBeInTheDocument();
   });
 
+  const pendingUser = sessionUser("courier", { email_verified_at: "2026-01-01T00:00:00Z", courier_status: 4, delivery_partner_id: "9" });
+  const signup = {
+    "/api/auth/courier-validate-code": () => ({ json: { data: { agency_name: "Agence", partner_id: 9 } } }),
+    "/api/auth/courier-register": () => ({ status: 202, json: { data: { email_verification_required: true, expires_in: 600 } } }),
+    "/api/auth/courier-verify": () => ({ json: { data: { user: pendingUser, courier_id: "c1" } } }),
+    "/api/auth/me": () => ({ json: { data: pendingUser } }),
+  };
+
+  async function enterCourier() {
+    renderWithClient(<DriverSignupWizard />);
+    await userEvent.type(screen.getByLabelText(/Code de recrutement/), "faso2026", { delay: null });
+    await userEvent.click(screen.getByRole("button", { name: "Vérifier le code" }));
+    await userEvent.type(await screen.findByLabelText(/^Prénom/), "Awa", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Nom/), "Traoré", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Téléphone/), "70998877", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Adresse e-mail/), "awa@example.com", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Mot de passe/), "CourierPass1", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Confirmer le mot de passe/), "CourierPass1", { delay: null });
+    await userEvent.click(screen.getByRole("button", { name: "Créer mon compte" }));
+    expect(await screen.findByText(/Si cette inscription peut aboutir/)).toBeInTheDocument();
+    expect(screen.queryByText("Votre véhicule")).toBeNull();
+    expect(callsTo("/api/auth/me")).toHaveLength(0);
+    expect(callsTo("/api/auth/courier-register")[0].body).toMatchObject({ phone: "+22670998877", code: "FASO2026" });
+    await userEvent.type(screen.getByLabelText(/Code de confirmation/), "123456", { delay: null });
+    await userEvent.click(screen.getByRole("button", { name: "Vérifier l'e-mail" }));
+  }
+
+  it("reaches the vehicle and documents only with the confirmed courier session", async () => {
+    const uploadPath = "/api/proxy/agencies/9/couriers/c1/kyc-documents";
+    let accepted = false;
+    mockBff({
+      ...signup,
+      "/api/auth/courier-update-vehicle": () => ({ json: { data: { courier_id: "c1" } } }),
+      [uploadPath]: () => ({ status: accepted ? 201 : 403, json: {} }),
+    });
+    await enterCourier();
+    expect(await screen.findByText("Votre véhicule")).toBeInTheDocument();
+    expect(callsTo("/api/auth/courier-verify")[0].body).toEqual({ identifier: "awa@example.com", code: "123456" });
+    expect(callsTo("/api/auth/me")).toHaveLength(1);
+    await userEvent.type(screen.getByLabelText(/^Quartier principal/), "Centre", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Marque et modèle/), "Moto", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Plaque/), "ABC", { delay: null });
+    await userEvent.click(screen.getByRole("button", { name: "Continuer" }));
+    expect(await screen.findByText("Pièces justificatives")).toBeInTheDocument();
+    expect(callsTo("/api/auth/courier-update-vehicle")).toHaveLength(1);
+    const file = new File(["document"], "test.pdf", { type: "application/pdf" });
+    await userEvent.upload(screen.getByLabelText(/^Pièce d'identité/), file);
+    await userEvent.upload(screen.getByLabelText(/^Permis de conduire/), file);
+    await userEvent.click(screen.getByRole("button", { name: "Envoyer mes pièces" }));
+    expect(await screen.findByText(/Certains documents/)).toBeInTheDocument();
+    expect(callsTo(uploadPath)).toHaveLength(1);
+    accepted = true;
+    await userEvent.click(screen.getByRole("button", { name: "Envoyer mes pièces" }));
+    expect(await screen.findByText("Compte en attente de validation")).toBeInTheDocument();
+    expect(callsTo(uploadPath)).toHaveLength(3);
+  });
+
+  it("keeps a refused code on the proof screen without looking for a session", async () => {
+    mockBff({ ...signup, "/api/auth/courier-verify": () => ({ status: 422, json: {} }) });
+    await enterCourier();
+    expect(await screen.findByText("Code invalide ou expiré.")).toBeInTheDocument();
+    expect(screen.queryByText("Votre véhicule")).toBeNull();
+    expect(callsTo("/api/auth/me")).toHaveLength(0);
+    await userEvent.click(screen.getByRole("button", { name: /Modifier mes informations/ }));
+    expect(screen.getByLabelText(/^Mot de passe/)).toHaveValue("");
+  });
+
+  it.each([null, { ...pendingUser, id: 2 }, { ...pendingUser, delivery_partner_id: "other" }])("requires a matching cookie session (%#)", async (user) => {
+    mockBff({ ...signup, "/api/auth/me": () => ({ status: user ? 200 : 401, json: { data: user } }) });
+    await enterCourier();
+    expect(await screen.findByText(/Impossible de confirmer la session/)).toBeInTheDocument();
+    expect(screen.queryByText("Votre véhicule")).toBeNull();
+    expect(screen.queryByText("Pièces justificatives")).toBeNull();
+  });
+
   describe("pending approval", () => {
     beforeEach(() => {
       nav.search = "step=pending";
@@ -523,5 +613,55 @@ describe("courier signup", () => {
       expect(await screen.findByText(/Impossible de vérifier votre statut/)).toBeInTheDocument();
       expect(nav.push).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe("Lanabaga signup", () => {
+  const sent = { status: 202, json: { data: { email_verification_required: true, expires_in: 600 }, message: "Si cette inscription peut aboutir…" } };
+
+  async function fillLanabaga() {
+    renderWithClient(<LanabagaSignup />);
+    await userEvent.type(screen.getByLabelText(/^Prénom/), "Awa", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Nom/), "Traoré", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Téléphone/), "70998877", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^E-mail/), "awa@example.com", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Ville/), "Ouagadougou", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Mot de passe/), "Secret2026Pass", { delay: null });
+    await userEvent.type(screen.getByLabelText(/^Confirmer le mot de passe/), "Secret2026Pass", { delay: null });
+    await userEvent.click(screen.getByRole("button", { name: /Créer mon compte/ }));
+  }
+
+  it("asks every sign-up for the code, which alone opens the session", async () => {
+    mockBff({
+      "/api/auth/lanabaga-register": () => sent,
+      "/api/auth/lanabaga-verify": () => ({ json: { data: { user: sessionUser("lanabaga") } } }),
+    });
+    await fillLanabaga();
+
+    expect(await screen.findByText("Vérifier votre e-mail")).toBeInTheDocument();
+    expect(screen.getByText(/Si cette inscription peut aboutir/)).toBeInTheDocument();
+    expect(nav.replace).not.toHaveBeenCalled();
+
+    await userEvent.type(screen.getByLabelText(/Code de confirmation/), "123456", { delay: null });
+    await userEvent.click(screen.getByRole("button", { name: "Vérifier l'e-mail" }));
+
+    await waitFor(() => expect(nav.replace).toHaveBeenCalledWith("/lanabaga/application"));
+    expect(callsTo("/api/auth/lanabaga-verify")[0].body).toEqual({ identifier: "awa@example.com", code: "123456" });
+  });
+
+  it("shows a wrong code and stays on the code, without a session", async () => {
+    mockBff({
+      "/api/auth/lanabaga-register": () => sent,
+      "/api/auth/lanabaga-verify": () => ({ status: 422, json: { message: "Code de vérification invalide ou expiré." } }),
+    });
+    await fillLanabaga();
+    await userEvent.type(await screen.findByLabelText(/Code de confirmation/), "000000", { delay: null });
+    await userEvent.click(screen.getByRole("button", { name: "Vérifier l'e-mail" }));
+
+    expect(await screen.findByText("Code de vérification invalide ou expiré.")).toBeInTheDocument();
+    expect(nav.replace).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole("button", { name: "Vérifier plus tard et me connecter" }));
+    expect(nav.replace).toHaveBeenCalledWith("/login");
   });
 });

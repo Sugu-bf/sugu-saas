@@ -10,7 +10,7 @@ import { Alert, Button, FormField, Input, PasswordInput, Stepper } from "@/desig
 import { AuthCard } from "@/features/auth/components/auth-frame";
 import { OTP_LENGTH, OtpInput } from "@/features/auth/components/otp-input";
 import { passwordHint, passwordPolicyError } from "@/features/auth/password-policy";
-import { registerLanabaga, verifyEmailOtp } from "@/features/auth/service";
+import { registerLanabaga, verifyLanabaga } from "@/features/auth/service";
 import { PhoneInput } from "@/features/lanaya/components/network";
 import { LANABAGA_FILE_PATH } from "@/lib/auth/session-user";
 import { queryKeys } from "@/lib/query";
@@ -19,9 +19,10 @@ import { useHydrated } from "@/lib/utils/use-hydrated";
 // ============================================================
 // Devenir Lanabaga — a new SUGU account and its draft application.
 //
-// An ordinary account (no new user type). An address or a number already
-// known gets one neutral answer from the server, which does not say who is
-// registered; the existing account applies from its own space.
+// An ordinary account (no new user type). The server answers every sign-up
+// the same way, without saying who is registered, and opens no session: the
+// code sent to the address does. An existing account applies from its own
+// space.
 // ============================================================
 
 /** Pilot country (DEC-05). The server refuses any country whose onboarding is closed. */
@@ -70,7 +71,7 @@ export function LanabagaSignup() {
 
     setBusy(true);
     try {
-      const result = await registerLanabaga({
+      await registerLanabaga({
         first_name: values.first_name.trim(),
         last_name: values.last_name.trim(),
         phone: values.phone.trim(),
@@ -79,11 +80,8 @@ export function LanabagaSignup() {
         country_code: PILOT_COUNTRY.code,
         city: values.city.trim(),
       });
-      if (result.email_verification_required) {
-        setStep("email");
-      } else {
-        await finish();
-      }
+      // The same next step for everyone: the code, if the sign-up could go ahead.
+      setStep("email");
     } catch (error) {
       const failure = error as Error & { errors?: Record<string, string[]> };
       const fieldErrors: Partial<Record<Fields, string>> = {};
@@ -108,7 +106,7 @@ export function LanabagaSignup() {
     setCodeError(null);
     setBusy(true);
     try {
-      await verifyEmailOtp({ identifier: values.email.trim(), code, type: 1 });
+      await verifyLanabaga({ identifier: values.email.trim(), code });
       await finish();
     } catch (error) {
       setCodeError((error as Error).message || t("lanabaga.errors.codeInvalid"));
@@ -144,7 +142,7 @@ export function LanabagaSignup() {
           <Button type="submit" variant="primary" icon={MailCheck} loading={busy} className="h-touch w-full">
             {t("common.verifyEmail")}
           </Button>
-          <Button variant="quiet" onClick={finish} disabled={busy}>
+          <Button variant="quiet" onClick={() => router.replace("/login")} disabled={busy}>
             {t("lanabaga.later")}
           </Button>
         </form>

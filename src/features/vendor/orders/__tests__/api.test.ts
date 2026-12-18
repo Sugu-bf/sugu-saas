@@ -150,16 +150,28 @@ describe("exportOrdersCsv", () => {
 });
 
 describe("fetchInvoiceLink", () => {
-  it("builds the public link from the access token", async () => {
-    getMock.mockResolvedValue({ access_token: "tok", invoice_number: "FAC-12" });
+  it("creates the invoice by a write, then opens its link by another, and never reads to write", async () => {
+    postMock
+      .mockResolvedValueOnce({ data: { id: "inv/1", invoice_number: "FAC-12" } })
+      .mockResolvedValueOnce({ data: { url: "https://api/invoices/tok", token: "tok", expires_at: "2026-12-24T09:00:00Z" } });
+
     await expect(fetchInvoiceLink("o1", "https://sugu.pro/")).resolves.toEqual({
       url: "https://sugu.pro/invoices/tok",
       invoiceNumber: "FAC-12",
+      expiresAt: "2026-12-24T09:00:00Z",
     });
+    expect(postMock.mock.calls.map((call) => call[0])).toEqual(["sellers/orders/o1/invoice", "sellers/invoices/inv%2F1/share-link"]);
+    expect(getMock).not.toHaveBeenCalled();
   });
 
   it("fails rather than returning an empty link", async () => {
-    getMock.mockResolvedValue({});
+    postMock.mockResolvedValueOnce({ data: { id: "inv1" } }).mockResolvedValueOnce({ data: { url: null, token: null } });
     await expect(fetchInvoiceLink("o1", "https://sugu.pro")).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it("opens no link without an invoice", async () => {
+    postMock.mockResolvedValueOnce({ data: {} });
+    await expect(fetchInvoiceLink("o1", "https://sugu.pro")).rejects.toBeInstanceOf(ApiError);
+    expect(postMock).toHaveBeenCalledTimes(1);
   });
 });

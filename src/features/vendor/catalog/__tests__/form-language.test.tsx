@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -42,6 +42,18 @@ function wrap(ui: ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
 }
+
+// These requests use Node fetch through MSW. Its multipart encoder only
+// recognises its own FormData; JSDOM's would arrive as a text/plain string.
+// Scope this to the draft requests: DOM forms need JSDOM's constructor.
+const domFormData = globalThis.FormData;
+beforeAll(async () => {
+  const response = new Response("", { headers: { "Content-Type": "application/x-www-form-urlencoded" } });
+  globalThis.FormData = (await response.formData()).constructor as typeof FormData;
+});
+afterAll(() => {
+  globalThis.FormData = domFormData;
+});
 
 let sent: FormData[];
 

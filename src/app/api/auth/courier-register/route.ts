@@ -1,9 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { applyAccountPreferencesOnLogin } from "@/lib/bff/locale";
 import { apiBase, localeFromHeaders } from "@/lib/bff/upstream";
 import { checkSameOrigin, forbiddenOrigin } from "@/lib/bff/same-origin";
-import { toSessionUser } from "@/lib/auth/session-user";
-import { setSessionCookie } from "@/lib/bff/session";
 
 const API_BASE = apiBase();
 
@@ -26,48 +23,22 @@ export async function POST(request: NextRequest) {
     const json = await laravelRes.json();
 
     if (!laravelRes.ok) {
+      // Forward validation, never a backend exception or a stack trace.
       return NextResponse.json(
-        {
-          message: json.message ?? "Erreur d'inscription.",
-          errors: json.errors,
-        },
+        laravelRes.status === 422 ? { message: json.message, errors: json.errors } : {},
         { status: laravelRes.status },
       );
     }
 
-    const backendUser = json.data?.user;
-    const token = json.data?.token;
-
-    if (!token || !backendUser) {
-      return NextResponse.json({ message: "Réponse serveur invalide." }, { status: 502 });
+    // Never forward an account, an identifier or a token, even from a mismatched upstream.
+    if (laravelRes.status !== 202 || json.data?.email_verification_required !== true) {
+      return NextResponse.json({}, { status: 502 });
     }
-
-    // This endpoint only ever creates couriers: the type is the contract's,
-    // not a guess, when the payload omits it.
-    const user = toSessionUser({ ...backendUser, user_type: backendUser.user_type ?? "courier" });
-
-    if (!user) {
-      return NextResponse.json({ message: "Réponse serveur invalide." }, { status: 502 });
-    }
-
-    const responseData = {
-      data: {
-        user,
-        courier_id: json.data?.courier_id,
-        email_verification_required: json.data?.email_verification_required,
-      },
-      message: json.message ?? "Inscription réussie",
-    };
-
-    const res = NextResponse.json(responseData);
-
-    setSessionCookie(res, token, json.data?.expires_at);
-    // Langue, devise et fuseau du compte : rétablis sur ce navigateur.
-    await applyAccountPreferencesOnLogin(request, res, backendUser, token);
-
-    return res;
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Erreur réseau";
-    return NextResponse.json({ message }, { status: 502 });
+    return NextResponse.json(
+      { data: { email_verification_required: true, expires_in: Number(json.data.expires_in) || null } },
+      { status: 202 },
+    );
+  } catch {
+    return NextResponse.json({}, { status: 502 });
   }
 }

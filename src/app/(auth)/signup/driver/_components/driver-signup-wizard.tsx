@@ -35,20 +35,20 @@ import { useLogout } from "@/features/auth";
 import { AuthCard } from "@/features/auth/components/auth-frame";
 import { OTP_LENGTH, OtpInput } from "@/features/auth/components/otp-input";
 import { passwordCriteria, passwordPolicyError } from "@/features/auth/password-policy";
-import { COURIER_FILE_PATH, courierCanWork, homePathFor } from "@/lib/auth/session-user";
+import { COURIER_FILE_PATH, COURIER_STATUS_PENDING_KYC, courierCanWork, homePathFor } from "@/lib/auth/session-user";
 import { queryKeys } from "@/lib/query";
 import { useHydrated } from "@/lib/utils/use-hydrated";
 
 type Step = "CODE" | "PERSONAL" | "VERIFY_EMAIL" | "VEHICLE" | "DOCUMENTS" | "PENDING";
 
-const STEP_IDS = ["code", "identity", "vehicle", "documents"] as const;
+const STEP_IDS = ["code", "identity", "email", "vehicle", "documents"] as const;
 
 const STEP_INDEX: Record<Exclude<Step, "PENDING">, number> = {
   CODE: 0,
   PERSONAL: 1,
-  VERIFY_EMAIL: 1,
-  VEHICLE: 2,
-  DOCUMENTS: 3,
+  VERIFY_EMAIL: 2,
+  VEHICLE: 3,
+  DOCUMENTS: 4,
 };
 
 const PHONE_PREFIXES = [
@@ -135,9 +135,6 @@ export function DriverSignupWizard() {
   const hydrated = useHydrated();
 
   const [courierId, setCourierId] = useState("");
-  // The session lives in an httpOnly cookie set by the register route; the
-  // page only needs to know that it exists.
-  const [isRegistered, setIsRegistered] = useState(false);
 
   const handleRegisterUser = async (e: FormEvent) => {
     e.preventDefault();
@@ -169,28 +166,18 @@ export function DriverSignupWizard() {
       };
       if (gender) payload.gender = gender;
 
-      const res = await registerCourier(payload);
-
-      // Refresh the session so the app knows we are logged in
-      const { getMe } = await import("@/features/auth/service");
-      await getMe().catch(() => {});
-
-      if ("courier_id" in res && res.courier_id) setCourierId(res.courier_id);
-      if ("user" in res) setIsRegistered(true);
-
-      if ("email_verification_required" in res && res.email_verification_required) {
-        setStep("VERIFY_EMAIL");
-      } else {
-        setStep("VEHICLE");
-      }
+      await registerCourier(payload);
+      setPassword("");
+      setConfirmPassword("");
+      setStep("VERIFY_EMAIL");
     } catch (error: unknown) {
-      const err = error as Error & { errors?: Record<string, string[]> };
+      const err = error as Error & { status?: number; errors?: Record<string, string[]> };
       if (err.errors && err.errors.email) {
         setRegisterError(err.errors.email[0]);
       } else if (err.errors && err.errors.phone) {
         setRegisterError(err.errors.phone[0]);
       } else {
-        setRegisterError(err.message || t("driver.errors.registerFailed"));
+        setRegisterError(err.status === 429 ? t("driver.errors.throttled") : t("driver.errors.registerFailed"));
       }
     } finally {
       setIsRegistering(false);
@@ -211,11 +198,24 @@ export function DriverSignupWizard() {
     setOtpError("");
     setIsVerifyingOtp(true);
     try {
-      const { verifyEmailOtp } = await import("@/features/auth/service");
-      await verifyEmailOtp({ identifier: email, code: otpCode, type: 1 });
+      const { verifyCourier, getMe } = await import("@/features/auth/service");
+      const proof = await verifyCourier({ identifier: email.trim(), code: otpCode });
+      setOtpCode("");
+      // The browser may have rejected the cookie. Confirm the same session before showing the file.
+      const user = await getMe().catch(() => null);
+      if (
+        !user || user.id !== proof.user.id || user.role !== "courier" || !user.email_verified_at ||
+        user.courier_status !== COURIER_STATUS_PENDING_KYC || user.delivery_partner_id !== String(partnerId)
+      ) {
+        setOtpError(t("driver.errors.session"));
+        return;
+      }
+      queryClient.setQueryData(queryKeys.auth.me(), user);
+      setCourierId(proof.courierId);
       setStep("VEHICLE");
     } catch (error: unknown) {
-      setOtpError((error as Error).message || t("driver.errors.otpInvalid"));
+      const status = (error as { status?: number }).status;
+      setOtpError(status === 422 ? t("driver.errors.otpInvalid") : status === 429 ? t("driver.errors.throttled") : t("driver.errors.session"));
     } finally {
       setIsVerifyingOtp(false);
     }
@@ -261,8 +261,8 @@ export function DriverSignupWizard() {
   const [uploadError, setUploadError] = useState("");
 
   const handleUploadDocuments = async () => {
-    if (!courierId || !isRegistered) {
-      setStep("PENDING");
+    if (!courierId) {
+      setUploadError(t("driver.errors.session"));
       return;
     }
     setIsUploading(true);
@@ -289,11 +289,11 @@ export function DriverSignupWizard() {
       if (permisFile) await upload(permisFile, "driver_license");
       if (carteGriseFile) await upload(carteGriseFile, "vehicle_registration");
       setUploadError("");
+      setStep("PENDING");
     } catch {
       setUploadError(t("driver.errors.uploadFailed"));
     } finally {
       setIsUploading(false);
-      setStep("PENDING");
     }
   };
 
@@ -468,18 +468,26 @@ export function DriverSignupWizard() {
         wide
         header={stepper}
         title={t("common.verifyEmailTitle")}
-        description={t.rich("common.codeSentTo", {
-          target: email,
+        description={t.rich("driver.codeSentTo", {
+          target: email.trim(),
           strong: (chunks) => <strong className="break-all">{chunks}</strong>,
         })}
       >
-        <form onSubmit={handleVerifyEmail} className="flex flex-col gap-4" noValidate>
+        <form method="post" onSubmit={handleVerifyEmail} className="flex flex-col gap-4" noValidate>
           <FormField label={t("common.confirmationCode")} id="email-otp" error={otpError || null} required>
             <OtpInput value={otpCode} onChange={setOtpCode} autoFocus />
           </FormField>
           <Button type="submit" variant="primary" icon={MailCheck} loading={isVerifyingOtp} className="h-touch w-full">
             {t("common.verifyEmail")}
           </Button>
+          <Button type="button" variant="quiet" disabled={isVerifyingOtp} onClick={() => {
+            setOtpError("");
+            setOtpCode("");
+            setStep("PERSONAL");
+          }}>
+            {t("driver.editIdentity")}
+          </Button>
+          <Link href="/login" className="text-center text-label text-foreground">{t("common.signIn")}</Link>
         </form>
       </AuthCard>
     );
@@ -565,6 +573,7 @@ export function DriverSignupWizard() {
             />
           </FormField>
 
+          {uploadError && <Alert tone="warning" title={uploadError} />}
           <Button
             variant="primary"
             icon={FileUp}
@@ -607,7 +616,6 @@ export function DriverSignupWizard() {
           </div>
         </div>
 
-        {uploadError && <Alert tone="warning" title={uploadError} />}
         {statusNotice && <Alert tone={statusNotice.tone} title={statusNotice.text} />}
 
         <Button variant="primary" icon={RefreshCw} onClick={handleCheckStatus} loading={isChecking} className="h-touch w-full">

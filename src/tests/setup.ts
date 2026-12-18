@@ -1,7 +1,24 @@
 import "@testing-library/jest-dom/vitest";
+import { transferableAbortController } from "node:util";
 import { cleanup } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll } from "vitest";
 import { server } from "./mocks/server";
+
+// Vitest combines a JSDOM window with Node fetch. Undici checks the actual
+// AbortSignal class; use the pair belonging to fetch, without disabling aborts.
+// Node 26 also reserves the storage globals even without a storage file. Keep
+// the per-window stores, never the host's persistent storage, in browser tests.
+const dom = (globalThis as typeof globalThis & { jsdom?: { window: Window } }).jsdom;
+if (dom) {
+  const controller = transferableAbortController();
+  Object.assign(globalThis, {
+    AbortController: controller.constructor,
+    AbortSignal: controller.signal.constructor,
+  });
+  for (const key of ["localStorage", "sessionStorage"] as const) {
+    Object.defineProperty(globalThis, key, { configurable: true, get: () => dom.window[key] });
+  }
+}
 
 // Start MSW server
 beforeAll(() => server.listen({ onUnhandledRequest: "warn" }));
