@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_LIST_STATE, periodBounds, readListState, writeListState } from "./list-state";
+import { DEFAULT_LIST_STATE, isFocus, periodBounds, readListState, writeListState } from "./list-state";
 
 const read = (query: string) => readListState(new URLSearchParams(query));
 
@@ -32,6 +32,14 @@ describe("list state in the URL", () => {
     for (const status of ["awaiting_payment", "packed", "returned", "failed"]) {
       expect(read(`status=${status}`).status).toBe(status);
     }
+  });
+});
+
+describe("the two tabs that are not one status", () => {
+  it("are kept in the address like a status, and told apart from one", () => {
+    expect(read("status=late").status).toBe("late");
+    expect(read("status=to_handle").status).toBe("to_handle");
+    expect([isFocus("late"), isFocus("to_handle"), isFocus("shipped"), isFocus("")]).toEqual([true, true, false, false]);
   });
 });
 

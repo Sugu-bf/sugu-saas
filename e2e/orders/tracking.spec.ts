@@ -68,7 +68,13 @@ const STATE_LABEL: Record<string, string> = {
 };
 
 test.describe("order tracking", () => {
-  for (const [scenario, tracking] of Object.entries(SCENARIOS)) {
+  for (const [scenario, sent] of Object.entries(SCENARIOS)) {
+    // The courier of this one is at the customer's door (`shipmentStatus: arrived`): the page says it, as its delivery card does.
+    const tracking =
+      scenario === "cod_mixte_product_unpaid"
+        ? { ...sent, steps: sent.steps.map((step, index) => (index === sent.current ? { ...step, title: "Arrivé chez le client", summary: "Le coursier est sur place." } : step)) }
+        : sent;
+
     test(`${scenario}: the screen shows the backend projection, step for step`, async ({ page, baseURL }) => {
       await open(page, baseURL, `/vendor/orders/order-track-${scenario}`);
 
@@ -100,7 +106,9 @@ test.describe("order tracking", () => {
       for (const [index, step] of tracking.steps.entries()) {
         const item = items.nth(index);
         await expect(item).toContainText(step.title);
-        await expect(item).toContainText(step.summary!);
+        // What the banner says of the current and next steps is not said twice.
+        if (index === tracking.current || index === tracking.next) await expect(item).not.toContainText(step.summary!);
+        else await expect(item).toContainText(step.summary!);
 
         // A date only where the backend recorded one; never on a step to come.
         await expect(item.locator("time")).toHaveCount(step.timestamp ? 1 : 0);

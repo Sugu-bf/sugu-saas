@@ -111,6 +111,8 @@ function seed() {
     order(64, {
       id: "order-shipped-marketplace",
       status: "shipped",
+      // On the road for too long (LateDeliveries, 15 days).
+      lateDays: 40,
       partner: { id: "21", name: "Faso Express" },
       shipmentStatus: "in_transit",
       courier: { name: "Moussa Kaboré", phone: "+22670000001" },
@@ -268,6 +270,9 @@ function actionsOf(item) {
   };
 }
 
+const TO_HANDLE = ["pending", "confirmed"];
+const lateOf = (item) => (item.lateDays ? { since: new Date(Date.now() - item.lateDays * 24 * HOUR).toISOString(), days: item.lateDays } : null);
+
 const lineTotal = (item) => item.items.reduce((sum, line) => sum + line.price * line.quantity, 0);
 
 function listRow(item) {
@@ -289,6 +294,7 @@ function listRow(item) {
     cod_current_step: item.codFlow === "mixte" ? item.codStep : null,
     delivery_fee_paid: item.deliveryFeePaid,
     product_fee_paid: item.productFeePaid,
+    lateDelivery: lateOf(item),
     itemCount: item.items.length,
     totalAmount: item.direct ? item.orderTotal : lineTotal(item),
     currency: "XOF",
@@ -354,6 +360,7 @@ function detail(item) {
       address: item.address,
       partner: item.partner,
       shipmentStatus: item.shipmentStatus,
+      late: lateOf(item),
       courier: item.courier,
       note: item.note,
     },
@@ -369,6 +376,9 @@ function filtered(orders, params) {
   let rows = orders.filter((item) => item.storeId === STORE_ID);
   const status = params.get("status");
   if (status) rows = rows.filter((item) => item.status === status);
+  const focus = params.get("focus");
+  if (focus === "to_handle") rows = rows.filter((item) => TO_HANDLE.includes(item.status));
+  if (focus === "late") rows = rows.filter((item) => lateOf(item));
   const origin = params.get("origin");
   if (origin) rows = rows.filter((item) => item.direct === (origin === "direct"));
   const from = params.get("date_from");
@@ -544,7 +554,7 @@ export default async function ordersExtension({ req, res, url, path, method, tok
         (code) => [code, mine.filter((item) => item.status === code).length],
       ),
     );
-    return send(res, 200, { success: true, data: { total: mine.length, canceled: byStatus.canceled, byStatus } }), true;
+    return send(res, 200, { success: true, data: { total: mine.length, toHandle: byStatus.pending + byStatus.confirmed, late: mine.filter(lateOf).length, canceled: byStatus.canceled, byStatus } }), true;
   }
   if (method === "POST" && path === "/sellers/orders/export") {
     const body = await readJson(req);

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { CheckCircle2, Download, Eye, FileDown, MoreHorizontal, Plus, ShoppingBag, X } from "@/components/icons";
+import { CheckCircle2, Download, Eye, FileDown, MessageCircle, MoreHorizontal, Plus, ShoppingBag, X } from "@/components/icons";
 import {
   Button,
   ConfirmDialog,
@@ -25,8 +25,10 @@ import {
   ToolbarFilter,
   ToolbarSearch,
   orderStatus,
+  useStatusTranslator,
   type DataTableColumn,
   type SortState,
+  cn,
 } from "@/design-system";
 import { loadStateOf } from "@/lib/query/load-state";
 import { replaceUrlQuery } from "@/lib/utils/replace-url-query";
@@ -37,16 +39,19 @@ import {
   type OrderOrigin,
 } from "@/features/vendor/orders/api";
 import { ORDER_STATUS_CODES, type OrderListItem } from "@/features/vendor/orders/contract";
+import { ProductThumb } from "@/features/vendor/catalog/components/product-bits";
 import {
   DirectSaleBadge,
+  LateBadge,
   OrderPayment,
   formatOrderDateShort,
   orderLabel,
+  whatsappNumber,
 } from "@/features/vendor/orders/components/order-bits";
 import { useDescribeOrderFailure } from "@/features/vendor/orders/errors";
 import type { OrdersT } from "@/features/vendor/orders/i18n";
 import { useOrderAction, useOrderCounts, useOrders } from "@/features/vendor/orders/hooks";
-import { periodBounds, readListState, writeListState, type ListState, type PeriodKey } from "./list-state";
+import { isFocus, periodBounds, readListState, writeListState, type ListState, type PeriodKey } from "./list-state";
 
 /** Tabs always shown; the other statuses get a tab only when they hold orders. */
 const MAIN_TABS = ["pending", "confirmed", "processing", "shipped", "delivered", "canceled"] as const;
@@ -67,6 +72,9 @@ const ORIGIN_OPTIONS = [
 
 const SORT_COLUMN = { date: "placedAt", amount: "total" } as const;
 
+/** A canceled order stays readable, but steps back: it asks for nothing. */
+const steppedBack = (order: OrderListItem) => order.status === "canceled";
+
 function columnsOf(t: OrdersT, locale: string): DataTableColumn<OrderListItem>[] {
   return [
   {
@@ -77,7 +85,7 @@ function columnsOf(t: OrdersT, locale: string): DataTableColumn<OrderListItem>[]
       <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
         <Link
           href={`/vendor/orders/${order.id}`}
-          className="rounded-compact font-medium whitespace-nowrap text-foreground tabular-nums underline-offset-2 hover:underline"
+          className={cn("rounded-compact font-medium whitespace-nowrap tabular-nums underline-offset-2 hover:underline", steppedBack(order) ? "text-foreground-muted" : "text-foreground")}
         >
           {orderLabel(order.reference, t)}
         </Link>
@@ -89,28 +97,30 @@ function columnsOf(t: OrdersT, locale: string): DataTableColumn<OrderListItem>[]
     id: "customer",
     header: t("list.columns.customer"),
     mobile: "subtitle",
-    cell: (order) => order.customerName ?? <span className="text-foreground-muted">{t("list.noCustomer")}</span>,
+    cell: (order) => <span className={cn((steppedBack(order) || !order.customerName) && "text-foreground-muted")}>{order.customerName ?? t("list.noCustomer")}</span>,
   },
   {
     id: "placedAt",
     header: t("list.columns.date"),
     sortable: true,
     className: "whitespace-nowrap",
-    cell: (order) => <span className="tabular-nums">{formatOrderDateShort(order.placedAt, locale)}</span>,
+    cell: (order) => <span className={cn("tabular-nums", steppedBack(order) && "text-foreground-muted")}>{formatOrderDateShort(order.placedAt, locale)}</span>,
   },
   {
     id: "items",
     header: t("list.columns.items"),
-    className: "@2xl:min-w-44",
+    className: "@2xl:min-w-40",
     cell: (order) => (
-      <span className="line-clamp-2 text-foreground-muted">
-        {order.itemsPreview
-          ? t("list.itemsPreview", {
-              quantity: order.itemsPreview.quantity,
-              name: order.itemsPreview.name ?? t("list.unnamedItem"),
-              others: order.itemsPreview.others,
-            })
-          : t("list.itemCount", { count: order.itemCount })}
+      <span className="flex min-w-0 items-center gap-2.5">
+        {order.itemsPreview && <ProductThumb src={order.itemsPreview.image} className={cn("size-9", steppedBack(order) && "opacity-50")} />}
+        <span className="min-w-0 @2xl:max-w-32 @5xl:max-w-40 @6xl:max-w-64">
+          <span className="block truncate text-foreground-muted" title={order.itemsPreview?.name ?? undefined}>
+            {order.itemsPreview
+              ? t("list.itemsPreview", { quantity: order.itemsPreview.quantity, name: order.itemsPreview.name ?? t("list.unnamedItem"), others: 0 })
+              : t("list.itemCount", { count: order.itemCount })}
+          </span>
+          {order.itemsPreview && order.itemsPreview.others > 0 && <span className="block text-meta text-foreground-muted">{t("list.otherItems", { count: order.itemsPreview.others })}</span>}
+        </span>
       </span>
     ),
   },
@@ -118,13 +128,18 @@ function columnsOf(t: OrdersT, locale: string): DataTableColumn<OrderListItem>[]
     id: "status",
     header: t("list.columns.status"),
     mobile: "badge",
-    cell: (order) => <StatusBadge domain="order" code={order.status} />,
+    cell: (order) => (
+      <span className="inline-flex flex-col items-start gap-1 @max-2xl:items-end">
+        <StatusBadge domain="order" code={order.status} />
+        {order.lateDelivery && <LateBadge days={order.lateDelivery.days} />}
+      </span>
+    ),
   },
   {
     id: "payment",
     header: t("list.columns.payment"),
     cell: (order) => (
-      <OrderPayment paymentStatus={order.paymentStatus} codFlow={order.codFlow} codStep={order.codStep} />
+      <OrderPayment paymentStatus={order.paymentStatus} orderStatus={order.status} codFlow={order.codFlow} codStep={order.codStep} />
     ),
   },
   {
@@ -132,7 +147,7 @@ function columnsOf(t: OrdersT, locale: string): DataTableColumn<OrderListItem>[]
     header: t("list.columns.amount"),
     numeric: true,
     sortable: true,
-    cell: (order) => <Money francs={order.totalFrancs} className="font-medium" />,
+    cell: (order) => <Money francs={order.totalFrancs} className={cn("font-medium", steppedBack(order) && "text-foreground-muted")} />,
   },
   ];
 }
@@ -141,6 +156,7 @@ export function OrdersContent() {
   const t = useTranslations("vendorOrders");
   const locale = useLocale();
   const describeFailure = useDescribeOrderFailure();
+  const ts = useStatusTranslator();
   const columns = useMemo(() => columnsOf(t, locale), [t, locale]);
   const router = useRouter();
   const pathname = usePathname();
@@ -181,7 +197,8 @@ export function OrdersContent() {
 
   const filters: OrderListFilters = useMemo(
     () => ({
-      status: state.status || undefined,
+      status: state.status && !isFocus(state.status) ? state.status : undefined,
+      focus: isFocus(state.status) ? state.status : undefined,
       search: state.search || undefined,
       origin: state.origin || undefined,
       ...periodBounds(state.period),
@@ -262,15 +279,29 @@ export function OrdersContent() {
       />
 
       <Tabs value={state.status || "all"} onValueChange={(value) => setState({ status: value === "all" ? "" : value })}>
-        <TabsList label={t("list.tabsLabel")}>
+        <TabsList label={t("list.tabsLabel")} variant="pills">
           <TabsTrigger value="all" count={counts.data?.total}>
             {t("list.allTab")}
           </TabsTrigger>
-          {tabs.map((code) => (
-            <TabsTrigger key={code} value={code} count={counts.data?.byStatus[code]}>
-              {orderStatus.resolve(code).label}
+          {/* Only on a backend that can filter them: their count says so. */}
+          {(counts.data?.toHandle !== undefined || state.status === "to_handle") && (
+            <TabsTrigger value="to_handle" count={counts.data?.toHandle} tone="warning">
+              {t("list.toHandleTab")}
             </TabsTrigger>
-          ))}
+          )}
+          {((counts.data?.late ?? 0) > 0 || state.status === "late") && (
+            <TabsTrigger value="late" count={counts.data?.late} tone="danger">
+              {t("list.lateTab")}
+            </TabsTrigger>
+          )}
+          {tabs.map((code) => {
+            const status = orderStatus.resolve(code, ts);
+            return (
+              <TabsTrigger key={code} value={code} count={counts.data?.byStatus[code]} tone={status.tone}>
+                {status.label}
+              </TabsTrigger>
+            );
+          })}
         </TabsList>
 
         <TabsContent value={state.status || "all"} className="flex flex-col gap-3">
@@ -318,6 +349,7 @@ export function OrdersContent() {
 
           <DataTable
             caption={t("list.title")}
+            density="compact"
             columns={columns}
             rows={page?.rows ?? []}
             getRowId={(order) => order.id}
@@ -371,6 +403,11 @@ export function OrdersContent() {
                 {t("list.exportSelection")}
               </Button>
             )}
+            onRowOpen={(order, { newTab }) => {
+              const href = `/vendor/orders/${order.id}`;
+              if (newTab) window.open(href, "_blank", "noopener");
+              else router.push(href);
+            }}
             rowActions={(order) => (
               <DropdownMenu
                 trigger={
@@ -385,9 +422,16 @@ export function OrdersContent() {
                     {t("transitions.confirm.label")}
                   </DropdownMenuItem>
                 )}
-                <DropdownMenuItem icon={FileDown} onSelect={() => downloadSlip(order)}>
-                  {t("list.slip")}
-                </DropdownMenuItem>
+                {order.customerPhone && (
+                  <DropdownMenuItem icon={MessageCircle} onSelect={() => window.open(`https://wa.me/${whatsappNumber(order.customerPhone!)}`, "_blank", "noopener")}>
+                    {t("list.whatsapp")}
+                  </DropdownMenuItem>
+                )}
+                {order.status !== "canceled" && (
+                  <DropdownMenuItem icon={FileDown} onSelect={() => downloadSlip(order)}>
+                    {t("list.slip")}
+                  </DropdownMenuItem>
+                )}
               </DropdownMenu>
             )}
             pagination={{

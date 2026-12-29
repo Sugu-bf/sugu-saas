@@ -3,7 +3,9 @@
     "noNumber": "Sans numéro",
     "twoStepPayment": "Paiement en deux temps",
     "cashOnDelivery": "Espèces à la livraison",
-    "directSale": "Vente directe"
+    "directSale": "Vente directe",
+    "notPaid": "Non payée",
+    "late": "En retard · {days} j"
   },
   "codStep": {
     "awaiting_vendor": "Votre confirmation est attendue",
@@ -43,6 +45,17 @@
       "currentSummary": "Le colis n'a pas été remis au client : il revient vers votre boutique.",
       "nextTitle": "Confirmer la réception du retour",
       "nextSummary": "À faire dès que le colis est de retour dans votre boutique."
+    },
+    "arrived": {
+      "title": "Arrivé chez le client",
+      "summary": "Le coursier est sur place."
+    },
+    "late": {
+      "arrived": "Le coursier a signalé son arrivée, mais la livraison n'a jamais été validée.",
+      "state": "En livraison depuis {days} jours : ce n'est pas normal",
+      "help": "Appelez le coursier pour savoir où est le colis. Sans réponse, ouvrez un ticket : le support s'en occupe.",
+      "callCourier": "Appeler le coursier",
+      "support": "Contacter le support"
     }
   },
   "transitions": {
@@ -287,7 +300,11 @@
       "title": "Commandes · Espace vendeur",
       "description": "Gérez vos commandes clients : suivi, filtrage par statut, détails et export."
     },
-    "loading": "Chargement des commandes…"
+    "loading": "Chargement des commandes…",
+    "toHandleTab": "À traiter",
+    "lateTab": "En retard",
+    "otherItems": "{count, plural, one {et # autre article} other {et # autres articles}}",
+    "whatsapp": "Écrire sur WhatsApp"
   },
   "detail": {
     "meta": {
@@ -306,7 +323,12 @@
     "delivery": "Livraison",
     "discount": "Remise",
     "taxes": "Taxes",
-    "customerTotal": "Total à payer par le client",
+    "customerTotal": {
+      "due": "Total à payer par le client",
+      "paid": "Total payé par le client",
+      "refunded": "Total remboursé au client",
+      "neutral": "Total de la commande"
+    },
     "yourItemsTotal": "Total de vos articles",
     "sharedOrder": "Cette commande contient aussi des articles d'autres boutiques : le total porte sur toute la commande, la ligne « Articles » sur les vôtres.",
     "tracking": "Suivi de la commande",
@@ -362,6 +384,13 @@
     "loadError": "La commande n'a pas pu être chargée",
     "back": "Retour aux commandes",
     "loading": "Chargement de la commande…",
-    "articleReference": "Réf. {sku}"
-  }
+    "articleReference": "Réf. {sku}",
+    "leftToPay": "Reste à payer par le client",
+    "paymentMethod": {
+      "label": "Moyen",
+      "cash": "Espèces à la livraison",
+      "mobile_money": "Mobile Money"
+    }
+  },
+  "navBadge": ", {count, plural, one {# commande en attente} other {# commandes en attente}}"
 }

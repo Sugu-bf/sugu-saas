@@ -44,6 +44,27 @@ function referencesInTable() {
     .map((row) => within(row).getAllByRole("cell")[0].textContent);
 }
 
+describe("DataTable — opening a row", () => {
+  it("opens it from anywhere but its own controls", async () => {
+    const user = userEvent.setup();
+    const onRowOpen = vi.fn();
+    const onAction = vi.fn();
+    render(<DataTable {...BASE} onRowOpen={onRowOpen} rowActions={() => <Button onClick={onAction}>Agir</Button>} />);
+    const row = within(table()).getAllByRole("row")[1];
+
+    await user.click(within(row).getByText("Mariam Test"));
+    expect(onRowOpen).toHaveBeenCalledExactlyOnceWith(ROWS[0], { newTab: false });
+
+    await user.click(within(row).getByRole("button", { name: "Agir" }));
+    expect(onAction).toHaveBeenCalledOnce();
+    expect(onRowOpen).toHaveBeenCalledOnce();
+
+    await user.keyboard("{Control>}");
+    await user.click(within(row).getByText("Mariam Test"));
+    expect(onRowOpen).toHaveBeenLastCalledWith(ROWS[0], { newTab: true });
+  });
+});
+
 describe("DataTable — structure", () => {
   it("renders a real table with column headers and the rows in the given order", () => {
     render(<DataTable {...BASE} />);

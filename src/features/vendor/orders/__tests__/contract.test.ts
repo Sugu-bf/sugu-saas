@@ -66,7 +66,7 @@ describe("list row", () => {
         ],
       }),
     );
-    expect(row.itemsPreview).toEqual({ quantity: 2, name: "Pagne tissé", others: 2 });
+    expect(row.itemsPreview).toEqual({ quantity: 2, name: "Pagne tissé", image: null, others: 2 });
   });
 
   it("rejects a row without id or amount instead of inventing one", () => {
@@ -138,6 +138,7 @@ describe("detail", () => {
       address: null,
       partnerName: null,
       shipmentStatus: null,
+      late: null,
       courier: null,
       note: null,
     });

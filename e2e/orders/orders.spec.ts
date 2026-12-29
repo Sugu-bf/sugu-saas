@@ -112,6 +112,25 @@ test.describe("orders list", () => {
     await expect(rows(page)).toHaveCount(25);
   });
 
+  test("puts forward what waits and what drags on, and opens an order from anywhere on its row", async ({ page, baseURL }) => {
+    await open(page, baseURL, "/vendor/orders");
+
+    // The mock follows the data: every order to confirm or to prepare, whatever their number.
+    const waiting = Number((await tab(page, /^À traiter/).textContent())?.match(/\d+/)?.[0]);
+    await tab(page, /^À traiter/).click();
+    await expect(page).toHaveURL(/status=to_handle/);
+    await expect(rows(page)).toHaveCount(waiting);
+    for (const row of await rows(page).all()) await expect(row).toContainText(/En attente|Confirmée/);
+
+    await expect(tab(page, /^En retard/)).toContainText("1");
+    await tab(page, /^En retard/).click();
+    await expect(rows(page)).toHaveCount(1);
+    await expect(rows(page).first()).toContainText("En retard · 40 j");
+
+    await rows(page).first().getByText("FCFA").click();
+    await expect(page).toHaveURL(/orders\/order-shipped-marketplace$/);
+  });
+
   test("filters by status tab and by origin, and keeps the state in the URL", async ({ page, baseURL }) => {
     await open(page, baseURL, "/vendor/orders");
 

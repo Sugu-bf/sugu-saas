@@ -69,6 +69,8 @@ export interface TrackingView {
   next: TrackingStepView | null;
   progress: { done: number; total: number } | null;
   steps: TrackingStepView[];
+  /** On the road for too long, for this many days: the banner then says what to do instead of what comes next. */
+  late: { days: number } | null;
 }
 
 /** Language of the view: the translator of `vendorOrders` and the current locale. */
@@ -181,7 +183,7 @@ const fromTracking = (step: OrderTrackingStep): RawStep => ({
 });
 
 type TrackedOrder = Pick<OrderDetail, "tracking" | "timeline" | "status" | "isDirect"> &
-  Partial<Pick<OrderDetail, "confirmedAutomatically" | "returning" | "actions">>;
+  Partial<Pick<OrderDetail, "confirmedAutomatically" | "returning" | "actions" | "delivery">>;
 
 /**
  * What the detail page shows of the tracking. Null when the backend sent no
@@ -193,7 +195,7 @@ type TrackedOrder = Pick<OrderDetail, "tracking" | "timeline" | "status" | "isDi
 export function buildTrackingView(order: TrackedOrder, i18n: TrackingI18n, handoffs: PickupCode[] = []): TrackingView | null {
   const view = backendView(order, i18n);
   if (!view) return null;
-  return returningView(order, handoffView(autoConfirmedView(order, view, i18n), handoffs, i18n), i18n);
+  return returningView(order, lateView(order, arrivedView(order, handoffView(autoConfirmedView(order, view, i18n), handoffs, i18n), i18n), i18n), i18n);
 }
 
 // ── Corrections from what the page knows ────────────────────
@@ -233,6 +235,24 @@ function handoffView(view: TrackingView, handoffs: PickupCode[], { t, locale }: 
   const next = view.next && stale.includes(view.next) ? (rest.slice(at).find((step) => step.status === "upcoming") ?? null) : view.next;
   const progress = view.progress ? { ...view.progress, done: Math.min(view.progress.total, view.progress.done + done.length) } : null;
   return { ...view, steps, next, progress };
+}
+
+/** The courier is at the customer's door: the parcel is no longer on its way, as the « Livraison » card already says. */
+function arrivedView(order: TrackedOrder, view: TrackingView, { t }: TrackingI18n): TrackingView {
+  if (order.delivery?.shipmentStatus !== "arrived" || view.current?.key !== "in_transit") return view;
+  const text = { title: t("tracking.arrived.title"), summary: t("tracking.arrived.summary") };
+  return mapSteps(view, (step) => (step === view.current ? { ...step, ...text } : step));
+}
+
+/** Too long on the road: « Vous n'avez rien à faire » would be wrong, the seller has someone to call. */
+function lateView(order: TrackedOrder, view: TrackingView, { t }: TrackingI18n): TrackingView {
+  const late = order.delivery?.late;
+  if (!late || view.tone !== "info") return view;
+  // The sentences of the steps to come say how a delivery normally ends, « rien à faire » included.
+  // Arrived long ago and never delivered: the courier is not « sur place » any more.
+  const stuckAtDoor = order.delivery?.shipmentStatus === "arrived" ? { summary: t("tracking.late.arrived") } : {};
+  const warned = mapSteps(view, (step) => (step === view.current ? { ...step, ...stuckAtDoor, tone: "warning" } : step.status === "upcoming" ? { ...step, summary: null } : step));
+  return { ...warned, stateLabel: t("tracking.late.state", { days: late.days }), tone: "warning", next: null, late: { days: late.days } };
 }
 
 /**
@@ -279,6 +299,7 @@ function returningView(order: TrackedOrder, view: TrackingView, { t }: TrackingI
     next,
     // The order will not reach the customer: no progress towards it is drawn.
     progress: null,
+    late: null,
     steps: [...reached, current, ...(next ? [next] : [])],
   };
 }
@@ -311,6 +332,7 @@ function backendView(order: TrackedOrder, i18n: TrackingI18n): TrackingView | nu
       next: tracking.next === null ? null : (steps[tracking.next] ?? null),
       progress: tracking.progress,
       steps,
+      late: null,
     };
   }
 
@@ -347,5 +369,6 @@ function backendView(order: TrackedOrder, i18n: TrackingI18n): TrackingView | nu
     next: steps.find((step) => step.status === "upcoming") ?? null,
     progress: null,
     steps,
+    late: null,
   };
 }

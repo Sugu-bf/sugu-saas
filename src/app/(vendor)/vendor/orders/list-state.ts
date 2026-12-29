@@ -1,12 +1,17 @@
 import { ORDER_STATUS_CODES } from "@/features/vendor/orders/contract";
-import type { OrderOrigin, OrderSortKey } from "@/features/vendor/orders/api";
+import type { OrderFocus, OrderOrigin, OrderSortKey } from "@/features/vendor/orders/api";
 
 // State of the orders list, carried by the URL query string. Anything not
 // recognised is dropped: a hand-edited URL can never send an invalid filter.
 
 export type PeriodKey = "" | "today" | "7d" | "30d" | "month";
 
+/** Two tabs that are not one status: they are carried like one in the address, and sent as `focus`. */
+export const FOCUS_TABS = ["to_handle", "late"] as const satisfies readonly OrderFocus[];
+export const isFocus = (tab: string): tab is OrderFocus => (FOCUS_TABS as readonly string[]).includes(tab);
+
 export interface ListState {
+  /** A status code, one of `FOCUS_TABS`, or empty for every order. */
   status: string;
   search: string;
   origin: OrderOrigin | "";
@@ -39,7 +44,7 @@ export function readListState(params: ReadableParams): ListState {
   const page = Number(params.get("page"));
 
   return {
-    status: (ORDER_STATUS_CODES as readonly string[]).includes(status) ? status : "",
+    status: (ORDER_STATUS_CODES as readonly string[]).includes(status) || isFocus(status) ? status : "",
     search: (params.get("q") ?? "").trim().slice(0, 100),
     origin: origin === "direct" || origin === "marketplace" ? origin : "",
     period: period && PERIODS.includes(period) ? period : "",

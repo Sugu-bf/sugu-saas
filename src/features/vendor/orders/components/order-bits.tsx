@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Badge, StatusBadge, cn } from "@/design-system";
-import { Store } from "@/components/icons";
+import { Clock, Store } from "@/components/icons";
 import { formatDate } from "@/i18n/format";
 import type { OrdersT } from "../i18n";
 
@@ -39,6 +39,11 @@ export function formatOrderDateShort(iso: string | null, locale = "fr", now: Dat
   return formatDate(date, { locale }, date.getFullYear() === now.getFullYear() ? DAY_TIME : DATE_TIME);
 }
 
+/** Digits of a phone number, for `wa.me` links. */
+export function whatsappNumber(phone: string): string {
+  return phone.replace(/\D/g, "");
+}
+
 /** What to call an order when the backend gave it no number. */
 export function orderLabel(reference: string | null, t: OrdersT): string {
   return reference ?? t("bits.noNumber");
@@ -64,8 +69,33 @@ export function codStepLabel(step: string | null, t: OrdersT): string | null {
   return step && (COD_STEPS as readonly string[]).includes(step) ? t(`codStep.${step as CodStep}`) : null;
 }
 
+/** The order ended without a sale. */
+const CLOSED = ["canceled", "returned", "failed"];
+const UNPAID = ["pending", "cod_pending", "failed"];
+
+/** Nothing is expected any more of an order that ended without being paid: neither money nor a gesture. */
+export const endedUnpaid = (orderStatus: string, paymentStatus: string | null) => CLOSED.includes(orderStatus) && UNPAID.includes(paymentStatus ?? "");
+
+/** The payment of an order, read with where the order stands: « Paiement attendu » on a canceled order asked for what will never come. */
+export function OrderPaymentBadge({ paymentStatus, orderStatus }: { paymentStatus: string | null; orderStatus: string }) {
+  const t = useTranslations("vendorOrders.bits");
+  if (endedUnpaid(orderStatus, paymentStatus)) return <Badge tone="neutral">{t("notPaid")}</Badge>;
+  return <StatusBadge domain="orderPayment" code={paymentStatus} />;
+}
+
+/** The parcel has been on the road for too long. */
+export function LateBadge({ days }: { days: number }) {
+  const t = useTranslations("vendorOrders.bits");
+  return (
+    <Badge tone="danger" icon={Clock}>
+      {t("late", { days })}
+    </Badge>
+  );
+}
+
 export interface OrderPaymentProps {
   paymentStatus: string | null;
+  orderStatus: string;
   codFlow: "mixte" | "legacy" | null;
   codStep: string | null;
   className?: string;
@@ -76,12 +106,13 @@ export interface OrderPaymentProps {
  * collected when it is cash on delivery. Kept apart from the order status:
  * a shipped order can still be unpaid.
  */
-export function OrderPayment({ paymentStatus, codFlow, codStep, className }: OrderPaymentProps) {
+export function OrderPayment({ paymentStatus, orderStatus, codFlow, codStep, className }: OrderPaymentProps) {
   const t = useTranslations("vendorOrders");
   const step = codFlow === "mixte" ? codStepLabel(codStep, t) : null;
+  if (endedUnpaid(orderStatus, paymentStatus)) return <OrderPaymentBadge paymentStatus={paymentStatus} orderStatus={orderStatus} />;
   return (
     <span className={cn("inline-flex flex-col items-start gap-1", className)}>
-      <StatusBadge domain="orderPayment" code={paymentStatus} />
+      <OrderPaymentBadge paymentStatus={paymentStatus} orderStatus={orderStatus} />
       {codFlow === "mixte" && (
         <span className="text-meta text-foreground-muted">
           {t("bits.twoStepPayment")}{step ? ` · ${step}` : ""}

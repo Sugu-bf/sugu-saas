@@ -21,11 +21,14 @@ import {
 export const ORDERS_PAGE_SIZE = 25;
 
 export type OrderSortKey = "date" | "amount";
+export type OrderFocus = "to_handle" | "late";
 export type OrderOrigin = "direct" | "marketplace";
 
 /** Filters of the list, exactly as `GET sellers/orders` understands them. */
 export interface OrderListFilters {
   status?: string;
+  /** What waits for the seller, or what drags on the road, whatever the status. */
+  focus?: OrderFocus;
   search?: string;
   origin?: OrderOrigin;
   /** Inclusive bounds, `YYYY-MM-DD`. */
@@ -42,6 +45,7 @@ export interface OrderListQuery extends OrderListFilters {
 function filterParams(filters: OrderListFilters): Record<string, string | undefined> {
   return {
     status: filters.status || undefined,
+    focus: filters.focus,
     search: filters.search?.trim() || undefined,
     origin: filters.origin,
     date_from: filters.dateFrom || undefined,

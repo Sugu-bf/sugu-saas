@@ -45,6 +45,18 @@ export function useOrderCounts() {
   });
 }
 
+/** The menu asks again every two minutes and when the tab comes back, as for the unread messages. */
+export function useOrdersToHandle(): number {
+  const { data } = useQuery({
+    queryKey: queryKeys.vendor.orderStats(),
+    queryFn: fetchOrderCounts,
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+    refetchInterval: 120_000,
+  });
+  return (data?.byStatus.pending ?? 0) + (data?.byStatus.confirmed ?? 0);
+}
+
 export function useOrder(id: string) {
   return useQuery({
     queryKey: queryKeys.vendor.orderDetail(id),

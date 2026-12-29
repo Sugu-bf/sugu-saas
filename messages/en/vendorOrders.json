@@ -3,7 +3,9 @@
     "noNumber": "No number",
     "twoStepPayment": "Two-step payment",
     "cashOnDelivery": "Cash on delivery",
-    "directSale": "Direct sale"
+    "directSale": "Direct sale",
+    "notPaid": "Not paid",
+    "late": "Late · {days} d"
   },
   "codStep": {
     "awaiting_vendor": "Awaiting your confirmation",
@@ -43,6 +45,17 @@
       "currentSummary": "The parcel was not handed to the customer: it is coming back to your shop.",
       "nextTitle": "Confirm the return was received",
       "nextSummary": "To do as soon as the parcel is back in your shop."
+    },
+    "arrived": {
+      "title": "At the customer's door",
+      "summary": "The courier is there."
+    },
+    "late": {
+      "arrived": "The courier reported arriving, but the delivery was never completed.",
+      "state": "Out for delivery for {days} days: this is not normal",
+      "help": "Call the courier to find out where the parcel is. Without an answer, open a ticket: support will take over.",
+      "callCourier": "Call the courier",
+      "support": "Contact support"
     }
   },
   "transitions": {
@@ -287,7 +300,11 @@
       "title": "Orders · Seller area",
       "description": "Manage your customer orders: tracking, filtering by status, details and export."
     },
-    "loading": "Loading orders…"
+    "loading": "Loading orders…",
+    "toHandleTab": "To handle",
+    "lateTab": "Late",
+    "otherItems": "{count, plural, one {and # other item} other {and # other items}}",
+    "whatsapp": "Write on WhatsApp"
   },
   "detail": {
     "meta": {
@@ -306,7 +323,12 @@
     "delivery": "Delivery",
     "discount": "Discount",
     "taxes": "Taxes",
-    "customerTotal": "Total payable by the customer",
+    "customerTotal": {
+      "due": "Total to be paid by the customer",
+      "paid": "Total paid by the customer",
+      "refunded": "Total refunded to the customer",
+      "neutral": "Order total"
+    },
     "yourItemsTotal": "Total of your items",
     "sharedOrder": "This order also contains items from other shops: the total covers the whole order, the \"Items\" line covers yours.",
     "tracking": "Order tracking",
@@ -362,6 +384,13 @@
     "loadError": "The order could not be loaded",
     "back": "Back to orders",
     "loading": "Loading order…",
-    "articleReference": "Ref. {sku}"
-  }
+    "articleReference": "Ref. {sku}",
+    "leftToPay": "Left to pay by the customer",
+    "paymentMethod": {
+      "label": "Method",
+      "cash": "Cash on delivery",
+      "mobile_money": "Mobile Money"
+    }
+  },
+  "navBadge": ", {count, plural, one {# order waiting} other {# orders waiting}}"
 }

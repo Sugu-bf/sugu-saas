@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronDown } from "@/components/icons";
 import { Tooltip, cn } from "@/design-system";
 import { UnreadMessagesBadge } from "@/features/messaging/components/nav-badge";
+import { OrdersToHandleBadge } from "@/features/vendor/orders/components/nav-badge";
 import type { NavGroup, NavItem } from "./navigation";
 
 export interface NavListProps {
@@ -102,7 +103,8 @@ function NavLink({ item, active, collapsed, touch, onNavigate }: NavLinkProps) {
     >
       <Icon className={cn("size-4 shrink-0", active ? "text-primary" : "text-foreground-subtle")} aria-hidden="true" />
       {!collapsed && <span className="truncate">{item.label}</span>}
-      {!collapsed && item.badge && <UnreadMessagesBadge space={item.badge === "lanabaga-messages" ? "lanabaga" : "own"} />}
+      {!collapsed && item.badge === "orders" && <OrdersToHandleBadge />}
+      {!collapsed && item.badge && item.badge !== "orders" && <UnreadMessagesBadge space={item.badge === "lanabaga-messages" ? "lanabaga" : "own"} />}
     </Link>
   );
   return collapsed ? (

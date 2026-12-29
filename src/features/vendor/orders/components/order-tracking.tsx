@@ -1,4 +1,5 @@
 import { ArrowRight } from "@/components/icons";
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Badge, cn, type Tone } from "@/design-system";
 import type { TrackingStepStatus, TrackingStepView, TrackingView } from "../tracking";
@@ -50,9 +51,10 @@ function StepDate({ step, className }: { step: TrackingStepView; className?: str
 
 /**
  * Where the order stands, in one compact block: the current step, how far
- * the order has gone, and the next step when there is one.
+ * the order has gone, and the next step when there is one. A
+ * parcel on the road for too long has `lateActions` instead: who to call.
  */
-export function OrderTrackingBanner({ view, className }: { view: TrackingView; className?: string }) {
+export function OrderTrackingBanner({ view, lateActions, className }: { view: TrackingView; lateActions?: ReactNode; className?: string }) {
   const t = useTranslations("vendorOrders.tracking");
   const { current, next, progress } = view;
   if (!current) return null;
@@ -98,6 +100,13 @@ export function OrderTrackingBanner({ view, className }: { view: TrackingView; c
         )}
       </div>
 
+      {view.late && (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-inherit px-4 py-3">
+          <p className="min-w-0 flex-1 basis-64 text-body text-foreground">{t("late.help")}</p>
+          {lateActions && <div className="flex flex-wrap gap-2">{lateActions}</div>}
+        </div>
+      )}
+
       {next && (
         <p className="flex items-start gap-2 border-t border-inherit px-4 py-2.5 text-body text-foreground">
           <ArrowRight className="mt-0.5 size-4 shrink-0 text-foreground-muted" aria-hidden="true" />
@@ -113,10 +122,12 @@ export function OrderTrackingBanner({ view, className }: { view: TrackingView; c
 
 /**
  * What happened and what is expected, step by step, as the backend ordered
- * it. A step that has not happened carries no date.
+ * it. A step that has not happened carries no date. What the banner says of
+ * the current and next steps is not said a second time here.
  */
 export function OrderTrackingSteps({ view }: { view: TrackingView }) {
   const t = useTranslations("vendorOrders.tracking");
+  const inBanner = (step: TrackingStepView) => view.current !== null && (step.id === view.current.id || step.id === view.next?.id);
   const statusLabel = (status: TrackingStepStatus) => t(`status.${status}`);
   return (
     <ol className="flex flex-col" aria-label={t("stepsLabel")}>
@@ -151,7 +162,7 @@ export function OrderTrackingSteps({ view }: { view: TrackingView }) {
                 </p>
                 <StepDate step={step} className="text-meta text-foreground-muted" />
               </div>
-              {step.summary && <p className="mt-0.5 text-meta text-foreground-muted">{step.summary}</p>}
+              {step.summary && !inBanner(step) && <p className="mt-0.5 text-meta text-foreground-muted">{step.summary}</p>}
             </div>
           </li>
         );

@@ -68,9 +68,12 @@ export interface NavItem {
   inUserMenu?: boolean;
   /** Leaves the workspace (public help pages): no active state. */
   external?: boolean;
-  /** A count beside the label, asked to the server: unread conversations. */
-  /** Unread conversations beside the entry: of the store or the courier, or of the Lanabaga. */
-  badge?: "messages" | "lanabaga-messages";
+  /**
+   * A count beside the label, asked to the server: the unread conversations
+   * of the store or the courier, or of the Lanabaga; the orders that wait
+   * for the seller.
+   */
+  badge?: "messages" | "lanabaga-messages" | "orders";
   /**
    * Hide the entry for this user. Must only read facts the session really
    * carries — never infer a permission from the role name.
@@ -119,7 +122,7 @@ const vendor: WorkspaceNavigation = {
       id: "vendor-sales",
       items: [
         { id: "vendor-dashboard", label: "nav.dashboard", shortLabel: "nav.home", href: "/vendor/dashboard", icon: LayoutDashboard, mobilePriority: 1 },
-        { id: "vendor-orders", label: "nav.orders", href: "/vendor/orders", icon: ShoppingBag, mobilePriority: 2 },
+        { id: "vendor-orders", label: "nav.orders", href: "/vendor/orders", icon: ShoppingBag, mobilePriority: 2, badge: "orders" },
         { id: "vendor-products", label: "nav.products", shortLabel: "nav.catalog", href: "/vendor/products", icon: Package, mobilePriority: 4 },
         { id: "vendor-clients", label: "nav.clients", href: "/vendor/clients", icon: Contact },
         { id: "vendor-inventory", label: "nav.inventory", href: "/vendor/inventory", icon: ClipboardList },

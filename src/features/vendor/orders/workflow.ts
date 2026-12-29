@@ -1,4 +1,5 @@
 import { CheckCircle2, PackageCheck, Truck, Undo2, XCircle, type AppIcon } from "@/components/icons";
+import type { MoneyFrancs } from "@/design-system";
 import { codStepLabel } from "./components/order-bits";
 import type { OrderActionKey, OrderDetail } from "./contract";
 import type { OrdersT } from "./i18n";
@@ -68,6 +69,21 @@ export function primaryTransition(order: Pick<OrderDetail, "actions" | "delivery
 export function secondaryTransitions(order: Pick<OrderDetail, "actions" | "delivery">): OrderActionKey[] {
   const primary = primaryTransition(order);
   return FORWARD.filter((key) => order.actions[key] && key !== primary);
+}
+
+/**
+ * What the total of the order is, once its payment is known: « Total à payer »
+ * on a paid order asked again for money already received. `leftFrancs`: what
+ * remains of an order paid in two steps, once one of them is settled.
+ */
+export function customerTotal(order: Pick<OrderDetail, "status" | "paymentStatus" | "codMixte">): { key: "due" | "paid" | "refunded" | "neutral"; leftFrancs: MoneyFrancs | null } {
+  const { paymentStatus, status, codMixte } = order;
+  if (paymentStatus === "paid") return { key: "paid", leftFrancs: null };
+  if (paymentStatus === "refunded") return { key: "refunded", leftFrancs: null };
+  // Being checked, or an order that ended without a sale: nothing is asked of the customer.
+  if (paymentStatus === "hold" || ["canceled", "returned", "failed"].includes(status)) return { key: "neutral", leftFrancs: null };
+  const left = codMixte && codMixte.deliveryFeePaid !== codMixte.productFeePaid ? (codMixte.deliveryFeePaid ? codMixte.productFeeFrancs : codMixte.deliveryFeeFrancs) : null;
+  return { key: left === null ? "due" : "neutral", leftFrancs: left };
 }
 
 export interface Guidance {

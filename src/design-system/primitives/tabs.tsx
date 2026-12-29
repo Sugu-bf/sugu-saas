@@ -21,12 +21,12 @@ export interface TabsListProps extends ComponentPropsWithoutRef<typeof TabsPrimi
   variant?: TabsVariant;
 }
 
-/** Tab bar. Scrolls sideways on narrow screens instead of wrapping. */
+/** Tab bar. Scrolls sideways on narrow screens instead of wrapping; pills wrap from 768px, where a filter out of sight would be missed. */
 export function TabsList({ label, variant = "underline", className, ...props }: TabsListProps) {
   return (
     <VariantContext.Provider value={variant}>
       <div data-ds-tabs-scroller className={cn("scrollbar-none relative overflow-x-auto", variant === "underline" && "border-b border-border")}>
-        <TabsPrimitive.List aria-label={label} className={cn("flex min-w-max", variant === "pills" ? "gap-2" : "gap-1", className)} {...props} />
+        <TabsPrimitive.List aria-label={label} className={cn("flex min-w-max", variant === "pills" ? "gap-2 md:min-w-0 md:flex-wrap" : "gap-1", className)} {...props} />
       </div>
     </VariantContext.Provider>
   );

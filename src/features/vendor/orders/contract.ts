@@ -45,6 +45,13 @@ const actionsSchema = z.object({
 export type OrderActions = z.infer<typeof actionsSchema>;
 export type OrderActionKey = keyof OrderActions;
 
+/** A parcel on the road for too long, as the server says it; null when it is not (or on an older backend). */
+const lateSchema = z.object({ since: z.string(), days: z.number().int().nonnegative() }).nullish().catch(null);
+export interface LateDelivery {
+  since: string;
+  days: number;
+}
+
 function isDirectChannel(channel: unknown): boolean {
   return Array.isArray(channel) && channel.includes("direct");
 }
@@ -68,7 +75,8 @@ const rawListItemSchema = z.object({
   cod_current_step: nullableString,
   itemCount: z.number().int().nonnegative().nullish(),
   totalAmount: amount,
-  items: z.array(z.object({ name: nullableString, quantity: z.number().nullish() })).nullish(),
+  items: z.array(z.object({ name: nullableString, quantity: z.number().nullish(), image: nullableString })).nullish(),
+  lateDelivery: lateSchema,
   actions: actionsSchema.nullish(),
 });
 
@@ -90,6 +98,7 @@ export interface OrderListItem {
   codStep: string | null;
   /** Manual sale made by the seller (channel `direct`). */
   isDirect: boolean;
+  lateDelivery: LateDelivery | null;
   /** Transitions the server says it would accept; null when it does not say. */
   actions: OrderActions | null;
 }
@@ -105,13 +114,14 @@ export interface ItemsPreview {
   quantity: number;
   /** null when the backend gave the line no name. */
   name: string | null;
+  image: string | null;
   others: number;
 }
 
-function previewItems(items: { name: string | null; quantity?: number | null }[]): ItemsPreview | null {
+function previewItems(items: { name: string | null; quantity?: number | null; image: string | null }[]): ItemsPreview | null {
   const [first, ...rest] = items;
   if (!first) return null;
-  return { quantity: first.quantity ?? 1, name: first.name ?? null, others: rest.length };
+  return { quantity: first.quantity ?? 1, name: first.name ?? null, image: first.image, others: rest.length };
 }
 
 function codFlowOf(isCod: boolean | null | undefined, flow: string | null): OrderListItem["codFlow"] {
@@ -136,6 +146,7 @@ export function parseOrderListItem(raw: unknown): OrderListItem {
     codFlow: codFlowOf(item.is_cod, item.cod_flow_type),
     codStep: item.cod_current_step,
     isDirect: item.isDirect ?? isDirectChannel(item.channel),
+    lateDelivery: item.lateDelivery ?? null,
     actions: item.actions ?? null,
   };
 }
@@ -160,6 +171,8 @@ export function parseOrderListPage(raw: unknown, requested: { page: number; page
 const rawStatsSchema = z.object({
   total: z.number().int().nonnegative(),
   byStatus: z.record(z.number().int().nonnegative()).optional(),
+  toHandle: z.number().int().nonnegative().optional(),
+  late: z.number().int().nonnegative().optional(),
   pending: z.number().int().nonnegative().optional(),
   confirmed: z.number().int().nonnegative().optional(),
   delivered: z.number().int().nonnegative().optional(),
@@ -174,11 +187,17 @@ export interface OrderCounts {
    * subtracting the others from the total.
    */
   byStatus: Partial<Record<string, number>>;
+  /**
+   * Orders to confirm or to prepare, and parcels on the road for too long:
+   * the two lists of `focus`. Missing on a backend that cannot filter them.
+   */
+  toHandle?: number;
+  late?: number;
 }
 
 export function parseOrderCounts(raw: unknown): OrderCounts {
   const stats = rawStatsSchema.parse(raw);
-  if (stats.byStatus) return { total: stats.total, byStatus: stats.byStatus };
+  if (stats.byStatus) return { total: stats.total, byStatus: stats.byStatus, toHandle: stats.toHandle, late: stats.late };
 
   // Backend without `byStatus`: keep the four exact counters it has.
   // `shipping` (shipped + processing merged) cannot be split, so neither
@@ -328,6 +347,7 @@ const rawDetailSchema = z.object({
         .nullish(),
       partner: z.object({ id: z.string(), name: nullableString }).nullish(),
       shipmentStatus: nullableString,
+      late: lateSchema,
       courier: z.object({ name: nullableString, phone: nullableString }).nullish(),
       note: nullableString,
     })
@@ -388,6 +408,8 @@ export interface OrderDetail {
     vendorTotalFrancs: MoneyFrancs;
   };
   paymentStatus: string | null;
+  /** How the order is paid; null when the backend does not say. */
+  paymentMethod: "cash" | "mobile_money" | null;
   codMixte: OrderCodMixte | null;
   /**
    * A cash-on-delivery order confirmed at checkout, without the seller (legacy
@@ -403,6 +425,7 @@ export interface OrderDetail {
     address: OrderDeliveryAddress | null;
     partnerName: string | null;
     shipmentStatus: string | null;
+    late: LateDelivery | null;
     courier: { name: string | null; phone: string | null } | null;
     note: string | null;
   };
@@ -532,6 +555,8 @@ export function parseOrderDetail(raw: unknown): OrderDetail {
       vendorTotalFrancs: asFrancs(order.pricing.total),
     },
     paymentStatus: order.pricing.paymentStatus,
+    // The backend answers « Mobile Money » for whatever is not COD: true of the marketplace, not known of a sale at the counter.
+    paymentMethod: isCod ? "cash" : order.pricing.paymentMethod === "Mobile Money" && !isDirect ? "mobile_money" : null,
     codMixte: cod,
     confirmedAutomatically: isCod && !isCodMixte && !isDirect && !vendorConfirmed,
     returning:
@@ -543,6 +568,7 @@ export function parseOrderDetail(raw: unknown): OrderDetail {
       address,
       partnerName: order.delivery?.partner?.name ?? null,
       shipmentStatus: order.delivery?.shipmentStatus ?? null,
+      late: order.delivery?.late ?? null,
       courier: courier ? { name: courier.name ?? null, phone: courier.phone ?? null } : null,
       note: order.delivery?.note ?? null,
     },

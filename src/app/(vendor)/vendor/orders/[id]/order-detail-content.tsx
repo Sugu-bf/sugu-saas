@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
@@ -10,6 +11,7 @@ import {
   Copy,
   FileDown,
   Handshake,
+  Headset,
   Link2,
   Mail,
   MessageCircle,
@@ -35,15 +37,18 @@ import type { OrderActionKey, OrderDetail, OrderDetailItem, PickupCode } from "@
 import {
   DirectSaleBadge,
   OrderPayment,
+  OrderPaymentBadge,
   articleDetail,
   formatOrderDateTime,
   orderLabel,
+  whatsappNumber,
 } from "@/features/vendor/orders/components/order-bits";
 import { OrderTrackingBanner, OrderTrackingSteps } from "@/features/vendor/orders/components/order-tracking";
 import { useDescribeOrderFailure } from "@/features/vendor/orders/errors";
 import { useConfirmHandoff, useOrderAction, usePickupCodes } from "@/features/vendor/orders/hooks";
 import { buildTrackingView } from "@/features/vendor/orders/tracking";
 import {
+  customerTotal,
   orderGuidance,
   primaryTransition,
   secondaryTransitions,
@@ -56,11 +61,6 @@ const HANDOFF_STATUSES = ["confirmed", "processing", "packed", "shipped"];
 const DELIVERY_METHODS = ["pickup", "shipping"] as const;
 type DeliveryMethod = (typeof DELIVERY_METHODS)[number];
 const isDeliveryMethod = (method: string): method is DeliveryMethod => (DELIVERY_METHODS as readonly string[]).includes(method);
-
-/** Digits of a phone number, for `wa.me` links. */
-function whatsappNumber(phone: string): string {
-  return phone.replace(/\D/g, "");
-}
 
 export function OrderDetailContent({ order }: { order: OrderDetail }) {
   const t = useTranslations("vendorOrders");
@@ -155,6 +155,8 @@ export function OrderDetailContent({ order }: { order: OrderDetail }) {
     (order.amounts.discountFrancs ?? 0);
   const sharedOrder = order.amounts.orderTotalFrancs !== null && order.amounts.orderTotalFrancs !== itemTotal;
 
+  const total = customerTotal(order);
+
   const pendingCopy = pending ? TRANSITIONS[pending] : null;
 
   return (
@@ -166,7 +168,7 @@ export function OrderDetailContent({ order }: { order: OrderDetail }) {
         titleAddon={
           <span className="flex flex-wrap items-center gap-2">
             <StatusBadge domain="order" code={order.status} />
-            <StatusBadge domain="orderPayment" code={order.paymentStatus} />
+            <OrderPaymentBadge paymentStatus={order.paymentStatus} orderStatus={order.status} />
             {order.isDirect && <DirectSaleBadge />}
           </span>
         }
@@ -182,7 +184,23 @@ export function OrderDetailContent({ order }: { order: OrderDetail }) {
         }
       />
 
-      {tracking && <OrderTrackingBanner view={tracking} />}
+      {tracking && (
+        <OrderTrackingBanner
+          view={tracking}
+          lateActions={
+            <>
+              {order.delivery.courier?.phone && (
+                <Button asChild variant="primary" icon={Phone}>
+                  <a href={`tel:${order.delivery.courier.phone}`}>{t("tracking.late.callCourier")}</a>
+                </Button>
+              )}
+              <Button asChild icon={Headset}>
+                <Link href="/vendor/tickets?new=1">{t("tracking.late.support")}</Link>
+              </Button>
+            </>
+          }
+        />
+      )}
 
       {guidance && (
         <Alert tone={guidance.tone} title={guidance.title}>
@@ -212,6 +230,16 @@ export function OrderDetailContent({ order }: { order: OrderDetail }) {
           </Card>
 
           <Card className="order-3 lg:order-none">
+            <Section title={t("detail.tracking")}>
+              {tracking ? (
+                <OrderTrackingSteps view={tracking} />
+              ) : (
+                <p className="text-body text-foreground-muted">{t("detail.noTracking")}</p>
+              )}
+            </Section>
+          </Card>
+
+          <Card className="order-4 lg:order-none">
             <Section title={t("detail.amounts")}>
               <DescriptionList
                 items={[
@@ -224,7 +252,7 @@ export function OrderDetailContent({ order }: { order: OrderDetail }) {
                     : []),
                   ...(order.amounts.taxFrancs ? [{ label: t("detail.taxes"), value: <Money francs={order.amounts.taxFrancs} /> }] : []),
                   {
-                    label: order.amounts.orderTotalFrancs !== null ? t("detail.customerTotal") : t("detail.yourItemsTotal"),
+                    label: order.amounts.orderTotalFrancs !== null ? t(`detail.customerTotal.${total.key}`) : t("detail.yourItemsTotal"),
                     value: (
                       <Money
                         francs={order.amounts.orderTotalFrancs ?? order.amounts.vendorTotalFrancs}
@@ -232,22 +260,13 @@ export function OrderDetailContent({ order }: { order: OrderDetail }) {
                       />
                     ),
                   },
+                  ...(total.leftFrancs !== null ? [{ label: t("detail.leftToPay"), value: <Money francs={total.leftFrancs} className="font-medium" /> }] : []),
                 ]}
               />
               {sharedOrder && (
                 <p className="text-meta text-foreground-muted">
                   {t("detail.sharedOrder")}
                 </p>
-              )}
-            </Section>
-          </Card>
-
-          <Card className="order-7 lg:order-none">
-            <Section title={t("detail.tracking")}>
-              {tracking ? (
-                <OrderTrackingSteps view={tracking} />
-              ) : (
-                <p className="text-body text-foreground-muted">{t("detail.noTracking")}</p>
               )}
             </Section>
           </Card>
@@ -290,13 +309,15 @@ export function OrderDetailContent({ order }: { order: OrderDetail }) {
             </Section>
           </Card>
 
-          <Card className="order-4 lg:order-none">
+          <Card className="order-5 lg:order-none">
             <Section title={t("detail.payment")}>
               <OrderPayment
                 paymentStatus={order.paymentStatus}
+                orderStatus={order.status}
                 codFlow={order.codMixte ? "mixte" : null}
                 codStep={order.codMixte?.step ?? null}
               />
+              {order.paymentMethod && <DescriptionList items={[{ label: t("detail.paymentMethod.label"), value: t(`detail.paymentMethod.${order.paymentMethod}`) }]} />}
               {order.codMixte && (
                 <DescriptionList
                   items={[
@@ -326,7 +347,7 @@ export function OrderDetailContent({ order }: { order: OrderDetail }) {
             </Section>
           </Card>
 
-          <Card className="order-5 lg:order-none">
+          <Card className="order-6 lg:order-none">
             <Section title={t("detail.delivery")}>
               <DeliveryFacts order={order} />
             </Section>
@@ -364,9 +385,11 @@ export function OrderDetailContent({ order }: { order: OrderDetail }) {
           <Card className="order-8 lg:order-none">
             <Section title={t("detail.documents")}>
               <div className="flex flex-col gap-2">
-                <Button icon={FileDown} onClick={downloadSlip} loading={busyDocument === "slip"} disabled={busyDocument !== null}>
-                  {t("list.slip")}
-                </Button>
+                {order.status !== "canceled" && (
+                  <Button icon={FileDown} onClick={downloadSlip} loading={busyDocument === "slip"} disabled={busyDocument !== null}>
+                    {t("list.slip")}
+                  </Button>
+                )}
                 <Button icon={Link2} onClick={copyInvoiceLink} loading={busyDocument === "invoice"} disabled={busyDocument !== null}>
                   {t("detail.copyInvoiceLink")}
                 </Button>

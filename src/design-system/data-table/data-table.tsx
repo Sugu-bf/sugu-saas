@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type MouseEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowDown, ArrowUp, ChevronDown, ChevronsUpDown, X, type AppIcon } from "@/components/icons";
 import { cn } from "../cn";
@@ -100,6 +100,12 @@ export interface DataTableProps<Row> {
    * heading and its content sits on the right.
    */
   rowActionsLabel?: string;
+  /**
+   * Opens a row from anywhere on it. A shortcut for the pointer only: the row
+   * must keep a real link for the keyboard and the screen reader. A click on
+   * a control of the row, or one that ends a text selection, opens nothing.
+   */
+  onRowOpen?: (row: Row, options: { newTab: boolean }) => void;
   /** Server pagination. Omit for short, complete lists. */
   pagination?: Omit<PaginationProps, "className">;
   /** Narrow containers (under 672px): declarative cards (default) or the table itself, scrolling sideways. */
@@ -126,6 +132,21 @@ export interface DataTableProps<Row> {
   className?: string;
 }
 
+const CONTROLS = "a, button, input, label, select, textarea, [role='button'], [role='menuitem']";
+
+function rowOpener<Row>(row: Row, onRowOpen: DataTableProps<Row>["onRowOpen"]) {
+  if (!onRowOpen) return {};
+  return {
+    onClick: (event: MouseEvent<HTMLElement>) => {
+      const target = event.target as Element;
+      // The menu of a row is drawn elsewhere in the page: its clicks bubble here through React only.
+      if (!event.currentTarget.contains(target) || target.closest(CONTROLS)) return;
+      if (window.getSelection()?.toString()) return;
+      onRowOpen(row, { newTab: event.metaKey || event.ctrlKey });
+    },
+  };
+}
+
 function nextSort(current: SortState | null | undefined, columnId: string): SortState {
   if (current?.columnId === columnId && current.direction === "asc") return { columnId, direction: "desc" };
   return { columnId, direction: "asc" };
@@ -146,6 +167,7 @@ export function DataTable<Row>({
   bulkActions,
   rowActions,
   rowActionsLabel,
+  onRowOpen,
   header,
   pagination,
   mobileLayout = "cards",
@@ -361,7 +383,8 @@ export function DataTable<Row>({
                     <tr
                       key={id}
                       data-selected={selected || undefined}
-                      className="group/row border-b border-border last:border-b-0 hover:bg-surface-subtle data-[selected]:bg-brand-subtle"
+                      className={cn("group/row border-b border-border last:border-b-0 hover:bg-surface-subtle data-[selected]:bg-brand-subtle", onRowOpen && "cursor-pointer")}
+                      {...rowOpener(row, onRowOpen)}
                     >
                       {selection && (
                         <td className={compact ? "pr-1 pl-3" : "px-3"}>
@@ -428,7 +451,8 @@ export function DataTable<Row>({
                   <li
                     key={id}
                     data-selected={selected || undefined}
-                    className="flex gap-3 p-3 data-[selected]:bg-brand-subtle"
+                    className={cn("flex gap-3 p-3 data-[selected]:bg-brand-subtle", onRowOpen && "cursor-pointer")}
+                    {...rowOpener(row, onRowOpen)}
                   >
                     {selection && (
                       <Checkbox
