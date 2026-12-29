@@ -46,6 +46,9 @@ function dayTicks(count: number): number[] {
   return Array.from({ length: steps + 1 }, (_, index) => Math.round((index * (count - 1)) / steps));
 }
 
+/** Up to this many days, a day's name is centred under its own mark, the ends included; past it, the ends keep to the edges so that nothing overflows (their mark is then right above them). */
+const CENTRED_ENDS_UP_TO = 14;
+
 export interface DayPoint {
   /** `YYYY-MM-DD`. */
   date: string;
@@ -215,28 +218,31 @@ export function DayChart({ label, summary, points, form, formatTick: tickFormat,
 
         <span aria-hidden="true" />
         <div className="relative mt-2 h-4 text-meta text-foreground-muted tabular-nums" aria-hidden="true">
-          {named.map((index, position) => (
-            <span
-              key={index}
-              className={cn(
-                "absolute whitespace-nowrap",
-                position === 0 ? "left-0" : position === named.length - 1 ? "right-0" : "-translate-x-1/2",
-                count <= 7 && !formatDayCompact && position > 0 && position < named.length - 1 && "max-md:hidden",
-              )}
-              style={position === 0 || position === named.length - 1 ? undefined : { left: `${x(index)}%` }}
-            >
-              {points[index] && formatDayCompact ? (
-                <>
-                  <span className="max-md:hidden">{formatDay(points[index].date)}</span>
-                  <span className="md:hidden">{formatDayCompact(points[index].date)}</span>
-                </>
-              ) : points[index] ? (
-                formatDay(points[index].date)
-              ) : (
-                ""
-              )}
-            </span>
-          ))}
+          {named.map((index, position) => {
+            const edge = count <= CENTRED_ENDS_UP_TO ? null : position === 0 ? "left-0" : position === named.length - 1 ? "right-0" : null;
+            return (
+              <span
+                key={index}
+                className={cn(
+                  "absolute whitespace-nowrap",
+                  edge ?? "-translate-x-1/2",
+                  count <= 7 && !formatDayCompact && position > 0 && position < named.length - 1 && "max-md:hidden",
+                )}
+                style={edge ? undefined : { left: `${x(index)}%` }}
+              >
+                {points[index] && formatDayCompact ? (
+                  <>
+                    <span className="max-md:hidden">{formatDay(points[index].date)}</span>
+                    <span className="md:hidden">{formatDayCompact(points[index].date)}</span>
+                  </>
+                ) : points[index] ? (
+                  formatDay(points[index].date)
+                ) : (
+                  ""
+                )}
+              </span>
+            );
+          })}
         </div>
       </div>
 

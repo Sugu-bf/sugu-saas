@@ -2,6 +2,7 @@ import type { useTranslations } from "next-intl";
 import type { Tone } from "@/design-system";
 import { formatDate, formatNumber } from "@/i18n/format";
 import { runtimeLocale } from "@/lib/i18n/runtime";
+import type { PeriodKey } from "@/features/insights/contract";
 import type { BoardStockItem, BoardTasks, DashboardBoard, OnboardingStepKey } from "./contract";
 
 /** Translator of `vendor.dashboard` (from `useTranslations` or `getTranslations`). */
@@ -25,6 +26,7 @@ export const ROUTES = {
   ordersToPrepare: "/vendor/orders?status=confirmed",
   order: (id: string) => `/vendor/orders/${encodeURIComponent(id)}`,
   products: "/vendor/products",
+  newSale: "/vendor/orders/new",
   newProduct: "/vendor/products/new",
   product: (id: string) => `/vendor/products/${encodeURIComponent(id)}`,
   lowStock: "/vendor/products?stock=low_stock",
@@ -34,6 +36,7 @@ export const ROUTES = {
   ticket: (id: string) => `/vendor/tickets?ticket=${encodeURIComponent(id)}`,
   statistics: "/vendor/statistics",
   marketing: "/vendor/marketing",
+  promotions: "/vendor/marketing?onglet=promotions",
   profile: "/vendor/settings?section=profile",
 } as const;
 
@@ -63,9 +66,10 @@ export const LATE_CONFIRMATION_HOURS = 24;
 
 /**
  * The cards of "À faire maintenant", only those with something to do, in
- * the order of the mock-up. Each count is the one of the page it opens.
+ * the order of the mock-up. Each count is the one of the page it opens. The
+ * only product out of stock is named, and its card opens it.
  */
-export function priorities(tasks: BoardTasks, t: DashboardT, now: Date = new Date()): Priority[] {
+export function priorities(tasks: BoardTasks, t: DashboardT, now: Date = new Date(), stockWatch: BoardStockItem[] = []): Priority[] {
   const list: Priority[] = [];
 
   if (tasks.toConfirm > 0) {
@@ -76,7 +80,10 @@ export function priorities(tasks: BoardTasks, t: DashboardT, now: Date = new Dat
     list.push({ kind: "orders", title: t("priorities.toPrepare", { count: tasks.toPrepare }), action: t("priorities.actions.orders"), href: ROUTES.ordersToPrepare, tone: "attention" });
   }
 
-  if (tasks.outOfStock > 0) {
+  const onlyOut = tasks.outOfStock === 1 ? stockWatch.find((item) => item.level === "out_of_stock") : undefined;
+  if (onlyOut) {
+    list.push({ kind: "stock", title: t("priorities.outOfStockNamed", { name: onlyOut.name }), action: t("priorities.actions.restock"), href: ROUTES.product(onlyOut.productId), tone: "danger" });
+  } else if (tasks.outOfStock > 0) {
     list.push({ kind: "stock", title: t("priorities.outOfStock", { count: tasks.outOfStock }), action: t("priorities.actions.stock"), href: ROUTES.outOfStock, tone: "danger" });
   } else if (tasks.lowStock > 0) {
     list.push({ kind: "stock", title: t("priorities.lowStock", { count: tasks.lowStock }), action: t("priorities.actions.catalog"), href: ROUTES.lowStock, tone: "attention" });
@@ -121,12 +128,25 @@ export function boardState(board: Pick<DashboardBoard, "hasOrders" | "tasks">, n
   return urgent(board.tasks, now) ? "alerts" : "active";
 }
 
-/** The middle column: the products to restock when one is out, else what sold best. */
-export function productsColumn(board: Pick<DashboardBoard, "topProducts" | "stockWatch" | "tasks">): "alerts" | "top" {
-  if (board.tasks.outOfStock > 0 && board.stockWatch.length > 0) return "alerts";
-  if (board.topProducts.length === 0 && board.stockWatch.length > 0) return "alerts";
-  return "top";
+/**
+ * The middle column: the products to restock when one is out, else what sold
+ * best. A single product to watch is already said by its card at the top, so
+ * it never gets a list of its own; with nothing sold either, there is no
+ * column.
+ */
+export function productsColumn(board: Pick<DashboardBoard, "topProducts" | "stockWatch" | "tasks">): "alerts" | "top" | null {
+  const several = board.stockWatch.length > 1;
+  if (several && (board.tasks.outOfStock > 0 || board.topProducts.length === 0)) return "alerts";
+  return board.topProducts.length > 0 ? "top" : null;
 }
+
+// ── Sales of the period ─────────────────────────────────────
+
+/** Nothing was sold nor ordered: the chart would be a flat line. */
+export const isQuietPeriod = (kpis: Pick<DashboardBoard["kpis"], "revenue" | "orders">) => kpis.revenue.value === 0 && kpis.orders.value === 0;
+
+/** The period as the messages name it: a custom one has no name of its own. */
+export type PeriodName = PeriodKey | "custom";
 
 // ── Orders ──────────────────────────────────────────────────
 

@@ -833,7 +833,7 @@
     "helloAnonymous": "Bonjour",
     "subtitles": {
       "new": "Vous êtes prêt à commencer à vendre. Voici les prochaines étapes.",
-      "alerts": "Plusieurs éléments nécessitent votre attention.",
+      "alerts": "{count, plural, one {Un élément nécessite votre attention.} other {# éléments nécessitent votre attention.}}",
       "active": "Voici l'essentiel de votre activité commerciale."
     },
     "storefront": {
@@ -847,12 +847,14 @@
       "toConfirm": "{count, plural, one {# commande à traiter} other {# commandes à traiter}}",
       "toPrepare": "{count, plural, one {# commande à préparer} other {# commandes à préparer}}",
       "outOfStock": "{count, plural, one {# produit en rupture} other {# produits en rupture}}",
+      "outOfStockNamed": "En rupture : {name}",
       "lowStock": "{count, plural, one {# produit en stock faible} other {# produits en stock faible}}",
       "unreadMessages": "{count, plural, one {# message non lu} other {# messages non lus}}",
       "tickets": "{count, plural, one {1 ticket à traiter} other {# tickets en attente}}",
       "actions": {
         "orders": "Voir les commandes",
         "stock": "Voir le stock",
+        "restock": "Remettre en stock",
         "catalog": "Voir le catalogue",
         "messages": "Voir les messages",
         "support": "Voir le support"
@@ -862,7 +864,12 @@
       "stable": "Stable",
       "up": "En hausse de",
       "down": "En baisse de",
-      "vsPrevious": " par rapport à la période précédente"
+      "against": {
+        "7j": "contre {previous} la semaine d'avant",
+        "30j": "contre {previous} les 30 jours d'avant",
+        "90j": "contre {previous} les 90 jours d'avant",
+        "custom": "contre {previous} la période d'avant"
+      }
     },
     "kpis": {
       "label": "Chiffres de la période",
@@ -876,12 +883,22 @@
       "metricLabel": "Mesure du graphique",
       "revenue": "Chiffre d'affaires",
       "orders": "Commandes",
-      "periodGroup": "Période du graphique",
-      "days": "{count} jours",
-      "short": "{count}j",
       "perDay": "{name} par jour",
       "summary": "{name} du {from} au {to} : {total}.",
       "note": "Chiffre d'affaires : commandes livrées, vos articles uniquement. Commandes : passées sur la période, hors annulées."
+    },
+    "quiet": {
+      "title": {
+        "7j": "Pas de vente ces 7 derniers jours",
+        "30j": "Pas de vente ces 30 derniers jours",
+        "90j": "Pas de vente ces 90 derniers jours",
+        "custom": "Pas de vente sur cette période"
+      },
+      "share": "Partagez votre boutique pour faire venir des clients.",
+      "pending": "Vous pourrez partager votre boutique dès sa validation.",
+      "action": "Partager ma boutique",
+      "copied": "Lien de votre boutique copié.",
+      "copyFailed": "Le lien n'a pas pu être copié : {url}"
     },
     "noSales": {
       "title": "Aucune vente pour le moment",
@@ -911,10 +928,8 @@
     "quick": {
       "title": "Actions rapides",
       "addProduct": "Ajouter un produit",
-      "allOrders": "Voir toutes les commandes",
-      "catalog": "Gérer mon catalogue",
-      "messages": "Voir les messages",
-      "statistics": "Consulter les statistiques",
+      "newSale": "Enregistrer une vente",
+      "promotion": "Créer une promotion",
       "publicStore": "Voir ma boutique publique"
     },
     "recommended": {

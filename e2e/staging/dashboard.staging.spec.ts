@@ -142,9 +142,10 @@ for (const seller of Object.keys(SELLERS) as Seller[]) {
       await expect(page.getByRole("heading", { name: "Commandes récentes" })).toBeVisible();
       for (const order of data.recentOrders as Json[]) await expect(page.getByRole("link", { name: new RegExp(`#${order.number}`) })).toBeVisible();
       if (state === "alerts") {
-        await expect(page.getByText("Plusieurs éléments nécessitent votre attention.")).toBeVisible();
-        await expect(page.getByRole("heading", { name: "Produits en alerte" })).toBeVisible();
-        await expect(page.getByText("Rupture de stock").first()).toBeVisible();
+        await expect(page.getByText(/nécessite(nt)? votre attention\./)).toBeVisible();
+        // A single product to watch is named by its card; several get their list.
+        if (data.stockWatch.length > 1) await expect(page.getByRole("heading", { name: "Produits en alerte" })).toBeVisible();
+        else await expect(page.getByText(/^En rupture : /)).toBeVisible();
       }
     }
 
@@ -222,10 +223,11 @@ test("D4 the period is the statistics' one, in the address, and a custom one is 
   await expect(page).toHaveURL(/periode=30j/);
   expect(thirty.period.days).toBe(30);
   await expect(page.getByRole("region", { name: "Chiffres de la période" })).toContainText(amount(thirty.kpis.revenue.value));
-  await expect(page.getByRole("group", { name: "Période du graphique" }).getByRole("button", { name: "30 jours" })).toHaveAttribute("aria-pressed", "true");
 
-  // The chart's own buttons change the same period.
-  await page.getByRole("group", { name: "Période du graphique" }).getByRole("button", { name: "90 jours" }).click();
+  // One control for the whole page: the chart has none of its own.
+  await expect(page.getByRole("group", { name: "Période du graphique" })).toHaveCount(0);
+  await page.getByRole("button", { name: /Période : 30 derniers jours/ }).click();
+  await page.getByRole("group", { name: "Choisir la période" }).getByRole("button", { name: "90 derniers jours" }).click();
   await expect(page).toHaveURL(/periode=90j/);
 
   await page.getByRole("button", { name: /Période : 90 derniers jours/ }).click();

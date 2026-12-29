@@ -833,7 +833,7 @@
     "helloAnonymous": "Hello",
     "subtitles": {
       "new": "You are ready to start selling. Here are the next steps.",
-      "alerts": "Several items need your attention.",
+      "alerts": "{count, plural, one {One item needs your attention.} other {# items need your attention.}}",
       "active": "Here is an overview of your sales activity."
     },
     "storefront": {
@@ -847,12 +847,14 @@
       "toConfirm": "{count, plural, one {# order to handle} other {# orders to handle}}",
       "toPrepare": "{count, plural, one {# order to prepare} other {# orders to prepare}}",
       "outOfStock": "{count, plural, one {# product out of stock} other {# products out of stock}}",
+      "outOfStockNamed": "Out of stock: {name}",
       "lowStock": "{count, plural, one {# product low on stock} other {# products low on stock}}",
       "unreadMessages": "{count, plural, one {# unread message} other {# unread messages}}",
       "tickets": "{count, plural, one {1 ticket to handle} other {# tickets waiting}}",
       "actions": {
         "orders": "View orders",
         "stock": "View stock",
+        "restock": "Restock",
         "catalog": "View catalogue",
         "messages": "View messages",
         "support": "View support"
@@ -862,7 +864,12 @@
       "stable": "Stable",
       "up": "Up",
       "down": "Down",
-      "vsPrevious": " compared with the previous period"
+      "against": {
+        "7j": "against {previous} the week before",
+        "30j": "against {previous} the 30 days before",
+        "90j": "against {previous} the 90 days before",
+        "custom": "against {previous} the period before"
+      }
     },
     "kpis": {
       "label": "Figures for the period",
@@ -876,12 +883,22 @@
       "metricLabel": "Chart measure",
       "revenue": "Revenue",
       "orders": "Orders",
-      "periodGroup": "Chart period",
-      "days": "{count} days",
-      "short": "{count}d",
       "perDay": "{name} per day",
       "summary": "{name} from {from} to {to}: {total}.",
       "note": "Revenue: delivered orders, your items only. Orders: placed during the period, excluding cancelled ones."
+    },
+    "quiet": {
+      "title": {
+        "7j": "No sales in the last 7 days",
+        "30j": "No sales in the last 30 days",
+        "90j": "No sales in the last 90 days",
+        "custom": "No sales over this period"
+      },
+      "share": "Share your store to bring in customers.",
+      "pending": "You will be able to share your store once it is approved.",
+      "action": "Share my store",
+      "copied": "Store link copied.",
+      "copyFailed": "The link could not be copied: {url}"
     },
     "noSales": {
       "title": "No sales yet",
@@ -911,10 +928,8 @@
     "quick": {
       "title": "Quick actions",
       "addProduct": "Add a product",
-      "allOrders": "View all orders",
-      "catalog": "Manage my catalogue",
-      "messages": "View messages",
-      "statistics": "View statistics",
+      "newSale": "Record a sale",
+      "promotion": "Create a promotion",
       "publicStore": "View my public store"
     },
     "recommended": {
